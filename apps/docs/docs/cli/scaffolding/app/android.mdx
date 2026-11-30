@@ -24,6 +24,8 @@ Nova owns the complete generated project: Gradle configuration and wrapper, Kotl
 
 The generated `package.json` and Gradle `versionName` share the strategy-aware initial version: `0.0.1` for SemVer or the current UTC `YYYY.M.0` period for CalVer. In an existing lock-step project, the app inherits the shared non-freezable version instead. Nova's changelog release flow keeps the two versions synchronized and advances `versionCode` from its initial value of `1` once for every released changelog entry.
 
+In a lock-step project, every native app shares one build number, which advances by the largest native entry count in each release.
+
 ## Why Use This Command?
 
 1. Generates a deterministic native Kotlin and Jetpack Compose application directly from Nova's reviewed template.

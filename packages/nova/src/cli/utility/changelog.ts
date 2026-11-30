@@ -109,6 +109,8 @@ import type {
   Cli_Utility_Changelog_Runner_Fold_EntryOutputValue,
   Cli_Utility_Changelog_Runner_Fold_ExistingContent,
   Cli_Utility_Changelog_Runner_Fold_FileContents,
+  Cli_Utility_Changelog_Runner_Fold_FilterLockStepCandidateConfig,
+  Cli_Utility_Changelog_Runner_Fold_FilterLockStepCandidateConfigName,
   Cli_Utility_Changelog_Runner_Fold_FilterWorkspaceConfig,
   Cli_Utility_Changelog_Runner_Fold_FilterWorkspaceConfigPolicy,
   Cli_Utility_Changelog_Runner_Fold_FindEligibleWorkspaceConfig,
@@ -116,6 +118,31 @@ import type {
   Cli_Utility_Changelog_Runner_Fold_FindWorkspaceConfig,
   Cli_Utility_Changelog_Runner_Fold_FindWorkspaceConfigName,
   Cli_Utility_Changelog_Runner_Fold_IsDryRun,
+  Cli_Utility_Changelog_Runner_Fold_LockStepAndroidBuild,
+  Cli_Utility_Changelog_Runner_Fold_LockStepAppleBuild,
+  Cli_Utility_Changelog_Runner_Fold_LockStepBuildRows,
+  Cli_Utility_Changelog_Runner_Fold_LockStepBuildSummaries,
+  Cli_Utility_Changelog_Runner_Fold_LockStepCandidateConfig,
+  Cli_Utility_Changelog_Runner_Fold_LockStepCandidateName,
+  Cli_Utility_Changelog_Runner_Fold_LockStepCandidatePath,
+  Cli_Utility_Changelog_Runner_Fold_LockStepCandidates,
+  Cli_Utility_Changelog_Runner_Fold_LockStepChangelogContent,
+  Cli_Utility_Changelog_Runner_Fold_LockStepChangelogPath,
+  Cli_Utility_Changelog_Runner_Fold_LockStepCurrentVersion,
+  Cli_Utility_Changelog_Runner_Fold_LockStepDocument,
+  Cli_Utility_Changelog_Runner_Fold_LockStepErrorLines,
+  Cli_Utility_Changelog_Runner_Fold_LockStepMismatches,
+  Cli_Utility_Changelog_Runner_Fold_LockStepNativeBuild,
+  Cli_Utility_Changelog_Runner_Fold_LockStepNativeBuilds,
+  Cli_Utility_Changelog_Runner_Fold_LockStepNativeWorkspaces,
+  Cli_Utility_Changelog_Runner_Fold_LockStepNativeWorkspaceSection,
+  Cli_Utility_Changelog_Runner_Fold_LockStepPackageDirectory,
+  Cli_Utility_Changelog_Runner_Fold_LockStepPackageJson,
+  Cli_Utility_Changelog_Runner_Fold_LockStepPackageJsonPath,
+  Cli_Utility_Changelog_Runner_Fold_LockStepPackageJsonRaw,
+  Cli_Utility_Changelog_Runner_Fold_LockStepResults,
+  Cli_Utility_Changelog_Runner_Fold_LockStepSection,
+  Cli_Utility_Changelog_Runner_Fold_LockStepVersioning,
   Cli_Utility_Changelog_Runner_Fold_MapEligibleWorkspaceConfig,
   Cli_Utility_Changelog_Runner_Fold_MapEligibleWorkspaceConfigName,
   Cli_Utility_Changelog_Runner_Fold_MapEligibleWorkspaceConfigPolicy,
@@ -151,9 +178,13 @@ import type {
   Cli_Utility_Changelog_Runner_Fold_SeenMessages,
   Cli_Utility_Changelog_Runner_Fold_SelectedIndex,
   Cli_Utility_Changelog_Runner_Fold_SelectedPackage,
+  Cli_Utility_Changelog_Runner_Fold_SharedBuild,
   Cli_Utility_Changelog_Runner_Fold_SourceMessages,
   Cli_Utility_Changelog_Runner_Fold_SourceSections,
   Cli_Utility_Changelog_Runner_Fold_SourceVersions,
+  Cli_Utility_Changelog_Runner_Fold_SummaryBuildLabel,
+  Cli_Utility_Changelog_Runner_Fold_SummaryNativeBuild,
+  Cli_Utility_Changelog_Runner_Fold_SummaryPackageName,
   Cli_Utility_Changelog_Runner_Fold_TargetMessages,
   Cli_Utility_Changelog_Runner_Fold_TargetSection,
   Cli_Utility_Changelog_Runner_Fold_TargetSections,
@@ -173,6 +204,9 @@ import type {
   Cli_Utility_Changelog_Runner_Fold_WorkspaceEntry,
   Cli_Utility_Changelog_Runner_Fold_WorkspacePath,
   Cli_Utility_Changelog_Runner_Fold_Workspaces,
+  Cli_Utility_Changelog_Runner_Fold_WriteCurrentVersion,
+  Cli_Utility_Changelog_Runner_Fold_WriteNextContent,
+  Cli_Utility_Changelog_Runner_Fold_WritePackageDirectory,
   Cli_Utility_Changelog_Runner_FormatChangelogDiff_AfterContent,
   Cli_Utility_Changelog_Runner_FormatChangelogDiff_AfterLines,
   Cli_Utility_Changelog_Runner_FormatChangelogDiff_BeforeContent,
@@ -357,6 +391,7 @@ import type {
   Cli_Utility_Changelog_Runner_Record_Workspaces,
   Cli_Utility_Changelog_Runner_Release_AndroidBuild,
   Cli_Utility_Changelog_Runner_Release_AppleBuild,
+  Cli_Utility_Changelog_Runner_Release_ApplyNativeBuildIncrement,
   Cli_Utility_Changelog_Runner_Release_ApplyPackageJsonPath,
   Cli_Utility_Changelog_Runner_Release_ApplyReleaseEntries,
   Cli_Utility_Changelog_Runner_Release_ApplyReleaseNewVersion,
@@ -415,6 +450,11 @@ import type {
   Cli_Utility_Changelog_Runner_Release_LockStepWorkspacePath,
   Cli_Utility_Changelog_Runner_Release_LockStepWorkspaces,
   Cli_Utility_Changelog_Runner_Release_NativeBuild,
+  Cli_Utility_Changelog_Runner_Release_NativeBuildErrorLines,
+  Cli_Utility_Changelog_Runner_Release_NativeBuildIncrements,
+  Cli_Utility_Changelog_Runner_Release_NativeBuildRows,
+  Cli_Utility_Changelog_Runner_Release_NativeCurrentBuilds,
+  Cli_Utility_Changelog_Runner_Release_NativeStartingBuilds,
   Cli_Utility_Changelog_Runner_Release_NewVersion,
   Cli_Utility_Changelog_Runner_Release_Options,
   Cli_Utility_Changelog_Runner_Release_PackageDirectory,
@@ -429,7 +469,12 @@ import type {
   Cli_Utility_Changelog_Runner_Release_ReleaseParts,
   Cli_Utility_Changelog_Runner_Release_Releases,
   Cli_Utility_Changelog_Runner_Release_Returns,
+  Cli_Utility_Changelog_Runner_Release_SharedBuildIncrement,
   Cli_Utility_Changelog_Runner_Release_StampSucceeded,
+  Cli_Utility_Changelog_Runner_Release_SummaryBuildSuffix,
+  Cli_Utility_Changelog_Runner_Release_SummaryNativeBuildIncrement,
+  Cli_Utility_Changelog_Runner_Release_SummaryNativeCurrentBuild,
+  Cli_Utility_Changelog_Runner_Release_SummaryNativeNewBuild,
   Cli_Utility_Changelog_Runner_Release_SummaryReleaseCurrentVersion,
   Cli_Utility_Changelog_Runner_Release_SummaryReleaseEntries,
   Cli_Utility_Changelog_Runner_Release_SummaryReleaseHighestBump,
@@ -437,6 +482,7 @@ import type {
   Cli_Utility_Changelog_Runner_Release_SummaryReleasePackageName,
   Cli_Utility_Changelog_Runner_Release_ValidationAndroidBuild,
   Cli_Utility_Changelog_Runner_Release_ValidationAppleBuild,
+  Cli_Utility_Changelog_Runner_Release_ValidationNativeBuild,
   Cli_Utility_Changelog_Runner_Release_VersionStrategy,
   Cli_Utility_Changelog_Runner_Release_WorkspaceDirectories,
   Cli_Utility_Changelog_Runner_Release_WorkspaceEntry,
@@ -1607,6 +1653,7 @@ export class Runner {
     let androidBuild: Cli_Utility_Changelog_Runner_Fold_AndroidBuild = undefined;
     let appleBuild: Cli_Utility_Changelog_Runner_Fold_AppleBuild = undefined;
     let nativeBuild: Cli_Utility_Changelog_Runner_Fold_NativeBuild = undefined;
+    let lockStepNativeWorkspaces: Cli_Utility_Changelog_Runner_Fold_LockStepNativeWorkspaces = [];
 
     if (action !== 'merge' && options['buildBump'] !== false) {
       try {
@@ -1641,6 +1688,108 @@ export class Runner {
         Reflect.set(targetSection, 'header', Runner.formatChangelogHeader(targetSection, nativeBuild));
         Reflect.set(targetSection, 'build', nativeBuild);
       }
+
+      const lockStepVersioning: Cli_Utility_Changelog_Runner_Fold_LockStepVersioning = config['settings'] !== undefined && config['settings']['lockStepVersioning'] === true;
+
+      // Lock-step versioning: every native app workspace shares one build number, so the
+      // other native workspaces advance with this fold and their current headings follow.
+      if (lockStepVersioning === true && nativeBuild !== undefined) {
+        const sharedBuild: Cli_Utility_Changelog_Runner_Fold_SharedBuild = nativeBuild;
+        const lockStepCandidates: Cli_Utility_Changelog_Runner_Fold_LockStepCandidates = eligibleWorkspaces.filter((eligibleWorkspace) => {
+          const filterLockStepCandidateConfig: Cli_Utility_Changelog_Runner_Fold_FilterLockStepCandidateConfig = eligibleWorkspace[1];
+          const filterLockStepCandidateConfigName: Cli_Utility_Changelog_Runner_Fold_FilterLockStepCandidateConfigName = filterLockStepCandidateConfig['name'];
+
+          return filterLockStepCandidateConfigName !== selectedPackage;
+        });
+
+        let lockStepResults: Cli_Utility_Changelog_Runner_Fold_LockStepResults = [];
+
+        try {
+          lockStepResults = await Promise.all(lockStepCandidates.map(async (lockStepCandidate) => {
+            const lockStepCandidatePath: Cli_Utility_Changelog_Runner_Fold_LockStepCandidatePath = lockStepCandidate[0];
+            const lockStepCandidateConfig: Cli_Utility_Changelog_Runner_Fold_LockStepCandidateConfig = lockStepCandidate[1];
+            const lockStepCandidateName: Cli_Utility_Changelog_Runner_Fold_LockStepCandidateName = lockStepCandidateConfig['name'];
+            const lockStepPackageDirectory: Cli_Utility_Changelog_Runner_Fold_LockStepPackageDirectory = resolve(currentDirectory, lockStepCandidatePath);
+            const lockStepPackageJsonPath: Cli_Utility_Changelog_Runner_Fold_LockStepPackageJsonPath = join(lockStepPackageDirectory, 'package.json');
+            const lockStepChangelogPath: Cli_Utility_Changelog_Runner_Fold_LockStepChangelogPath = join(lockStepPackageDirectory, 'CHANGELOG.md');
+            const lockStepPackageJsonRaw: Cli_Utility_Changelog_Runner_Fold_LockStepPackageJsonRaw = await fs.readFile(lockStepPackageJsonPath, 'utf-8');
+            const lockStepPackageJson: Cli_Utility_Changelog_Runner_Fold_LockStepPackageJson = JSON.parse(lockStepPackageJsonRaw);
+            const lockStepCurrentVersion: Cli_Utility_Changelog_Runner_Fold_LockStepCurrentVersion = (typeof lockStepPackageJson['version'] === 'string') ? lockStepPackageJson['version'] : undefined;
+
+            if (lockStepCurrentVersion === undefined) {
+              throw new Error(`No "version" field found in "${lockStepPackageJsonPath}".`);
+            }
+
+            const lockStepNativeBuilds: Cli_Utility_Changelog_Runner_Fold_LockStepNativeBuilds = await Promise.all([
+              Runner.syncAndroidVersion(lockStepPackageDirectory, lockStepCurrentVersion, lockStepCurrentVersion, 1, false),
+              Runner.syncAppleVersion(lockStepPackageDirectory, lockStepCurrentVersion, lockStepCurrentVersion, 1, false),
+            ]);
+            const lockStepAndroidBuild: Cli_Utility_Changelog_Runner_Fold_LockStepAndroidBuild = lockStepNativeBuilds[0];
+            const lockStepAppleBuild: Cli_Utility_Changelog_Runner_Fold_LockStepAppleBuild = lockStepNativeBuilds[1];
+
+            if (lockStepAndroidBuild !== undefined && lockStepAppleBuild !== undefined) {
+              throw new Error(`Native workspace "${lockStepPackageDirectory}" cannot define both Android and Apple version manifests.`);
+            }
+
+            const lockStepNativeBuild: Cli_Utility_Changelog_Runner_Fold_LockStepNativeBuild = lockStepAndroidBuild ?? lockStepAppleBuild;
+
+            if (lockStepNativeBuild === undefined) {
+              return undefined;
+            }
+
+            const lockStepChangelogContent: Cli_Utility_Changelog_Runner_Fold_LockStepChangelogContent = await fs.readFile(lockStepChangelogPath, 'utf-8');
+            const lockStepDocument: Cli_Utility_Changelog_Runner_Fold_LockStepDocument = Runner.parseChangelog(lockStepChangelogContent);
+            const lockStepSection: Cli_Utility_Changelog_Runner_Fold_LockStepSection = lockStepDocument['sections'].find((section) => section['version'] === lockStepCurrentVersion);
+
+            if (lockStepSection === undefined) {
+              throw new Error(`Lock-step native workspace "${lockStepCandidateName}" has no "${lockStepCurrentVersion}" section in "${lockStepChangelogPath}" to receive the shared build number.`);
+            }
+
+            return {
+              packageName: lockStepCandidateName,
+              packageDirectory: lockStepPackageDirectory,
+              currentVersion: lockStepCurrentVersion,
+              changelogPath: lockStepChangelogPath,
+              document: lockStepDocument,
+              section: lockStepSection,
+              androidBuild: lockStepAndroidBuild,
+              appleBuild: lockStepAppleBuild,
+              nativeBuild: lockStepNativeBuild,
+            };
+          }));
+        } catch (error) {
+          Runner.failFold((error instanceof Error) ? error.message : 'Unable to read the lock-step native workspaces.');
+
+          return;
+        }
+
+        lockStepNativeWorkspaces = lockStepResults.filter((lockStepResult) => lockStepResult !== undefined);
+
+        const lockStepMismatches: Cli_Utility_Changelog_Runner_Fold_LockStepMismatches = lockStepNativeWorkspaces.filter((lockStepNativeWorkspace) => lockStepNativeWorkspace['nativeBuild'] !== sharedBuild);
+
+        if (lockStepMismatches.length > 0) {
+          const lockStepBuildRows: Cli_Utility_Changelog_Runner_Fold_LockStepBuildRows = [
+            `- ${selectedPackage}: build ${sharedBuild - 1}`,
+            ...lockStepNativeWorkspaces.map((lockStepNativeWorkspace) => `- ${lockStepNativeWorkspace['packageName']}: build ${lockStepNativeWorkspace['nativeBuild'] - 1}`),
+          ];
+          const lockStepErrorLines: Cli_Utility_Changelog_Runner_Fold_LockStepErrorLines = [
+            'Lock-step versioning requires every native app workspace to start at the same build number.',
+            ...lockStepBuildRows,
+            'Set each Android versionCode and Apple CURRENT_PROJECT_VERSION to the same build before folding again.',
+          ];
+
+          Runner.failFold(lockStepErrorLines.join('\n'));
+
+          return;
+        }
+
+        for (const lockStepNativeWorkspace of lockStepNativeWorkspaces) {
+          const lockStepNativeWorkspaceSection: Cli_Utility_Changelog_Runner_Fold_LockStepNativeWorkspaceSection = lockStepNativeWorkspace['section'];
+
+          Reflect.set(lockStepNativeWorkspaceSection, 'header', Runner.formatChangelogHeader(lockStepNativeWorkspaceSection, sharedBuild));
+          Reflect.set(lockStepNativeWorkspaceSection, 'build', sharedBuild);
+        }
+      }
     }
 
     const nextContent: Cli_Utility_Changelog_Runner_Fold_NextContent = Runner.renderChangelog(document);
@@ -1659,6 +1808,14 @@ export class Runner {
       buildSummary = `Apple CURRENT_PROJECT_VERSION: ${appleBuild - 1} -> ${appleBuild}.`;
     }
 
+    const lockStepBuildSummaries: Cli_Utility_Changelog_Runner_Fold_LockStepBuildSummaries = lockStepNativeWorkspaces.map((lockStepNativeWorkspace) => {
+      const summaryPackageName: Cli_Utility_Changelog_Runner_Fold_SummaryPackageName = lockStepNativeWorkspace['packageName'];
+      const summaryNativeBuild: Cli_Utility_Changelog_Runner_Fold_SummaryNativeBuild = lockStepNativeWorkspace['nativeBuild'];
+      const summaryBuildLabel: Cli_Utility_Changelog_Runner_Fold_SummaryBuildLabel = (lockStepNativeWorkspace['androidBuild'] !== undefined) ? 'Android versionCode' : 'Apple CURRENT_PROJECT_VERSION';
+
+      return `Lock-step ${summaryPackageName} ${summaryBuildLabel}: ${summaryNativeBuild - 1} -> ${summaryNativeBuild}.`;
+    });
+
     if (isDryRun === true) {
       Logger.customize({
         name: 'Runner.fold',
@@ -1669,6 +1826,7 @@ export class Runner {
       const dryRunLines: Cli_Utility_Changelog_Runner_Fold_DryRunLines = [
         diff,
         buildSummary,
+        ...lockStepBuildSummaries,
         '',
       ];
 
@@ -1685,6 +1843,24 @@ export class Runner {
       if (appleBuild !== undefined) {
         await Runner.syncAppleVersion(packageDirectory, currentVersion, currentVersion, 1, true);
       }
+
+      await Promise.all(lockStepNativeWorkspaces.map(async (lockStepNativeWorkspace) => {
+        const writePackageDirectory: Cli_Utility_Changelog_Runner_Fold_WritePackageDirectory = lockStepNativeWorkspace['packageDirectory'];
+        const writeCurrentVersion: Cli_Utility_Changelog_Runner_Fold_WriteCurrentVersion = lockStepNativeWorkspace['currentVersion'];
+        const writeNextContent: Cli_Utility_Changelog_Runner_Fold_WriteNextContent = Runner.renderChangelog(lockStepNativeWorkspace['document']);
+
+        if (lockStepNativeWorkspace['androidBuild'] !== undefined) {
+          await Runner.syncAndroidVersion(writePackageDirectory, writeCurrentVersion, writeCurrentVersion, 1, true);
+        }
+
+        if (lockStepNativeWorkspace['appleBuild'] !== undefined) {
+          await Runner.syncAppleVersion(writePackageDirectory, writeCurrentVersion, writeCurrentVersion, 1, true);
+        }
+
+        await fs.writeFile(lockStepNativeWorkspace['changelogPath'], writeNextContent, 'utf-8');
+
+        return;
+      }));
 
       await fs.writeFile(changelogPath, nextContent, 'utf-8');
     } catch (error) {
@@ -2473,6 +2649,9 @@ export class Runner {
     }
 
     // Validate native manifests before confirmation or any project file changes.
+    const nativeCurrentBuilds: Cli_Utility_Changelog_Runner_Release_NativeCurrentBuilds = new Map();
+    const nativeBuildIncrements: Cli_Utility_Changelog_Runner_Release_NativeBuildIncrements = new Map();
+
     try {
       for (const release of releases) {
         const validationAndroidBuild: Cli_Utility_Changelog_Runner_Release_ValidationAndroidBuild = await Runner.syncAndroidVersion(
@@ -2494,6 +2673,14 @@ export class Runner {
         if (validationAndroidBuild !== undefined && validationAppleBuild !== undefined) {
           throw new Error(`Native workspace "${release['packageDirectory']}" cannot define both Android and Apple version manifests.`);
         }
+
+        const validationNativeBuild: Cli_Utility_Changelog_Runner_Release_ValidationNativeBuild = validationAndroidBuild ?? validationAppleBuild;
+
+        if (validationNativeBuild !== undefined) {
+          nativeCurrentBuilds.set(release['packageName'], validationNativeBuild - release['entries'].length);
+
+          nativeBuildIncrements.set(release['packageName'], release['entries'].length);
+        }
       }
     } catch (error) {
       Logger.customize({
@@ -2504,6 +2691,73 @@ export class Runner {
       process.exitCode = 1;
 
       return;
+    }
+
+    // Lock-step versioning: every native app workspace shares one build number. The
+    // native workspace with the most entries drives the bump, which is at least one.
+    if (lockStepVersioning === true && nativeCurrentBuilds.size > 0) {
+      const nativeStartingBuilds: Cli_Utility_Changelog_Runner_Release_NativeStartingBuilds = new Set(nativeCurrentBuilds.values());
+
+      if (nativeStartingBuilds.size > 1) {
+        const nativeBuildRows: Cli_Utility_Changelog_Runner_Release_NativeBuildRows = [...nativeCurrentBuilds].map((nativeCurrentBuild) => `- ${nativeCurrentBuild[0]}: build ${nativeCurrentBuild[1]}`);
+        const nativeBuildErrorLines: Cli_Utility_Changelog_Runner_Release_NativeBuildErrorLines = [
+          'Lock-step versioning requires every native app workspace to start at the same build number.',
+          ...nativeBuildRows,
+          'Set each Android versionCode and Apple CURRENT_PROJECT_VERSION to the same build before running the release again.',
+        ];
+
+        Logger.customize({
+          name: 'Runner.release',
+          purpose: 'lockStepVersioning',
+        }).error(nativeBuildErrorLines.join('\n'));
+
+        process.exitCode = 1;
+
+        return;
+      }
+
+      let sharedBuildIncrement: Cli_Utility_Changelog_Runner_Release_SharedBuildIncrement = 1;
+
+      for (const nativeBuildIncrement of nativeBuildIncrements.values()) {
+        if (nativeBuildIncrement > sharedBuildIncrement) {
+          sharedBuildIncrement = nativeBuildIncrement;
+        }
+      }
+
+      try {
+        for (const release of releases) {
+          if (nativeBuildIncrements.has(release['packageName']) === false) {
+            continue;
+          }
+
+          nativeBuildIncrements.set(release['packageName'], sharedBuildIncrement);
+
+          await Runner.syncAndroidVersion(
+            release['packageDirectory'],
+            release['currentVersion'],
+            release['newVersion'],
+            sharedBuildIncrement,
+            false,
+          );
+
+          await Runner.syncAppleVersion(
+            release['packageDirectory'],
+            release['currentVersion'],
+            release['newVersion'],
+            sharedBuildIncrement,
+            false,
+          );
+        }
+      } catch (error) {
+        Logger.customize({
+          name: 'Runner.release',
+          purpose: 'nativeVersion',
+        }).error((error instanceof Error) ? error.message : 'Unable to validate native version manifests.');
+
+        process.exitCode = 1;
+
+        return;
+      }
     }
 
     // Show summary.
@@ -2525,11 +2779,24 @@ export class Runner {
       const summaryReleaseNewVersion: Cli_Utility_Changelog_Runner_Release_SummaryReleaseNewVersion = release['newVersion'];
       const summaryReleaseHighestBump: Cli_Utility_Changelog_Runner_Release_SummaryReleaseHighestBump = release['highestBump'];
       const summaryReleaseEntries: Cli_Utility_Changelog_Runner_Release_SummaryReleaseEntries = release['entries'];
+      const summaryNativeCurrentBuild: Cli_Utility_Changelog_Runner_Release_SummaryNativeCurrentBuild = nativeCurrentBuilds.get(summaryReleasePackageName);
+      const summaryNativeBuildIncrement: Cli_Utility_Changelog_Runner_Release_SummaryNativeBuildIncrement = nativeBuildIncrements.get(summaryReleasePackageName);
+
+      let summaryBuildSuffix: Cli_Utility_Changelog_Runner_Release_SummaryBuildSuffix = '';
+
+      if (
+        summaryNativeCurrentBuild !== undefined
+        && summaryNativeBuildIncrement !== undefined
+      ) {
+        const summaryNativeNewBuild: Cli_Utility_Changelog_Runner_Release_SummaryNativeNewBuild = summaryNativeCurrentBuild + summaryNativeBuildIncrement;
+
+        summaryBuildSuffix = `, build ${summaryNativeCurrentBuild} → ${chalk.green(summaryNativeNewBuild)}`;
+      }
 
       if (versionStrategy === 'calver') {
-        process.stdout.write(`\n  ${chalk.bold(summaryReleasePackageName)}: ${summaryReleaseCurrentVersion} → ${chalk.green(summaryReleaseNewVersion)}\n`);
+        process.stdout.write(`\n  ${chalk.bold(summaryReleasePackageName)}: ${summaryReleaseCurrentVersion} → ${chalk.green(summaryReleaseNewVersion)}${summaryBuildSuffix}\n`);
       } else {
-        process.stdout.write(`\n  ${chalk.bold(summaryReleasePackageName)}: ${summaryReleaseCurrentVersion} → ${chalk.green(summaryReleaseNewVersion)} (${summaryReleaseHighestBump})\n`);
+        process.stdout.write(`\n  ${chalk.bold(summaryReleasePackageName)}: ${summaryReleaseCurrentVersion} → ${chalk.green(summaryReleaseNewVersion)} (${summaryReleaseHighestBump})${summaryBuildSuffix}\n`);
       }
 
       if (summaryReleaseEntries.length === 0) {
@@ -2612,6 +2879,7 @@ export class Runner {
       const applyReleasePackageDirectory: Cli_Utility_Changelog_Runner_Release_ApplyReleasePackageDirectory = release['packageDirectory'];
       const applyReleaseNewVersion: Cli_Utility_Changelog_Runner_Release_ApplyReleaseNewVersion = release['newVersion'];
       const applyReleaseEntries: Cli_Utility_Changelog_Runner_Release_ApplyReleaseEntries = release['entries'];
+      const applyNativeBuildIncrement: Cli_Utility_Changelog_Runner_Release_ApplyNativeBuildIncrement = nativeBuildIncrements.get(applyReleasePackageName) ?? applyReleaseEntries.length;
       const applyPackageJsonPath: Cli_Utility_Changelog_Runner_Release_ApplyPackageJsonPath = join(applyReleasePackageDirectory, 'package.json');
 
       // Read and update "package.json".
@@ -2629,7 +2897,7 @@ export class Runner {
         applyReleasePackageDirectory,
         release['currentVersion'],
         applyReleaseNewVersion,
-        applyReleaseEntries.length,
+        applyNativeBuildIncrement,
         true,
       );
 
@@ -2637,7 +2905,7 @@ export class Runner {
         applyReleasePackageDirectory,
         release['currentVersion'],
         applyReleaseNewVersion,
-        applyReleaseEntries.length,
+        applyNativeBuildIncrement,
         true,
       );
 

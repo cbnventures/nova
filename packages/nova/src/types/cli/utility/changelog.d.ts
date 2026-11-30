@@ -13,6 +13,7 @@ import type {
   Shared_ChangelogEntry_Message,
   Shared_ChangelogEntry_Package,
   Shared_ChangelogFoldAction,
+  Shared_ChangelogLockStepNativeWorkspace,
   Shared_ChangelogNotesWorkspace,
   Shared_ChangelogOptions,
   Shared_ChangelogSection,
@@ -275,7 +276,61 @@ export type Cli_Utility_Changelog_Runner_Fold_AppleBuild = number | undefined;
 
 export type Cli_Utility_Changelog_Runner_Fold_NativeBuild = number | undefined;
 
+export type Cli_Utility_Changelog_Runner_Fold_LockStepNativeWorkspaces = Shared_ChangelogLockStepNativeWorkspace[];
+
 export type Cli_Utility_Changelog_Runner_Fold_NativeBuilds = [number | undefined, number | undefined];
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepVersioning = boolean;
+
+export type Cli_Utility_Changelog_Runner_Fold_SharedBuild = number;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepCandidates = [string, Shared_NovaConfigWorkspace][];
+
+export type Cli_Utility_Changelog_Runner_Fold_FilterLockStepCandidateConfig = Shared_NovaConfigWorkspace;
+
+export type Cli_Utility_Changelog_Runner_Fold_FilterLockStepCandidateConfigName = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepResults = (Shared_ChangelogLockStepNativeWorkspace | undefined)[];
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepCandidatePath = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepCandidateConfig = Shared_NovaConfigWorkspace;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepCandidateName = Shared_ChangelogEntry_Package;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepPackageDirectory = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepPackageJsonPath = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepChangelogPath = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepPackageJsonRaw = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepPackageJson = Record<string, unknown>;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepCurrentVersion = string | undefined;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepNativeBuilds = [number | undefined, number | undefined];
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepAndroidBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepAppleBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepNativeBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepChangelogContent = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepDocument = Shared_ChangelogDocument;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepSection = Shared_ChangelogSection | undefined;
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepMismatches = Shared_ChangelogLockStepNativeWorkspace[];
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepBuildRows = string[];
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepErrorLines = string[];
+
+export type Cli_Utility_Changelog_Runner_Fold_LockStepNativeWorkspaceSection = Shared_ChangelogSection;
 
 export type Cli_Utility_Changelog_Runner_Fold_NextContent = string;
 
@@ -285,7 +340,21 @@ export type Cli_Utility_Changelog_Runner_Fold_Diff = string;
 
 export type Cli_Utility_Changelog_Runner_Fold_BuildSummary = string;
 
+export type Cli_Utility_Changelog_Runner_Fold_LockStepBuildSummaries = string[];
+
+export type Cli_Utility_Changelog_Runner_Fold_SummaryPackageName = Shared_ChangelogEntry_Package;
+
+export type Cli_Utility_Changelog_Runner_Fold_SummaryNativeBuild = number;
+
+export type Cli_Utility_Changelog_Runner_Fold_SummaryBuildLabel = string;
+
 export type Cli_Utility_Changelog_Runner_Fold_DryRunLines = string[];
+
+export type Cli_Utility_Changelog_Runner_Fold_WritePackageDirectory = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_WriteCurrentVersion = string;
+
+export type Cli_Utility_Changelog_Runner_Fold_WriteNextContent = string;
 
 export type Cli_Utility_Changelog_Runner_Fold_ActionVerb = string;
 
@@ -921,9 +990,23 @@ export type Cli_Utility_Changelog_Runner_Release_LockStepI = number;
 
 export type Cli_Utility_Changelog_Runner_Release_ReleasedNames = Set<string>;
 
+export type Cli_Utility_Changelog_Runner_Release_NativeCurrentBuilds = Map<Shared_ChangelogEntry_Package, number>;
+
+export type Cli_Utility_Changelog_Runner_Release_NativeBuildIncrements = Map<Shared_ChangelogEntry_Package, number>;
+
 export type Cli_Utility_Changelog_Runner_Release_ValidationAndroidBuild = number | undefined;
 
 export type Cli_Utility_Changelog_Runner_Release_ValidationAppleBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_Release_ValidationNativeBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_Release_NativeStartingBuilds = Set<number>;
+
+export type Cli_Utility_Changelog_Runner_Release_NativeBuildRows = string[];
+
+export type Cli_Utility_Changelog_Runner_Release_NativeBuildErrorLines = string[];
+
+export type Cli_Utility_Changelog_Runner_Release_SharedBuildIncrement = number;
 
 export type Cli_Utility_Changelog_Runner_Release_CategoryOrder = string[];
 
@@ -936,6 +1019,14 @@ export type Cli_Utility_Changelog_Runner_Release_SummaryReleaseNewVersion = stri
 export type Cli_Utility_Changelog_Runner_Release_SummaryReleaseHighestBump = Shared_ChangelogEntry_Bump;
 
 export type Cli_Utility_Changelog_Runner_Release_SummaryReleaseEntries = Shared_ChangelogEntry[];
+
+export type Cli_Utility_Changelog_Runner_Release_SummaryNativeCurrentBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_Release_SummaryNativeBuildIncrement = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_Release_SummaryBuildSuffix = string;
+
+export type Cli_Utility_Changelog_Runner_Release_SummaryNativeNewBuild = number;
 
 export type Cli_Utility_Changelog_Runner_Release_CategoryEntries = Shared_ChangelogEntry[];
 
@@ -960,6 +1051,8 @@ export type Cli_Utility_Changelog_Runner_Release_ApplyReleasePackageDirectory = 
 export type Cli_Utility_Changelog_Runner_Release_ApplyReleaseNewVersion = string;
 
 export type Cli_Utility_Changelog_Runner_Release_ApplyReleaseEntries = Shared_ChangelogEntry[];
+
+export type Cli_Utility_Changelog_Runner_Release_ApplyNativeBuildIncrement = number;
 
 export type Cli_Utility_Changelog_Runner_Release_ApplyPackageJsonPath = string;
 

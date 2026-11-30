@@ -1,5 +1,10 @@
 # @cbnventures/nova
 
+## 0.55.0 - 2026-11-30
+
+### UPDATED
+- With `settings.lockStepVersioning` turned on, `nova utility changelog` keeps every native app workspace on one shared build number. A release advances each Android `versionCode` and Apple `CURRENT_PROJECT_VERSION` by the largest native entry count (at least one), including apps with no entries, and a fold with a build bump advances every native app by one and updates each current heading. Nova stops before writing anything when the native builds start out different. The release summary also shows each native app's resulting build, with or without lock-step versioning.
+
 ## 0.54.0 - 2026-11-27
 
 No changes.

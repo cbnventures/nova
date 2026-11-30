@@ -142,6 +142,41 @@ export type Shared_ChangelogDocument = {
 };
 
 /**
+ * Shared - Changelog Lock Step Native Workspace.
+ *
+ * @since 0.55.0
+ */
+export type Shared_ChangelogLockStepNativeWorkspace_PackageName = Shared_ChangelogEntry_Package;
+
+export type Shared_ChangelogLockStepNativeWorkspace_PackageDirectory = string;
+
+export type Shared_ChangelogLockStepNativeWorkspace_CurrentVersion = string;
+
+export type Shared_ChangelogLockStepNativeWorkspace_ChangelogPath = string;
+
+export type Shared_ChangelogLockStepNativeWorkspace_Document = Shared_ChangelogDocument;
+
+export type Shared_ChangelogLockStepNativeWorkspace_Section = Shared_ChangelogSection;
+
+export type Shared_ChangelogLockStepNativeWorkspace_AndroidBuild = number | undefined;
+
+export type Shared_ChangelogLockStepNativeWorkspace_AppleBuild = number | undefined;
+
+export type Shared_ChangelogLockStepNativeWorkspace_NativeBuild = number;
+
+export type Shared_ChangelogLockStepNativeWorkspace = {
+  packageName: Shared_ChangelogLockStepNativeWorkspace_PackageName;
+  packageDirectory: Shared_ChangelogLockStepNativeWorkspace_PackageDirectory;
+  currentVersion: Shared_ChangelogLockStepNativeWorkspace_CurrentVersion;
+  changelogPath: Shared_ChangelogLockStepNativeWorkspace_ChangelogPath;
+  document: Shared_ChangelogLockStepNativeWorkspace_Document;
+  section: Shared_ChangelogLockStepNativeWorkspace_Section;
+  androidBuild: Shared_ChangelogLockStepNativeWorkspace_AndroidBuild;
+  appleBuild: Shared_ChangelogLockStepNativeWorkspace_AppleBuild;
+  nativeBuild: Shared_ChangelogLockStepNativeWorkspace_NativeBuild;
+};
+
+/**
  * Shared - Changelog Notes Workspace.
  *
  * @since 0.50.0

@@ -26,6 +26,8 @@ Scaffold a universal **SwiftUI** application that shares one feature across iOS,
 Nova stores the Xcode project as a readable `project.yml` definition, then generates the disposable `.xcodeproj` file with XcodeGen.
 The generated `package.json` and `MARKETING_VERSION` share the strategy-aware initial version: `0.0.1` for SemVer or the current UTC `YYYY.M.0` period for CalVer. In an existing lock-step project, the app inherits the shared non-freezable version instead. Nova's changelog release flow keeps the two versions synchronized and advances the Apple build number from its initial value of `1`.
 
+In a lock-step project, every native app shares one build number, which advances by the largest native entry count in each release.
+
 ## Why Use This Command?
 
 1. Creates one app target for iOS, macOS, tvOS, and visionOS, with a generated iOS launch screen, so one workspace serves every Apple platform.
