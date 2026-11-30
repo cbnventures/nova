@@ -119,6 +119,13 @@ export type Tests_Cli_Utility_ChangelogLockStep_CliUtilityChangelogRunLockStepNa
 export type Tests_Cli_Utility_ChangelogLockStep_CliUtilityChangelogRunLockStepNativeBuilds_MovesEveryNativeAppToTheBuildDrivenByTheLargestEntryCount_Returns = void;
 
 /**
+ * Tests - CLI - Utility - Changelog Lock Step - CliUtilityChangelog.run Lock-step Native Builds - Shows Each Native App's Own Build In The Summary When Lock-step Versioning Is Off.
+ *
+ * @since 0.55.0
+ */
+export type Tests_Cli_Utility_ChangelogLockStep_CliUtilityChangelogRunLockStepNativeBuilds_ShowsEachNativeAppSOwnBuildInTheSummaryWhenLockStepVersioningIsOff_Returns = void;
+
+/**
  * Tests - CLI - Utility - Changelog Lock Step - CliUtilityChangelog.run Lock-step Native Builds - Shows The Resulting Builds In The Dry Run Summary Without Writing.
  *
  * @since 0.55.0
