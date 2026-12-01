@@ -76,7 +76,7 @@ Settings are configured in `nova.config.json` under the `recipes.docker` key. Th
 }
 ```
 
-When the recipe is not enabled, it warns and returns without touching any files. The manifest fields it renders are described in [Docker Images](/docs/cli/scaffolding/concepts/docker-images#assembly-manifest).
+When the recipe is not enabled, or the project has no `packages/docker/manifest.json` file, it warns and returns without touching any files. The manifest fields it renders are described in [Docker Images](/docs/cli/scaffolding/concepts/docker-images#assembly-manifest).
 
 ## Usage
 

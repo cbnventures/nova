@@ -29,6 +29,7 @@ import { Runner as CliRecipeDockerSyncImage } from '../../../../cli/recipe/docke
 import { Runner as LibDockerPackaging } from '../../../../lib/docker-packaging.js';
 import { Runner as LibNovaConfig } from '../../../../lib/nova-config.js';
 import * as utility from '../../../../lib/utility.js';
+import { Logger } from '../../../../toolkit/index.js';
 
 import type {
   Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_CopyFixture_Entries,
@@ -61,6 +62,11 @@ import type {
   Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_ReadsASchemaVersion1ManifestWithoutRewritingIt_ManifestPath,
   Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_ReadsASchemaVersion1ManifestWithoutRewritingIt_ProjectDirectory,
   Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SandboxRoot,
+  Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_HasSkipWarn,
+  Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_ProjectDirectory,
+  Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_SyncImageSpy,
+  Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_WarnCalls,
+  Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_WarnSpy,
   Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheRecipeIsNotEnabled_SyncImageSpy,
 } from '../../../../types/tests/cli/recipe/docker/sync-image.test.d.ts';
 
@@ -171,6 +177,31 @@ describe('CliRecipeDockerSyncImage.run', async () => {
     await CliRecipeDockerSyncImage.run({});
 
     strictEqual(syncImageSpy.mock.calls.length, 0);
+
+    return;
+  });
+
+  it('skips when the image manifest is missing', async () => {
+    const projectDirectory: Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_ProjectDirectory = await mkdtemp(join(sandboxRoot, 'no-manifest-'));
+    const syncImageSpy: Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_SyncImageSpy = vi.spyOn(LibDockerPackaging, 'syncImage');
+    const warnSpy: Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_WarnSpy = vi.spyOn(Logger, 'warn').mockImplementation(vi.fn());
+
+    vi.spyOn(utility, 'isProjectRoot').mockResolvedValue(true);
+
+    vi.spyOn(LibNovaConfig.prototype, 'load').mockResolvedValue(enabledConfig);
+
+    process.exitCode = undefined;
+
+    process.chdir(projectDirectory);
+
+    await CliRecipeDockerSyncImage.run({});
+
+    const warnCalls: Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_WarnCalls = warnSpy['mock']['calls'];
+    const hasSkipWarn: Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_HasSkipWarn = warnCalls.some((call) => call[0] === 'Skipping sync-image. No Docker image manifest was found at "packages/docker/manifest.json".');
+
+    strictEqual(syncImageSpy.mock.calls.length, 0);
+    strictEqual(hasSkipWarn, true);
+    strictEqual(process.exitCode, undefined);
 
     return;
   });

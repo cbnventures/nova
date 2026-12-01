@@ -106,6 +106,21 @@ export type Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_ReadsA
 export type Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_ReadsASchemaVersion1ManifestWithoutRewritingIt_Dockerfile = string;
 
 /**
+ * Tests - CLI - Recipe - Docker - Sync Image - CLI Recipe Docker Sync Image Run - Skips When The Image Manifest Is Missing.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_ProjectDirectory = string;
+
+export type Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_SyncImageSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_WarnSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_WarnCalls = unknown[][];
+
+export type Tests_Cli_Recipe_Docker_SyncImage_CliRecipeDockerSyncImageRun_SkipsWhenTheImageManifestIsMissing_HasSkipWarn = boolean;
+
+/**
  * Tests - CLI - Recipe - Docker - Sync Image - CLI Recipe Docker Sync Image Run - Skips When The Recipe Is Not Enabled.
  *
  * @since 0.49.0

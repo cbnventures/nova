@@ -1,4 +1,4 @@
-import type { PromptObject } from 'prompts';
+import type { Choice, PromptObject } from 'prompts';
 
 import type { vi } from 'vitest';
 
@@ -13,6 +13,10 @@ import type {
   Cli_Utility_Configure_Runner_PromptAttributeFiles_Returns,
   Cli_Utility_Configure_Runner_PromptDockerHub_Config,
   Cli_Utility_Configure_Runner_PromptDockerHub_Returns,
+  Cli_Utility_Configure_Runner_PromptEmails_Config,
+  Cli_Utility_Configure_Runner_PromptEmails_Returns,
+  Cli_Utility_Configure_Runner_PromptEntities_Config,
+  Cli_Utility_Configure_Runner_PromptEntities_Returns,
   Cli_Utility_Configure_Runner_PromptEnvironment_Config,
   Cli_Utility_Configure_Runner_PromptEnvironment_Returns,
   Cli_Utility_Configure_Runner_PromptEnvironmentReconcile_Config,
@@ -35,14 +39,21 @@ import type {
   Cli_Utility_Configure_Runner_PromptGithubRulesets_Returns,
   Cli_Utility_Configure_Runner_PromptGithubSecurity_Config,
   Cli_Utility_Configure_Runner_PromptGithubSecurity_Returns,
+  Cli_Utility_Configure_Runner_PromptGitignore_Config,
+  Cli_Utility_Configure_Runner_PromptGitignore_Returns,
+  Cli_Utility_Configure_Runner_PromptGitignore_TargetPath,
   Cli_Utility_Configure_Runner_PromptIgnoreFiles_Config,
   Cli_Utility_Configure_Runner_PromptIgnoreFiles_Returns,
   Cli_Utility_Configure_Runner_PromptProject_Config,
   Cli_Utility_Configure_Runner_PromptProject_Returns,
+  Cli_Utility_Configure_Runner_PromptReadMe_Config,
+  Cli_Utility_Configure_Runner_PromptReadMe_Returns,
   Cli_Utility_Configure_Runner_PromptRecipes_Config,
   Cli_Utility_Configure_Runner_PromptRecipes_Returns,
   Cli_Utility_Configure_Runner_PromptSettings_Config,
   Cli_Utility_Configure_Runner_PromptSettings_Returns,
+  Cli_Utility_Configure_Runner_PromptUrls_Config,
+  Cli_Utility_Configure_Runner_PromptUrls_Returns,
   Cli_Utility_Configure_Runner_PromptWorkflows_Config,
   Cli_Utility_Configure_Runner_PromptWorkflows_Returns,
   Cli_Utility_Configure_Runner_PromptWorkflowsForm_Returns,
@@ -63,6 +74,7 @@ import type {
   Shared_NovaConfig_Recipes,
   Shared_NovaConfig_Recipes_PackageJsonWorkspace,
   Shared_NovaConfig_Settings,
+  Shared_NovaConfig_Workspaces,
   Shared_NovaConfigEnvironmentProject,
   Shared_NovaConfigEnvironmentValue,
   Shared_NovaConfigEnvironmentWorkspace,
@@ -131,6 +143,24 @@ export type Tests_Cli_Utility_Configure_BuildConfigFieldCoverage<Value> = [NonNu
 export type Tests_Cli_Utility_Configure_ConfigFieldCoverage = Tests_Cli_Utility_Configure_BuildConfigFieldCoverage<Shared_NovaConfig>;
 
 /**
+ * Tests - CLI - Utility - Configure - Is Artifact Record Input.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsArtifactRecordInput_AcceptsBlankInputAndArtifactsWithBuildCommandsAndProjectRelativeSources_Result = (true | string)[];
+
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsArtifactRecordInput_ExplainsWhichPartOfAnArtifactIsWrong_Result = (true | string)[];
+
+/**
+ * Tests - CLI - Utility - Configure - Is Boolean Record Input.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsBooleanRecordInput_AcceptsBlankInputAndObjectsOfTrueOrFalseValues_Result = (true | string)[];
+
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsBooleanRecordInput_RejectsOtherShapesAndBrokenJson_Result = (true | string)[];
+
+/**
  * Tests - CLI - Utility - Configure - Is Environment Prefix Input.
  *
  * @since 0.39.0
@@ -177,6 +207,15 @@ export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsNonEmptyLiteralInpu
 export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsNonEmptyLiteralInput_ReturnsTrueForANonEmptyString_Result = true | string;
 
 /**
+ * Tests - CLI - Utility - Configure - Is Optional Nonnegative Integer Input.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalNonnegativeIntegerInput_AcceptsBlankInputAndWholeNumbersFromZeroUp_Result = (true | string)[];
+
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalNonnegativeIntegerInput_RejectsNegativesFractionsAndText_Result = (true | string)[];
+
+/**
  * Tests - CLI - Utility - Configure - Is Optional Workflow Timeout Input - Accepts Blank Input And Whole Numbers From 1 Through 360.
  *
  * @since 0.33.0
@@ -189,6 +228,42 @@ export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalWorkflowTim
  * @since 0.33.0
  */
 export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalWorkflowTimeoutInput_RejectsValuesOutsideTheSupportedGitHubRange_Result = (true | string)[];
+
+/**
+ * Tests - CLI - Utility - Configure - Is Positive Integer Record Input.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsPositiveIntegerRecordInput_AcceptsBlankInputAndScriptLimitsAboveZero_Result = (true | string)[];
+
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsPositiveIntegerRecordInput_RejectsEmptyScriptNamesAndLimitsThatAreNotWholeNumbersAboveZero_Result = (true | string)[];
+
+/**
+ * Tests - CLI - Utility - Configure - Is Read Me Profile Input.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsReadMeProfileInput_AcceptsBlankInputAndAValidProfileObject_Result = (true | string)[];
+
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsReadMeProfileInput_RejectsAnythingThatIsNotAValidProfileObject_Result = (true | string)[];
+
+/**
+ * Tests - CLI - Utility - Configure - Is String Array Input.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringArrayInput_AcceptsBlankInputAndArraysOfStrings_Result = (true | string)[];
+
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringArrayInput_RejectsOtherShapesAndBrokenJson_Result = (true | string)[];
+
+/**
+ * Tests - CLI - Utility - Configure - Is String Record Input.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringRecordInput_AcceptsBlankInputAndObjectsOfStringValues_Result = (true | string)[];
+
+export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringRecordInput_RejectsOtherShapesAndBrokenJson_Result = (true | string)[];
 
 export type Tests_Cli_Utility_Configure_CliUtilityConfigureIsWorkflowStepTimeoutInput_AcceptsSupportedKindsAndTimeouts_Result = (true | string)[];
 
@@ -264,6 +339,28 @@ export type Tests_Cli_Utility_Configure_PromptAttributeFiles_AddsAnEntryAndRefus
 export type Tests_Cli_Utility_Configure_PromptAttributeFiles_AddsAnEntryAndRefusesAConflictingPattern_Result = Awaited<Cli_Utility_Configure_Runner_PromptAttributeFiles_Returns>;
 
 /**
+ * Tests - CLI - Utility - Configure - Prompt Docker Hub - Cancels The Section When More Than Three Categories Are Chosen.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_PromptDockerHub = (config: Cli_Utility_Configure_Runner_PromptDockerHub_Config) => Cli_Utility_Configure_Runner_PromptDockerHub_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_Result = Awaited<Cli_Utility_Configure_Runner_PromptDockerHub_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Docker Hub - Cancels The Section When The Docker Hub Categories Cannot Be Loaded.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_PromptDockerHub = (config: Cli_Utility_Configure_Runner_PromptDockerHub_Config) => Cli_Utility_Configure_Runner_PromptDockerHub_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_Result = Awaited<Cli_Utility_Configure_Runner_PromptDockerHub_Returns>;
+
+/**
  * Tests - CLI - Utility - Configure - Prompt Docker Hub - Configures Repository Settings And Recipes.
  *
  * @since 0.40.0
@@ -273,6 +370,139 @@ export type Tests_Cli_Utility_Configure_PromptDockerHub_ConfiguresRepositorySett
 export type Tests_Cli_Utility_Configure_PromptDockerHub_ConfiguresRepositorySettingsAndRecipes_PromptDockerHub = (config: Cli_Utility_Configure_Runner_PromptDockerHub_Config) => Cli_Utility_Configure_Runner_PromptDockerHub_Returns;
 
 export type Tests_Cli_Utility_Configure_PromptDockerHub_ConfiguresRepositorySettingsAndRecipes_Result = Awaited<Cli_Utility_Configure_Runner_PromptDockerHub_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Docker Hub - Leaves The Settings Untouched When The Tag Rules Or Recipe Step Is Cancelled.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_PromptDockerHub = (config: Cli_Utility_Configure_Runner_PromptDockerHub_Config) => Cli_Utility_Configure_Runner_PromptDockerHub_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_Basics = Record<string, unknown>;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_RulesCancelledConfig = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_RecipesCancelledConfig = Shared_NovaConfig;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Docker Hub - Requires Plain Lowercase Names For The Namespace And Repository.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_PromptDockerHub = (config: Cli_Utility_Configure_Runner_PromptDockerHub_Config) => Cli_Utility_Configure_Runner_PromptDockerHub_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_ValidateNamespace = (value: unknown) => unknown | Promise<unknown>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Docker Hub - Starts From The Saved Settings And Leaves Skipped Fields Out.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_PromptDockerHub = (config: Cli_Utility_Configure_Runner_PromptDockerHub_Config) => Cli_Utility_Configure_Runner_PromptDockerHub_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Result = Awaited<Cli_Utility_Configure_Runner_PromptDockerHub_Returns>;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Initials = Record<string, PromptObject['initial']>;
+
+export type Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_CategoryChoices = Choice[];
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Email References - Rejects An Address That Is Not An Email.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_PromptEmails = (config: Cli_Utility_Configure_Runner_PromptEmails_Config) => Cli_Utility_Configure_Runner_PromptEmails_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_Result = Awaited<Cli_Utility_Configure_Runner_PromptEmails_Returns>;
+
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_Validate = (value: unknown) => unknown | Promise<unknown>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Email References - Removes The Emails Section When The Email Is Cleared.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_RemovesTheEmailsSectionWhenTheEmailIsCleared_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_RemovesTheEmailsSectionWhenTheEmailIsCleared_PromptEmails = (config: Cli_Utility_Configure_Runner_PromptEmails_Config) => Cli_Utility_Configure_Runner_PromptEmails_Returns;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Email References - Saves A Trimmed Issue Tracker Email.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_PromptEmails = (config: Cli_Utility_Configure_Runner_PromptEmails_Config) => Cli_Utility_Configure_Runner_PromptEmails_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_Result = Awaited<Cli_Utility_Configure_Runner_PromptEmails_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Entities - Adds Edits And Removes Entities Through The Menu.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_PromptEntities = (config: Cli_Utility_Configure_Runner_PromptEntities_Config) => Cli_Utility_Configure_Runner_PromptEntities_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Result = Awaited<Cli_Utility_Configure_Runner_PromptEntities_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Entities - Does Not Create An Entity When Every Field Is Left Blank.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_PromptEntities = (config: Cli_Utility_Configure_Runner_PromptEntities_Config) => Cli_Utility_Configure_Runner_PromptEntities_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Validators = Map<string, Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Validate>;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Validate = (value: unknown) => unknown | Promise<unknown>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Entities - Labels Unnamed Entities And Keeps Them When The Removal Is Not Confirmed.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_PromptEntities = (config: Cli_Utility_Configure_Runner_PromptEntities_Config) => Cli_Utility_Configure_Runner_PromptEntities_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Result = Awaited<Cli_Utility_Configure_Runner_PromptEntities_Returns>;
+
+export type Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_MenuChoices = Choice[];
+
+export type Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Messages = PromptObject['message'][];
 
 /**
  * Tests - CLI - Utility - Configure - Prompt Environment Section - Adds A Global Secret Value.
@@ -488,6 +718,54 @@ export type Tests_Cli_Utility_Configure_PromptGitHubActions_EditsEveryActionsFie
 export type Tests_Cli_Utility_Configure_PromptGitHubActions_EditsEveryActionsField_Result = Awaited<Cli_Utility_Configure_Runner_PromptGithubActions_Returns>;
 
 /**
+ * Tests - CLI - Utility - Configure - Prompt GitHub Labels - Adds Edits Moves And Removes Labels From An Empty List.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_PromptGithubLabels = (config: Cli_Utility_Configure_Runner_PromptGithubLabels_Config) => Cli_Utility_Configure_Runner_PromptGithubLabels_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Result = Awaited<Cli_Utility_Configure_Runner_PromptGithubLabels_Returns>;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_SecondMenuChoices = Choice[];
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Messages = PromptObject['message'][];
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt GitHub Labels - Checks The Label Name Color And Description Before Saving.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_PromptGithubLabels = (config: Cli_Utility_Configure_Runner_PromptGithubLabels_Config) => Cli_Utility_Configure_Runner_PromptGithubLabels_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_NameQuestion = PromptObject | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ColorQuestion = PromptObject | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_DescriptionQuestion = PromptObject | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateName = (value: unknown) => unknown | Promise<unknown>;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateColor = (value: unknown) => unknown | Promise<unknown>;
+
+export type Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateDescription = (value: unknown) => unknown | Promise<unknown>;
+
+/**
  * Tests - CLI - Utility - Configure - Prompt GitHub Labels - Reorders Labels.
  *
  * @since 0.32.0
@@ -545,6 +823,34 @@ export type Tests_Cli_Utility_Configure_PromptGitHubRepositoryContracts_Preserve
 export type Tests_Cli_Utility_Configure_PromptGitHubRepositoryContracts_PreservesAndUnsetsExplicitEmptyRequiredStatusChecks_UnsetResult = Awaited<Cli_Utility_Configure_Runner_PromptGithubRulesets_Returns>;
 
 /**
+ * Tests - CLI - Utility - Configure - Prompt Gitignore Patterns - Adds Edits And Removes Patterns While Skipping Blank Or Cancelled Answers.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_PromptGitignore = (config: Cli_Utility_Configure_Runner_PromptGitignore_Config, targetPath: Cli_Utility_Configure_Runner_PromptGitignore_TargetPath) => Cli_Utility_Configure_Runner_PromptGitignore_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Result = Awaited<Cli_Utility_Configure_Runner_PromptGitignore_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Gitignore Patterns - Starts A New Nested Ignore File With No Patterns And Saves It When The Menu Is Closed.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_PromptGitignore = (config: Cli_Utility_Configure_Runner_PromptGitignore_Config, targetPath: Cli_Utility_Configure_Runner_PromptGitignore_TargetPath) => Cli_Utility_Configure_Runner_PromptGitignore_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_Saved = NonNullable<Shared_NovaConfig['ignoreFiles']>[string] | undefined;
+
+/**
  * Tests - CLI - Utility - Configure - Prompt Ignore Files - Adds Bundles And Patterns For A Physical Ignore File.
  *
  * @since 0.32.0
@@ -558,6 +864,36 @@ export type Tests_Cli_Utility_Configure_PromptIgnoreFiles_AddsBundlesAndPatterns
 export type Tests_Cli_Utility_Configure_PromptIgnoreFiles_AddsBundlesAndPatternsForAPhysicalIgnoreFile_PromptIgnoreFiles = (config: Cli_Utility_Configure_Runner_PromptIgnoreFiles_Config) => Cli_Utility_Configure_Runner_PromptIgnoreFiles_Returns;
 
 export type Tests_Cli_Utility_Configure_PromptIgnoreFiles_AddsBundlesAndPatternsForAPhysicalIgnoreFile_Result = Awaited<Cli_Utility_Configure_Runner_PromptIgnoreFiles_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Project - Accepts Only Whole Starting Years From 1970 On.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_PromptProject = (config: Cli_Utility_Configure_Runner_PromptProject_Config) => Cli_Utility_Configure_Runner_PromptProject_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_YearQuestion = PromptObject | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Validate = (value: unknown) => unknown | Promise<unknown>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Project - Adds The New Slug In Front Of Workspace Names When A Slug Is Set For The First Time.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_PromptProject = (config: Cli_Utility_Configure_Runner_PromptProject_Config) => Cli_Utility_Configure_Runner_PromptProject_Returns;
 
 /**
  * Tests - CLI - Utility - Configure - Prompt Project - Enforces The Docker Hub Short Description Limit.
@@ -592,6 +928,121 @@ export type Tests_Cli_Utility_Configure_PromptProject_EnforcesTheTopicRulesOnKey
 export type Tests_Cli_Utility_Configure_PromptProject_EnforcesTheTopicRulesOnKeywords_KeywordsQuestion = PromptObject | undefined;
 
 export type Tests_Cli_Utility_Configure_PromptProject_EnforcesTheTopicRulesOnKeywords_Validate = (value: unknown) => unknown | Promise<unknown>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Project - Goes Back Without Saving Anything When A Step Is Cancelled.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_PromptProject = (config: Cli_Utility_Configure_Runner_PromptProject_Config) => Cli_Utility_Configure_Runner_PromptProject_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Result = Awaited<Cli_Utility_Configure_Runner_PromptProject_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Project - Removes Project Fields The User Clears And Drops The Slug Prefix From Workspaces.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_PromptProject = (config: Cli_Utility_Configure_Runner_PromptProject_Config) => Cli_Utility_Configure_Runner_PromptProject_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Result = Awaited<Cli_Utility_Configure_Runner_PromptProject_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Project - Saves Every Project Field And Renames Slug Based Workspaces When The Slug Changes.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_PromptProject = (config: Cli_Utility_Configure_Runner_PromptProject_Config) => Cli_Utility_Configure_Runner_PromptProject_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Result = Awaited<Cli_Utility_Configure_Runner_PromptProject_Returns>;
+
+export type Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Workspaces = Shared_NovaConfig_Workspaces | undefined;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Readme - Keeps Explicitly Chosen Badges And Saves A Profile Readme.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_PromptReadMe = (config: Cli_Utility_Configure_Runner_PromptReadMe_Config) => Cli_Utility_Configure_Runner_PromptReadMe_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_BadgeChoices = Choice[];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Preselected = Choice['value'][];
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Readme - Leaves The Readme Untouched When Any Step Is Cancelled.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_PromptReadMe = (config: Cli_Utility_Configure_Runner_PromptReadMe_Config) => Cli_Utility_Configure_Runner_PromptReadMe_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_CancelPoints = Record<string, unknown>[][];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Next = Record<string, unknown> | undefined;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Readme - Saves An Empty Profile When The Profile Json Is Left Blank.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_PromptReadMe = (config: Cli_Utility_Configure_Runner_PromptReadMe_Config) => Cli_Utility_Configure_Runner_PromptReadMe_Returns;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Readme - Suggests Badges From The Project And Saves The Chosen Project Readme.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Responses = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Next = Record<string, unknown> | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_PromptReadMe = (config: Cli_Utility_Configure_Runner_PromptReadMe_Config) => Cli_Utility_Configure_Runner_PromptReadMe_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Result = Awaited<Cli_Utility_Configure_Runner_PromptReadMe_Returns>;
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_BadgeChoices = Choice[];
+
+export type Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Preselected = Choice['value'][];
 
 /**
  * Tests - CLI - Utility - Configure - Prompt Recipes - Edits Closed Operating System Cleanup Settings.
@@ -693,6 +1144,52 @@ export type Tests_Cli_Utility_Configure_PromptSettings_StoresAndClearsTheCoverag
 export type Tests_Cli_Utility_Configure_PromptSettings_StoresAndClearsTheCoverageMinimum_ClearedResult = Awaited<Cli_Utility_Configure_Runner_PromptSettings_Returns>;
 
 export type Tests_Cli_Utility_Configure_PromptSettings_StoresAndClearsTheCoverageMinimum_ClearedSettings = Shared_NovaConfig_Settings | undefined;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt URL References - Accepts Only Web Addresses Plus Git Addresses For The Repository.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_CapturedQuestions = PromptObject[];
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_PromptUrls = (config: Cli_Utility_Configure_Runner_PromptUrls_Config) => Cli_Utility_Configure_Runner_PromptUrls_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_Validators = Map<string, Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_Validate>;
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_Validate = (value: unknown) => unknown | Promise<unknown>;
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_FundQuestion = PromptObject | undefined;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt URL References - Leaves The Urls Untouched When The User Cancels.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_PromptUrls = (config: Cli_Utility_Configure_Runner_PromptUrls_Config) => Cli_Utility_Configure_Runner_PromptUrls_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_Result = Awaited<Cli_Utility_Configure_Runner_PromptUrls_Returns>;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt URL References - Removes The Urls Section When Every Url Is Cleared.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_RemovesTheUrlsSectionWhenEveryUrlIsCleared_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_RemovesTheUrlsSectionWhenEveryUrlIsCleared_PromptUrls = (config: Cli_Utility_Configure_Runner_PromptUrls_Config) => Cli_Utility_Configure_Runner_PromptUrls_Returns;
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt URL References - Saves Every Url The User Enters In Its Normalized Form.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_PromptUrls = (config: Cli_Utility_Configure_Runner_PromptUrls_Config) => Cli_Utility_Configure_Runner_PromptUrls_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_Result = Awaited<Cli_Utility_Configure_Runner_PromptUrls_Returns>;
 
 /**
  * Tests - CLI - Utility - Configure - Prompt Workflows - Cancels When The Runner List Cannot Be Read.

@@ -76,6 +76,15 @@ export type Tests_Lib_Color_ColorEdgeCases_HandlesPureWhite_Scale = Record<50 | 
 export type Tests_Lib_Color_ColorEdgeCases_HandlesPureWhite_ShadeKeys = string[];
 
 /**
+ * Tests - Lib - Color - Color Edge Cases - Keeps Shade 600 Equal To The Input Across Every Hue Sector.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Lib_Color_ColorEdgeCases_KeepsShade600EqualToTheInputAcrossEveryHueSector_Inputs = string[];
+
+export type Tests_Lib_Color_ColorEdgeCases_KeepsShade600EqualToTheInputAcrossEveryHueSector_Shades = string[];
+
+/**
  * Tests - Lib - Color - Color GenerateScale - Darker Shades Have Lower Lightness Than Shade 600.
  *
  * @since 0.15.0

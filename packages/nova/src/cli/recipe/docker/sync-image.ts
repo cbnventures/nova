@@ -1,6 +1,8 @@
+import { join } from 'node:path';
+
 import { Runner as LibDockerPackaging } from '../../../lib/docker-packaging.js';
 import { Runner as LibNovaConfig } from '../../../lib/nova-config.js';
-import { isProjectRoot } from '../../../lib/utility.js';
+import { isProjectRoot, pathExists } from '../../../lib/utility.js';
 import { Logger } from '../../../toolkit/index.js';
 
 import type {
@@ -12,9 +14,11 @@ import type {
   Cli_Recipe_Docker_SyncImage_Runner_Run_CurrentDirectory,
   Cli_Recipe_Docker_SyncImage_Runner_Run_DockerRecipes,
   Cli_Recipe_Docker_SyncImage_Runner_Run_ErrorMessage,
+  Cli_Recipe_Docker_SyncImage_Runner_Run_HasManifest,
   Cli_Recipe_Docker_SyncImage_Runner_Run_IsAtProjectRoot,
   Cli_Recipe_Docker_SyncImage_Runner_Run_IsDryRun,
   Cli_Recipe_Docker_SyncImage_Runner_Run_IsReplaceFile,
+  Cli_Recipe_Docker_SyncImage_Runner_Run_ManifestPath,
   Cli_Recipe_Docker_SyncImage_Runner_Run_Options,
   Cli_Recipe_Docker_SyncImage_Runner_Run_Recipes,
   Cli_Recipe_Docker_SyncImage_Runner_Run_ReplaceFileNotice,
@@ -84,6 +88,15 @@ export class Runner {
       || syncImage['enabled'] !== true
     ) {
       Logger.warn('Skipping sync-image. The recipe is not enabled in the "nova.config.json" file.');
+
+      return;
+    }
+
+    const manifestPath: Cli_Recipe_Docker_SyncImage_Runner_Run_ManifestPath = join(currentDirectory, 'packages', 'docker', 'manifest.json');
+    const hasManifest: Cli_Recipe_Docker_SyncImage_Runner_Run_HasManifest = await pathExists(manifestPath);
+
+    if (hasManifest !== true) {
+      Logger.warn('Skipping sync-image. No Docker image manifest was found at "packages/docker/manifest.json".');
 
       return;
     }

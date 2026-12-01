@@ -1,5 +1,10 @@
 # @cbnventures/nova
 
+## 0.56.1 - 2026-12-01
+
+### FIXED
+- `nova recipe docker sync-image` warns and skips projects without a Docker image manifest instead of failing.
+
 ## 0.56.0 - 2026-12-01
 
 ### UPDATED

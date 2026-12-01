@@ -1,4 +1,9 @@
-import { ok, strictEqual, throws } from 'node:assert/strict';
+import {
+  deepStrictEqual,
+  ok,
+  strictEqual,
+  throws,
+} from 'node:assert/strict';
 
 import { describe, it } from 'vitest';
 
@@ -17,6 +22,8 @@ import type {
   Tests_Lib_Color_ColorEdgeCases_HandlesPureWhite_Instance,
   Tests_Lib_Color_ColorEdgeCases_HandlesPureWhite_Scale,
   Tests_Lib_Color_ColorEdgeCases_HandlesPureWhite_ShadeKeys,
+  Tests_Lib_Color_ColorEdgeCases_KeepsShade600EqualToTheInputAcrossEveryHueSector_Inputs,
+  Tests_Lib_Color_ColorEdgeCases_KeepsShade600EqualToTheInputAcrossEveryHueSector_Shades,
   Tests_Lib_Color_ColorGenerateScale_DarkerShadesHaveLowerLightnessThanShade600_AnchorHex,
   Tests_Lib_Color_ColorGenerateScale_DarkerShadesHaveLowerLightnessThanShade600_AnchorLightness,
   Tests_Lib_Color_ColorGenerateScale_DarkerShadesHaveLowerLightnessThanShade600_DarkerHex,
@@ -265,6 +272,23 @@ describe('Color edge cases', async () => {
     const shadeKeys: Tests_Lib_Color_ColorEdgeCases_HandlesPureBlack_ShadeKeys = Object.keys(scale);
 
     strictEqual(shadeKeys.length, 11);
+
+    return;
+  });
+
+  it('keeps shade 600 equal to the input across every hue sector', () => {
+    // Yellow, green, cyan, blue, magenta, and a pink whose hue wraps below zero.
+    const inputs: Tests_Lib_Color_ColorEdgeCases_KeepsShade600EqualToTheInputAcrossEveryHueSector_Inputs = [
+      '#ffff00',
+      '#00ff00',
+      '#00ffff',
+      '#0000ff',
+      '#ff00ff',
+      '#ff0080',
+    ];
+    const shades: Tests_Lib_Color_ColorEdgeCases_KeepsShade600EqualToTheInputAcrossEveryHueSector_Shades = inputs.map((input) => new Color(input).generateScale()[600]);
+
+    deepStrictEqual(shades, inputs);
 
     return;
   });

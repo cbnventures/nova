@@ -27,6 +27,10 @@ import { Runner as LibNovaConfig } from '../../../lib/nova-config.js';
 import * as toolkit from '../../../toolkit/index.js';
 
 import type {
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsArtifactRecordInput_AcceptsBlankInputAndArtifactsWithBuildCommandsAndProjectRelativeSources_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsArtifactRecordInput_ExplainsWhichPartOfAnArtifactIsWrong_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsBooleanRecordInput_AcceptsBlankInputAndObjectsOfTrueOrFalseValues_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsBooleanRecordInput_RejectsOtherShapesAndBrokenJson_Result,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsEnvironmentPrefixInput_AcceptsValidShapes_Results,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsEnvironmentPrefixInput_RejectsInvalidShapes_Results,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsIgnoreFilePathInput_AcceptsRootDockerAndNestedGitOrAssetPaths_Results,
@@ -35,8 +39,18 @@ import type {
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsNonEmptyLiteralInput_ReturnsTheErrorMessageForNonStringInput_Result,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsNonEmptyLiteralInput_ReturnsTheErrorMessageForWhitespaceOnlyInput_Result,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsNonEmptyLiteralInput_ReturnsTrueForANonEmptyString_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalNonnegativeIntegerInput_AcceptsBlankInputAndWholeNumbersFromZeroUp_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalNonnegativeIntegerInput_RejectsNegativesFractionsAndText_Result,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalWorkflowTimeoutInput_AcceptsBlankInputAndWholeNumbersFrom1Through360_Result,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalWorkflowTimeoutInput_RejectsValuesOutsideTheSupportedGitHubRange_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsPositiveIntegerRecordInput_AcceptsBlankInputAndScriptLimitsAboveZero_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsPositiveIntegerRecordInput_RejectsEmptyScriptNamesAndLimitsThatAreNotWholeNumbersAboveZero_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsReadMeProfileInput_AcceptsBlankInputAndAValidProfileObject_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsReadMeProfileInput_RejectsAnythingThatIsNotAValidProfileObject_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringArrayInput_AcceptsBlankInputAndArraysOfStrings_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringArrayInput_RejectsOtherShapesAndBrokenJson_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringRecordInput_AcceptsBlankInputAndObjectsOfStringValues_Result,
+  Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringRecordInput_RejectsOtherShapesAndBrokenJson_Result,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsWorkflowStepTimeoutInput_AcceptsSupportedKindsAndTimeouts_Result,
   Tests_Cli_Utility_Configure_CliUtilityConfigureIsWorkflowStepTimeoutInput_RejectsUnknownKindsAndInvalidTimeouts_Result,
   Tests_Cli_Utility_Configure_CliUtilityConfigureRun_OriginalCwd,
@@ -62,9 +76,59 @@ import type {
   Tests_Cli_Utility_Configure_PromptAttributeFiles_AddsAnEntryAndRefusesAConflictingPattern_PromptAttributeFiles,
   Tests_Cli_Utility_Configure_PromptAttributeFiles_AddsAnEntryAndRefusesAConflictingPattern_Responses,
   Tests_Cli_Utility_Configure_PromptAttributeFiles_AddsAnEntryAndRefusesAConflictingPattern_Result,
+  Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_Config,
+  Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_PromptDockerHub,
+  Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_Result,
+  Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_Config,
+  Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_PromptDockerHub,
+  Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_Result,
   Tests_Cli_Utility_Configure_PromptDockerHub_ConfiguresRepositorySettingsAndRecipes_Config,
   Tests_Cli_Utility_Configure_PromptDockerHub_ConfiguresRepositorySettingsAndRecipes_PromptDockerHub,
   Tests_Cli_Utility_Configure_PromptDockerHub_ConfiguresRepositorySettingsAndRecipes_Result,
+  Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_Basics,
+  Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_PromptDockerHub,
+  Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_RecipesCancelledConfig,
+  Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_RulesCancelledConfig,
+  Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_PromptDockerHub,
+  Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_ValidateNamespace,
+  Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_CategoryChoices,
+  Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Config,
+  Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Initials,
+  Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Next,
+  Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_PromptDockerHub,
+  Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Responses,
+  Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Result,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_PromptEmails,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_Result,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_Validate,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_RemovesTheEmailsSectionWhenTheEmailIsCleared_Config,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_RemovesTheEmailsSectionWhenTheEmailIsCleared_PromptEmails,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_Config,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_PromptEmails,
+  Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_Result,
+  Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Config,
+  Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Next,
+  Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_PromptEntities,
+  Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Responses,
+  Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Result,
+  Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Config,
+  Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Next,
+  Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_PromptEntities,
+  Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Responses,
+  Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Validate,
+  Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Validators,
+  Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Config,
+  Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_MenuChoices,
+  Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Messages,
+  Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Next,
+  Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_PromptEntities,
+  Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Responses,
+  Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Result,
   Tests_Cli_Utility_Configure_PromptEnvironmentSection_AddsAGlobalSecretValue_Config,
   Tests_Cli_Utility_Configure_PromptEnvironmentSection_AddsAGlobalSecretValue_GlobalVariables,
   Tests_Cli_Utility_Configure_PromptEnvironmentSection_AddsAGlobalSecretValue_Next,
@@ -136,6 +200,25 @@ import type {
   Tests_Cli_Utility_Configure_PromptGitHubActions_EditsEveryActionsField_Config,
   Tests_Cli_Utility_Configure_PromptGitHubActions_EditsEveryActionsField_PromptGithubActions,
   Tests_Cli_Utility_Configure_PromptGitHubActions_EditsEveryActionsField_Result,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Config,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Messages,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Next,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_PromptGithubLabels,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Responses,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Result,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_SecondMenuChoices,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ColorQuestion,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Config,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_DescriptionQuestion,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_NameQuestion,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Next,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_PromptGithubLabels,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Responses,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateColor,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateDescription,
+  Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateName,
   Tests_Cli_Utility_Configure_PromptGitHubLabels_ReordersLabels_Config,
   Tests_Cli_Utility_Configure_PromptGitHubLabels_ReordersLabels_Github,
   Tests_Cli_Utility_Configure_PromptGitHubLabels_ReordersLabels_Next,
@@ -157,11 +240,30 @@ import type {
   Tests_Cli_Utility_Configure_PromptGitHubRepositoryContracts_PreservesAndUnsetsExplicitEmptyRequiredStatusChecks_Result,
   Tests_Cli_Utility_Configure_PromptGitHubRepositoryContracts_PreservesAndUnsetsExplicitEmptyRequiredStatusChecks_UnsetConfig,
   Tests_Cli_Utility_Configure_PromptGitHubRepositoryContracts_PreservesAndUnsetsExplicitEmptyRequiredStatusChecks_UnsetResult,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Config,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Next,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_PromptGitignore,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Responses,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Result,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_Config,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_PromptGitignore,
+  Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_Saved,
   Tests_Cli_Utility_Configure_PromptIgnoreFiles_AddsBundlesAndPatternsForAPhysicalIgnoreFile_Config,
   Tests_Cli_Utility_Configure_PromptIgnoreFiles_AddsBundlesAndPatternsForAPhysicalIgnoreFile_Next,
   Tests_Cli_Utility_Configure_PromptIgnoreFiles_AddsBundlesAndPatternsForAPhysicalIgnoreFile_PromptIgnoreFiles,
   Tests_Cli_Utility_Configure_PromptIgnoreFiles_AddsBundlesAndPatternsForAPhysicalIgnoreFile_Responses,
   Tests_Cli_Utility_Configure_PromptIgnoreFiles_AddsBundlesAndPatternsForAPhysicalIgnoreFile_Result,
+  Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Next,
+  Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_PromptProject,
+  Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Responses,
+  Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Validate,
+  Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_YearQuestion,
+  Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Config,
+  Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Next,
+  Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_PromptProject,
+  Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Responses,
   Tests_Cli_Utility_Configure_PromptProject_EnforcesTheDockerHubShortDescriptionLimit_CapturedQuestions,
   Tests_Cli_Utility_Configure_PromptProject_EnforcesTheDockerHubShortDescriptionLimit_Config,
   Tests_Cli_Utility_Configure_PromptProject_EnforcesTheDockerHubShortDescriptionLimit_PromptProject,
@@ -174,6 +276,46 @@ import type {
   Tests_Cli_Utility_Configure_PromptProject_EnforcesTheTopicRulesOnKeywords_KeywordsQuestion,
   Tests_Cli_Utility_Configure_PromptProject_EnforcesTheTopicRulesOnKeywords_PromptProject,
   Tests_Cli_Utility_Configure_PromptProject_EnforcesTheTopicRulesOnKeywords_Validate,
+  Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Config,
+  Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Next,
+  Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_PromptProject,
+  Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Responses,
+  Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Result,
+  Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Config,
+  Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Next,
+  Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_PromptProject,
+  Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Responses,
+  Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Result,
+  Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Config,
+  Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Next,
+  Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_PromptProject,
+  Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Responses,
+  Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Result,
+  Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Workspaces,
+  Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_BadgeChoices,
+  Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Config,
+  Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Next,
+  Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Preselected,
+  Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_PromptReadMe,
+  Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Responses,
+  Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_CancelPoints,
+  Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Config,
+  Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Next,
+  Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_PromptReadMe,
+  Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Responses,
+  Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Config,
+  Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Next,
+  Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_PromptReadMe,
+  Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Responses,
+  Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_BadgeChoices,
+  Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Config,
+  Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Next,
+  Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Preselected,
+  Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_PromptReadMe,
+  Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Responses,
+  Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Result,
   Tests_Cli_Utility_Configure_PromptRecipes_EditsClosedOperatingSystemCleanupSettings_Config,
   Tests_Cli_Utility_Configure_PromptRecipes_EditsClosedOperatingSystemCleanupSettings_Next,
   Tests_Cli_Utility_Configure_PromptRecipes_EditsClosedOperatingSystemCleanupSettings_PromptRecipes,
@@ -209,6 +351,19 @@ import type {
   Tests_Cli_Utility_Configure_PromptSettings_StoresAndClearsTheCoverageMinimum_SandboxRoot,
   Tests_Cli_Utility_Configure_PromptSettings_StoresAndClearsTheCoverageMinimum_StoredResult,
   Tests_Cli_Utility_Configure_PromptSettings_StoresAndClearsTheCoverageMinimum_StoredSettings,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_CapturedQuestions,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_FundQuestion,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_PromptUrls,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_Validate,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_Validators,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_Config,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_PromptUrls,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_Result,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_RemovesTheUrlsSectionWhenEveryUrlIsCleared_Config,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_RemovesTheUrlsSectionWhenEveryUrlIsCleared_PromptUrls,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_Config,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_PromptUrls,
+  Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_Result,
   Tests_Cli_Utility_Configure_PromptWorkflows_CancelsWhenTheRunnerListCannotBeRead_Config,
   Tests_Cli_Utility_Configure_PromptWorkflows_CancelsWhenTheRunnerListCannotBeRead_PromptWorkflowsForm,
   Tests_Cli_Utility_Configure_PromptWorkflows_CancelsWhenTheRunnerListCannotBeRead_Result,
@@ -1105,6 +1260,323 @@ describe('CliUtilityConfigure.isWorkflowStepTimeoutInput', () => {
 });
 
 /**
+ * Tests - CLI - Utility - Configure - Is Artifact Record Input.
+ *
+ * @since 0.56.1
+ */
+describe('CliUtilityConfigure.isArtifactRecordInput', () => {
+  it('accepts blank input and artifacts with build commands and project-relative sources', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsArtifactRecordInput_AcceptsBlankInputAndArtifactsWithBuildCommandsAndProjectRelativeSources_Result = [
+      CliUtilityConfigure.isArtifactRecordInput('  '),
+      CliUtilityConfigure.isArtifactRecordInput(JSON.stringify({
+        'docs-site': {
+          build: ['npm run build --workspace docs'],
+          sources: [{
+            from: './apps/docs/build',
+            to: './artifacts/docs',
+          }],
+        },
+      })),
+    ];
+
+    deepStrictEqual(result, [
+      true,
+      true,
+    ]);
+
+    return;
+  });
+
+  it('explains which part of an artifact is wrong', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsArtifactRecordInput_ExplainsWhichPartOfAnArtifactIsWrong_Result = [
+      CliUtilityConfigure.isArtifactRecordInput(42),
+      CliUtilityConfigure.isArtifactRecordInput('{not json'),
+      CliUtilityConfigure.isArtifactRecordInput('["docs"]'),
+      CliUtilityConfigure.isArtifactRecordInput('{"Docs Site":{}}'),
+      CliUtilityConfigure.isArtifactRecordInput('{"docs":"build"}'),
+      CliUtilityConfigure.isArtifactRecordInput('{"docs":{"build":[],"sources":[]}}'),
+      CliUtilityConfigure.isArtifactRecordInput('{"docs":{"build":["  "],"sources":[]}}'),
+      CliUtilityConfigure.isArtifactRecordInput('{"docs":{"build":["make"],"sources":[]}}'),
+      CliUtilityConfigure.isArtifactRecordInput('{"docs":{"build":["make"],"sources":[{"from":"/abs","to":"./out"}]}}'),
+      CliUtilityConfigure.isArtifactRecordInput('{"docs":{"build":["make"],"sources":[{"from":"./in","to":"out"}]}}'),
+      CliUtilityConfigure.isArtifactRecordInput('{"docs":{"build":["make"],"sources":["./in"]}}'),
+    ];
+
+    deepStrictEqual(result, [
+      'Enter a JSON object of named artifacts.',
+      'Enter valid JSON for the named artifact map.',
+      'Enter a JSON object of named artifacts.',
+      'Every artifact name must be a simple slug mapped to an object.',
+      'Every artifact name must be a simple slug mapped to an object.',
+      'Artifact "docs" must declare a non-empty build array.',
+      'Artifact "docs" must declare a non-empty build array.',
+      'Artifact "docs" must declare a non-empty sources array.',
+      'Every source for artifact "docs" must declare project-relative from and to paths.',
+      'Every source for artifact "docs" must declare project-relative from and to paths.',
+      'Every source for artifact "docs" must declare project-relative from and to paths.',
+    ]);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Is Boolean Record Input.
+ *
+ * @since 0.56.1
+ */
+describe('CliUtilityConfigure.isBooleanRecordInput', () => {
+  it('accepts blank input and objects of true or false values', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsBooleanRecordInput_AcceptsBlankInputAndObjectsOfTrueOrFalseValues_Result = [
+      CliUtilityConfigure.isBooleanRecordInput(''),
+      CliUtilityConfigure.isBooleanRecordInput('{"displayName":true,"description":false}'),
+    ];
+
+    deepStrictEqual(result, [
+      true,
+      true,
+    ]);
+
+    return;
+  });
+
+  it('rejects other shapes and broken json', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsBooleanRecordInput_RejectsOtherShapesAndBrokenJson_Result = [
+      CliUtilityConfigure.isBooleanRecordInput(true),
+      CliUtilityConfigure.isBooleanRecordInput('{"displayName":"yes"}'),
+      CliUtilityConfigure.isBooleanRecordInput('[true]'),
+      CliUtilityConfigure.isBooleanRecordInput('{displayName:true}'),
+    ];
+
+    deepStrictEqual(result, [
+      'Enter a JSON object with boolean values.',
+      'Enter a JSON object whose values are true or false.',
+      'Enter a JSON object whose values are true or false.',
+      'Enter valid JSON, for example {"displayName":true}.',
+    ]);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Is Optional Nonnegative Integer Input.
+ *
+ * @since 0.56.1
+ */
+describe('CliUtilityConfigure.isOptionalNonnegativeIntegerInput', () => {
+  it('accepts blank input and whole numbers from zero up', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalNonnegativeIntegerInput_AcceptsBlankInputAndWholeNumbersFromZeroUp_Result = [
+      CliUtilityConfigure.isOptionalNonnegativeIntegerInput(''),
+      CliUtilityConfigure.isOptionalNonnegativeIntegerInput('0'),
+      CliUtilityConfigure.isOptionalNonnegativeIntegerInput(' 12 '),
+    ];
+
+    deepStrictEqual(result, [
+      true,
+      true,
+      true,
+    ]);
+
+    return;
+  });
+
+  it('rejects negatives, fractions, and text', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsOptionalNonnegativeIntegerInput_RejectsNegativesFractionsAndText_Result = [
+      CliUtilityConfigure.isOptionalNonnegativeIntegerInput('-1'),
+      CliUtilityConfigure.isOptionalNonnegativeIntegerInput('2.5'),
+      CliUtilityConfigure.isOptionalNonnegativeIntegerInput('ten'),
+      CliUtilityConfigure.isOptionalNonnegativeIntegerInput(3),
+    ];
+
+    deepStrictEqual(result, [
+      'Enter a whole number greater than or equal to zero.',
+      'Enter a whole number greater than or equal to zero.',
+      'Enter a whole number greater than or equal to zero.',
+      'Enter a whole number or leave the field blank.',
+    ]);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Is Positive Integer Record Input.
+ *
+ * @since 0.56.1
+ */
+describe('CliUtilityConfigure.isPositiveIntegerRecordInput', () => {
+  it('accepts blank input and script limits above zero', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsPositiveIntegerRecordInput_AcceptsBlankInputAndScriptLimitsAboveZero_Result = [
+      CliUtilityConfigure.isPositiveIntegerRecordInput(' '),
+      CliUtilityConfigure.isPositiveIntegerRecordInput('{"build":2,"check":1}'),
+    ];
+
+    deepStrictEqual(result, [
+      true,
+      true,
+    ]);
+
+    return;
+  });
+
+  it('rejects empty script names and limits that are not whole numbers above zero', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsPositiveIntegerRecordInput_RejectsEmptyScriptNamesAndLimitsThatAreNotWholeNumbersAboveZero_Result = [
+      CliUtilityConfigure.isPositiveIntegerRecordInput(null),
+      CliUtilityConfigure.isPositiveIntegerRecordInput('[2]'),
+      CliUtilityConfigure.isPositiveIntegerRecordInput('{" ":2}'),
+      CliUtilityConfigure.isPositiveIntegerRecordInput('{"build":"2"}'),
+      CliUtilityConfigure.isPositiveIntegerRecordInput('{"build":1.5}'),
+      CliUtilityConfigure.isPositiveIntegerRecordInput('{"build":0}'),
+      CliUtilityConfigure.isPositiveIntegerRecordInput('{build:2}'),
+    ];
+
+    deepStrictEqual(result, [
+      'Enter a JSON object with positive integer values.',
+      'Enter a JSON object with positive integer values.',
+      'Enter non-empty script names with whole-number limits greater than zero.',
+      'Enter non-empty script names with whole-number limits greater than zero.',
+      'Enter non-empty script names with whole-number limits greater than zero.',
+      'Enter non-empty script names with whole-number limits greater than zero.',
+      'Enter valid JSON, for example {"build":2,"check":2}.',
+    ]);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Is Read Me Profile Input.
+ *
+ * @since 0.56.1
+ */
+describe('CliUtilityConfigure.isReadMeProfileInput', () => {
+  it('accepts blank input and a valid profile object', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsReadMeProfileInput_AcceptsBlankInputAndAValidProfileObject_Result = [
+      CliUtilityConfigure.isReadMeProfileInput(''),
+      CliUtilityConfigure.isReadMeProfileInput('{"heading":"Hi, I build tools"}'),
+    ];
+
+    deepStrictEqual(result, [
+      true,
+      true,
+    ]);
+
+    return;
+  });
+
+  it('rejects anything that is not a valid profile object', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsReadMeProfileInput_RejectsAnythingThatIsNotAValidProfileObject_Result = [
+      CliUtilityConfigure.isReadMeProfileInput(undefined),
+      CliUtilityConfigure.isReadMeProfileInput('["Hi"]'),
+      CliUtilityConfigure.isReadMeProfileInput('{"heading":'),
+      CliUtilityConfigure.isReadMeProfileInput('{"heading":""}'),
+    ];
+
+    deepStrictEqual(result, [
+      'Enter a JSON object for the profile README.',
+      'Enter a JSON object for the profile README.',
+      'Enter valid JSON for the profile README.',
+      'Use valid heading, introduction (paragraph array), badgeGroups, linkGroups, and support (title, emoji, message paragraph array, badges) values.',
+    ]);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Is String Array Input.
+ *
+ * @since 0.56.1
+ */
+describe('CliUtilityConfigure.isStringArrayInput', () => {
+  it('accepts blank input and arrays of strings', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringArrayInput_AcceptsBlankInputAndArraysOfStrings_Result = [
+      CliUtilityConfigure.isStringArrayInput(''),
+      CliUtilityConfigure.isStringArrayInput('["main","release/*"]'),
+    ];
+
+    deepStrictEqual(result, [
+      true,
+      true,
+    ]);
+
+    return;
+  });
+
+  it('rejects other shapes and broken json', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringArrayInput_RejectsOtherShapesAndBrokenJson_Result = [
+      CliUtilityConfigure.isStringArrayInput(['main']),
+      CliUtilityConfigure.isStringArrayInput('{"branch":"main"}'),
+      CliUtilityConfigure.isStringArrayInput('["main",1]'),
+      CliUtilityConfigure.isStringArrayInput('[main]'),
+    ];
+
+    deepStrictEqual(result, [
+      'Enter a JSON array of strings.',
+      'Enter a JSON array whose entries are strings.',
+      'Enter a JSON array whose entries are strings.',
+      'Enter valid JSON, for example ["main","release/*"].',
+    ]);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Is String Record Input.
+ *
+ * @since 0.56.1
+ */
+describe('CliUtilityConfigure.isStringRecordInput', () => {
+  it('accepts blank input and objects of string values', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringRecordInput_AcceptsBlankInputAndObjectsOfStringValues_Result = [
+      CliUtilityConfigure.isStringRecordInput(''),
+      CliUtilityConfigure.isStringRecordInput('{"NODE_VERSION":"24"}'),
+    ];
+
+    deepStrictEqual(result, [
+      true,
+      true,
+    ]);
+
+    return;
+  });
+
+  it('rejects other shapes and broken json', () => {
+    const result: Tests_Cli_Utility_Configure_CliUtilityConfigureIsStringRecordInput_RejectsOtherShapesAndBrokenJson_Result = [
+      CliUtilityConfigure.isStringRecordInput(24),
+      CliUtilityConfigure.isStringRecordInput('{"NODE_VERSION":24}'),
+      CliUtilityConfigure.isStringRecordInput('["24"]'),
+      CliUtilityConfigure.isStringRecordInput('{NODE_VERSION:"24"}'),
+    ];
+
+    deepStrictEqual(result, [
+      'Enter a JSON object with string values.',
+      'Enter a JSON object whose values are strings.',
+      'Enter a JSON object whose values are strings.',
+      'Enter valid JSON, for example {"NODE_VERSION":"24"}.',
+    ]);
+
+    return;
+  });
+
+  return;
+});
+
+/**
  * Tests - CLI - Utility - Configure - Prompt Environment Section.
  *
  * @since 0.21.0
@@ -1804,6 +2276,186 @@ describe('prompt Docker Hub', () => {
     return;
   });
 
+  it('starts from the saved settings and leaves skipped fields out', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_CapturedQuestions = [];
+    const responses: Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Responses = [
+      {
+        dockerHubNamespace: ' example ',
+        dockerHubRepository: 'widget',
+        dockerHubDescription: ' A widget image ',
+        dockerHubVisibility: 'skip',
+        dockerHubCategories: [],
+        dockerHubImmutableTags: 'skip',
+      },
+      {
+        dockerHubRecipeSyncIdentity: true,
+        dockerHubRecipeSyncPolicies: false,
+      },
+    ];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      const next: Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Config = {
+      dockerHub: {
+        namespace: 'old-namespace',
+        repository: 'old-repository',
+        description: 'Old description',
+        visibility: 'private',
+        categories: ['security'],
+        immutableTags: {
+          enabled: false,
+          rules: ['^v'],
+        },
+      },
+      recipes: {
+        'docker-hub': {
+          'sync-identity': {
+            enabled: false,
+          },
+          'sync-policies': {
+            enabled: true,
+          },
+        },
+      },
+    };
+    const promptDockerHub: Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_PromptDockerHub = Reflect.get(CliUtilityConfigure, 'promptDockerHub') as Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_PromptDockerHub;
+    const result: Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Result = await promptDockerHub(config);
+    const initials: Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_Initials = Object.fromEntries(capturedQuestions.map((question) => [
+      String(question['name']),
+      question['initial'],
+    ]));
+    const categoryChoices: Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_CategoryChoices = capturedQuestions.find((question) => question['name'] === 'dockerHubCategories')!['choices'] as Tests_Cli_Utility_Configure_PromptDockerHub_StartsFromTheSavedSettingsAndLeavesSkippedFieldsOut_CategoryChoices;
+
+    strictEqual(result, 'back');
+    deepStrictEqual(initials, {
+      dockerHubNamespace: 'old-namespace',
+      dockerHubRepository: 'old-repository',
+      dockerHubDescription: 'Old description',
+      dockerHubVisibility: 2,
+      dockerHubCategories: undefined,
+      dockerHubImmutableTags: 2,
+      dockerHubRecipeSyncIdentity: false,
+      dockerHubRecipeSyncPolicies: true,
+    });
+    deepStrictEqual(categoryChoices.map((choice) => choice['selected']), [
+      false,
+      true,
+    ]);
+    deepStrictEqual(config['dockerHub'], {
+      namespace: 'example',
+      repository: 'widget',
+      description: 'A widget image',
+      categories: [],
+    });
+    deepStrictEqual(config['recipes']!['docker-hub'], {
+      'sync-identity': { enabled: true },
+      'sync-policies': { enabled: false },
+    });
+
+    return;
+  });
+
+  it('cancels the section when the Docker Hub categories cannot be loaded', async () => {
+    vi.spyOn(ApiDockerHub, 'fetchCategories').mockResolvedValue(undefined);
+
+    const config: Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_Config = {};
+    const promptDockerHub: Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_PromptDockerHub = Reflect.get(CliUtilityConfigure, 'promptDockerHub') as Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_PromptDockerHub;
+    const result: Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenTheDockerHubCategoriesCannotBeLoaded_Result = await promptDockerHub(config);
+
+    strictEqual(result, 'back');
+    strictEqual(vi.mocked(prompts).mock.calls.length, 0);
+    deepStrictEqual(config, {});
+
+    return;
+  });
+
+  it('cancels the section when more than three categories are chosen', async () => {
+    vi.mocked(prompts).mockResolvedValueOnce({
+      dockerHubNamespace: 'example',
+      dockerHubRepository: 'widget',
+      dockerHubDescription: '',
+      dockerHubVisibility: 'public',
+      dockerHubCategories: [
+        'networking',
+        'security',
+        'monitoring',
+        'databases',
+      ],
+      dockerHubImmutableTags: 'skip',
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_Config = {};
+    const promptDockerHub: Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_PromptDockerHub = Reflect.get(CliUtilityConfigure, 'promptDockerHub') as Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_PromptDockerHub;
+    const result: Tests_Cli_Utility_Configure_PromptDockerHub_CancelsTheSectionWhenMoreThanThreeCategoriesAreChosen_Result = await promptDockerHub(config);
+
+    strictEqual(result, 'back');
+    strictEqual(vi.mocked(prompts).mock.calls.length, 1);
+    deepStrictEqual(config, {});
+
+    return;
+  });
+
+  it('leaves the settings untouched when the tag rules or recipe step is cancelled', async () => {
+    const promptDockerHub: Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_PromptDockerHub = Reflect.get(CliUtilityConfigure, 'promptDockerHub') as Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_PromptDockerHub;
+    const basics: Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_Basics = {
+      dockerHubNamespace: 'example',
+      dockerHubRepository: 'widget',
+      dockerHubDescription: '',
+      dockerHubVisibility: 'public',
+      dockerHubCategories: ['networking'],
+      dockerHubImmutableTags: false,
+    };
+    const rulesCancelledConfig: Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_RulesCancelledConfig = {};
+    const recipesCancelledConfig: Tests_Cli_Utility_Configure_PromptDockerHub_LeavesTheSettingsUntouchedWhenTheTagRulesOrRecipeStepIsCancelled_RecipesCancelledConfig = {};
+
+    vi.mocked(prompts)
+      .mockResolvedValueOnce(basics)
+      .mockResolvedValueOnce({});
+
+    strictEqual(await promptDockerHub(rulesCancelledConfig), 'back');
+
+    vi.mocked(prompts)
+      .mockResolvedValueOnce(basics)
+      .mockResolvedValueOnce({ dockerHubImmutableTagsRules: '[]' })
+      .mockResolvedValueOnce({});
+
+    strictEqual(await promptDockerHub(recipesCancelledConfig), 'back');
+    deepStrictEqual(rulesCancelledConfig, {});
+    deepStrictEqual(recipesCancelledConfig, {});
+
+    return;
+  });
+
+  it('requires plain lowercase names for the namespace and repository', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_CapturedQuestions = [];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      return Promise.resolve({});
+    });
+
+    const promptDockerHub: Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_PromptDockerHub = Reflect.get(CliUtilityConfigure, 'promptDockerHub') as Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_PromptDockerHub;
+
+    await promptDockerHub({});
+
+    const validateNamespace: Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_ValidateNamespace = capturedQuestions.find((question) => question['name'] === 'dockerHubNamespace')!['validate'] as Tests_Cli_Utility_Configure_PromptDockerHub_RequiresPlainLowercaseNamesForTheNamespaceAndRepository_ValidateNamespace;
+
+    strictEqual(await validateNamespace('example'), true);
+    strictEqual(await validateNamespace('  '), 'This value is required.');
+    strictEqual(await validateNamespace(undefined), 'This value is required.');
+    strictEqual(await validateNamespace('docker.io/example'), 'Use one lowercase Docker image-name component without a registry, path, tag, or digest.');
+    strictEqual(await validateNamespace('Example'), 'Use one lowercase Docker image-name component without a registry, path, tag, or digest.');
+
+    return;
+  });
+
   return;
 });
 
@@ -1886,6 +2538,863 @@ describe('prompt project', () => {
 
     strictEqual(await validate('monorepo, cli-tool'), true);
     strictEqual(await validate('Mono Repo'), 'The "project.keywords" field has "Mono Repo", but GitHub topics allow only lowercase letters, numbers, and hyphens, starting with a letter or number. Change "project.keywords", or set "github.topics" to give GitHub topics their own list.');
+
+    return;
+  });
+
+  it('saves every project field and renames slug-based workspaces when the slug changes', async () => {
+    const responses: Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Responses = [
+      {
+        projectNameTitle: '  Widget  ',
+        projectNameSlug: 'widget',
+        projectDescriptionShort: 'A small widget',
+        projectDescriptionLong: 'A small widget for every desk.',
+        projectKeywords: 'cli, tools',
+      },
+      { projectLegalName: 'Example LLC' },
+      { projectPronouns: 'personal' },
+      {
+        projectPlatforms: [
+          'nodejs',
+          'docker',
+        ],
+      },
+      { projectStartingYear: ' 2020 ' },
+      { projectLicense: 'MIT' },
+    ];
+
+    vi.mocked(prompts).mockImplementation(() => {
+      const next: Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Config = {
+      project: {
+        name: {
+          title: 'Gadget',
+          slug: 'gadget',
+        },
+      },
+      workspaces: {
+        './': {
+          name: 'gadget-project',
+          role: 'project',
+          policy: 'freezable',
+        },
+        './apps/docs': {
+          name: 'gadget-docs',
+          role: 'docs',
+          policy: 'trackable',
+        },
+        './packages/core': {
+          name: '@example/gadget-core',
+          role: 'package',
+          policy: 'distributable',
+        },
+      },
+    };
+    const promptProject: Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_PromptProject = Reflect.get(CliUtilityConfigure, 'promptProject') as Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_PromptProject;
+    const result: Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Result = await promptProject(config);
+    const workspaces: Tests_Cli_Utility_Configure_PromptProject_SavesEveryProjectFieldAndRenamesSlugBasedWorkspacesWhenTheSlugChanges_Workspaces = config['workspaces'];
+
+    strictEqual(result, 'back');
+    deepStrictEqual(config['project'], {
+      name: {
+        title: 'Widget',
+        slug: 'widget',
+      },
+      description: {
+        short: 'A small widget',
+        long: 'A small widget for every desk.',
+      },
+      keywords: [
+        'cli',
+        'tools',
+      ],
+      legalName: 'Example LLC',
+      pronouns: 'personal',
+      platforms: [
+        'nodejs',
+        'docker',
+      ],
+      startingYear: 2020,
+      license: 'MIT',
+    });
+    ok(workspaces !== undefined);
+    strictEqual(workspaces['./']!['name'], 'widget-project');
+    strictEqual(workspaces['./apps/docs']!['name'], 'widget-docs');
+    strictEqual(workspaces['./packages/core']!['name'], '@example/gadget-core');
+
+    return;
+  });
+
+  it('removes project fields the user clears and drops the slug prefix from workspaces', async () => {
+    const responses: Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Responses = [
+      {
+        projectNameTitle: '',
+        projectNameSlug: '',
+        projectDescriptionShort: '',
+        projectDescriptionLong: '',
+        projectKeywords: '',
+      },
+      { projectLegalName: '' },
+      { projectPronouns: 'business' },
+      { projectPlatforms: [] },
+      { projectStartingYear: '' },
+      { projectLicense: 'Proprietary' },
+    ];
+
+    vi.mocked(prompts).mockImplementation(() => {
+      const next: Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Config = {
+      project: {
+        name: {
+          title: 'Gadget',
+          slug: 'gadget',
+        },
+        description: {
+          short: 'Old short',
+          long: 'Old long',
+        },
+        keywords: ['old'],
+        legalName: 'Old LLC',
+        pronouns: 'personal',
+        platforms: ['web'],
+        startingYear: 2019,
+        license: 'MIT',
+      },
+      workspaces: {
+        './': {
+          name: 'gadget-project',
+          role: 'project',
+          policy: 'freezable',
+        },
+      },
+    };
+    const promptProject: Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_PromptProject = Reflect.get(CliUtilityConfigure, 'promptProject') as Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_PromptProject;
+    const result: Tests_Cli_Utility_Configure_PromptProject_RemovesProjectFieldsTheUserClearsAndDropsTheSlugPrefixFromWorkspaces_Result = await promptProject(config);
+
+    strictEqual(result, 'back');
+    deepStrictEqual(config['project'], {
+      pronouns: 'business',
+      license: 'Proprietary',
+    });
+    strictEqual(config['workspaces']!['./']!['name'], 'project');
+
+    return;
+  });
+
+  it('adds the new slug in front of workspace names when a slug is set for the first time', async () => {
+    const responses: Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Responses = [
+      {
+        projectNameTitle: 'Widget',
+        projectNameSlug: 'widget',
+        projectDescriptionShort: '',
+        projectDescriptionLong: '',
+        projectKeywords: '',
+      },
+      { projectLegalName: '' },
+      { projectPronouns: 'business' },
+      { projectPlatforms: [] },
+      { projectStartingYear: '' },
+      { projectLicense: 'MIT' },
+    ];
+
+    vi.mocked(prompts).mockImplementation(() => {
+      const next: Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_Config = {
+      workspaces: {
+        './': {
+          name: 'project',
+          role: 'project',
+          policy: 'freezable',
+        },
+        './apps/web': {
+          name: 'app-web',
+          role: 'app',
+          policy: 'trackable',
+        },
+      },
+    };
+    const promptProject: Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_PromptProject = Reflect.get(CliUtilityConfigure, 'promptProject') as Tests_Cli_Utility_Configure_PromptProject_AddsTheNewSlugInFrontOfWorkspaceNamesWhenASlugIsSetForTheFirstTime_PromptProject;
+
+    await promptProject(config);
+
+    strictEqual(config['workspaces']!['./']!['name'], 'widget-project');
+    strictEqual(config['workspaces']!['./apps/web']!['name'], 'widget-app-web');
+
+    return;
+  });
+
+  it('goes back without saving anything when a step is cancelled', async () => {
+    const responses: Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Responses = [
+      {
+        projectNameTitle: 'Widget',
+        projectNameSlug: 'widget',
+        projectDescriptionShort: 'Short',
+        projectDescriptionLong: 'Long',
+        projectKeywords: 'cli',
+      },
+      { projectLegalName: 'Example LLC' },
+      { projectPronouns: 'business' },
+    ];
+
+    vi.mocked(prompts).mockImplementation(() => {
+      const next: Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Config = {
+      project: {
+        name: {
+          slug: 'gadget',
+        },
+      },
+    };
+    const promptProject: Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_PromptProject = Reflect.get(CliUtilityConfigure, 'promptProject') as Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_PromptProject;
+    const result: Tests_Cli_Utility_Configure_PromptProject_GoesBackWithoutSavingAnythingWhenAStepIsCancelled_Result = await promptProject(config);
+
+    strictEqual(result, 'back');
+    deepStrictEqual(config['project'], {
+      name: {
+        slug: 'gadget',
+      },
+    });
+
+    return;
+  });
+
+  it('accepts only whole starting years from 1970 on', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_CapturedQuestions = [];
+    const responses: Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Responses = [
+      {
+        projectNameTitle: '',
+        projectNameSlug: '',
+        projectDescriptionShort: '',
+        projectDescriptionLong: '',
+        projectKeywords: '',
+      },
+      { projectLegalName: '' },
+      { projectPronouns: 'business' },
+      { projectPlatforms: [] },
+    ];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      const next: Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const promptProject: Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_PromptProject = Reflect.get(CliUtilityConfigure, 'promptProject') as Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_PromptProject;
+
+    await promptProject({});
+
+    const yearQuestion: Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_YearQuestion = capturedQuestions.find((question) => question['name'] === 'projectStartingYear');
+
+    ok(yearQuestion !== undefined);
+
+    const validate: Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Validate = yearQuestion['validate'] as Tests_Cli_Utility_Configure_PromptProject_AcceptsOnlyWholeStartingYearsFrom1970On_Validate;
+
+    strictEqual(await validate(''), true);
+    strictEqual(await validate(' 2024 '), true);
+    strictEqual(await validate('1970'), true);
+    strictEqual(await validate('1969'), 'Must be an integer >= 1970');
+    strictEqual(await validate('2020.5'), 'Must be an integer >= 1970');
+    strictEqual(await validate('next year'), 'Must be an integer >= 1970');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Readme.
+ *
+ * @since 0.56.1
+ */
+describe('prompt readme', () => {
+  it('suggests badges from the project and saves the chosen project readme', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_CapturedQuestions = [];
+    const responses: Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Responses = [
+      {
+        readMeBadges: [
+          'npm-version',
+          'funding',
+        ],
+      },
+      { readMeMode: 'project' },
+    ];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      const next: Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Config = {
+      project: {
+        platforms: ['homebridge'],
+      },
+      urls: {
+        npm: 'https://www.npmjs.com/package/homebridge-widget',
+        docker: 'https://hub.docker.com/r/example/widget',
+        fundSources: ['https://github.com/sponsors/example'],
+      },
+      github: {
+        owner: 'example',
+        repo: 'homebridge-widget',
+      },
+    };
+    const promptReadMe: Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_PromptReadMe = Reflect.get(CliUtilityConfigure, 'promptReadMe') as Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_PromptReadMe;
+    const result: Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Result = await promptReadMe(config);
+    const badgeChoices: Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_BadgeChoices = capturedQuestions[0]!['choices'] as Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_BadgeChoices;
+    const preselected: Tests_Cli_Utility_Configure_PromptReadme_SuggestsBadgesFromTheProjectAndSavesTheChosenProjectReadme_Preselected = badgeChoices.filter((choice) => choice['selected'] === true).map((choice) => choice['value']);
+
+    strictEqual(result, 'back');
+    deepStrictEqual(preselected, [
+      'homebridge',
+      'npm-version',
+      'npm-downloads',
+      'docker-pulls',
+      'docker-image-size',
+      'github-release',
+      'github-top-language',
+      'github-license',
+      'funding',
+    ]);
+    strictEqual(capturedQuestions[1]!['initial'], 0);
+    deepStrictEqual(config['readme'], {
+      badges: [
+        'npm-version',
+        'funding',
+      ],
+    });
+
+    return;
+  });
+
+  it('keeps explicitly chosen badges and saves a profile readme', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_CapturedQuestions = [];
+    const responses: Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Responses = [
+      { readMeBadges: ['coverage'] },
+      { readMeMode: 'profile' },
+      { readMeProfile: ' {"heading":"Hello there"} ' },
+    ];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      const next: Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Config = {
+      urls: {
+        npm: 'https://www.npmjs.com/package/widget',
+      },
+      readme: {
+        badges: ['coverage'],
+        profile: {
+          heading: 'Hi',
+        },
+      },
+    };
+    const promptReadMe: Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_PromptReadMe = Reflect.get(CliUtilityConfigure, 'promptReadMe') as Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_PromptReadMe;
+
+    await promptReadMe(config);
+
+    const badgeChoices: Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_BadgeChoices = capturedQuestions[0]!['choices'] as Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_BadgeChoices;
+    const preselected: Tests_Cli_Utility_Configure_PromptReadme_KeepsExplicitlyChosenBadgesAndSavesAProfileReadme_Preselected = badgeChoices.filter((choice) => choice['selected'] === true).map((choice) => choice['value']);
+
+    deepStrictEqual(preselected, ['coverage']);
+    strictEqual(capturedQuestions[1]!['initial'], 1);
+    strictEqual(capturedQuestions[2]!['initial'], '{"heading":"Hi"}');
+    deepStrictEqual(config['readme'], {
+      badges: ['coverage'],
+      profile: {
+        heading: 'Hello there',
+      },
+    });
+
+    return;
+  });
+
+  it('saves an empty profile when the profile json is left blank', async () => {
+    const responses: Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Responses = [
+      { readMeBadges: [] },
+      { readMeMode: 'profile' },
+      { readMeProfile: '' },
+    ];
+
+    vi.mocked(prompts).mockImplementation(() => {
+      const next: Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_Config = {};
+    const promptReadMe: Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_PromptReadMe = Reflect.get(CliUtilityConfigure, 'promptReadMe') as Tests_Cli_Utility_Configure_PromptReadme_SavesAnEmptyProfileWhenTheProfileJsonIsLeftBlank_PromptReadMe;
+
+    await promptReadMe(config);
+
+    deepStrictEqual(config['readme'], {
+      badges: [],
+      profile: {},
+    });
+
+    return;
+  });
+
+  it('leaves the readme untouched when any step is cancelled', async () => {
+    const promptReadMe: Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_PromptReadMe = Reflect.get(CliUtilityConfigure, 'promptReadMe') as Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_PromptReadMe;
+    const cancelPoints: Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_CancelPoints = [
+      [],
+      [{ readMeBadges: ['coverage'] }],
+      [
+        { readMeBadges: ['coverage'] },
+        { readMeMode: 'profile' },
+      ],
+    ];
+
+    for (const answered of cancelPoints) {
+      const responses: Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Responses = [...answered];
+      const config: Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Config = {
+        readme: {
+          badges: ['funding'],
+        },
+      };
+
+      vi.mocked(prompts).mockImplementation(() => {
+        const next: Tests_Cli_Utility_Configure_PromptReadme_LeavesTheReadmeUntouchedWhenAnyStepIsCancelled_Next = responses.shift();
+
+        return Promise.resolve((next !== undefined) ? next : {});
+      });
+
+      strictEqual(await promptReadMe(config), 'back');
+      deepStrictEqual(config['readme'], {
+        badges: ['funding'],
+      });
+    }
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt URL References.
+ *
+ * @since 0.56.1
+ */
+describe('prompt url references', () => {
+  it('saves every url the user enters in its normalized form', async () => {
+    vi.mocked(prompts).mockResolvedValue({
+      urlsHomepage: ' https://example.com ',
+      urlsRepository: 'git+https://github.com/example/widget.git',
+      urlsBugs: 'https://github.com/example/widget/issues',
+      urlsLicense: 'https://example.com/license',
+      urlsLogo: 'https://example.com/logo.png',
+      urlsDocumentation: 'https://docs.example.com',
+      urlsNpm: 'https://www.npmjs.com/package/widget',
+      urlsDocker: 'https://hub.docker.com/r/example/widget',
+      urlsFundSources: 'https://github.com/sponsors/example, https://ko-fi.com/example',
+      urlsPrivacyPolicy: 'https://example.com/privacy',
+      urlsTermsOfUse: 'https://example.com/terms',
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_Config = {};
+    const promptUrls: Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_PromptUrls = Reflect.get(CliUtilityConfigure, 'promptUrls') as Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_PromptUrls;
+    const result: Tests_Cli_Utility_Configure_PromptUrlReferences_SavesEveryUrlTheUserEntersInItsNormalizedForm_Result = await promptUrls(config);
+
+    strictEqual(result, 'back');
+    deepStrictEqual(config['urls'], {
+      homepage: 'https://example.com/',
+      repository: 'git+https://github.com/example/widget.git',
+      bugs: 'https://github.com/example/widget/issues',
+      license: 'https://example.com/license',
+      logo: 'https://example.com/logo.png',
+      documentation: 'https://docs.example.com/',
+      npm: 'https://www.npmjs.com/package/widget',
+      docker: 'https://hub.docker.com/r/example/widget',
+      fundSources: [
+        'https://github.com/sponsors/example',
+        'https://ko-fi.com/example',
+      ],
+      privacyPolicy: 'https://example.com/privacy',
+      termsOfUse: 'https://example.com/terms',
+    });
+
+    return;
+  });
+
+  it('removes the urls section when every url is cleared', async () => {
+    vi.mocked(prompts).mockResolvedValue({
+      urlsHomepage: '',
+      urlsRepository: '',
+      urlsBugs: '',
+      urlsLicense: '',
+      urlsLogo: '',
+      urlsDocumentation: '',
+      urlsNpm: '',
+      urlsDocker: '',
+      urlsFundSources: '',
+      urlsPrivacyPolicy: '',
+      urlsTermsOfUse: '',
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptUrlReferences_RemovesTheUrlsSectionWhenEveryUrlIsCleared_Config = {
+      urls: {
+        homepage: 'https://example.com/',
+        repository: 'git+https://github.com/example/widget.git',
+        fundSources: ['https://ko-fi.com/example'],
+      },
+    };
+    const promptUrls: Tests_Cli_Utility_Configure_PromptUrlReferences_RemovesTheUrlsSectionWhenEveryUrlIsCleared_PromptUrls = Reflect.get(CliUtilityConfigure, 'promptUrls') as Tests_Cli_Utility_Configure_PromptUrlReferences_RemovesTheUrlsSectionWhenEveryUrlIsCleared_PromptUrls;
+
+    await promptUrls(config);
+
+    strictEqual(config['urls'], undefined);
+
+    return;
+  });
+
+  it('leaves the urls untouched when the user cancels', async () => {
+    vi.mocked(prompts).mockResolvedValue({});
+
+    const config: Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_Config = {
+      urls: {
+        homepage: 'https://example.com/',
+      },
+    };
+    const promptUrls: Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_PromptUrls = Reflect.get(CliUtilityConfigure, 'promptUrls') as Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_PromptUrls;
+    const result: Tests_Cli_Utility_Configure_PromptUrlReferences_LeavesTheUrlsUntouchedWhenTheUserCancels_Result = await promptUrls(config);
+
+    strictEqual(result, 'back');
+    deepStrictEqual(config['urls'], {
+      homepage: 'https://example.com/',
+    });
+
+    return;
+  });
+
+  it('accepts only web addresses, plus git addresses for the repository', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_CapturedQuestions = [];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      return Promise.resolve({});
+    });
+
+    const promptUrls: Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_PromptUrls = Reflect.get(CliUtilityConfigure, 'promptUrls') as Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_PromptUrls;
+
+    await promptUrls({
+      urls: {
+        fundSources: ['https://ko-fi.com/example'],
+      },
+    });
+
+    const validators: Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_Validators = new Map(capturedQuestions.map((question) => [
+      String(question['name']),
+      question['validate'] as Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_Validate,
+    ]));
+    const fundQuestion: Tests_Cli_Utility_Configure_PromptUrlReferences_AcceptsOnlyWebAddressesPlusGitAddressesForTheRepository_FundQuestion = capturedQuestions.find((question) => question['name'] === 'urlsFundSources');
+
+    strictEqual(fundQuestion!['initial'], 'https://ko-fi.com/example');
+
+    for (const name of [
+      'urlsHomepage',
+      'urlsBugs',
+      'urlsLicense',
+      'urlsLogo',
+      'urlsDocumentation',
+      'urlsNpm',
+      'urlsDocker',
+      'urlsPrivacyPolicy',
+      'urlsTermsOfUse',
+    ]) {
+      strictEqual(await validators.get(name)!('https://example.com'), true);
+      strictEqual(await validators.get(name)!('ftp://example.com'), 'Enter a valid generic URL (e.g., https://) or leave blank.');
+    }
+
+    strictEqual(await validators.get('urlsRepository')!('git+ssh://git@github.com/example/widget.git'), true);
+    strictEqual(await validators.get('urlsRepository')!('not a url'), 'Enter a valid repository URL (e.g., git+https://) or leave blank.');
+    strictEqual(await validators.get('urlsRepository')!(42), 'Unexpected type error. Expect type to be "string", got "number".');
+    strictEqual(await validators.get('urlsFundSources')!('https://ko-fi.com/example, nope'), 'Invalid URL "nope": Enter a valid generic URL (e.g., https://) or remove entry.');
+    strictEqual(await validators.get('urlsFundSources')!(' , '), true);
+    strictEqual(await validators.get('urlsFundSources')!(undefined), 'Unexpected type error. Expect type to be "string", got "undefined".');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Entities.
+ *
+ * @since 0.56.1
+ */
+describe('prompt entities', () => {
+  it('adds, edits, and removes entities through the menu', async () => {
+    const responses: Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Responses = [
+      { action: { kind: 'add' } },
+      {
+        entityName: 'Acme',
+        entityEmail: 'hi@acme.test',
+        entityUrl: 'https://acme.test',
+        entityRoles: ['author'],
+      },
+      {
+        action: {
+          kind: 'edit',
+          index: 0,
+        },
+      },
+      {
+        entityName: 'Acme Inc',
+        entityEmail: '',
+        entityUrl: '',
+        entityRoles: [],
+      },
+      {
+        action: {
+          kind: 'remove',
+          index: 1,
+        },
+      },
+      { confirm: true },
+      { action: { kind: 'back' } },
+    ];
+
+    vi.mocked(prompts).mockImplementation(() => {
+      const next: Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Config = {
+      entities: [{
+        name: 'Zed Labs',
+        email: 'zed@example.com',
+        roles: ['supporter'],
+      }],
+    };
+    const promptEntities: Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_PromptEntities = Reflect.get(CliUtilityConfigure, 'promptEntities') as Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_PromptEntities;
+    const result: Tests_Cli_Utility_Configure_PromptEntities_AddsEditsAndRemovesEntitiesThroughTheMenu_Result = await promptEntities(config);
+
+    strictEqual(result, 'back');
+    deepStrictEqual(config['entities'], [{
+      name: 'Acme Inc',
+    }]);
+
+    return;
+  });
+
+  it('labels unnamed entities and keeps them when the removal is not confirmed', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_CapturedQuestions = [];
+    const responses: Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Responses = [
+      {
+        action: {
+          kind: 'edit',
+          index: 9,
+        },
+      },
+      {
+        action: {
+          kind: 'remove',
+          index: 0,
+        },
+      },
+      { confirm: false },
+      {
+        action: {
+          kind: 'remove',
+          index: 1,
+        },
+      },
+      {},
+      {
+        action: {
+          kind: 'edit',
+          index: 1,
+        },
+      },
+      {},
+      {},
+    ];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      const next: Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Config = {
+      entities: [
+        {
+          email: 'team@example.com',
+          roles: [
+            'author',
+            'author',
+          ],
+        },
+        {
+          url: 'https://example.com',
+        },
+      ],
+    };
+    const promptEntities: Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_PromptEntities = Reflect.get(CliUtilityConfigure, 'promptEntities') as Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_PromptEntities;
+    const result: Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Result = await promptEntities(config);
+    const menuChoices: Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_MenuChoices = capturedQuestions[0]!['choices'] as Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_MenuChoices;
+    const messages: Tests_Cli_Utility_Configure_PromptEntities_LabelsUnnamedEntitiesAndKeepsThemWhenTheRemovalIsNotConfirmed_Messages = capturedQuestions.map((question) => question['message']);
+
+    strictEqual(result, 'back');
+    strictEqual(capturedQuestions[0]!['message'], 'Select an entity to manage.');
+    ok(String(menuChoices[0]!['title']).endsWith(' team@example.com'));
+    strictEqual(menuChoices[0]!['description'], 'team@example.com · author');
+    ok(String(menuChoices[2]!['title']).endsWith(' Entity 2'));
+    strictEqual(menuChoices[2]!['description'], 'Update this entity.');
+    ok(messages.includes('Remove entity "team@example.com"?'));
+    ok(messages.includes('Remove entity "Entity 2"?'));
+    deepStrictEqual(config['entities'], [
+      {
+        email: 'team@example.com',
+        roles: [
+          'author',
+          'author',
+        ],
+      },
+      {
+        url: 'https://example.com',
+      },
+    ]);
+
+    return;
+  });
+
+  it('does not create an entity when every field is left blank', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_CapturedQuestions = [];
+    const responses: Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Responses = [
+      { action: { kind: 'add' } },
+      {
+        entityName: ' ',
+        entityEmail: '',
+        entityUrl: '',
+        entityRoles: [],
+      },
+      { action: { kind: 'back' } },
+    ];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      const next: Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Config = {};
+    const promptEntities: Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_PromptEntities = Reflect.get(CliUtilityConfigure, 'promptEntities') as Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_PromptEntities;
+
+    await promptEntities(config);
+
+    const validators: Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Validators = new Map(capturedQuestions.map((question) => [
+      String(question['name']),
+      question['validate'] as Tests_Cli_Utility_Configure_PromptEntities_DoesNotCreateAnEntityWhenEveryFieldIsLeftBlank_Validate,
+    ]));
+
+    strictEqual(capturedQuestions[0]!['message'], 'No entities found. Choose an option.');
+    strictEqual(config['entities'], undefined);
+    strictEqual(await validators.get('entityName')!('Acme'), true);
+    strictEqual(await validators.get('entityEmail')!('not-an-email'), 'Enter a valid email address or leave blank.');
+    strictEqual(await validators.get('entityUrl')!('mailto:hi@acme.test'), 'Enter a valid generic URL (e.g., https://) or leave blank.');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Email References.
+ *
+ * @since 0.56.1
+ */
+describe('prompt email references', () => {
+  it('saves a trimmed issue tracker email', async () => {
+    vi.mocked(prompts).mockResolvedValue({
+      emailsBugs: ' bugs@example.com ',
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_Config = {};
+    const promptEmails: Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_PromptEmails = Reflect.get(CliUtilityConfigure, 'promptEmails') as Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_PromptEmails;
+    const result: Tests_Cli_Utility_Configure_PromptEmailReferences_SavesATrimmedIssueTrackerEmail_Result = await promptEmails(config);
+
+    strictEqual(result, 'back');
+    deepStrictEqual(config['emails'], {
+      bugs: 'bugs@example.com',
+    });
+
+    return;
+  });
+
+  it('removes the emails section when the email is cleared', async () => {
+    vi.mocked(prompts).mockResolvedValue({
+      emailsBugs: '',
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptEmailReferences_RemovesTheEmailsSectionWhenTheEmailIsCleared_Config = {
+      emails: {
+        bugs: 'bugs@example.com',
+      },
+    };
+    const promptEmails: Tests_Cli_Utility_Configure_PromptEmailReferences_RemovesTheEmailsSectionWhenTheEmailIsCleared_PromptEmails = Reflect.get(CliUtilityConfigure, 'promptEmails') as Tests_Cli_Utility_Configure_PromptEmailReferences_RemovesTheEmailsSectionWhenTheEmailIsCleared_PromptEmails;
+
+    await promptEmails(config);
+
+    strictEqual(config['emails'], undefined);
+
+    return;
+  });
+
+  it('rejects an address that is not an email', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_CapturedQuestions = [];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      return Promise.resolve({});
+    });
+
+    const promptEmails: Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_PromptEmails = Reflect.get(CliUtilityConfigure, 'promptEmails') as Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_PromptEmails;
+    const result: Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_Result = await promptEmails({});
+    const validate: Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_Validate = capturedQuestions[0]!['validate'] as Tests_Cli_Utility_Configure_PromptEmailReferences_RejectsAnAddressThatIsNotAnEmail_Validate;
+
+    strictEqual(result, 'back');
+    strictEqual(await validate('bugs@example.com'), true);
+    strictEqual(await validate(''), true);
+    strictEqual(await validate('bugs at example'), 'Enter a valid email address or leave blank.');
+    strictEqual(await validate(null), 'Unexpected type error. Expect type to be "string", got "object".');
 
     return;
   });
@@ -2189,6 +3698,124 @@ describe('prompt GitHub labels', () => {
     return;
   });
 
+  it('adds, edits, moves, and removes labels from an empty list', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_CapturedQuestions = [];
+    const responses: Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Responses = [
+      { action: 'add' },
+      {
+        name: ' bug ',
+        color: 'd73a4a',
+        description: ' Something is not working ',
+      },
+      { action: 'add' },
+      {
+        name: 'docs',
+        color: '0075ca',
+        description: '',
+      },
+      { action: 'move-up:1' },
+      { action: 'edit:1' },
+      {
+        name: 'bug',
+        color: 'ee0701',
+        description: '',
+      },
+      { action: 'add' },
+      {},
+      { action: 'remove:0' },
+      { confirm: true },
+      { action: 'remove:0' },
+      { confirm: false },
+      { action: 'remove:5' },
+      { action: 'move-up:0' },
+      {},
+    ];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      const next: Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Config = {};
+    const promptGithubLabels: Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_PromptGithubLabels = Reflect.get(CliUtilityConfigure, 'promptGithubLabels') as Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_PromptGithubLabels;
+    const result: Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Result = await promptGithubLabels(config);
+    const secondMenuChoices: Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_SecondMenuChoices = capturedQuestions[4]!['choices'] as Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_SecondMenuChoices;
+    const messages: Tests_Cli_Utility_Configure_PromptGitHubLabels_AddsEditsMovesAndRemovesLabelsFromAnEmptyList_Messages = capturedQuestions.map((question) => question['message']);
+
+    strictEqual(result, 'back');
+    strictEqual(capturedQuestions[0]!['message'], 'No labels configured. Choose an option.');
+    strictEqual(secondMenuChoices[0]!['description'], '#d73a4a — Something is not working');
+    ok(messages.includes('Remove label "docs"?'));
+    ok(messages.includes('Remove label "bug"?'));
+    deepStrictEqual(config['github'], {
+      labels: [{
+        name: 'bug',
+        color: 'ee0701',
+      }],
+    });
+
+    return;
+  });
+
+  it('checks the label name, color, and description before saving', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_CapturedQuestions = [];
+    const responses: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Responses = [
+      { action: 'edit:0' },
+      {},
+      { action: 'back' },
+    ];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      const next: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_Config = {
+      github: {
+        labels: [{
+          name: 'bug',
+          color: 'd73a4a',
+          description: 'Something is not working',
+        }],
+      },
+    };
+    const promptGithubLabels: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_PromptGithubLabels = Reflect.get(CliUtilityConfigure, 'promptGithubLabels') as Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_PromptGithubLabels;
+
+    await promptGithubLabels(config);
+
+    const nameQuestion: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_NameQuestion = capturedQuestions.find((question) => question['name'] === 'name');
+    const colorQuestion: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ColorQuestion = capturedQuestions.find((question) => question['name'] === 'color');
+    const descriptionQuestion: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_DescriptionQuestion = capturedQuestions.find((question) => question['name'] === 'description');
+    const validateName: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateName = nameQuestion!['validate'] as Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateName;
+    const validateColor: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateColor = colorQuestion!['validate'] as Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateColor;
+    const validateDescription: Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateDescription = descriptionQuestion!['validate'] as Tests_Cli_Utility_Configure_PromptGitHubLabels_ChecksTheLabelNameColorAndDescriptionBeforeSaving_ValidateDescription;
+
+    strictEqual(nameQuestion!['initial'], 'bug');
+    strictEqual(colorQuestion!['initial'], 'd73a4a');
+    strictEqual(descriptionQuestion!['initial'], 'Something is not working');
+    strictEqual(await validateName(' '), 'This field is required.');
+    strictEqual(await validateColor(' A1B2C3 '), true);
+    strictEqual(await validateColor('#a1b2c3'), 'Enter exactly six hexadecimal characters.');
+    strictEqual(await validateColor(123456), 'Enter exactly six hexadecimal characters.');
+    strictEqual(await validateDescription('x'.repeat(100)), true);
+    strictEqual(await validateDescription('x'.repeat(101)), 'Use 100 characters or fewer.');
+    deepStrictEqual(config['github'], {
+      labels: [{
+        name: 'bug',
+        color: 'd73a4a',
+        description: 'Something is not working',
+      }],
+    });
+
+    return;
+  });
+
   return;
 });
 
@@ -2367,6 +3994,132 @@ describe('prompt GitHub repository contracts', () => {
 
     strictEqual(unsetResult, 'back');
     deepStrictEqual(unsetConfig, { github: {} });
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Utility - Configure - Prompt Gitignore Patterns.
+ *
+ * @since 0.56.1
+ */
+describe('prompt gitignore patterns', () => {
+  it('adds, edits, and removes patterns while skipping blank or cancelled answers', async () => {
+    const responses: Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Responses = [
+      { action: { kind: 'add' } },
+      { pattern: ' logs/ ' },
+      { action: { kind: 'add' } },
+      { pattern: '   ' },
+      { action: { kind: 'add' } },
+      {},
+      {
+        action: {
+          kind: 'edit',
+          index: 0,
+        },
+      },
+      { pattern: 'build/' },
+      {
+        action: {
+          kind: 'edit',
+          index: 0,
+        },
+      },
+      {},
+      {
+        action: {
+          kind: 'edit',
+          index: 0,
+        },
+      },
+      { pattern: ' ' },
+      {
+        action: {
+          kind: 'edit',
+          index: 7,
+        },
+      },
+      {
+        action: {
+          kind: 'remove',
+          index: 1,
+        },
+      },
+      { confirm: false },
+      {
+        action: {
+          kind: 'remove',
+          index: 1,
+        },
+      },
+      {},
+      {
+        action: {
+          kind: 'remove',
+          index: 9,
+        },
+      },
+      {
+        action: {
+          kind: 'remove',
+          index: 1,
+        },
+      },
+      { confirm: true },
+      { action: { kind: 'back' } },
+    ];
+
+    vi.mocked(prompts).mockImplementation(() => {
+      const next: Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Next = responses.shift();
+
+      return Promise.resolve((next !== undefined) ? next : {});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Config = {
+      ignoreFiles: {
+        './apps/web/.gitignore': {
+          bundles: [],
+          patterns: ['dist/'],
+        },
+      },
+    };
+    const promptGitignore: Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_PromptGitignore = Reflect.get(CliUtilityConfigure, 'promptGitignore') as Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_PromptGitignore;
+    const result: Tests_Cli_Utility_Configure_PromptGitignorePatterns_AddsEditsAndRemovesPatternsWhileSkippingBlankOrCancelledAnswers_Result = await promptGitignore(config, './apps/web/.gitignore');
+
+    strictEqual(result, 'back');
+    strictEqual(responses.length, 0);
+    deepStrictEqual(config['ignoreFiles'], {
+      './apps/web/.gitignore': {
+        bundles: [],
+        patterns: ['build/'],
+      },
+    });
+
+    return;
+  });
+
+  it('starts a new nested ignore file with no patterns and saves it when the menu is closed', async () => {
+    const capturedQuestions: Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_CapturedQuestions = [];
+
+    vi.mocked(prompts).mockImplementation((questions) => {
+      capturedQuestions.push(...((Array.isArray(questions) === true) ? questions : [questions]));
+
+      return Promise.resolve({});
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_Config = {};
+    const promptGitignore: Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_PromptGitignore = Reflect.get(CliUtilityConfigure, 'promptGitignore') as Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_PromptGitignore;
+
+    await promptGitignore(config, './apps/web/.gitignore');
+
+    const saved: Tests_Cli_Utility_Configure_PromptGitignorePatterns_StartsANewNestedIgnoreFileWithNoPatternsAndSavesItWhenTheMenuIsClosed_Saved = config['ignoreFiles']!['./apps/web/.gitignore'];
+
+    strictEqual(capturedQuestions[0]!['message'], 'No patterns found. Choose an option.');
+    ok(saved !== undefined);
+    deepStrictEqual(saved['patterns'], []);
 
     return;
   });

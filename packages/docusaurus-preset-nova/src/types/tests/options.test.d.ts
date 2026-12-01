@@ -1,4 +1,5 @@
 import type { Options_PluginOptions } from '../options.d.ts';
+import type { Shared_Preset } from '../shared.d.ts';
 
 /**
  * Tests - Options.
@@ -70,6 +71,13 @@ export type Tests_Options_ResolvePreset_AppliesColorOverrideWhenProvided_Result 
 };
 
 /**
+ * Tests - Options - Resolve Preset - Applies Every Color Font And Footer Override When All Are Provided.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Options_ResolvePreset_AppliesEveryColorFontAndFooterOverrideWhenAllAreProvided_Result = Shared_Preset;
+
+/**
  * Tests - Options - Resolve Preset - Applies Font Override When Provided.
  *
  * @since 0.15.0
@@ -128,6 +136,13 @@ export type Tests_Options_ResolvePreset_AppliesSuccessOverridePerSideWhenProvide
   light: Tests_Options_ResolvePreset_AppliesSuccessOverridePerSideWhenProvided_ResolvedColorsSuccess_Light;
   dark: Tests_Options_ResolvePreset_AppliesSuccessOverridePerSideWhenProvided_ResolvedColorsSuccess_Dark;
 };
+
+/**
+ * Tests - Options - Resolve Preset - Keeps The Base Dark Color When Only The Light Side Of A Color Is Overridden.
+ *
+ * @since 0.56.1
+ */
+export type Tests_Options_ResolvePreset_KeepsTheBaseDarkColorWhenOnlyTheLightSideOfAColorIsOverridden_Result = Shared_Preset;
 
 /**
  * Tests - Options - Resolve Preset - Rejects Invalid Navbar Variant.

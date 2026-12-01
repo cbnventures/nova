@@ -55,6 +55,10 @@ export type Cli_Recipe_Docker_SyncImage_Runner_Run_DockerRecipes = Shared_NovaCo
 
 export type Cli_Recipe_Docker_SyncImage_Runner_Run_SyncImage = Shared_NovaConfig_RecipeEntry | undefined;
 
+export type Cli_Recipe_Docker_SyncImage_Runner_Run_ManifestPath = string;
+
+export type Cli_Recipe_Docker_SyncImage_Runner_Run_HasManifest = boolean;
+
 export type Cli_Recipe_Docker_SyncImage_Runner_Run_Result = Shared_DockerPackagingSyncResult | undefined;
 
 export type Cli_Recipe_Docker_SyncImage_Runner_Run_ErrorMessage = string;

@@ -18,10 +18,12 @@ import type {
   Tests_Options_ResolvedFooter,
   Tests_Options_ResolvedNavbar,
   Tests_Options_ResolvePreset_AppliesColorOverrideWhenProvided_Result,
+  Tests_Options_ResolvePreset_AppliesEveryColorFontAndFooterOverrideWhenAllAreProvided_Result,
   Tests_Options_ResolvePreset_AppliesFontOverrideWhenProvided_Result,
   Tests_Options_ResolvePreset_AppliesNavbarOverrideWhenProvided_Result,
   Tests_Options_ResolvePreset_AppliesSuccessOverridePerSideWhenProvided_ResolvedColorsSuccess,
   Tests_Options_ResolvePreset_AppliesSuccessOverridePerSideWhenProvided_Result,
+  Tests_Options_ResolvePreset_KeepsTheBaseDarkColorWhenOnlyTheLightSideOfAColorIsOverridden_Result,
   Tests_Options_ResolvePreset_RejectsInvalidNavbarVariant_JoiSchema,
   Tests_Options_ResolvePreset_RejectsInvalidNavbarVariant_Validated,
   Tests_Options_ResolvePreset_ReturnsBasePresetWhenNoOverridesAreProvided_Result,
@@ -668,6 +670,189 @@ describe('resolvePreset', async () => {
 
     strictEqual(resolvedNavbar, 'monolith');
     strictEqual(resolvedFooter, 'commons');
+
+    return;
+  });
+
+  it('applies every color, font, and footer override when all are provided', () => {
+    const result: Tests_Options_ResolvePreset_AppliesEveryColorFontAndFooterOverrideWhenAllAreProvided_Result = resolvePreset({
+      preset: 'foundry',
+      overrides: {
+        colors: {
+          primary: {
+            light: '#1d4ed8',
+            dark: '#60a5fa',
+          },
+          secondary: {
+            light: '#7c3aed',
+            dark: '#a78bfa',
+          },
+          text: {
+            light: '#0f172a',
+            dark: '#f8fafc',
+          },
+          border: {
+            light: '#cbd5e1',
+            dark: '#334155',
+          },
+          warning: {
+            light: '#d97706',
+            dark: '#fbbf24',
+          },
+          danger: {
+            light: '#b91c1c',
+            dark: '#f87171',
+          },
+          success: {
+            light: '#15803d',
+            dark: '#4ade80',
+          },
+        },
+        fonts: {
+          display: 'Outfit',
+          body: 'Source Sans 3',
+          code: 'JetBrains Mono',
+        },
+        navbar: undefined,
+        footer: 'ledger',
+      },
+      plugins: {
+        docs: undefined,
+        blog: undefined,
+        pages: undefined,
+        sitemap: undefined,
+      },
+      analytics: {
+        gtm: undefined,
+      },
+      progressBar: true,
+      search: false,
+    });
+
+    deepStrictEqual(result['colors'], {
+      primary: {
+        light: '#1d4ed8',
+        dark: '#60a5fa',
+      },
+      accent: {
+        light: '#7c3aed',
+        dark: '#a78bfa',
+      },
+      text: {
+        light: '#0f172a',
+        dark: '#f8fafc',
+      },
+      border: {
+        light: '#cbd5e1',
+        dark: '#334155',
+      },
+      warning: {
+        light: '#d97706',
+        dark: '#fbbf24',
+      },
+      danger: {
+        light: '#b91c1c',
+        dark: '#f87171',
+      },
+      success: {
+        light: '#15803d',
+        dark: '#4ade80',
+      },
+    });
+    deepStrictEqual(result['fonts'], {
+      display: 'Outfit',
+      body: 'Source Sans 3',
+      code: 'JetBrains Mono',
+    });
+    strictEqual(result['navbar'], 'bridge');
+    strictEqual(result['footer'], 'ledger');
+
+    return;
+  });
+
+  it('keeps the base dark color when only the light side of a color is overridden', () => {
+    const result: Tests_Options_ResolvePreset_KeepsTheBaseDarkColorWhenOnlyTheLightSideOfAColorIsOverridden_Result = resolvePreset({
+      preset: 'foundry',
+      overrides: {
+        colors: {
+          primary: {
+            light: '#1d4ed8',
+            dark: undefined,
+          },
+          secondary: {
+            light: '#7c3aed',
+            dark: undefined,
+          },
+          text: {
+            light: '#0f172a',
+            dark: undefined,
+          },
+          border: {
+            light: '#cbd5e1',
+            dark: undefined,
+          },
+          warning: {
+            light: '#d97706',
+            dark: undefined,
+          },
+          danger: {
+            light: '#b91c1c',
+            dark: undefined,
+          },
+          success: undefined,
+        },
+        fonts: {
+          display: undefined,
+          body: undefined,
+          code: undefined,
+        },
+        navbar: undefined,
+        footer: undefined,
+      },
+      plugins: {
+        docs: undefined,
+        blog: undefined,
+        pages: undefined,
+        sitemap: undefined,
+      },
+      analytics: {
+        gtm: undefined,
+      },
+      progressBar: true,
+      search: false,
+    });
+
+    deepStrictEqual(result['colors'], {
+      primary: {
+        light: '#1d4ed8',
+        dark: '#ea580c',
+      },
+      accent: {
+        light: '#7c3aed',
+        dark: '#fbbf24',
+      },
+      text: {
+        light: '#0f172a',
+        dark: '#e7e5e4',
+      },
+      border: {
+        light: '#cbd5e1',
+        dark: '#57534e',
+      },
+      warning: {
+        light: '#d97706',
+        dark: '#f59e0b',
+      },
+      danger: {
+        light: '#b91c1c',
+        dark: '#ef4444',
+      },
+      success: {
+        light: '#16a34a',
+        dark: '#16a34a',
+      },
+    });
+    strictEqual(result['fonts']['code'], 'Fira Code');
 
     return;
   });
