@@ -23,6 +23,7 @@ import {
 } from 'vitest';
 
 import { Runner as CliScaffoldAppApple } from '../../../../cli/scaffold/app/apple.js';
+import { libItemAgentToolPaths } from '../../../../lib/item.js';
 
 import type {
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_AcceptsInteractiveBundleIdentifier_OutputPath,
@@ -47,6 +48,7 @@ import type {
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersExactCustomBundleIdentifiers_OutputPath,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersExactCustomBundleIdentifiers_ProjectYml,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_AppSwift,
+  Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_ExcludeLine,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_OutputPath,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_PlatformFolders,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_ProjectYml,
@@ -329,6 +331,13 @@ describe.sequential('CliScaffoldAppApple.run', async () => {
         `        destinationFilters: [${platformFolder['destination']}]`,
       ].join('\n')), true);
       strictEqual(appSwift.includes(`${platformFolder['rootView']}()`), true);
+    }
+
+    // Every source entry (Sources, the five platform folders, and Tests) excludes each AI agent folder.
+    for (const agentToolPath of libItemAgentToolPaths) {
+      const excludeLine: Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_ExcludeLine = (agentToolPath.endsWith('/') === true) ? `- "**/${agentToolPath.slice(0, -1)}"` : `- "**/${agentToolPath}"`;
+
+      strictEqual(projectYml.split(`${excludeLine}\n`).length - 1, 7);
     }
 
     return;

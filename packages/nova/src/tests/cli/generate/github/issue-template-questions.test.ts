@@ -130,8 +130,21 @@ describe('issue template questions', () => {
     })).get('SUPPORT-REQUEST.yml'));
 
     ok(support.includes('[GitHub Sponsors](https://github.com/sponsors/example) page.'));
-    ok(support.includes('(these contributors will be listed in the [documentation](https://docs.example.com/))'));
+    ok(support.includes('(these contributors are listed in the [documentation](https://docs.example.com/) and in the `SPONSOR_EXEMPT` file at the repository root)'));
     ok(support.includes('- label: "I am currently a sponsor or have heavily contributed to this project"'));
+
+    vi.restoreAllMocks();
+
+    ok(String((await generateIssueTemplates({
+      urls: {
+        fundSources: ['https://github.com/sponsors/example'],
+      },
+      workflows: [{
+        template: 'check-sponsor-gated-issues',
+        name: 'project',
+        triggers: ['issues'],
+      }],
+    })).get('SUPPORT-REQUEST.yml')).includes('heavily contributed to this project (these contributors are listed in the `SPONSOR_EXEMPT` file at the repository root).'));
 
     for (const config of [
       {

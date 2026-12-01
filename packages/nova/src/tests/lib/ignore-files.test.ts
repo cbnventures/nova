@@ -17,6 +17,7 @@ import {
   isSupportedIgnoreFileConfigPath,
   renderIgnoreFile,
 } from '../../lib/ignore-files.js';
+import { libItemAgentToolPaths } from '../../lib/item.js';
 import { buildGeneratedFileHeader } from '../../lib/utility.js';
 
 import type {
@@ -31,6 +32,10 @@ import type {
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_RenderedContent,
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_StaticContent,
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_StaticPath,
+  Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_HeaderIndex,
+  Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_SectionLines,
+  Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_TemplateLines,
+  Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_TemplatePath,
   Tests_Lib_IgnoreFiles_IgnoreFiles_RejectsABundleThatDoesNotBelongToTheTargetFile_DidReject,
   Tests_Lib_IgnoreFiles_IgnoreFiles_RejectsABundleThatDoesNotBelongToTheTargetFile_RenderError,
   Tests_Lib_IgnoreFiles_IgnoreFiles_RejectsUnsafeOrUnsupportedPaths_AbsoluteResult,
@@ -194,6 +199,28 @@ describe('ignore files', () => {
     })}${renderedContent}`;
 
     strictEqual(staticContent, expectedContent);
+
+    return;
+  });
+
+  it('keeps the gitignore AI agent section aligned with the shared agent list', async () => {
+    const templatePath: Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_TemplatePath = join(fileURLToPath(import.meta.url), '..', '..', '..', '..', 'templates', 'generators', 'must-haves', 'ignore-files', 'gitignore');
+    const templateLines: Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_TemplateLines = (await readFile(templatePath, 'utf-8')).split('\n');
+    const headerIndex: Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_HeaderIndex = templateLines.indexOf('#### Tooling - AI Agents ####');
+    const sectionLines: Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_SectionLines = [];
+
+    ok(headerIndex !== -1);
+
+    // The section starts after the closing "#" rule and ends at the next blank line.
+    for (const templateLine of templateLines.slice(headerIndex + 2)) {
+      if (templateLine === '') {
+        break;
+      }
+
+      sectionLines.push(templateLine);
+    }
+
+    deepStrictEqual(sectionLines, [...libItemAgentToolPaths]);
 
     return;
   });

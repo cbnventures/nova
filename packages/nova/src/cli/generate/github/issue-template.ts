@@ -221,7 +221,7 @@ export class Runner {
     const documentationCheck: Cli_Generate_Github_IssueTemplate_Runner_Run_DocumentationCheck = (documentationUrl !== '') ? await Runner.readFragment(join(conditionalFieldsDirectory, 'documentation-check.yml'), true) : '';
     const sponsorNotice: Cli_Generate_Github_IssueTemplate_Runner_Run_SponsorNotice = (isSponsorGated === true) ? await Runner.readFragment(join(conditionalFieldsDirectory, 'sponsor-notice.yml'), true) : '';
     const sponsorCheck: Cli_Generate_Github_IssueTemplate_Runner_Run_SponsorCheck = (isSponsorGated === true) ? await Runner.readFragment(join(conditionalFieldsDirectory, 'sponsor-check.yml'), true) : '';
-    const contributorsNote: Cli_Generate_Github_IssueTemplate_Runner_Run_ContributorsNote = (documentationUrl !== '') ? ' (these contributors will be listed in the [documentation]([__DOCUMENTATION_URL__]))' : '';
+    const contributorsNote: Cli_Generate_Github_IssueTemplate_Runner_Run_ContributorsNote = (documentationUrl !== '') ? ' (these contributors are listed in the [documentation]([__DOCUMENTATION_URL__]) and in the `SPONSOR_EXEMPT` file at the repository root)' : ' (these contributors are listed in the `SPONSOR_EXEMPT` file at the repository root)';
 
     const legalFileMapping: Cli_Generate_Github_IssueTemplate_Runner_Run_LegalFileMapping = {
       'BUG-REPORT.yml': 'bug-report.yml',

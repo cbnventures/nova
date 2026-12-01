@@ -1,4 +1,5 @@
 import type {
+  Lib_Item_AgentToolPaths,
   Lib_Item_AllowedAgents,
   Lib_Item_AllowedPoliciesByRole,
   Lib_Item_AllowedRecipes,
@@ -133,6 +134,7 @@ export const libItemRecipesByCategory: Lib_Item_RecipesByCategory = {
     'update-introduction',
   ],
   'tsconfig': ['sync-references'],
+  'xcodegen': ['exclude-agent-folders'],
   'package-json': [
     'cleanup',
     'normalize-artifacts',
@@ -212,6 +214,28 @@ export const libItemAllowedRoles: Lib_Item_AllowedRoles = [
 export const libItemAllowedAgents: Lib_Item_AllowedAgents = [
   'claude-code',
   'codex',
+];
+
+/**
+ * Lib - Item - Agent Tool Paths.
+ *
+ * Folders and files AI coding agents leave inside a project, written as ignore patterns.
+ * The gitignore template and the XcodeGen exclude recipe both read from this one list.
+ *
+ * @since 0.56.0
+ */
+export const libItemAgentToolPaths: Lib_Item_AgentToolPaths = [
+  '.aider*',
+  '.amazonq/',
+  '.claude/',
+  '.cline/',
+  '.codex/',
+  '.continue/',
+  '.cursor/',
+  '.gemini/',
+  '.junie/',
+  '.roo/',
+  '.windsurf/',
 ];
 
 /**

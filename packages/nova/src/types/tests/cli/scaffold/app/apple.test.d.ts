@@ -109,6 +109,8 @@ export type Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformS
 
 export type Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_AppSwift = string;
 
+export type Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_ExcludeLine = string;
+
 /**
  * Tests - CLI - Scaffold - App - Apple - Run - Validates Dry Run Without Writing.
  *

@@ -705,6 +705,12 @@ const configFieldCoverage: Tests_Cli_Utility_Configure_ConfigFieldCoverage = {
         settings: { $entry: 'promptRecipeEntries' },
       },
     },
+    'xcodegen': {
+      'exclude-agent-folders': {
+        enabled: 'promptRecipeEntries',
+        settings: { $entry: 'promptRecipeEntries' },
+      },
+    },
     'package-json': {
       $entry: {
         'cleanup': {

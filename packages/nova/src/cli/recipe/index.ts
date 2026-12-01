@@ -29,6 +29,7 @@ import { Runner as CliRecipeReadMeUpdateDocumentation } from './read-me/update-d
 import { Runner as CliRecipeReadMeUpdateHeader } from './read-me/update-header.js';
 import { Runner as CliRecipeReadMeUpdateIntroduction } from './read-me/update-introduction.js';
 import { Runner as CliRecipeTsconfigSyncReferences } from './tsconfig/sync-references.js';
+import { Runner as CliRecipeXcodegenExcludeAgentFolders } from './xcodegen/exclude-agent-folders.js';
 
 import type { Cli_Recipe_Registry } from '../../types/cli/recipe/index.d.ts';
 
@@ -136,6 +137,10 @@ export const registry: Cli_Recipe_Registry = {
   'tsconfig': [{
     name: 'sync-references',
     run: CliRecipeTsconfigSyncReferences['run'],
+  }],
+  'xcodegen': [{
+    name: 'exclude-agent-folders',
+    run: CliRecipeXcodegenExcludeAgentFolders['run'],
   }],
   'package-json': [
     {

@@ -191,6 +191,7 @@ const libNovaConfigRecipesKeys: Lib_NovaConfigOrder_LibNovaConfigRecipesKeys = [
   'pfsense',
   'read-me',
   'tsconfig',
+  'xcodegen',
   'package-json',
 ];
 

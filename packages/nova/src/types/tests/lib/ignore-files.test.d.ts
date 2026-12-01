@@ -36,6 +36,19 @@ export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWi
 export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_ExpectedContent = string;
 
 /**
+ * Tests - Lib - Ignore Files - Ignore Files - Keeps The Gitignore AI Agent Section Aligned With The Shared Agent List.
+ *
+ * @since 0.56.0
+ */
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_TemplatePath = string;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_TemplateLines = string[];
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_HeaderIndex = number;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_SectionLines = string[];
+
+/**
  * Tests - Lib - Ignore Files - Ignore Files - Rejects A Bundle That Does Not Belong To The Target File.
  *
  * @since 0.32.0

@@ -10,6 +10,7 @@ import type {
   Shared_NovaConfigReadMeRecipeName,
   Shared_NovaConfigTsconfigRecipeName,
   Shared_NovaConfigWorkspaceRecipeName,
+  Shared_NovaConfigXcodegenRecipeName,
 } from '../../shared.d.ts';
 
 /**
@@ -28,6 +29,7 @@ export type Cli_Recipe_Registry = {
   'pfsense': Cli_Recipe_RegistryEntry[];
   'read-me': Cli_Recipe_RegistryEntry[];
   'tsconfig': Cli_Recipe_RegistryEntry[];
+  'xcodegen': Cli_Recipe_RegistryEntry[];
   'package-json': Cli_Recipe_RegistryEntry[];
 };
 
@@ -38,7 +40,7 @@ export type Cli_Recipe_RegistryCategory = keyof Cli_Recipe_Registry;
  *
  * @since 0.14.0
  */
-export type Cli_Recipe_RegistryEntry_Name = Shared_NovaConfigDockerHubRecipeName | Shared_NovaConfigDockerRecipeName | Shared_NovaConfigGithubActionRecipeName | Shared_NovaConfigGithubRecipeName | Shared_NovaConfigLicenseRecipeName | Shared_NovaConfigMiscellaneousRecipeName | Shared_NovaConfigNovaConfigRecipeName | Shared_NovaConfigPfsenseRecipeName | Shared_NovaConfigReadMeRecipeName | Shared_NovaConfigTsconfigRecipeName | Shared_NovaConfigWorkspaceRecipeName;
+export type Cli_Recipe_RegistryEntry_Name = Shared_NovaConfigDockerHubRecipeName | Shared_NovaConfigDockerRecipeName | Shared_NovaConfigGithubActionRecipeName | Shared_NovaConfigGithubRecipeName | Shared_NovaConfigLicenseRecipeName | Shared_NovaConfigMiscellaneousRecipeName | Shared_NovaConfigNovaConfigRecipeName | Shared_NovaConfigPfsenseRecipeName | Shared_NovaConfigReadMeRecipeName | Shared_NovaConfigTsconfigRecipeName | Shared_NovaConfigWorkspaceRecipeName | Shared_NovaConfigXcodegenRecipeName;
 
 export type Cli_Recipe_RegistryEntryRunOptions_DryRun = true;
 

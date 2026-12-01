@@ -20,6 +20,7 @@ import type {
   Shared_NovaConfigWorkspace_Policy,
   Shared_NovaConfigWorkspace_Role,
   Shared_NovaConfigWorkspaceRecipeName,
+  Shared_NovaConfigXcodegenRecipeName,
 } from '../shared.d.ts';
 
 /**
@@ -83,6 +84,8 @@ export type Lib_Item_RecipesByCategory_ReadMe = readonly Shared_NovaConfigReadMe
 
 export type Lib_Item_RecipesByCategory_Tsconfig = readonly Shared_NovaConfigTsconfigRecipeName[];
 
+export type Lib_Item_RecipesByCategory_Xcodegen = readonly Shared_NovaConfigXcodegenRecipeName[];
+
 export type Lib_Item_RecipesByCategory_PackageJson = readonly Shared_NovaConfigWorkspaceRecipeName[];
 
 export type Lib_Item_RecipesByCategory = {
@@ -96,6 +99,7 @@ export type Lib_Item_RecipesByCategory = {
   'pfsense': Lib_Item_RecipesByCategory_Pfsense;
   'read-me': Lib_Item_RecipesByCategory_ReadMe;
   'tsconfig': Lib_Item_RecipesByCategory_Tsconfig;
+  'xcodegen': Lib_Item_RecipesByCategory_Xcodegen;
   'package-json': Lib_Item_RecipesByCategory_PackageJson;
 };
 
@@ -138,6 +142,15 @@ export type Lib_Item_AllowedRoles = readonly [
  * @since 0.20.0
  */
 export type Lib_Item_AllowedAgents = readonly Shared_NovaConfigAgent[];
+
+/**
+ * Lib - Item - Agent Tool Paths.
+ *
+ * @since 0.56.0
+ */
+export type Lib_Item_AgentToolPaths_AgentToolPath = string;
+
+export type Lib_Item_AgentToolPaths = readonly Lib_Item_AgentToolPaths_AgentToolPath[];
 
 /**
  * Lib - Item - Reserved Dotenv Keys.

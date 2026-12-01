@@ -1,5 +1,14 @@
 # @cbnventures/nova
 
+## 0.56.0 - 2026-12-01
+
+### UPDATED
+- Apple scaffold `project.yml` now excludes AI agent folders from every source folder
+- Sponsor-gated support request form now says heavy contributors are listed in the documentation and in the `SPONSOR_EXEMPT` file at the repository root
+
+### ADDED
+- New `nova recipe xcodegen exclude-agent-folders` recipe that excludes AI agent folders such as `.claude` and `.cursor` from every XcodeGen source folder, so stray agent folders no longer churn `project.pbxproj`
+
 ## 0.55.0 - 2026-11-30
 
 ### UPDATED

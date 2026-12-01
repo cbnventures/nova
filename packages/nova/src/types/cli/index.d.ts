@@ -184,6 +184,8 @@ export type Cli_Index_CLI_RegisterCommands_RecipeReadMe = Command;
 
 export type Cli_Index_CLI_RegisterCommands_RecipeTsconfig = Command;
 
+export type Cli_Index_CLI_RegisterCommands_RecipeXcodegen = Command;
+
 export type Cli_Index_CLI_RegisterCommands_Scaffold = Command;
 
 export type Cli_Index_CLI_RegisterCommands_ScaffoldApp = Command;

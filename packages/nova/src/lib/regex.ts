@@ -2020,7 +2020,7 @@ export const LIB_REGEX_PLACEHOLDER_SPONSOR_CHECK = /\[__SPONSOR_CHECK__\]/;
  * Lib - Regex - Placeholder Contributors Note.
  *
  * Matches the "[__CONTRIBUTORS_NOTE__]" token in the sponsor notice. It becomes a note
- * linking the documentation, or nothing when no documentation link exists.
+ * pointing at the documentation, when linked, and the "SPONSOR_EXEMPT" file.
  *
  * @since 0.49.0
  */

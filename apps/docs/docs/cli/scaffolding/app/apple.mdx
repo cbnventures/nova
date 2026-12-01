@@ -117,6 +117,7 @@ This keeps one platform's layout choices from leaking into another and lets you 
 
 - **Shared sources** — `project.yml` compiles `Sources/` for every platform but excludes the five platform folders.
 - **Platform sources** — Each platform folder is added back with a `destinationFilters` entry, so Xcode compiles it only for its own destination.
+- **AI agent folders** — Every `sources` entry also excludes folders such as `.claude` and `.cursor`, so coding agents never add empty groups to the Xcode project. The [`exclude-agent-folders`](/docs/cli/recipes/xcodegen/exclude-agent-folders) recipe keeps that list current.
 - **Root view** — `Sources/App/App.swift` opens `iOS_RootView`, `MacOS_RootView`, `MacOS_12_RootView`, `tvOS_RootView`, or `VisionOS_RootView` for the platform being built.
 
 Folder and type names follow Apple's platform spelling. Names that start with a lowercase prefix keep it (`iOS`, `tvOS`), and the rest start with a capital letter (`MacOS`, `VisionOS`).

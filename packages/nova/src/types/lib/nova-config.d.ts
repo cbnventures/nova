@@ -64,6 +64,7 @@ import type {
   Shared_NovaConfig_Recipes_Pfsense,
   Shared_NovaConfig_Recipes_ReadMe,
   Shared_NovaConfig_Recipes_Tsconfig,
+  Shared_NovaConfig_Recipes_Xcodegen,
   Shared_NovaConfig_Settings,
   Shared_NovaConfig_Urls,
   Shared_NovaConfig_Workflows,
@@ -1635,6 +1636,8 @@ export type Lib_NovaConfig_Runner_ParseRecipes_Pfsense = Shared_NovaConfig_Recip
 export type Lib_NovaConfig_Runner_ParseRecipes_ReadMe = Shared_NovaConfig_Recipes_ReadMe | undefined;
 
 export type Lib_NovaConfig_Runner_ParseRecipes_Tsconfig = Shared_NovaConfig_Recipes_Tsconfig | undefined;
+
+export type Lib_NovaConfig_Runner_ParseRecipes_Xcodegen = Shared_NovaConfig_Recipes_Xcodegen | undefined;
 
 export type Lib_NovaConfig_Runner_ParseRecipes_PackageJson = Shared_NovaConfig_Recipes_PackageJson | undefined;
 

@@ -25,7 +25,7 @@ Run every enabled <Terminology title="A script that tidies your files to match n
 
 The `run-recipes` command traverses the complete recipe registry in sequence. Each recipe reads its own `nova.config.json` entry and performs work only when its individual `enabled` toggle is `true`. This is the single command that replaces chaining individual <Terminology title="A script that tidies your files to match nova.config.json" to="/docs/quickstart/terminology#nova-concepts" color={true}>recipe</Terminology> commands.
 
-There is no category flag, so every invocation visits the `docker`, `docker-hub`, `github`, `github-action`, `license`, `miscellaneous`, `nova-config`, `pfsense`, `read-me`, `tsconfig`, and `package-json` categories. Disabled recipes perform no work.
+There is no category flag, so every invocation visits the `docker`, `docker-hub`, `github`, `github-action`, `license`, `miscellaneous`, `nova-config`, `pfsense`, `read-me`, `tsconfig`, `xcodegen`, and `package-json` categories. Disabled recipes perform no work.
 
 Recipes reconcile settings or existing content and are safe to run again. They do not invoke <Terminology title="Writes a config file for you from a built-in template" to="/docs/quickstart/terminology#nova-concepts" color={true}>generators</Terminology>; generated files remain an explicit `nova generate ...` action.
 
@@ -43,6 +43,7 @@ Recipes reconcile settings or existing content and are safe to run again. They d
 | `pfsense`       | `sync-identity`                                                                                                                                                                  |
 | `read-me`       | `update-badges`, `update-credits`, `update-documentation`, `update-header`, `update-introduction`                                                                                |
 | `tsconfig`      | `sync-references`                                                                                                                                                                |
+| `xcodegen`      | `exclude-agent-folders`                                                                                                                                                          |
 | `package-json`  | `sync-identity`, `sync-ownership`, `normalize-modules`, `normalize-artifacts`, `sync-environment`, `normalize-dependencies`, `normalize-bundler`, `normalize-tooling`, `cleanup` |
 
 ## Why Use This Command?

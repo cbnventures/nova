@@ -6516,6 +6516,11 @@ export class Runner {
           description: 'TSConfig project-reference recipes.',
           value: 'tsconfig',
         },
+        {
+          title: 'XcodeGen',
+          description: 'XcodeGen project.yml recipes.',
+          value: 'xcodegen',
+        },
       ];
 
       for (const workspacePath of targetPaths) {
@@ -6606,6 +6611,10 @@ export class Runner {
         entries = recipes['tsconfig'];
         allowedRecipeNames = libItemRecipesByCategory['tsconfig'];
         label = 'TSConfig';
+      } else if (target === 'xcodegen') {
+        entries = recipes['xcodegen'];
+        allowedRecipeNames = libItemRecipesByCategory['xcodegen'];
+        label = 'XcodeGen';
       }
 
       const categoryEntries: Cli_Utility_Configure_Runner_PromptRecipes_CategoryEntries = await Runner.promptRecipeEntries(entries, allowedRecipeNames, label);

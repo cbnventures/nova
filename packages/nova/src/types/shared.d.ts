@@ -3305,6 +3305,12 @@ export type Shared_NovaConfig_Recipes_Tsconfig = {
   [K in Shared_NovaConfigTsconfigRecipeName]?: Shared_NovaConfig_RecipeEntry;
 };
 
+export type Shared_NovaConfigXcodegenRecipeName = 'exclude-agent-folders';
+
+export type Shared_NovaConfig_Recipes_Xcodegen = {
+  [K in Shared_NovaConfigXcodegenRecipeName]?: Shared_NovaConfig_RecipeEntry;
+};
+
 export type Shared_NovaConfig_Recipes_PackageJsonWorkspace = {
   [K in Shared_NovaConfigWorkspaceRecipeName]?: Shared_NovaConfig_RecipeEntry;
 };
@@ -3324,6 +3330,7 @@ export type Shared_NovaConfig_Recipes = {
   'pfsense'?: Shared_NovaConfig_Recipes_Pfsense;
   'read-me'?: Shared_NovaConfig_Recipes_ReadMe;
   'tsconfig'?: Shared_NovaConfig_Recipes_Tsconfig;
+  'xcodegen'?: Shared_NovaConfig_Recipes_Xcodegen;
   'package-json'?: Shared_NovaConfig_Recipes_PackageJson;
 };
 
@@ -4530,4 +4537,21 @@ export type Shared_DiscordApplication_Name = string;
 export type Shared_DiscordApplication = {
   id: Shared_DiscordApplication_Id;
   name: Shared_DiscordApplication_Name;
+};
+
+/**
+ * Shared - XcodeGen Exclude Edit.
+ *
+ * @since 0.56.0
+ */
+export type Shared_XcodegenExcludeEdit_Start = number;
+
+export type Shared_XcodegenExcludeEdit_End = number;
+
+export type Shared_XcodegenExcludeEdit_Text = string;
+
+export type Shared_XcodegenExcludeEdit = {
+  start: Shared_XcodegenExcludeEdit_Start;
+  end: Shared_XcodegenExcludeEdit_End;
+  text: Shared_XcodegenExcludeEdit_Text;
 };

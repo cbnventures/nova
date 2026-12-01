@@ -527,6 +527,7 @@ import type {
   Lib_NovaConfig_Runner_ParseRecipes_Returns,
   Lib_NovaConfig_Runner_ParseRecipes_Tsconfig,
   Lib_NovaConfig_Runner_ParseRecipes_Value,
+  Lib_NovaConfig_Runner_ParseRecipes_Xcodegen,
   Lib_NovaConfig_Runner_ParseSettings_Cache,
   Lib_NovaConfig_Runner_ParseSettings_CacheDirectory,
   Lib_NovaConfig_Runner_ParseSettings_CacheEnabled,
@@ -3375,6 +3376,12 @@ export class Runner {
 
     if (tsconfig !== undefined) {
       result.tsconfig = tsconfig;
+    }
+
+    const xcodegen: Lib_NovaConfig_Runner_ParseRecipes_Xcodegen = this.getRecipeEntries(value['xcodegen'], libItemRecipesByCategory['xcodegen']);
+
+    if (xcodegen !== undefined) {
+      result.xcodegen = xcodegen;
     }
 
     const packageJson: Lib_NovaConfig_Runner_ParseRecipes_PackageJson = this.getPackageJsonRecipes(value['package-json']);

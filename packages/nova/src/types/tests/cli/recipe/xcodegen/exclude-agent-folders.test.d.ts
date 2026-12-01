@@ -1,0 +1,55 @@
+/**
+ * Tests - CLI - Recipe - Xcodegen - Exclude Agent Folders - Run.
+ *
+ * @since 0.56.0
+ */
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_OriginalCwd = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_TemporaryBase = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_SandboxRoot = string;
+
+/**
+ * Tests - CLI - Recipe - Xcodegen - Exclude Agent Folders - Run - Adds The Agent Excludes To Every Source Folder And Keeps The Rest Of The File.
+ *
+ * @since 0.56.0
+ */
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_AddsTheAgentExcludesToEverySourceFolderAndKeepsTheRestOfTheFile_ProjectDirectory = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_AddsTheAgentExcludesToEverySourceFolderAndKeepsTheRestOfTheFile_WorkspaceDirectory = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_AddsTheAgentExcludesToEverySourceFolderAndKeepsTheRestOfTheFile_ProjectPath = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_AddsTheAgentExcludesToEverySourceFolderAndKeepsTheRestOfTheFile_Original = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_AddsTheAgentExcludesToEverySourceFolderAndKeepsTheRestOfTheFile_DryRunOutput = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_AddsTheAgentExcludesToEverySourceFolderAndKeepsTheRestOfTheFile_Output = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_AddsTheAgentExcludesToEverySourceFolderAndKeepsTheRestOfTheFile_Expected = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_AddsTheAgentExcludesToEverySourceFolderAndKeepsTheRestOfTheFile_Rerun = string;
+
+/**
+ * Tests - CLI - Recipe - Xcodegen - Exclude Agent Folders - Run - Leaves Project Yml Untouched When The Recipe Is Disabled.
+ *
+ * @since 0.56.0
+ */
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_LeavesProjectYmlUntouchedWhenTheRecipeIsDisabled_ProjectDirectory = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_LeavesProjectYmlUntouchedWhenTheRecipeIsDisabled_WorkspaceDirectory = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_LeavesProjectYmlUntouchedWhenTheRecipeIsDisabled_Original = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_LeavesProjectYmlUntouchedWhenTheRecipeIsDisabled_Output = string;
+
+/**
+ * Tests - CLI - Recipe - Xcodegen - Exclude Agent Folders - Run - Write Project.
+ *
+ * @since 0.56.0
+ */
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_WriteProject_ProjectDirectory = string;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_WriteProject_Enabled = boolean;
+
+export type Tests_Cli_Recipe_Xcodegen_ExcludeAgentFolders_CliRecipeXcodegenExcludeAgentFoldersRun_WriteProject_Returns = Promise<void>;

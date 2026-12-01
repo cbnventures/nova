@@ -25,21 +25,92 @@ targets:
           - "MacOS_12/**"
           - "tvOS/**"
           - "VisionOS/**"
+          - "**/.aider*"
+          - "**/.amazonq"
+          - "**/.claude"
+          - "**/.cline"
+          - "**/.codex"
+          - "**/.continue"
+          - "**/.cursor"
+          - "**/.gemini"
+          - "**/.junie"
+          - "**/.roo"
+          - "**/.windsurf"
       - path: Sources/iOS
         group: Sources
         destinationFilters: [iOS]
+        excludes:
+          - "**/.aider*"
+          - "**/.amazonq"
+          - "**/.claude"
+          - "**/.cline"
+          - "**/.codex"
+          - "**/.continue"
+          - "**/.cursor"
+          - "**/.gemini"
+          - "**/.junie"
+          - "**/.roo"
+          - "**/.windsurf"
       - path: Sources/MacOS
         group: Sources
         destinationFilters: [macOS]
+        excludes:
+          - "**/.aider*"
+          - "**/.amazonq"
+          - "**/.claude"
+          - "**/.cline"
+          - "**/.codex"
+          - "**/.continue"
+          - "**/.cursor"
+          - "**/.gemini"
+          - "**/.junie"
+          - "**/.roo"
+          - "**/.windsurf"
       - path: Sources/MacOS_12
         group: Sources
         destinationFilters: [macOS]
+        excludes:
+          - "**/.aider*"
+          - "**/.amazonq"
+          - "**/.claude"
+          - "**/.cline"
+          - "**/.codex"
+          - "**/.continue"
+          - "**/.cursor"
+          - "**/.gemini"
+          - "**/.junie"
+          - "**/.roo"
+          - "**/.windsurf"
       - path: Sources/tvOS
         group: Sources
         destinationFilters: [tvOS]
+        excludes:
+          - "**/.aider*"
+          - "**/.amazonq"
+          - "**/.claude"
+          - "**/.cline"
+          - "**/.codex"
+          - "**/.continue"
+          - "**/.cursor"
+          - "**/.gemini"
+          - "**/.junie"
+          - "**/.roo"
+          - "**/.windsurf"
       - path: Sources/VisionOS
         group: Sources
         destinationFilters: [visionOS]
+        excludes:
+          - "**/.aider*"
+          - "**/.amazonq"
+          - "**/.claude"
+          - "**/.cline"
+          - "**/.codex"
+          - "**/.continue"
+          - "**/.cursor"
+          - "**/.gemini"
+          - "**/.junie"
+          - "**/.roo"
+          - "**/.windsurf"
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -51,7 +122,19 @@ targets:
     type: bundle.unit-test
     supportedDestinations: [iOS, macOS, tvOS, visionOS]
     sources:
-      - Tests
+      - path: Tests
+        excludes:
+          - "**/.aider*"
+          - "**/.amazonq"
+          - "**/.claude"
+          - "**/.cline"
+          - "**/.codex"
+          - "**/.continue"
+          - "**/.cursor"
+          - "**/.gemini"
+          - "**/.junie"
+          - "**/.roo"
+          - "**/.windsurf"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: [__APPLE_BUNDLE_IDENTIFIER__].tests

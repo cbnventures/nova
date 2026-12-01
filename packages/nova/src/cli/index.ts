@@ -59,6 +59,7 @@ import { Runner as CliRecipeReadMeUpdateDocumentation } from './recipe/read-me/u
 import { Runner as CliRecipeReadMeUpdateHeader } from './recipe/read-me/update-header.js';
 import { Runner as CliRecipeReadMeUpdateIntroduction } from './recipe/read-me/update-introduction.js';
 import { Runner as CliRecipeTsconfigSyncReferences } from './recipe/tsconfig/sync-references.js';
+import { Runner as CliRecipeXcodegenExcludeAgentFolders } from './recipe/xcodegen/exclude-agent-folders.js';
 import { Runner as CliScaffoldAppAndroid } from './scaffold/app/android.js';
 import { Runner as CliScaffoldAppApple } from './scaffold/app/apple.js';
 import { Runner as CliScaffoldAppAstro } from './scaffold/app/astro.js';
@@ -142,6 +143,7 @@ import type {
   Cli_Index_CLI_RegisterCommands_RecipePfsense,
   Cli_Index_CLI_RegisterCommands_RecipeReadMe,
   Cli_Index_CLI_RegisterCommands_RecipeTsconfig,
+  Cli_Index_CLI_RegisterCommands_RecipeXcodegen,
   Cli_Index_CLI_RegisterCommands_Returns,
   Cli_Index_CLI_RegisterCommands_RunScriptsOptions,
   Cli_Index_CLI_RegisterCommands_RunWorkspacesOptions,
@@ -1176,6 +1178,35 @@ class CLI {
       .option('-r, --replace-file', 'Replace the original file without creating a backup')
       .action(async (options, command) => {
         await this.executeCommand<typeof options>(command.optsWithGlobals(), CliRecipeTsconfigSyncReferences['run']);
+
+        return;
+      });
+
+    /**
+     * CLI - Register Commands - Recipe Xcodegen.
+     *
+     * Parent command for the XcodeGen recipes. Each subcommand keeps one part of
+     * every Apple workspace's "project.yml" file in step with Nova.
+     *
+     * @since 0.56.0
+     */
+    const recipeXcodegen: Cli_Index_CLI_RegisterCommands_RecipeXcodegen = recipe
+      .command('xcodegen')
+      .alias('xcg')
+      .usage('<subcommand> [options]')
+      .description('Recipes for XcodeGen project.yml synchronization')
+      .commandsGroup('Subcommands:')
+      .helpCommand(false);
+
+    recipeXcodegen
+      .command('exclude-agent-folders')
+      .alias('excl-agent')
+      .usage('[options]')
+      .description('Exclude AI agent folders from every XcodeGen sources entry in Apple workspaces')
+      .option('-d, --dry-run', 'Run without writing any files')
+      .option('-r, --replace-file', 'Replace the original file without creating a backup')
+      .action(async (options, command) => {
+        await this.executeCommand<typeof options>(command.optsWithGlobals(), CliRecipeXcodegenExcludeAgentFolders['run']);
 
         return;
       });
