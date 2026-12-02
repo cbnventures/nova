@@ -1355,9 +1355,9 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     ok(ir['runName'].includes('contains(github.ref_name, \'9-\')) && \'staging\' || \'production\') || \'from tag\''), 'tag-push run names label stable tags production and keep the final fallback');
 
-    ok(result.includes('PROJECT_STAGING_CLOUDFLARE_API_TOKEN'));
+    ok(result.includes('PROJECT_STAGING_CLOUDFLARE_DEPLOY_TOKEN'));
 
-    ok(result.includes('PROJECT_PRODUCTION_CLOUDFLARE_API_TOKEN'));
+    ok(result.includes('PROJECT_PRODUCTION_CLOUDFLARE_DEPLOY_TOKEN'));
 
     ok(result.includes('PUBLIC_STAGING_PUBLIC_SITE_KEY'));
 

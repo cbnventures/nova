@@ -302,10 +302,10 @@ export const libWorkflowTemplatesMetadata: Lib_WorkflowTemplates_Metadata = [
         description: 'Deploy a static site to Cloudflare Pages',
         artifactPaths: ['{workingDir}/build'],
         variables: {
-          'CLOUDFLARE_API_TOKEN': {
+          'CLOUDFLARE_DEPLOY_TOKEN': {
             format: 'secret',
-            default: 'CLOUDFLARE_API_TOKEN',
-            description: 'Cloudflare API token with Pages deployment permissions',
+            default: 'CLOUDFLARE_DEPLOY_TOKEN',
+            description: 'Cloudflare deploy token with Pages deployment permissions',
             scope: 'account',
           },
           'CLOUDFLARE_ACCOUNT_ID': {
@@ -330,10 +330,10 @@ export const libWorkflowTemplatesMetadata: Lib_WorkflowTemplates_Metadata = [
         description: 'Deploy a Worker with static assets to Cloudflare Workers',
         artifactPaths: ['{workingDir}/build'],
         variables: {
-          'CLOUDFLARE_API_TOKEN': {
+          'CLOUDFLARE_DEPLOY_TOKEN': {
             format: 'secret',
-            default: 'CLOUDFLARE_API_TOKEN',
-            description: 'Cloudflare API token with Workers deployment permissions',
+            default: 'CLOUDFLARE_DEPLOY_TOKEN',
+            description: 'Cloudflare deploy token with Workers deployment permissions',
             scope: 'account',
           },
           'CLOUDFLARE_ACCOUNT_ID': {

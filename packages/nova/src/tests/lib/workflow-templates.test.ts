@@ -93,7 +93,7 @@ describe('publish targets', () => {
     strictEqual(vercel!['variables']['VERCEL_PROJECT_ID']!['scope'], 'app', 'Expected "VERCEL_PROJECT_ID" to be app scoped');
     strictEqual(vercel!['variables']['VERCEL_TOKEN']!['scope'], 'account', 'Expected "VERCEL_TOKEN" to be account scoped');
     strictEqual(vercel!['variables']['VERCEL_ORG_ID']!['scope'], 'account', 'Expected "VERCEL_ORG_ID" to be account scoped');
-    strictEqual(cloudflareWorkers!['variables']['CLOUDFLARE_API_TOKEN']!['scope'], 'account', 'Expected "CLOUDFLARE_API_TOKEN" to be account scoped');
+    strictEqual(cloudflareWorkers!['variables']['CLOUDFLARE_DEPLOY_TOKEN']!['scope'], 'account', 'Expected "CLOUDFLARE_DEPLOY_TOKEN" to be account scoped');
     strictEqual(cloudflareWorkers!['variables']['CLOUDFLARE_ACCOUNT_ID']!['scope'], 'account', 'Expected "CLOUDFLARE_ACCOUNT_ID" to be account scoped');
 
     return;

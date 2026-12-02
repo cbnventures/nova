@@ -297,7 +297,7 @@ jobs:
           CBN_STRIPE_WEBHOOK_SECRET: "${{ secrets.CBN_STRIPE_WEBHOOK_SECRET }}"
           CBN_TURNSTILE_SECRET_KEY: "${{ secrets.CBN_TURNSTILE_SECRET_KEY }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
-          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          CLOUDFLARE_DEPLOY_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
         run: |
           set -euo pipefail
 
@@ -317,7 +317,7 @@ jobs:
           check_nova_placeholder "CBN_STRIPE_WEBHOOK_SECRET" "$CBN_STRIPE_WEBHOOK_SECRET"
           check_nova_placeholder "CBN_TURNSTILE_SECRET_KEY" "$CBN_TURNSTILE_SECRET_KEY"
           check_nova_placeholder "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
-          check_nova_placeholder "CLOUDFLARE_API_TOKEN" "$CLOUDFLARE_API_TOKEN"
+          check_nova_placeholder "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
 
           if [[ "$NOVA_PLACEHOLDER_FOUND" == "true" ]]; then
             exit 1
@@ -350,7 +350,7 @@ jobs:
         if: "${{ env.PUBLISH == 'true' }}"
         timeout-minutes: 15
         env:
-          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
         run: "npm run deploy"
         working-directory: "./apps/cbnventures"
@@ -359,7 +359,7 @@ jobs:
         if: "${{ env.PUBLISH == 'true' }}"
         timeout-minutes: 15
         env:
-          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
           TURNSTILE_SECRET_KEY: "${{ secrets.CBN_TURNSTILE_SECRET_KEY }}"
           STRIPE_SECRET_KEY: "${{ secrets.CBN_STRIPE_SECRET_KEY }}"
@@ -412,7 +412,7 @@ jobs:
         timeout-minutes: 10
         env:
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
-          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          CLOUDFLARE_DEPLOY_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           MJL_AMAZON_ACCESS_KEY_ID: "${{ secrets.MJL_AMAZON_ACCESS_KEY_ID }}"
           MJL_AMAZON_ACCESS_KEY_SECRET: "${{ secrets.MJL_AMAZON_ACCESS_KEY_SECRET }}"
           MJL_AMAZON_REGION: "${{ secrets.MJL_AMAZON_REGION }}"
@@ -430,7 +430,7 @@ jobs:
           }
 
           check_nova_placeholder "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
-          check_nova_placeholder "CLOUDFLARE_API_TOKEN" "$CLOUDFLARE_API_TOKEN"
+          check_nova_placeholder "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
           check_nova_placeholder "MJL_AMAZON_ACCESS_KEY_ID" "$MJL_AMAZON_ACCESS_KEY_ID"
           check_nova_placeholder "MJL_AMAZON_ACCESS_KEY_SECRET" "$MJL_AMAZON_ACCESS_KEY_SECRET"
           check_nova_placeholder "MJL_AMAZON_REGION" "$MJL_AMAZON_REGION"
@@ -467,7 +467,7 @@ jobs:
         if: "${{ env.PUBLISH == 'true' }}"
         timeout-minutes: 15
         env:
-          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
         run: "npm run deploy"
         working-directory: "./apps/mrjackyliang"
@@ -476,7 +476,7 @@ jobs:
         if: "${{ env.PUBLISH == 'true' }}"
         timeout-minutes: 15
         env:
-          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
           TURNSTILE_SECRET_KEY: "${{ secrets.MJL_TURNSTILE_SECRET_KEY }}"
           AMAZON_ACCESS_KEY_ID: "${{ secrets.MJL_AMAZON_ACCESS_KEY_ID }}"

@@ -723,7 +723,7 @@ jobs:
         timeout-minutes: 10
         env:
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
-          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          CLOUDFLARE_DEPLOY_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_PROJECT_NAME: "${{ vars.CLOUDFLARE_PROJECT_NAME }}"
         run: |
           set -euo pipefail
@@ -738,7 +738,7 @@ jobs:
           }
 
           check_nova_placeholder "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
-          check_nova_placeholder "CLOUDFLARE_API_TOKEN" "$CLOUDFLARE_API_TOKEN"
+          check_nova_placeholder "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
           check_nova_placeholder "CLOUDFLARE_PROJECT_NAME" "$CLOUDFLARE_PROJECT_NAME"
 
           if [[ "$NOVA_PLACEHOLDER_FOUND" == "true" ]]; then
@@ -767,7 +767,7 @@ jobs:
         if: "${{ env.PUBLISH == 'true' }}"
         timeout-minutes: 15
         env:
-          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
           CLOUDFLARE_PROJECT_NAME: "${{ vars.CLOUDFLARE_PROJECT_NAME }}"
           DEFAULT_BRANCH: "${{ github.event.repository.default_branch }}"

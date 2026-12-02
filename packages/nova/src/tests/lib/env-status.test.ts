@@ -312,7 +312,7 @@ describe('libEnvStatus', () => {
             optional: true,
           },
           {
-            name: 'G_CLOUDFLARE_API_TOKEN',
+            name: 'G_CLOUDFLARE_DEPLOY_TOKEN',
             secret: true,
             kind: 'deploy-cred',
           },
@@ -332,7 +332,7 @@ describe('libEnvStatus', () => {
           state: 'optional-absent',
         },
         {
-          name: 'G_CLOUDFLARE_API_TOKEN',
+          name: 'G_CLOUDFLARE_DEPLOY_TOKEN',
           state: 'missing',
         },
       ],

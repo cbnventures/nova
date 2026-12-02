@@ -66,12 +66,12 @@ describe('libEnvReconcile', () => {
           state: 'optional-absent',
         },
         {
-          name: 'G_CLOUDFLARE_API_TOKEN',
+          name: 'G_CLOUDFLARE_DEPLOY_TOKEN',
           state: 'missing',
         },
       ]),
       {
-        create: ['G_CLOUDFLARE_API_TOKEN'],
+        create: ['G_CLOUDFLARE_DEPLOY_TOKEN'],
         delete: [],
         restore: [],
       },

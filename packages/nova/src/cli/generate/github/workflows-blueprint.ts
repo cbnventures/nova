@@ -3489,7 +3489,7 @@ export class Runner {
           env: [
             {
               key: 'CLOUDFLARE_API_TOKEN',
-              value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_API_TOKEN', targetSettings, workflowSettings, environment, appPath),
+              value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_DEPLOY_TOKEN', targetSettings, workflowSettings, environment, appPath),
             },
             {
               key: 'CLOUDFLARE_ACCOUNT_ID',
@@ -3544,7 +3544,7 @@ export class Runner {
     const deployEnv: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareWorkersTarget_DeployEnv = [
       {
         key: 'CLOUDFLARE_API_TOKEN',
-        value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_API_TOKEN', targetSettings, workflowSettings, environment, appPath, profileAware),
+        value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_DEPLOY_TOKEN', targetSettings, workflowSettings, environment, appPath, profileAware),
       },
       {
         key: 'CLOUDFLARE_ACCOUNT_ID',
@@ -3623,7 +3623,7 @@ export class Runner {
       extraEnv: [
         {
           key: 'CLOUDFLARE_API_TOKEN',
-          value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_API_TOKEN', targetSettings, workflowSettings, environment, appPath, profileAware),
+          value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_DEPLOY_TOKEN', targetSettings, workflowSettings, environment, appPath, profileAware),
         },
         {
           key: 'CLOUDFLARE_ACCOUNT_ID',

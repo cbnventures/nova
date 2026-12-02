@@ -2351,6 +2351,12 @@ export class Runner {
         continue;
       }
 
+      // Cloudflare deploy jobs read the deploy token from "CLOUDFLARE_DEPLOY_TOKEN" so it is not
+      // mistaken for a runtime token; a managed key under the old name no longer matches any job.
+      if (reachCandidate === 'managed' && key === 'CLOUDFLARE_API_TOKEN') {
+        this.pushWarning('Runner.parseEnvironmentValues', 'environment', `Environment ${context} value "${key}" is no longer read by Cloudflare deploy jobs. Rename it to "CLOUDFLARE_DEPLOY_TOKEN" and store the deploy token under the new GitHub secret name.`);
+      }
+
       const isLocal: Lib_NovaConfig_Runner_ParseEnvironmentValues_IsLocal = reachCandidate === 'local';
 
       // Secret is the storage axis and applies only once a key reaches GitHub, so a non-local

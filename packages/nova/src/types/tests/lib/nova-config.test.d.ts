@@ -426,6 +426,19 @@ export type Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenABrowserExpose
 export type Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenABrowserExposedKeyIsMarkedSecret_Warnings = string[];
 
 /**
+ * Tests - Lib - Nova Config - ParseEnvironmentViaLoad - WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName.
+ *
+ * @since 0.57.0
+ */
+export type Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_ProjectDirectory = string;
+
+export type Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_ConfigPath = string;
+
+export type Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_Config = LibNovaConfig;
+
+export type Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_Warnings = string[];
+
+/**
  * Tests - Lib - Nova Config - ParseGithubViaLoad.
  *
  * @since 0.13.0

@@ -148,6 +148,10 @@ import type {
   Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenABrowserExposedKeyIsMarkedSecret_ConfigPath,
   Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenABrowserExposedKeyIsMarkedSecret_ProjectDirectory,
   Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenABrowserExposedKeyIsMarkedSecret_Warnings,
+  Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_Config,
+  Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_ConfigPath,
+  Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_ProjectDirectory,
+  Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_Warnings,
   Tests_Lib_NovaConfig_ParseGithubViaLoad_AcceptsValidOwnerAndRepoWithHyphensDotsAndUnderscores_Config,
   Tests_Lib_NovaConfig_ParseGithubViaLoad_AcceptsValidOwnerAndRepoWithHyphensDotsAndUnderscores_ConfigContents,
   Tests_Lib_NovaConfig_ParseGithubViaLoad_AcceptsValidOwnerAndRepoWithHyphensDotsAndUnderscores_ConfigPath,
@@ -5039,6 +5043,39 @@ describe('parseEnvironment (via load)', async () => {
     const warnings: Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenABrowserExposedKeyIsMarkedSecret_Warnings = config.diagnostics().filter((diagnostic) => diagnostic['severity'] === 'warning').map((diagnostic) => diagnostic['message']);
 
     ok(warnings.some((message) => message.includes('"PUBLIC_TOKEN"') === true), `expected a browser-exposed-secret warning naming PUBLIC_TOKEN; got: ${warnings.join(' | ')}`);
+
+    return;
+  });
+
+  it('warns when a managed key uses the old Cloudflare deploy token name', async () => {
+    const projectDirectory: Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_ProjectDirectory = join(sandboxRoot, 'env-old-cloudflare-token');
+
+    await mkdir(projectDirectory, { recursive: true });
+
+    const configPath: Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_ConfigPath = join(projectDirectory, 'nova.config.json');
+
+    await writeFile(configPath, JSON.stringify({
+      environment: {
+        project: {
+          prefix: 'PROJECT_',
+          variables: [{
+            key: 'CLOUDFLARE_API_TOKEN',
+            reach: 'managed',
+            secret: true,
+          }],
+        },
+      },
+    }, null, 2), 'utf-8');
+
+    process.chdir(projectDirectory);
+
+    const config: Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_Config = new LibNovaConfig();
+
+    await config.load();
+
+    const warnings: Tests_Lib_NovaConfig_ParseEnvironmentViaLoad_WarnsWhenAManagedKeyUsesTheOldCloudflareDeployTokenName_Warnings = config.diagnostics().filter((diagnostic) => diagnostic['severity'] === 'warning').map((diagnostic) => diagnostic['message']);
+
+    ok(warnings.some((message) => message.includes('"CLOUDFLARE_API_TOKEN"') === true && message.includes('"CLOUDFLARE_DEPLOY_TOKEN"') === true), `expected a rename warning naming CLOUDFLARE_DEPLOY_TOKEN; got: ${warnings.join(' | ')}`);
 
     return;
   });

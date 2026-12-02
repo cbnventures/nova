@@ -1663,8 +1663,11 @@ describe('WorkflowsBlueprintPublishParity.invariant', () => {
     }).map((candidate) => candidate['name']);
 
     // Account-scoped secret: both sides carry the global prefix.
-    ok(managedNames.includes('PF_CLOUDFLARE_API_TOKEN'));
-    ok(generated.includes('secrets.PF_CLOUDFLARE_API_TOKEN'));
+    ok(managedNames.includes('PF_CLOUDFLARE_DEPLOY_TOKEN'));
+    ok(generated.includes('secrets.PF_CLOUDFLARE_DEPLOY_TOKEN'));
+
+    // Wrangler only reads "CLOUDFLARE_API_TOKEN", so the deploy step keeps that env name.
+    ok(generated.includes('CLOUDFLARE_API_TOKEN: "') === true && generated.includes('secrets.CLOUDFLARE_API_TOKEN') === false);
 
     // Account-scoped variable: both sides carry the global prefix.
     ok(managedNames.includes('PF_CLOUDFLARE_ACCOUNT_ID'));

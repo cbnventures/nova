@@ -1,5 +1,10 @@
 # @cbnventures/nova
 
+## 0.57.0 - 2026-12-02
+
+### UPDATED
+- Cloudflare Pages and Workers deploy jobs now read the deploy token from the `CLOUDFLARE_DEPLOY_TOKEN` secret (prefixed, for example `PROJECT_STAGING_CLOUDFLARE_DEPLOY_TOKEN`) instead of `CLOUDFLARE_API_TOKEN`, so it is not confused with a runtime Cloudflare token. Wrangler still receives it as `CLOUDFLARE_API_TOKEN`. After regenerating workflows, re-create the secret under the new name, and rename any `reach: "managed"` `CLOUDFLARE_API_TOKEN` key in `nova.config.json`, which now triggers a warning.
+
 ## 0.56.1 - 2026-12-01
 
 ### FIXED

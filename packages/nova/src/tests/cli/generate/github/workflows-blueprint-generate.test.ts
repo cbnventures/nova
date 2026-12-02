@@ -803,7 +803,7 @@ describe('WorkflowsBlueprint.generate', async () => {
 
     ok(stdoutText.includes('Setup:') === true, 'missing Setup report');
 
-    ok(stdoutText.includes('Secret CLOUDFLARE_API_TOKEN') === true, 'missing cloudflare secret setup line');
+    ok(stdoutText.includes('Secret CLOUDFLARE_DEPLOY_TOKEN') === true, 'missing cloudflare secret setup line');
 
     ok(stdoutText.includes('Variable CLOUDFLARE_ACCOUNT_ID') === true, 'missing cloudflare variable setup line');
 
