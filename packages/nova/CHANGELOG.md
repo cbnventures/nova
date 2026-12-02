@@ -1,5 +1,14 @@
 # @cbnventures/nova
 
+## 0.58.0 - 2026-12-02
+
+### UPDATED
+- Cloudflare Pages targets in publish workflows with "environmentSelection", deployed beside Cloudflare Workers targets with staging and production credentials, and staging runs published to the "staging" preview branch.
+
+### FIXED
+- The "nova generate must-haves dotenv --dry-run" command now reports, per env file, whether it would be created, updated, or left identical, the declared keys it would add, and the undeclared keys it holds and whether "--prune" would remove them.
+- The "Setup" report from "nova generate github workflows" now lists the staging and production names, with their prefixes, for publish workflows that use "environmentSelection".
+
 ## 0.57.0 - 2026-12-02
 
 ### UPDATED

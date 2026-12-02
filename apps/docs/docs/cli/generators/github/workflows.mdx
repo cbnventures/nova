@@ -635,16 +635,16 @@ Every GitHub name is the workspace's `prefix` joined to the `key` (e.g. `CBN_` j
 
 Environment profiles are optional. If [`environment.profiles`](/docs/quickstart/nova-config#environment-profiles) is not enabled, Nova treats the project as being in **implicit development mode**: local commands use `.env`, generated publish workflows keep their original environment-agnostic behavior, and `.env.development` is not used.
 
-When profiles are enabled, local commands use the explicit `development` profile. A Cloudflare Workers publish workflow can additionally select `staging` for prerelease tags or manual staging runs and `production` for stable tags or manual production runs. The selected profile is isolated: Nova never falls back from staging to production, from production to staging, or to an unselected profile when a required value is missing.
+When profiles are enabled, local commands use the explicit `development` profile. A Cloudflare publish workflow can additionally select `staging` for prerelease tags or manual staging runs and `production` for stable tags or manual production runs. The selected profile is isolated: Nova never falls back from staging to production, from production to staging, or to an unselected profile when a required value is missing.
 
-Configure the selection on a dedicated Cloudflare Workers publish workflow:
+Configure the selection on a publish workflow whose targets are all Cloudflare Workers or Cloudflare Pages. Workers and Pages targets can share one workflow, so a project with both needs a single publish workflow:
 
 ```json
 {
   "workflows": [
     {
       "template": "publish",
-      "name": "workers",
+      "name": "project",
       "triggers": [
         "release",
         "tag-push"
@@ -658,18 +658,25 @@ Configure the selection on a dedicated Cloudflare Workers publish workflow:
         "manual": true
       },
       "build": [
-        "./apps/workers"
+        "./apps/workers",
+        "./apps/website"
       ],
       "deploy": [
         {
           "to": "cloudflare-workers",
           "path": "./apps/workers"
+        },
+        {
+          "to": "cloudflare-pages",
+          "path": "./apps/website"
         }
       ]
     }
   ]
 }
 ```
+
+Any other deploy target in the same workflow is rejected. Keep npm, container, and other targets in their own publish workflow.
 
 | Invocation                          | Selected profile     | Associated dotenv file |
 |-------------------------------------|----------------------|------------------------|
@@ -681,6 +688,15 @@ Configure the selection on a dedicated Cloudflare Workers publish workflow:
 The run name shows the selected profile in brackets. Tag-push runs show `staging` when the tag carries a pre-release suffix (a hyphen right after a version digit, such as `v1.2.0-beta.1`) and `production` otherwise, matching the profile the deploy step selects. A digit-hyphen inside the configured tag prefix is ignored, so `app2-v1.0.0` from an `app2-v*` pattern shows `production`.
 
 The generated workflow sets `CLOUDFLARE_ENV` for Wrangler and validates every Workers target before any project check or build begins. Missing profile-specific GitHub variables or secrets fail that preflight; Nova does not reuse values from another profile.
+
+A Cloudflare Pages target follows the selected profile too. Its deploy credentials and project name read the profile-specific names, such as `<PROJECT_PREFIX>STAGING_CLOUDFLARE_DEPLOY_TOKEN` and `<APP_PREFIX>PRODUCTION_CLOUDFLARE_PROJECT_NAME`, and the same preflight requires them. The two project-name values can point at the same Pages project, because the deploy branch keeps the profiles apart:
+
+| Selected profile | Pages branch                   | Site URL                              |
+|------------------|--------------------------------|---------------------------------------|
+| `staging`        | `staging` (preview deployment) | `https://staging.<project>.pages.dev` |
+| `production`     | Repository default branch      | `https://<project>.pages.dev`         |
+
+The workflow summary links the URL for the selected profile. A Pages target in a workflow without `environmentSelection` keeps deploying to the default branch with its unprofiled credentials.
 
 ### Build Delivery
 

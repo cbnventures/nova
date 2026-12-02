@@ -6,6 +6,8 @@ import type {
   Shared_NovaConfigEnvironment,
   Shared_NovaConfigEnvironment_Workflows,
   Shared_NovaConfigEnvironment_Workspaces,
+  Shared_NovaConfigEnvironmentProject,
+  Shared_NovaConfigEnvironmentProject_Prefix,
   Shared_NovaConfigEnvironmentWorkflow,
   Shared_NovaConfigEnvironmentWorkflow_Prefix,
   Shared_NovaConfigEnvironmentWorkspace,
@@ -48,6 +50,12 @@ export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupL
 
 export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_WorkflowPrefix = Shared_NovaConfigEnvironmentWorkflow_Prefix | undefined;
 
+export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ProfileAware = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Project = Shared_NovaConfigEnvironmentProject | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ProjectPrefix = Shared_NovaConfigEnvironmentProject_Prefix | undefined;
+
 export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_VariableName = Shared_WorkflowTemplateVariableName;
 
 export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_VariableMeta = Shared_WorkflowTemplateVariable;
@@ -62,7 +70,7 @@ export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupL
 
 export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeWorkspacePrefix = Shared_NovaConfigEnvironmentWorkspace_Prefix;
 
-export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeBuildName = string;
+export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeBuildNames = string[];
 
 export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Targets = Shared_BlueprintConfigWorkflow_Deploy | undefined;
 
@@ -76,7 +84,11 @@ export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupL
 
 export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetVariableMeta = Shared_WorkflowTemplateVariable;
 
-export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetResolvedName = string;
+export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetPrefix = Shared_NovaConfigEnvironmentWorkspace_Prefix | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetWorkspace = Shared_NovaConfigEnvironmentWorkspace | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetResolvedNames = string[];
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint Variables - Get Target Metadata.

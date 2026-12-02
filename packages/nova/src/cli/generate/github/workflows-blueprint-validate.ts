@@ -622,7 +622,7 @@ export class Runner {
         if (templateName !== 'publish') {
           diagnostics.push({
             severity: 'error',
-            message: `Workflow "${workflowKey}" declares "environmentSelection", but only publish workflows targeting Cloudflare Workers support deployment environments. Skipping.`,
+            message: `Workflow "${workflowKey}" declares "environmentSelection", but only publish workflows targeting Cloudflare Workers or Cloudflare Pages support deployment environments. Skipping.`,
           });
 
           hasError = true;
@@ -1037,7 +1037,7 @@ export class Runner {
               ghcrTargetCount += 1;
             }
 
-            if (targetTypeName !== 'cloudflare-workers') {
+            if (targetTypeName !== 'cloudflare-workers' && targetTypeName !== 'cloudflare-pages') {
               nonCloudflareTargetCount += 1;
             }
 
@@ -1185,14 +1185,14 @@ export class Runner {
           if (Array.isArray(targets) === false || targets.length === 0) {
             diagnostics.push({
               severity: 'error',
-              message: `Workflow "${workflowKey}" declares "environmentSelection" without a Cloudflare Workers deploy target. Skipping.`,
+              message: `Workflow "${workflowKey}" declares "environmentSelection" without a Cloudflare Workers or Cloudflare Pages deploy target. Skipping.`,
             });
 
             hasError = true;
           } else if (nonCloudflareTargetCount > 0) {
             diagnostics.push({
               severity: 'error',
-              message: `Workflow "${workflowKey}" mixes Cloudflare Workers environment selection with another deploy target. Keep environment-aware Workers in a dedicated publish workflow. Skipping.`,
+              message: `Workflow "${workflowKey}" mixes Cloudflare environment selection with a deploy target other than Cloudflare Workers or Cloudflare Pages. Keep environment-aware Cloudflare targets in a dedicated publish workflow. Skipping.`,
             });
 
             hasError = true;

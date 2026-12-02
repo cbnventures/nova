@@ -1,9 +1,11 @@
-import { ok, strictEqual } from 'node:assert/strict';
+import { deepStrictEqual, ok, strictEqual } from 'node:assert/strict';
 import {
   mkdir,
   mkdtemp,
+  readdir,
   readFile,
   rm,
+  writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,6 +14,7 @@ import {
   afterAll,
   describe,
   it,
+  vi,
 } from 'vitest';
 
 import { findEnvQuoteViolations, writeDotenvFiles } from '../../lib/dotenv.js';
@@ -25,6 +28,16 @@ import type {
   Tests_Lib_Dotenv_FindEnvQuoteViolations_HandlesCRLFLineEndings_Subject,
   Tests_Lib_Dotenv_FindEnvQuoteViolations_PassesCorrectlyDoubleQuotedValuesIncludingEmptyAndMultiLine_Content,
   Tests_Lib_Dotenv_FindEnvQuoteViolations_ReportsOneViolationPerOffendingKeyAndIgnoresCommentsBlanks_Content,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_CapturedOutput,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Entries,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_EnvContents,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_EnvPath,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_OriginalEnv,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Output,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_StderrSpy,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_StdoutSpy,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_TargetDirectory,
+  Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Variables,
   Tests_Lib_Dotenv_WriteDotenvFiles_SandboxRoot,
   Tests_Lib_Dotenv_WriteDotenvFiles_UsesTheDevelopmentSampleValueForThePlainSampleFile_EnvContents,
   Tests_Lib_Dotenv_WriteDotenvFiles_UsesTheDevelopmentSampleValueForThePlainSampleFile_SampleContents,
@@ -221,6 +234,71 @@ describe('writeDotenvFiles', async () => {
 
     ok(sampleContents.includes('GREETING="say \\"hi\\""'), 'Expected the plain sample to use the escaped development value');
     ok(envContents.includes('GREETING=""'), 'Expected the real env file to leave the value blank');
+
+    return;
+  });
+
+  it('reports missing and undeclared keys without writing during a dry run', async () => {
+    const targetDirectory: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_TargetDirectory = join(sandboxRoot, 'dry-run');
+    const envPath: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_EnvPath = join(targetDirectory, '.env');
+    const variables: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Variables = [
+      {
+        key: 'DECLARED_PRESENT',
+        reach: 'local',
+      },
+      {
+        key: 'DECLARED_MISSING',
+        reach: 'local',
+      },
+    ];
+    const originalEnv: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_OriginalEnv = [
+      'DECLARED_PRESENT=""',
+      'UNDECLARED_EXTRA=""',
+      '',
+    ].join('\n');
+    const capturedOutput: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_CapturedOutput = [];
+
+    await mkdir(targetDirectory, { recursive: true });
+
+    await writeFile(envPath, originalEnv, 'utf-8');
+
+    vi.stubEnv('LOG_LEVEL', 'info');
+
+    const stdoutSpy: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_StdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+      capturedOutput.push(String(chunk));
+
+      return true;
+    });
+    const stderrSpy: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_StderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+      capturedOutput.push(String(chunk));
+
+      return true;
+    });
+
+    try {
+      await writeDotenvFiles({
+        dryRun: true,
+        targetDirectory,
+        variables,
+      });
+    } finally {
+      stdoutSpy.mockRestore();
+
+      stderrSpy.mockRestore();
+
+      vi.unstubAllEnvs();
+    }
+
+    const output: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Output = capturedOutput.join('');
+    const envContents: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_EnvContents = await readFile(envPath, 'utf-8');
+    const entries: Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Entries = await readdir(targetDirectory);
+
+    strictEqual(envContents, originalEnv);
+    deepStrictEqual(entries, ['.env']);
+    ok(output.includes('Would update'), 'Expected the existing ".env" to be reported as changed');
+    ok(output.includes('Would create'), 'Expected the missing ".env.sample" to be reported as new');
+    ok(output.includes('Would add declared keys') && output.includes('DECLARED_MISSING'), 'Expected the missing declared key to be listed');
+    ok(output.includes('UNDECLARED_EXTRA') && output.includes('--prune'), 'Expected the undeclared key to be listed with the prune hint');
 
     return;
   });

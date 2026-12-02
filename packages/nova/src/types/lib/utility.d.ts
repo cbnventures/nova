@@ -688,6 +688,8 @@ export type Lib_Utility_SaveGeneratedFile_Header = {
 
 export type Lib_Utility_SaveGeneratedFile_Report = boolean;
 
+export type Lib_Utility_SaveGeneratedFile_DryRun = boolean;
+
 export type Lib_Utility_SaveGeneratedFile_Returns = Promise<void>;
 
 export type Lib_Utility_SaveGeneratedFile_ParentDirectory = string;
@@ -699,6 +701,10 @@ export type Lib_Utility_SaveGeneratedFile_DisplayName = string;
 export type Lib_Utility_SaveGeneratedFile_PrefixedContents = string | undefined;
 
 export type Lib_Utility_SaveGeneratedFile_HeaderBanner = string;
+
+export type Lib_Utility_SaveGeneratedFile_TargetExists = boolean;
+
+export type Lib_Utility_SaveGeneratedFile_DryRunAction = 'create' | 'update';
 
 /**
  * Lib - Utility - Save Workspace Manifest.

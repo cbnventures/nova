@@ -244,6 +244,8 @@ import type {
   Lib_Utility_SaveGeneratedFile_Contents,
   Lib_Utility_SaveGeneratedFile_CurrentDirectory,
   Lib_Utility_SaveGeneratedFile_DisplayName,
+  Lib_Utility_SaveGeneratedFile_DryRun,
+  Lib_Utility_SaveGeneratedFile_DryRunAction,
   Lib_Utility_SaveGeneratedFile_Header,
   Lib_Utility_SaveGeneratedFile_HeaderBanner,
   Lib_Utility_SaveGeneratedFile_ParentDirectory,
@@ -251,6 +253,7 @@ import type {
   Lib_Utility_SaveGeneratedFile_ReplaceFile,
   Lib_Utility_SaveGeneratedFile_Report,
   Lib_Utility_SaveGeneratedFile_Returns,
+  Lib_Utility_SaveGeneratedFile_TargetExists,
   Lib_Utility_SaveGeneratedFile_TargetPath,
   Lib_Utility_SaveWorkspaceManifest_ReplaceFile,
   Lib_Utility_SaveWorkspaceManifest_Returns,
@@ -1525,21 +1528,22 @@ export function buildGeneratedFileHeader(options: Lib_Utility_BuildGeneratedFile
 /**
  * Lib - Utility - Save Generated File.
  *
- * Writes content to disk after creating parent directories.
- * Skips identical files, backs up existing files when replaceFile is false, and prepends the
- * banner header before the identity check and write when one is supplied.
+ * Writes content after creating parent directories, skipping identical files, backing up
+ * existing files when replaceFile is false, and prepending any supplied banner header. A dry
+ * run keeps the identity check but only reports what would be created or updated.
  *
  * @param {Lib_Utility_SaveGeneratedFile_TargetPath}  targetPath  - Target path.
  * @param {Lib_Utility_SaveGeneratedFile_Contents}    contents    - Contents.
  * @param {Lib_Utility_SaveGeneratedFile_ReplaceFile} replaceFile - Replace file.
  * @param {Lib_Utility_SaveGeneratedFile_Header}      [header]    - Header.
  * @param {Lib_Utility_SaveGeneratedFile_Report}      [report]    - Report.
+ * @param {Lib_Utility_SaveGeneratedFile_DryRun}      [dryRun]    - Dry run.
  *
  * @returns {Lib_Utility_SaveGeneratedFile_Returns}
  *
  * @since 0.11.0
  */
-export async function saveGeneratedFile(targetPath: Lib_Utility_SaveGeneratedFile_TargetPath, contents: Lib_Utility_SaveGeneratedFile_Contents, replaceFile: Lib_Utility_SaveGeneratedFile_ReplaceFile, header?: Lib_Utility_SaveGeneratedFile_Header, report: Lib_Utility_SaveGeneratedFile_Report = true): Lib_Utility_SaveGeneratedFile_Returns {
+export async function saveGeneratedFile(targetPath: Lib_Utility_SaveGeneratedFile_TargetPath, contents: Lib_Utility_SaveGeneratedFile_Contents, replaceFile: Lib_Utility_SaveGeneratedFile_ReplaceFile, header?: Lib_Utility_SaveGeneratedFile_Header, report: Lib_Utility_SaveGeneratedFile_Report = true, dryRun: Lib_Utility_SaveGeneratedFile_DryRun = false): Lib_Utility_SaveGeneratedFile_Returns {
   const parentDirectory: Lib_Utility_SaveGeneratedFile_ParentDirectory = dirname(targetPath);
   const currentDirectory: Lib_Utility_SaveGeneratedFile_CurrentDirectory = process.cwd();
   const displayName: Lib_Utility_SaveGeneratedFile_DisplayName = relative(currentDirectory, targetPath);
@@ -1559,26 +1563,40 @@ export async function saveGeneratedFile(targetPath: Lib_Utility_SaveGeneratedFil
     prefixedContents = contents;
   }
 
+  const targetExists: Lib_Utility_SaveGeneratedFile_TargetExists = await pathExists(targetPath);
+
+  // Check if existing file is identical.
+  if (targetExists === true && await isFileIdentical(targetPath, prefixedContents) === true) {
+    if (report === true) {
+      Logger.customize({
+        name: 'saveGeneratedFile',
+        purpose: 'identical',
+      }).info(`Skipping ${chalk.cyan(`"${displayName}"`)} (identical content).`);
+    }
+
+    return;
+  }
+
+  // Report the pending change without touching the filesystem.
+  if (dryRun === true) {
+    const dryRunAction: Lib_Utility_SaveGeneratedFile_DryRunAction = (targetExists === true) ? 'update' : 'create';
+
+    if (report === true) {
+      Logger.customize({
+        name: 'saveGeneratedFile',
+        purpose: 'dryRun',
+      }).info(`Would ${dryRunAction} ${chalk.cyan(`"${displayName}"`)}.`);
+    }
+
+    return;
+  }
+
   // Ensure parent directory exists.
   await fs.mkdir(parentDirectory, { recursive: true });
 
-  // Check if existing file is identical.
-  if (await pathExists(targetPath) === true) {
-    if (await isFileIdentical(targetPath, prefixedContents) === true) {
-      if (report === true) {
-        Logger.customize({
-          name: 'saveGeneratedFile',
-          purpose: 'identical',
-        }).info(`Skipping ${chalk.cyan(`"${displayName}"`)} (identical content).`);
-      }
-
-      return;
-    }
-
-    // Rename existing file if user chooses not to replace file.
-    if (replaceFile === false) {
-      await renameFileWithDate(targetPath);
-    }
+  // Rename existing file if user chooses not to replace file.
+  if (targetExists === true && replaceFile === false) {
+    await renameFileWithDate(targetPath);
   }
 
   await fs.writeFile(targetPath, prefixedContents, 'utf-8');

@@ -7,19 +7,24 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Environment,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Lines,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_OutputFileName,
+  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ProfileAware,
+  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Project,
+  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ProjectPrefix,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ResolvedName,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Returns,
-  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeBuildName,
+  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeBuildNames,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Scopes,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeWorkspace,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeWorkspacePrefix,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetMetadata,
-  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetResolvedName,
+  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetPrefix,
+  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetResolvedNames,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Targets,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetSettings,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetType,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetVariableMeta,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetVariableName,
+  Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetWorkspace,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Template,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TemplateMetadata,
   Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ValidatedWorkflow,
@@ -197,6 +202,12 @@ export class Runner {
     const workflowEnvironment: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_WorkflowEnvironment = (workflowEnvironments === undefined) ? undefined : workflowEnvironments[workflowName];
     const workflowPrefix: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_WorkflowPrefix = (workflowEnvironment === undefined) ? undefined : workflowEnvironment['prefix'];
 
+    // An environment-selected workflow reads build values and prefixed deploy
+    // credentials from separate staging and production names, so each is listed twice.
+    const profileAware: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ProfileAware = validatedWorkflow['environmentSelection'] !== undefined;
+    const project: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_Project = environment['project'];
+    const projectPrefix: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ProjectPrefix = (project === undefined) ? undefined : project['prefix'];
+
     // Template-level non-auto secrets and vars.
     for (const variableEntry of Object.entries(templateMetadata['variables'])) {
       const variableName: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_VariableName = variableEntry[0];
@@ -242,12 +253,17 @@ export class Runner {
           continue;
         }
 
-        const scopeBuildName: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeBuildName = libEnvNamespace.githubName(scopeWorkspacePrefix, scopeBuildVariable['key']);
+        const scopeBuildNames: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_ScopeBuildNames = (profileAware === true) ? [
+          libEnvNamespace.githubProfileName(scopeWorkspacePrefix, 'staging', scopeBuildVariable['key']),
+          libEnvNamespace.githubProfileName(scopeWorkspacePrefix, 'production', scopeBuildVariable['key']),
+        ] : [libEnvNamespace.githubName(scopeWorkspacePrefix, scopeBuildVariable['key'])];
 
-        if (scopeBuildVariable['secret'] === true) {
-          lines.push(` - ${chalk.cyan(outputFileName)}: Secret ${chalk.yellow(scopeBuildName)}`);
-        } else {
-          lines.push(` - ${chalk.cyan(outputFileName)}: Variable ${chalk.yellow(scopeBuildName)}`);
+        for (const scopeBuildName of scopeBuildNames) {
+          if (scopeBuildVariable['secret'] === true) {
+            lines.push(` - ${chalk.cyan(outputFileName)}: Secret ${chalk.yellow(scopeBuildName)}`);
+          } else {
+            lines.push(` - ${chalk.cyan(outputFileName)}: Variable ${chalk.yellow(scopeBuildName)}`);
+          }
         }
       }
     }
@@ -278,14 +294,34 @@ export class Runner {
           continue;
         }
 
-        const targetResolvedName: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetResolvedName = Runner.resolve(targetVariableName, targetSettings, workflowSettings, targetVariableMeta);
+        let targetPrefix: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetPrefix = undefined;
 
-        if (targetVariableMeta['format'] === 'secret') {
-          lines.push(` - ${chalk.cyan(outputFileName)}: Secret ${chalk.yellow(targetResolvedName)}`);
+        if (targetVariableMeta['scope'] === 'account') {
+          targetPrefix = projectPrefix;
+        } else if (targetVariableMeta['scope'] === 'app' && workspaces !== undefined) {
+          const targetWorkspace: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetWorkspace = workspaces[target['path']];
+
+          targetPrefix = (targetWorkspace === undefined) ? undefined : targetWorkspace['prefix'];
         }
 
-        if (targetVariableMeta['format'] === 'var') {
-          lines.push(` - ${chalk.cyan(outputFileName)}: Variable ${chalk.yellow(targetResolvedName)}`);
+        const targetResolvedNames: Cli_Generate_Github_WorkflowsBlueprintVariables_Runner_CollectSetupLines_TargetResolvedNames = (
+          profileAware === true
+          && targetPrefix !== undefined
+          && targetPrefix !== ''
+          && targetVariableMeta['format'] !== 'literal'
+        ) ? [
+              libEnvNamespace.githubProfileName(targetPrefix, 'staging', targetVariableName),
+              libEnvNamespace.githubProfileName(targetPrefix, 'production', targetVariableName),
+            ] : [Runner.resolve(targetVariableName, targetSettings, workflowSettings, targetVariableMeta)];
+
+        for (const targetResolvedName of targetResolvedNames) {
+          if (targetVariableMeta['format'] === 'secret') {
+            lines.push(` - ${chalk.cyan(outputFileName)}: Secret ${chalk.yellow(targetResolvedName)}`);
+          }
+
+          if (targetVariableMeta['format'] === 'var') {
+            lines.push(` - ${chalk.cyan(outputFileName)}: Variable ${chalk.yellow(targetResolvedName)}`);
+          }
         }
       }
     }

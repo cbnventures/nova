@@ -67,7 +67,7 @@ Every Nova scaffold registers its root and generated workspace namespaces and wr
 
 | Flag                 | Description                                                            |
 |----------------------|------------------------------------------------------------------------|
-| `-d, --dry-run`      | Run without writing any files.                                         |
+| `-d, --dry-run`      | Report what would change in each file without writing any files.       |
 | `-r, --replace-file` | Overwrite the existing file instead of creating a `.nova-backup` copy. |
 | `--prune`            | Ask before removing `.env` keys that are no longer declared.           |
 
@@ -125,3 +125,7 @@ The `.env.sample` file is always rebuilt from the config defaults and sample val
 By default, an existing `.env` line survives even after its key is removed from `nova.config.json`. This prevents a filled local value from disappearing silently.
 
 Pass `--prune` to list the undeclared keys for each affected file and ask whether to remove them. Declining or canceling preserves every line, and `--dry-run --prune` never prompts or removes anything.
+
+### Dry Run
+
+Pass `--dry-run` to check each workspace's env files against `nova.config.json` without writing anything. For every file, the command reports whether it would be created, updated, or skipped as identical. For an existing file, it also lists the declared keys that would be added and any undeclared keys it still holds, noting whether `--prune` would remove them from `.env`. Undeclared keys in a sample file are always dropped, because `.env.sample` is rebuilt on every run.

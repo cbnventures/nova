@@ -1,3 +1,5 @@
+import type { vi } from 'vitest';
+
 import type { Shared_NovaConfigEnvironmentWorkspace_Variables } from '../../shared.d.ts';
 
 /**
@@ -102,6 +104,31 @@ export type Tests_Lib_Dotenv_FindEnvQuoteViolations_ReportsOneViolationPerOffend
  * @since 0.53.0
  */
 export type Tests_Lib_Dotenv_WriteDotenvFiles_SandboxRoot = string;
+
+/**
+ * Tests - Lib - Dotenv - Write Dotenv Files - Reports Missing And Undeclared Keys Without Writing During A Dry Run.
+ *
+ * @since 0.58.0
+ */
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_TargetDirectory = string;
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_EnvPath = string;
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Variables = Shared_NovaConfigEnvironmentWorkspace_Variables;
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_OriginalEnv = string;
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_CapturedOutput = string[];
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_StdoutSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_StderrSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Output = string;
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_EnvContents = string;
+
+export type Tests_Lib_Dotenv_WriteDotenvFiles_ReportsMissingAndUndeclaredKeysWithoutWritingDuringADryRun_Entries = string[];
 
 /**
  * Tests - Lib - Dotenv - Write Dotenv Files - Uses The Development Sample Value For The Plain Sample File.

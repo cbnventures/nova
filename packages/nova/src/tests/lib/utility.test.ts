@@ -298,6 +298,11 @@ import type {
   Tests_Lib_Utility_RenameFileWithDate_SandboxPrefix,
   Tests_Lib_Utility_RenameFileWithDate_SandboxRoot,
   Tests_Lib_Utility_RenameFileWithDate_TemporaryDirectory,
+  Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_Entries,
+  Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_ExistingTargetPath,
+  Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_NewTargetPath,
+  Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_ProjectDirectory,
+  Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_Written,
   Tests_Lib_Utility_SaveGeneratedFileWithHeader_OriginalCwd,
   Tests_Lib_Utility_SaveGeneratedFileWithHeader_PrependsTheBannerBeforeWritingWhenHeaderIsSupplied_ExpectedHeader,
   Tests_Lib_Utility_SaveGeneratedFileWithHeader_PrependsTheBannerBeforeWritingWhenHeaderIsSupplied_ProjectDirectory,
@@ -2307,6 +2312,30 @@ describe('saveGeneratedFile (with header)', async () => {
     const written: Tests_Lib_Utility_SaveGeneratedFileWithHeader_PreservesExistingBehaviorWhenHeaderIsOmitted_Written = await readFile(targetPath, 'utf-8');
 
     strictEqual(written, 'node_modules\n');
+
+    return;
+  });
+
+  it('leaves the filesystem untouched during a dry run', async () => {
+    const projectDirectory: Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_ProjectDirectory = join(sandboxRoot, 'dry-run');
+    const newTargetPath: Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_NewTargetPath = join(projectDirectory, 'nested', '.gitignore');
+    const existingTargetPath: Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_ExistingTargetPath = join(projectDirectory, '.gitignore');
+
+    await saveGeneratedFile(newTargetPath, 'node_modules\n', false, undefined, false, true);
+
+    strictEqual(await pathExists(dirname(newTargetPath)), false);
+
+    await mkdir(projectDirectory, { recursive: true });
+
+    await writeFile(existingTargetPath, 'dist\n', 'utf-8');
+
+    await saveGeneratedFile(existingTargetPath, 'node_modules\n', false, undefined, false, true);
+
+    const written: Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_Written = await readFile(existingTargetPath, 'utf-8');
+    const entries: Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_Entries = await readdir(projectDirectory);
+
+    strictEqual(written, 'dist\n');
+    deepStrictEqual(entries, ['.gitignore']);
 
     return;
   });

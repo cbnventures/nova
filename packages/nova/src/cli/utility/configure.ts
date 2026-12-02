@@ -8202,7 +8202,7 @@ export class Runner {
       && config['environment']['profiles']['enabled'] === true;
     const supportsEnvironmentSelection: Cli_Utility_Configure_Runner_PromptWorkflowsForm_SupportsEnvironmentSelection = selectedTemplate === 'publish'
       && selectedTargets.length > 0
-      && selectedTargets.every((target) => target['to'] === 'cloudflare-workers')
+      && selectedTargets.every((target) => target['to'] === 'cloudflare-workers' || target['to'] === 'cloudflare-pages')
       && resolvedTriggers.length > 0
       && resolvedTriggers.every((trigger) => {
         const resolvedTriggerName: Cli_Utility_Configure_Runner_PromptWorkflowsForm_ResolvedTriggerName = (typeof trigger === 'string') ? trigger : trigger['name'];

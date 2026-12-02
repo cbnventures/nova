@@ -347,5 +347,72 @@ describe('libEnvManagedSet', () => {
     return;
   });
 
+  it('provisions Cloudflare Pages deploy creds once per profile in an environment-selected workflow', () => {
+    deepStrictEqual(
+      libEnvManagedSet.compute({
+        environment: {
+          profiles: {
+            enabled: true,
+          },
+          project: { prefix: 'G_' },
+          workspaces: {
+            './apps/website': { prefix: 'WEB_' },
+          },
+        },
+        workflows: [{
+          template: 'publish',
+          runsOn: 'ubuntu-24.04',
+          name: 'project',
+          triggers: ['release'],
+          environmentSelection: {
+            versionTags: {
+              prerelease: 'staging',
+              stable: 'production',
+            },
+            manual: false,
+          },
+          deploy: [{
+            to: 'cloudflare-pages',
+            path: './apps/website',
+          }],
+        }],
+      }),
+      [
+        {
+          name: 'G_STAGING_CLOUDFLARE_DEPLOY_TOKEN',
+          secret: true,
+          kind: 'deploy-cred',
+        },
+        {
+          name: 'G_PRODUCTION_CLOUDFLARE_DEPLOY_TOKEN',
+          secret: true,
+          kind: 'deploy-cred',
+        },
+        {
+          name: 'G_STAGING_CLOUDFLARE_ACCOUNT_ID',
+          secret: false,
+          kind: 'deploy-cred',
+        },
+        {
+          name: 'G_PRODUCTION_CLOUDFLARE_ACCOUNT_ID',
+          secret: false,
+          kind: 'deploy-cred',
+        },
+        {
+          name: 'WEB_STAGING_CLOUDFLARE_PROJECT_NAME',
+          secret: false,
+          kind: 'deploy-cred',
+        },
+        {
+          name: 'WEB_PRODUCTION_CLOUDFLARE_PROJECT_NAME',
+          secret: false,
+          kind: 'deploy-cred',
+        },
+      ],
+    );
+
+    return;
+  });
+
   return;
 });

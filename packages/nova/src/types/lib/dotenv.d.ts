@@ -130,6 +130,39 @@ export type Lib_Dotenv_ParseExistingEnv_IsValueOpen = boolean;
 export type Lib_Dotenv_ParseExistingEnv_ContinuationLine = string;
 
 /**
+ * Lib - Dotenv - Report Dry Run Keys.
+ *
+ * @since 0.58.0
+ */
+export type Lib_Dotenv_ReportDryRunKeys_Options_DeclaredKeys = string[];
+
+export type Lib_Dotenv_ReportDryRunKeys_Options_ExistingKeys = string[];
+
+export type Lib_Dotenv_ReportDryRunKeys_Options_IsPrune = boolean;
+
+export type Lib_Dotenv_ReportDryRunKeys_Options_IsSample = boolean;
+
+export type Lib_Dotenv_ReportDryRunKeys_Options_TargetPath = string;
+
+export type Lib_Dotenv_ReportDryRunKeys_Options = {
+  declaredKeys: Lib_Dotenv_ReportDryRunKeys_Options_DeclaredKeys;
+  existingKeys: Lib_Dotenv_ReportDryRunKeys_Options_ExistingKeys;
+  isPrune: Lib_Dotenv_ReportDryRunKeys_Options_IsPrune;
+  isSample: Lib_Dotenv_ReportDryRunKeys_Options_IsSample;
+  targetPath: Lib_Dotenv_ReportDryRunKeys_Options_TargetPath;
+};
+
+export type Lib_Dotenv_ReportDryRunKeys_Returns = void;
+
+export type Lib_Dotenv_ReportDryRunKeys_DisplayName = string;
+
+export type Lib_Dotenv_ReportDryRunKeys_MissingKeys = string[];
+
+export type Lib_Dotenv_ReportDryRunKeys_UndeclaredKeys = string[];
+
+export type Lib_Dotenv_ReportDryRunKeys_UndeclaredNotice = string;
+
+/**
  * Lib - Dotenv - Write Dotenv Files.
  *
  * @since 0.31.0
@@ -221,6 +254,12 @@ export type Lib_Dotenv_WriteDotenvFiles_ProfileSampleValue = string | undefined;
 
 export type Lib_Dotenv_WriteDotenvFiles_SampleValue = string;
 
+export type Lib_Dotenv_WriteDotenvFiles_DeclaredKeys = Set<string>;
+
+export type Lib_Dotenv_WriteDotenvFiles_DeclaredLines = string[];
+
+export type Lib_Dotenv_WriteDotenvFiles_DeclaredKeyMatch = RegExpMatchArray | null;
+
 export type Lib_Dotenv_WriteDotenvFiles_ContentLines = string[];
 
 export type Lib_Dotenv_WriteDotenvFiles_SeenKeys = Set<string>;
@@ -238,3 +277,7 @@ export type Lib_Dotenv_WriteDotenvFiles_OrphanKeys = string[];
 export type Lib_Dotenv_WriteDotenvFiles_IsPruneConfirmed = boolean;
 
 export type Lib_Dotenv_WriteDotenvFiles_OrphanLines = string[];
+
+export type Lib_Dotenv_WriteDotenvFiles_TargetExists = boolean;
+
+export type Lib_Dotenv_WriteDotenvFiles_ExistingKeys = string[];

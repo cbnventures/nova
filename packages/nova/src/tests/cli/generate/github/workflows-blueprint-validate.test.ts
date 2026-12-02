@@ -9,6 +9,10 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWhenProfilesAreEnabled_RawWorkflows,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWhenProfilesAreEnabled_Result,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWhenProfilesAreEnabled_Workspaces,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_Environment,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_RawWorkflows,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_Result,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_Workspaces,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcyclicDiamondDependsOnGraphPasses_RawWorkflows,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcyclicDiamondDependsOnGraphPasses_Result,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcyclicDiamondDependsOnGraphPasses_Workspaces,
@@ -70,6 +74,10 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsAnUnknownRunnerLabel_Result,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsAPreviewRunnerLabel_RawWorkflows,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsAPreviewRunnerLabel_Result,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_Environment,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_RawWorkflows,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_Result,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_Workspaces,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWithoutProfiles_Environment,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWithoutProfiles_RawWorkflows,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWithoutProfiles_Result,
@@ -218,6 +226,117 @@ describe('Validator.validate', () => {
     strictEqual(result['diagnostics'].length, 0);
 
     strictEqual(result['workflows'].length, 1);
+
+    return;
+  });
+
+  it('accepts deployment environment selection with Cloudflare Pages beside Workers', () => {
+    const workspaces: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_Workspaces = {
+      './apps/worker': {
+        name: 'worker-app',
+        role: 'app',
+        policy: 'trackable',
+      },
+      './apps/website': {
+        name: 'website-app',
+        role: 'app',
+        policy: 'trackable',
+      },
+    };
+    const rawWorkflows: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_RawWorkflows = [{
+      template: 'publish',
+      runsOn: 'ubuntu-24.04',
+      name: 'project',
+      triggers: [
+        'release',
+        'tag-push',
+      ],
+      build: [
+        './apps/worker',
+        './apps/website',
+      ],
+      deploy: [
+        {
+          to: 'cloudflare-workers',
+          path: './apps/worker',
+        },
+        {
+          to: 'cloudflare-pages',
+          path: './apps/website',
+        },
+      ],
+      environmentSelection: {
+        versionTags: {
+          prerelease: 'staging',
+          stable: 'production',
+        },
+        manual: true,
+      },
+    }];
+    const environment: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_Environment = {
+      profiles: {
+        enabled: true,
+      },
+    };
+    const result: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_Result = Validator.validate(rawWorkflows, workspaces, 'semver', environment);
+
+    strictEqual(result['diagnostics'].length, 0);
+
+    strictEqual(result['workflows'].length, 1);
+
+    return;
+  });
+
+  it('flags deployment environment selection beside a non-Cloudflare target', () => {
+    const workspaces: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_Workspaces = {
+      './apps/website': {
+        name: 'website-app',
+        role: 'app',
+        policy: 'trackable',
+      },
+      './packages/library': {
+        name: 'library-package',
+        role: 'package',
+        policy: 'distributable',
+      },
+    };
+    const rawWorkflows: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_RawWorkflows = [{
+      template: 'publish',
+      runsOn: 'ubuntu-24.04',
+      name: 'project',
+      triggers: ['release'],
+      build: [
+        './apps/website',
+        './packages/library',
+      ],
+      deploy: [
+        {
+          to: 'cloudflare-pages',
+          path: './apps/website',
+        },
+        {
+          to: 'npm',
+          path: './packages/library',
+        },
+      ],
+      environmentSelection: {
+        versionTags: {
+          prerelease: 'staging',
+          stable: 'production',
+        },
+        manual: false,
+      },
+    }];
+    const environment: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_Environment = {
+      profiles: {
+        enabled: true,
+      },
+    };
+    const result: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_Result = Validator.validate(rawWorkflows, workspaces, 'semver', environment);
+
+    strictEqual(result['workflows'].length, 0);
+
+    strictEqual(result['diagnostics'].map((diagnostic) => diagnostic['message']).join(' ').includes('other than Cloudflare Workers or Cloudflare Pages'), true);
 
     return;
   });

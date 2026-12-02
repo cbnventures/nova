@@ -14,6 +14,10 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsPublicDotenvVariablesForPublishScopes_Joined,
   Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsPublicDotenvVariablesForPublishScopes_Result,
   Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsPublicDotenvVariablesForPublishScopes_Workflow,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Environment,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Joined,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Result,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Workflow,
   Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ResolvesTargetVariableNamesFromTargetSettings_Environment,
   Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ResolvesTargetVariableNamesFromTargetSettings_Joined,
   Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ResolvesTargetVariableNamesFromTargetSettings_Result,
@@ -238,6 +242,64 @@ describe('Variables.collectSetupLines', () => {
 
     // A representative non-auto var appears under its prefixed name.
     strictEqual(joined.includes('Variable SGI_ISSUE_LABELS'), true);
+
+    return;
+  });
+
+  it('lists staging and production names for an environment-selected workflow', () => {
+    const workflow: Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Workflow = {
+      template: 'publish',
+      runsOn: 'ubuntu-24.04',
+      name: 'project',
+      triggers: ['tag-push'],
+      build: ['./apps/website'],
+      deploy: [{
+        to: 'cloudflare-pages',
+        path: './apps/website',
+      }],
+      environmentSelection: {
+        versionTags: {
+          prerelease: 'staging',
+          stable: 'production',
+        },
+        manual: true,
+      },
+    };
+    const environment: Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Environment = {
+      profiles: {
+        enabled: true,
+      },
+      project: {
+        prefix: 'PROJECT_',
+      },
+      workspaces: {
+        './apps/website': {
+          prefix: 'WEBSITE_',
+          variables: [{
+            key: 'PUBLIC_SITE_KEY',
+            secret: false,
+            reach: 'build',
+          }],
+        },
+      },
+    };
+    const result: Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Result = Variables.collectSetupLines(workflow, 'nova-publish-project.yml', environment);
+    const joined: Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Joined = result.join('\n').replace(new RegExp(LIB_REGEX_PATTERN_ANSI, 'g'), '');
+
+    strictEqual(joined.includes('Secret PROJECT_STAGING_CLOUDFLARE_DEPLOY_TOKEN'), true);
+
+    strictEqual(joined.includes('Secret PROJECT_PRODUCTION_CLOUDFLARE_DEPLOY_TOKEN'), true);
+
+    strictEqual(joined.includes('Variable PROJECT_STAGING_CLOUDFLARE_ACCOUNT_ID'), true);
+
+    strictEqual(joined.includes('Variable WEBSITE_PRODUCTION_CLOUDFLARE_PROJECT_NAME'), true);
+
+    strictEqual(joined.includes('Variable WEBSITE_STAGING_PUBLIC_SITE_KEY'), true);
+
+    // Unselected names are never read by the generated workflow, so they are not listed.
+    strictEqual(joined.includes('Secret CLOUDFLARE_DEPLOY_TOKEN'), false);
+
+    strictEqual(joined.includes('Variable WEBSITE_PUBLIC_SITE_KEY'), false);
 
     return;
   });

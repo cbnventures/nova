@@ -109,6 +109,7 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Environment,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_EnvKey,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Index,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_IsWorkersTarget,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_LabelKey,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Lines,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Metadata,
@@ -132,11 +133,19 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentSelectionStep_Lines,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentSelectionStep_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_AppPath,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_BranchKey,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_BranchValue,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Context,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_DeployDirectory,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Environment,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_EnvironmentSelection,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_EnvironmentSelectionStep,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Metadata,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_PreviewPrefix,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_ProfileAware,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_ProjectName,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Steps,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_TargetSettings,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Variables,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_WorkflowSettings,
@@ -2375,8 +2384,8 @@ export class Runner {
   /**
    * CLI - Generate - GitHub - Workflows Blueprint - Build Cloudflare Environment Preflight.
    *
-   * Builds a preflight for environment-aware Workers workflows.
-   * Validates every Wrangler profile and selected GitHub value before deployment.
+   * Builds a preflight for environment-aware Cloudflare workflows.
+   * Validates every Workers profile and selected GitHub value before deployment.
    * Stops all targets together when validation fails.
    *
    * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Entry}          entry          - Entry.
@@ -2424,7 +2433,10 @@ export class Runner {
 
     for (const target of targets) {
       const runtimeTargetPath: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeTargetPath = target['path'];
-      const runtimeValues: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeValues = Runner.appRuntimeValues(environment, runtimeTargetPath, true);
+      const isWorkersTarget: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_IsWorkersTarget = target['to'] === 'cloudflare-workers';
+
+      // Pages targets deploy static files only, so they carry no runtime values to sync.
+      const runtimeValues: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeValues = (isWorkersTarget === true) ? Runner.appRuntimeValues(environment, runtimeTargetPath, true) : [];
 
       for (const runtimeValue of runtimeValues) {
         if (runtimeValue['defaultValue'] !== undefined) {
@@ -2445,7 +2457,7 @@ export class Runner {
         });
       }
 
-      const metadata: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Metadata = Variables.getTargetMetadata('publish', 'cloudflare-workers');
+      const metadata: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Metadata = Variables.getTargetMetadata('publish', target['to']);
       const variables: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Variables = (metadata === undefined) ? {} : metadata['variables'];
       const targetSettings: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_TargetSettings = target['with'];
 
@@ -2516,6 +2528,11 @@ export class Runner {
     lines.push('echo "Validating Cloudflare environment: $CLOUDFLARE_ENV"');
 
     for (const target of targets) {
+      // Only Workers targets have Wrangler environment profiles to validate.
+      if (target['to'] !== 'cloudflare-workers') {
+        continue;
+      }
+
       const validationTargetPath: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_ValidationTargetPath = target['path'];
       const targetSlug: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_TargetSlug = Runner.slugifyWorkingDir(validationTargetPath);
 
@@ -3416,7 +3433,8 @@ export class Runner {
    * CLI - Generate - GitHub - Workflows Blueprint - Build Cloudflare Pages Target.
    *
    * Returns the Cloudflare Pages deploy job that downloads the target
-   * artifact and deploys the built static site with wrangler.
+   * artifact and deploys the built static site with wrangler, sending staging
+   * runs to the "staging" branch under environment selection.
    *
    * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Context} context - Context.
    *
@@ -3432,6 +3450,88 @@ export class Runner {
     const environment: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Environment = context['environment'];
     const appPath: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_AppPath = context['workingDir'];
     const deployDirectory: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_DeployDirectory = context['artifactDirectory'] ?? `${context['workingDir']}/build`;
+    const environmentSelection: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_EnvironmentSelection = context['environmentSelection'];
+    const profileAware: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_ProfileAware = environmentSelection !== undefined;
+    const projectName: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_ProjectName = Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_PROJECT_NAME', targetSettings, workflowSettings, environment, appPath, profileAware);
+
+    // A staging run deploys to the "staging" preview branch of the same project,
+    // so the site lands on "staging.<project>.pages.dev" while production keeps
+    // deploying to the repository's default branch.
+    const branchKey: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_BranchKey = (profileAware === true) ? 'DEPLOY_BRANCH' : 'DEFAULT_BRANCH';
+    const branchValue: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_BranchValue = (profileAware === true) ? Runner.expr('env.DEPLOY_ENVIRONMENT == \'staging\' && \'staging\' || github.event.repository.default_branch') : Runner.expr('github.event.repository.default_branch');
+    const previewPrefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_PreviewPrefix = (profileAware === true) ? Runner.expr('env.DEPLOY_ENVIRONMENT == \'staging\' && \'staging.\' || \'\'') : '';
+
+    const steps: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_Steps = [
+      {
+        name: 'Checkout repository',
+        kind: 'checkout',
+        uses: getScaffoldVersion('workflowActionCheckout'),
+      },
+      {
+        name: 'Setup Node.js',
+        kind: 'setup',
+        uses: getScaffoldVersion('workflowActionSetupNode'),
+        with: [
+          {
+            key: 'node-version-file',
+            value: `${Runner.expr('env.ROOT_DIR')}/package.json`,
+          },
+          {
+            key: 'package-manager-cache',
+            value: false,
+          },
+        ],
+      },
+      ...((context['packageManager'] === 'npm') ? [] : [{
+        name: 'Install Corepack',
+        kind: 'install' as const,
+        run: Runner.corepackBootstrapRun(context['packageManager']),
+      }]),
+      {
+        name: 'Download build artifacts',
+        kind: 'artifact',
+        uses: getScaffoldVersion('workflowActionDownloadArtifact'),
+        with: [
+          {
+            key: 'name',
+            value: context['artifactName'],
+          },
+          {
+            key: 'path',
+            value: deployDirectory,
+          },
+        ],
+      },
+      {
+        name: 'Deploy to Cloudflare Pages',
+        kind: 'deploy',
+        if: Runner.expr('env.PUBLISH == \'true\''),
+        env: [
+          {
+            key: 'CLOUDFLARE_API_TOKEN',
+            value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_DEPLOY_TOKEN', targetSettings, workflowSettings, environment, appPath, profileAware),
+          },
+          {
+            key: 'CLOUDFLARE_ACCOUNT_ID',
+            value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_ACCOUNT_ID', targetSettings, workflowSettings, environment, appPath, profileAware),
+          },
+          {
+            key: 'CLOUDFLARE_PROJECT_NAME',
+            value: projectName,
+          },
+          {
+            key: branchKey,
+            value: branchValue,
+          },
+        ],
+        run: Runner.corepackDownloadCommand(context['packageManager'], 'wrangler@3', `pages deploy ${deployDirectory} --project-name="$CLOUDFLARE_PROJECT_NAME" --branch="$${branchKey}"`),
+      },
+    ];
+    const environmentSelectionStep: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflarePagesTarget_EnvironmentSelectionStep = Runner.buildCloudflareEnvironmentSelectionStep(environmentSelection);
+
+    if (environmentSelectionStep !== undefined) {
+      steps.splice(1, 0, environmentSelectionStep);
+    }
 
     return {
       id: `publish-cloudflare-pages-${Runner.slugifyWorkingDir(context['workingDir'])}`,
@@ -3441,77 +3541,12 @@ export class Runner {
       permissions: {
         contents: 'read',
       },
-      steps: [
-        {
-          name: 'Checkout repository',
-          kind: 'checkout',
-          uses: getScaffoldVersion('workflowActionCheckout'),
-        },
-        {
-          name: 'Setup Node.js',
-          kind: 'setup',
-          uses: getScaffoldVersion('workflowActionSetupNode'),
-          with: [
-            {
-              key: 'node-version-file',
-              value: `${Runner.expr('env.ROOT_DIR')}/package.json`,
-            },
-            {
-              key: 'package-manager-cache',
-              value: false,
-            },
-          ],
-        },
-        ...((context['packageManager'] === 'npm') ? [] : [{
-          name: 'Install Corepack',
-          kind: 'install' as const,
-          run: Runner.corepackBootstrapRun(context['packageManager']),
-        }]),
-        {
-          name: 'Download build artifacts',
-          kind: 'artifact',
-          uses: getScaffoldVersion('workflowActionDownloadArtifact'),
-          with: [
-            {
-              key: 'name',
-              value: context['artifactName'],
-            },
-            {
-              key: 'path',
-              value: deployDirectory,
-            },
-          ],
-        },
-        {
-          name: 'Deploy to Cloudflare Pages',
-          kind: 'deploy',
-          if: Runner.expr('env.PUBLISH == \'true\''),
-          env: [
-            {
-              key: 'CLOUDFLARE_API_TOKEN',
-              value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_DEPLOY_TOKEN', targetSettings, workflowSettings, environment, appPath),
-            },
-            {
-              key: 'CLOUDFLARE_ACCOUNT_ID',
-              value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_ACCOUNT_ID', targetSettings, workflowSettings, environment, appPath),
-            },
-            {
-              key: 'CLOUDFLARE_PROJECT_NAME',
-              value: Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_PROJECT_NAME', targetSettings, workflowSettings, environment, appPath),
-            },
-            {
-              key: 'DEFAULT_BRANCH',
-              value: Runner.expr('github.event.repository.default_branch'),
-            },
-          ],
-          run: Runner.corepackDownloadCommand(context['packageManager'], 'wrangler@3', `pages deploy ${deployDirectory} --project-name="$CLOUDFLARE_PROJECT_NAME" --branch="$DEFAULT_BRANCH"`),
-        },
-      ],
+      steps,
       summaryRows: [{
         work: 'Deploy site',
         workspace: Runner.resolveSummaryWorkspace(context),
         destination: 'Cloudflare Pages',
-        detail: `https://${Runner.resolveScopedCredExpr(variables, 'CLOUDFLARE_PROJECT_NAME', targetSettings, workflowSettings, environment, appPath)}.pages.dev`,
+        detail: `https://${previewPrefix}${projectName}.pages.dev`,
         publish: true,
       }],
     };

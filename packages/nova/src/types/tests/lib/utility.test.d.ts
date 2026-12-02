@@ -1230,6 +1230,21 @@ export type Tests_Lib_Utility_SaveGeneratedFileWithHeader_OriginalCwd = string;
 export type Tests_Lib_Utility_SaveGeneratedFileWithHeader_SandboxRoot = string;
 
 /**
+ * Tests - Lib - Utility - SaveGeneratedFileWithHeader - LeavesTheFilesystemUntouchedDuringADryRun.
+ *
+ * @since 0.58.0
+ */
+export type Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_ProjectDirectory = string;
+
+export type Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_NewTargetPath = string;
+
+export type Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_ExistingTargetPath = string;
+
+export type Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_Written = string;
+
+export type Tests_Lib_Utility_SaveGeneratedFileWithHeader_LeavesTheFilesystemUntouchedDuringADryRun_Entries = string[];
+
+/**
  * Tests - Lib - Utility - SaveGeneratedFileWithHeader - PrependsTheBannerBeforeWritingWhenHeaderIsSupplied.
  *
  * @since 0.12.0

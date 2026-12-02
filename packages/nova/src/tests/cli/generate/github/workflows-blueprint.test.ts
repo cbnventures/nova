@@ -107,6 +107,20 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_SyncUrl,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_WriteEnvStep,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_WriteUrl,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_DeployEnv,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_DeployEnvText,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_DeployStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_Ir,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PagesJob,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PagesSteps,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PlainEntry,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PlainIr,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PlainResult,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_ProfiledEntry,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_ProfiledEnvironment,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_Result,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_SummaryDetail,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_SummaryRows,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_Entry,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_Environment,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_GatesEveryJobOnTheFailureConclusionForTheFailureVariant_BuildJob,
@@ -1380,6 +1394,136 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       'build',
       'publish-cloudflare-workers-apps-public-app',
     ], 'the configured deploy order remains intact');
+
+    return;
+  });
+
+  it('deploys Cloudflare Pages to a staging branch under environment selection', () => {
+    const profiledEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_ProfiledEntry = {
+      template: 'publish',
+      runsOn: 'ubuntu-24.04',
+      name: 'project',
+      triggers: [
+        'release',
+        'tag-push',
+      ],
+      build: [
+        './apps/public-app',
+        './apps/plain-app',
+      ],
+      deploy: [
+        {
+          to: 'cloudflare-pages',
+          path: './apps/public-app',
+        },
+        {
+          to: 'cloudflare-workers',
+          path: './apps/plain-app',
+        },
+      ],
+      environmentSelection: {
+        versionTags: {
+          prerelease: 'staging',
+          stable: 'production',
+        },
+        manual: true,
+      },
+    };
+    const plainEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PlainEntry = {
+      template: 'publish',
+      runsOn: 'ubuntu-24.04',
+      name: 'project',
+      triggers: ['release'],
+      build: ['./apps/public-app'],
+      deploy: [{
+        to: 'cloudflare-pages',
+        path: './apps/public-app',
+      }],
+    };
+    const profiledEnvironment: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_ProfiledEnvironment = {
+      profiles: {
+        enabled: true,
+      },
+      project: {
+        prefix: 'PROJECT_',
+      },
+      workspaces: {
+        './apps/public-app': {
+          prefix: 'PUBLIC_',
+          variables: [{
+            key: 'PUBLIC_RUNTIME_KEY',
+            secret: false,
+            reach: 'runtime',
+          }],
+        },
+        './apps/plain-app': {
+          prefix: 'PLAIN_',
+          variables: [],
+        },
+      },
+    };
+    const ir: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_Ir = WorkflowsBlueprint.buildPublish(profiledEntry, workspaces, profiledEnvironment);
+    const result: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_Result = WorkflowsBlueprint.serialize(ir);
+    const pagesJob: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PagesJob = ir['jobs'].find((job) => job['id'] === 'publish-cloudflare-pages-apps-public-app');
+    const plainIr: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PlainIr = WorkflowsBlueprint.buildPublish(plainEntry, workspaces, profiledEnvironment);
+    const plainResult: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PlainResult = WorkflowsBlueprint.serialize(plainIr);
+
+    ok(pagesJob !== undefined, 'the Cloudflare Pages deploy job exists');
+
+    const pagesSteps: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_PagesSteps = pagesJob['steps'];
+    const deployStep: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_DeployStep = pagesSteps.find((step) => step['name'] === 'Deploy to Cloudflare Pages');
+
+    ok(pagesSteps[1] !== undefined, 'the Pages job has a step after checkout');
+
+    strictEqual(pagesSteps[1]['name'], 'Select Cloudflare deployment environment', 'the Pages job selects the environment before deploying');
+
+    ok(deployStep !== undefined, 'the Pages deploy step exists');
+
+    ok(String(deployStep['run']).includes('--branch="$DEPLOY_BRANCH"'), 'the Pages deploy reads the selected branch');
+
+    const deployEnv: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_DeployEnv = deployStep['env'] ?? [];
+    const deployEnvText: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_DeployEnvText = deployEnv.map((deployEnvEntry) => `${deployEnvEntry['key']}=${String(deployEnvEntry['value'])}`).join('\n');
+    const summaryRows: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_SummaryRows = pagesJob['summaryRows'] ?? [];
+    const summaryDetail: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeploysCloudflarePagesToAStagingBranchUnderEnvironmentSelection_SummaryDetail = (summaryRows[0] === undefined) ? '' : summaryRows[0]['detail'];
+
+    deepStrictEqual(deployEnv.map((deployEnvEntry) => deployEnvEntry['key']), [
+      'CLOUDFLARE_API_TOKEN',
+      'CLOUDFLARE_ACCOUNT_ID',
+      'CLOUDFLARE_PROJECT_NAME',
+      'DEPLOY_BRANCH',
+    ], 'the Pages deploy step passes the selected branch instead of the default branch');
+
+    ok(deployEnvText.includes('env.DEPLOY_ENVIRONMENT == \'staging\' && secrets.PROJECT_STAGING_CLOUDFLARE_DEPLOY_TOKEN || secrets.PROJECT_PRODUCTION_CLOUDFLARE_DEPLOY_TOKEN'), 'the deploy token follows the selected profile');
+
+    ok(deployEnvText.includes('vars.PROJECT_STAGING_CLOUDFLARE_ACCOUNT_ID || vars.PROJECT_PRODUCTION_CLOUDFLARE_ACCOUNT_ID'), 'the account ID follows the selected profile');
+
+    ok(deployEnvText.includes('vars.PUBLIC_STAGING_CLOUDFLARE_PROJECT_NAME || vars.PUBLIC_PRODUCTION_CLOUDFLARE_PROJECT_NAME'), 'the project name follows the selected profile');
+
+    ok(deployEnvText.includes([
+      'DEPLOY_BRANCH=',
+      '$',
+      '{{ env.DEPLOY_ENVIRONMENT == \'staging\' && \'staging\' || github.event.repository.default_branch }}',
+    ].join('')), 'staging runs deploy to the staging preview branch');
+
+    ok(summaryDetail.startsWith([
+      'https://',
+      '$',
+      '{{ env.DEPLOY_ENVIRONMENT == \'staging\' && \'staging.\' || \'\' }}',
+    ].join('')), 'the summary links the staging preview URL on staging runs');
+
+    ok(summaryDetail.endsWith('vars.PUBLIC_PRODUCTION_CLOUDFLARE_PROJECT_NAME }}.pages.dev'), 'the summary links the selected project');
+
+    strictEqual(result.split('wrangler types').length - 1, 1, 'only the Workers target validates a Wrangler environment');
+
+    ok(result.includes('PUBLIC_STAGING_CLOUDFLARE_PROJECT_NAME'), 'the preflight requires the staging Pages project name');
+
+    strictEqual(result.includes('PUBLIC_STAGING_PUBLIC_RUNTIME_KEY'), false, 'Pages targets add no runtime values to the preflight');
+
+    ok(plainResult.includes('--branch=\\"$DEFAULT_BRANCH\\"'), 'a workflow without environment selection keeps the default branch deploy');
+
+    strictEqual(plainResult.includes('DEPLOY_BRANCH'), false, 'a workflow without environment selection has no staging branch');
+
+    strictEqual(plainResult.includes('_STAGING_'), false, 'a workflow without environment selection keeps unprofiled credentials');
 
     return;
   });

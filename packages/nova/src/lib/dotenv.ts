@@ -1,5 +1,7 @@
 import { promises as fs } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+
+import chalk from 'chalk';
 
 import { Logger } from '../toolkit/index.js';
 import {
@@ -10,7 +12,11 @@ import {
   LIB_REGEX_LINEBREAK_CRLF_OR_LF,
   LIB_REGEX_PATTERN_ENV_VAR_KEY,
 } from './regex.js';
-import { resolveTemplatePath, saveGeneratedFile } from './utility.js';
+import {
+  pathExists,
+  resolveTemplatePath,
+  saveGeneratedFile,
+} from './utility.js';
 
 import type {
   Lib_Dotenv_ClassifyEnvValue_FirstChar,
@@ -55,6 +61,12 @@ import type {
   Lib_Dotenv_ParseExistingEnv_Raw,
   Lib_Dotenv_ParseExistingEnv_Returns,
   Lib_Dotenv_ParseExistingEnv_ValuePortion,
+  Lib_Dotenv_ReportDryRunKeys_DisplayName,
+  Lib_Dotenv_ReportDryRunKeys_MissingKeys,
+  Lib_Dotenv_ReportDryRunKeys_Options,
+  Lib_Dotenv_ReportDryRunKeys_Returns,
+  Lib_Dotenv_ReportDryRunKeys_UndeclaredKeys,
+  Lib_Dotenv_ReportDryRunKeys_UndeclaredNotice,
   Lib_Dotenv_WriteDotenvFiles_AppendSection,
   Lib_Dotenv_WriteDotenvFiles_BaselineKeyMatch,
   Lib_Dotenv_WriteDotenvFiles_BaselineKeys,
@@ -64,10 +76,14 @@ import type {
   Lib_Dotenv_WriteDotenvFiles_ContentLineKey,
   Lib_Dotenv_WriteDotenvFiles_ContentLines,
   Lib_Dotenv_WriteDotenvFiles_CustomSection,
+  Lib_Dotenv_WriteDotenvFiles_DeclaredKeyMatch,
+  Lib_Dotenv_WriteDotenvFiles_DeclaredKeys,
+  Lib_Dotenv_WriteDotenvFiles_DeclaredLines,
   Lib_Dotenv_WriteDotenvFiles_DotenvVariables,
   Lib_Dotenv_WriteDotenvFiles_EnvLines,
   Lib_Dotenv_WriteDotenvFiles_ExistingEnv,
   Lib_Dotenv_WriteDotenvFiles_ExistingEnvPath,
+  Lib_Dotenv_WriteDotenvFiles_ExistingKeys,
   Lib_Dotenv_WriteDotenvFiles_Files,
   Lib_Dotenv_WriteDotenvFiles_IsDryRun,
   Lib_Dotenv_WriteDotenvFiles_IsPrune,
@@ -90,6 +106,7 @@ import type {
   Lib_Dotenv_WriteDotenvFiles_SeenKeys,
   Lib_Dotenv_WriteDotenvFiles_ShouldReport,
   Lib_Dotenv_WriteDotenvFiles_TargetDirectory,
+  Lib_Dotenv_WriteDotenvFiles_TargetExists,
   Lib_Dotenv_WriteDotenvFiles_TargetPath,
   Lib_Dotenv_WriteDotenvFiles_TemplateDirectory,
   Lib_Dotenv_WriteDotenvFiles_TemplateFileName,
@@ -356,6 +373,50 @@ async function parseExistingEnv(filePath: Lib_Dotenv_ParseExistingEnv_FilePath):
 }
 
 /**
+ * Lib - Dotenv - Report Dry Run Keys.
+ *
+ * Lists the declared keys a dry run would add to an existing env file and the undeclared
+ * keys it holds, noting whether "--prune" or strict sample regeneration would remove them.
+ *
+ * @param {Lib_Dotenv_ReportDryRunKeys_Options} options - Options.
+ *
+ * @returns {Lib_Dotenv_ReportDryRunKeys_Returns}
+ *
+ * @since 0.58.0
+ */
+function reportDryRunKeys(options: Lib_Dotenv_ReportDryRunKeys_Options): Lib_Dotenv_ReportDryRunKeys_Returns {
+  const displayName: Lib_Dotenv_ReportDryRunKeys_DisplayName = relative(process.cwd(), options['targetPath']);
+  const missingKeys: Lib_Dotenv_ReportDryRunKeys_MissingKeys = options['declaredKeys'].filter((declaredKey) => options['existingKeys'].includes(declaredKey) === false);
+  const undeclaredKeys: Lib_Dotenv_ReportDryRunKeys_UndeclaredKeys = options['existingKeys'].filter((existingKey) => options['declaredKeys'].includes(existingKey) === false);
+
+  if (missingKeys.length > 0) {
+    Logger.customize({
+      name: 'reportDryRunKeys',
+      purpose: 'missing',
+    }).info(`Would add declared keys to ${chalk.cyan(`"${displayName}"`)}: ${missingKeys.join(', ')}.`);
+  }
+
+  if (undeclaredKeys.length === 0) {
+    return;
+  }
+
+  let undeclaredNotice: Lib_Dotenv_ReportDryRunKeys_UndeclaredNotice = 'Run with "--prune" to remove them.';
+
+  if (options['isSample'] === true) {
+    undeclaredNotice = 'Sample files are regenerated, so they would be removed.';
+  } else if (options['isPrune'] === true) {
+    undeclaredNotice = '"--prune" would ask to remove them.';
+  }
+
+  Logger.customize({
+    name: 'reportDryRunKeys',
+    purpose: 'undeclared',
+  }).warn(`Found undeclared keys in ${chalk.cyan(`"${displayName}"`)}: ${undeclaredKeys.join(', ')}. ${undeclaredNotice}`);
+
+  return;
+}
+
+/**
  * Lib - Dotenv - Write Dotenv Files.
  *
  * Writes Nova's shared ".env" and ".env.sample" templates for one workspace,
@@ -457,6 +518,17 @@ export async function writeDotenvFiles(options: Lib_Dotenv_WriteDotenvFiles_Opti
       content = `${content}${appendSection}\n`;
     }
 
+    const declaredKeys: Lib_Dotenv_WriteDotenvFiles_DeclaredKeys = new Set();
+    const declaredLines: Lib_Dotenv_WriteDotenvFiles_DeclaredLines = content.split('\n');
+
+    for (const declaredLine of declaredLines) {
+      const declaredKeyMatch: Lib_Dotenv_WriteDotenvFiles_DeclaredKeyMatch = declaredLine.match(LIB_REGEX_PATTERN_ENV_VAR_KEY);
+
+      if (declaredKeyMatch !== null) {
+        declaredKeys.add(declaredKeyMatch[1] ?? '');
+      }
+    }
+
     if (isSample === false && existingEnv.size > 0) {
       const contentLines: Lib_Dotenv_WriteDotenvFiles_ContentLines = content.split('\n');
       const seenKeys: Lib_Dotenv_WriteDotenvFiles_SeenKeys = new Set();
@@ -499,15 +571,30 @@ export async function writeDotenvFiles(options: Lib_Dotenv_WriteDotenvFiles_Opti
       }
     }
 
-    if (isDryRun === true) {
-      continue;
-    }
+    // Checked before saving so a dry run only lists key changes for files that already exist.
+    const targetExists: Lib_Dotenv_WriteDotenvFiles_TargetExists = await pathExists(targetPath);
 
     await saveGeneratedFile(targetPath, content, isReplaceFile, {
       command: 'nova generate must-haves dotenv',
       docsSlug: 'cli/generators/must-haves/dotenv',
       mode: (isSample === false) ? 'fillable' : 'strict',
-    }, shouldReport);
+    }, shouldReport, isDryRun);
+
+    if (
+      isDryRun === true
+      && shouldReport === true
+      && targetExists === true
+    ) {
+      const existingKeys: Lib_Dotenv_WriteDotenvFiles_ExistingKeys = (isSample === true) ? [...(await parseExistingEnv(targetPath)).keys()] : [...existingEnv.keys()];
+
+      reportDryRunKeys({
+        declaredKeys: [...declaredKeys],
+        existingKeys,
+        isPrune,
+        isSample,
+        targetPath,
+      });
+    }
   }
 
   return;

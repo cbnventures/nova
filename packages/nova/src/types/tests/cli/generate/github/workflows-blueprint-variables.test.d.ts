@@ -36,6 +36,19 @@ export type Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesColle
 /**
  * Tests - CLI - Generate - GitHub - Workflows Blueprint Variables - Collect Setup Lines.
  *
+ * @since 0.58.0
+ */
+export type Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Workflow = Shared_BlueprintConfigWorkflow;
+
+export type Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Environment = Shared_NovaConfigEnvironment;
+
+export type Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Result = string[];
+
+export type Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ListsStagingAndProductionNamesForAnEnvironmentSelectedWorkflow_Joined = string;
+
+/**
+ * Tests - CLI - Generate - GitHub - Workflows Blueprint Variables - Collect Setup Lines.
+ *
  * @since 0.21.0
  */
 export type Tests_Cli_Generate_Github_WorkflowsBlueprintVariables_VariablesCollectSetupLines_ResolvesTargetVariableNamesFromTargetSettings_Workflow = Shared_BlueprintConfigWorkflow;
