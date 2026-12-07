@@ -24,9 +24,10 @@ import {
  *
  * @typedef {(
  *   {type: 'cloudflare-date', strategy: 'coupled'}
+ *   | {type: 'crates-io', crate: string, strategy: 'latest' | 'same-major'}
  *   | {type: 'derived', from: string, field: 'downloadChecksum'}
  *   | {type: 'docker-hub', repository: string, strategy: 'pattern', pattern: string}
- *   | {type: 'github-release', repository: string, strategy: 'latest-major'}
+ *   | {type: 'github-release', repository: string, strategy: 'latest-major' | 'latest-version'}
  *   | {type: 'gradle-current', strategy: 'same-major'}
  *   | {type: 'manual', reason?: string}
  *   | {type: 'maven-metadata', url: string, strategy: 'latest' | 'same-major'}
@@ -78,9 +79,10 @@ import {
  * Scripts - Lib - Scaffold Versions - Source Metadata.
  *
  * Defines the exact upstream response fragments consumed by the supported
- * npm, Docker, Node, and Gradle resolvers.
+ * npm, crates.io, Docker, Node, and Gradle resolvers.
  *
  * @typedef {{versions?: Record<string, unknown>}} ScaffoldVersionNpmMetadata
+ * @typedef {{versions?: Array<{num?: unknown, yanked?: unknown}>}} ScaffoldVersionCratesMetadata
  * @typedef {{next?: unknown, results?: Array<{name?: unknown}>}} ScaffoldVersionDockerMetadata
  * @typedef {{tag_name?: unknown}} ScaffoldVersionGithubReleaseMetadata
  * @typedef {{lts: string | false, end: string}} ScaffoldVersionNodeRelease
@@ -161,6 +163,11 @@ async function fetchJson(url, fetchImpl) {
     if (githubToken !== undefined && githubToken !== '') {
       Reflect.set(headers, 'authorization', `Bearer ${githubToken}`);
     }
+  }
+
+  // crates.io rejects API requests that do not identify the calling tool.
+  if (url.startsWith('https://crates.io/') === true) {
+    Reflect.set(headers, 'user-agent', 'nova-scaffold-versions');
   }
 
   const response = await fetchImpl(url, {
@@ -380,10 +387,36 @@ async function resolveDockerCandidate(entry, fetchImpl) {
 }
 
 /**
+ * Lib - Scaffold Versions - Resolve Crates Candidate.
+ *
+ * Reads crates.io's version list, skips yanked and pre-release versions, and
+ * applies the catalog's update policy to the remaining stable releases.
+ *
+ * @param {ScaffoldVersionCatalogEntry} entry     - Entry.
+ * @param {ScaffoldVersionFetch}        fetchImpl - Fetch impl.
+ *
+ * @returns {Promise<string>}
+ *
+ * @since 0.0.0
+ */
+async function resolveCratesCandidate(entry, fetchImpl) {
+  if (entry['source']['type'] !== 'crates-io') {
+    throw new Error('crates.io candidate resolver requires a crates.io catalog source.');
+  }
+
+  const crateUrl = `https://crates.io/api/v1/crates/${encodeURIComponent(entry['source']['crate'])}`;
+  const metadata = /** @type {ScaffoldVersionCratesMetadata} */ (await fetchJson(crateUrl, fetchImpl));
+  const versions = (metadata['versions'] ?? []).filter((version) => version['yanked'] !== true && typeof version['num'] === 'string').map((version) => String(version['num']));
+
+  return selectStableVersion(versions, entry['value'], entry['source']['strategy']);
+}
+
+/**
  * Lib - Scaffold Versions - Resolve GitHub Release Candidate.
  *
  * Converts an action's latest stable GitHub release into its floating major
- * reference so generated workflows receive compatible patch updates directly.
+ * reference, or with "latest-version" returns the exact release version for
+ * toolchains such as Rust that are pinned to one release.
  *
  * @param {ScaffoldVersionCatalogEntry} entry     - Entry.
  * @param {ScaffoldVersionFetch}        fetchImpl - Fetch impl.
@@ -412,6 +445,14 @@ async function resolveGithubReleaseCandidate(entry, fetchImpl) {
 
   if (Number.isNaN(major) === true || major < 1) {
     throw new Error(`GitHub's latest release tag is not a stable semantic version for ${repository}: ${tagName}`);
+  }
+
+  if (entry['source']['strategy'] === 'latest-version') {
+    if (version.includes('-') === true) {
+      throw new Error(`GitHub's latest release tag is a pre-release for ${repository}: ${tagName}`);
+    }
+
+    return version;
   }
 
   return `${repository}@v${major}`;
@@ -544,6 +585,10 @@ async function resolveCatalogEntry(key, entry, fetchImpl, now, metadata) {
 
   if (entry['source']['type'] === 'npm') {
     return resolveNpmCandidate(entry, fetchImpl);
+  }
+
+  if (entry['source']['type'] === 'crates-io') {
+    return resolveCratesCandidate(entry, fetchImpl);
   }
 
   if (entry['source']['type'] === 'docker-hub') {

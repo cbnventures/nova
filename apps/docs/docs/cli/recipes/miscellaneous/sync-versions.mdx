@@ -1,0 +1,118 @@
+---
+id: "sync-versions"
+title: "Sync Versions"
+description: "Set each workspace's Cargo version, Android versionName, and Apple MARKETING_VERSION to its package.json version without touching build numbers."
+keywords:
+  - "nova"
+  - "version sync"
+  - "cargo"
+  - "android versionname"
+  - "apple marketing version"
+  - "xcodegen"
+tags:
+  - "cli"
+  - "recipe"
+  - "miscellaneous"
+  - "versioning"
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Set every version file beside a workspace `package.json` to that workspace's version.
+
+## Summary
+
+The `sync-versions` recipe looks at every workspace in `nova.config.json` and aligns the version files that sit next to its `package.json`:
+
+- **Cargo** — `[workspace.package] version`, or `[package] version` for a single crate, in `Cargo.toml`, plus the matching local entries in `Cargo.lock`.
+- **Android** — Every `versionName` in `app/build.gradle.kts` or `app/build.gradle`.
+- **Apple** — Every `MARKETING_VERSION` in the XcodeGen `project.yml` when one exists, otherwise in each checked-in `*.xcodeproj/project.pbxproj`.
+
+The recipe changes versions only. Android `versionCode` and Apple `CURRENT_PROJECT_VERSION` stay where they are, because [`nova utility changelog`](/docs/cli/utilities/changelog) advances build numbers with each release.
+
+## Why Use This Command?
+
+1. Brings version files that drifted from `package.json` back in step before a release, without hand edits.
+2. Finds the same version files as `nova utility changelog`, but checks every active setting more strictly, so a synced workspace passes the release preflight.
+3. Leaves build numbers to the release flow, so a sync never consumes a store build number.
+4. Supports `--dry-run` to review every change and keeps a backup of each rewritten file unless you pass `--replace-file`.
+
+## Requirements
+
+- **Node.js runtime** — Use any Node.js <Terminology title="A release line that keeps getting fixes for a long time" to="/docs/quickstart/terminology#fundamentals" color={true}>LTS</Terminology> release with either the installed `nova` <Terminology title="A tool you drive by typing commands in the terminal" to="/docs/quickstart/terminology#fundamentals" color={true}>CLI</Terminology> or `npx`.
+- **Project root** — Run the command from the directory containing the root `package.json`.
+- <Terminology title="The one file that tells Nova how your repo is laid out" to="/docs/quickstart/terminology#nova-concepts" color={true}>**`nova.config.json`**</Terminology> — Enable the recipe and list each workspace whose version files Nova should align.
+
+## Configuration
+
+```json title="nova.config.json"
+{
+  "recipes": {
+    "miscellaneous": {
+      "sync-versions": {
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+## Behavior
+
+- **Source of truth** — The workspace `package.json` version always wins. The recipe never changes `package.json`.
+- **Freezable workspaces** — Skipped, because they keep the `0.0.0` sentinel and are never versioned.
+- **Cargo** — Nova reads `Cargo.toml` and `Cargo.lock` as TOML and moves only the verified version value and the local lock entries for managed crates, keeping comments, quoting, and line endings. It refuses a new version that is not valid SemVer, a member crate that sets its own version, a `path` dependency that also sets `version`, and any lock entry it cannot prove belongs to a managed crate. When a stale lock entry cannot be proven, refresh the lock with `cargo update --workspace` and run the recipe again.
+- **Comments** — Nova ignores settings inside comments and never edits them: `//` and `/* */` in Gradle files, `#` in `project.yml`, and `/* */` in `project.pbxproj`.
+- **Text inside values** — A setting name inside a value is text, not a setting, and is never edited. This covers Gradle strings, XcodeGen quoted values and `|` or `>` block scalars such as `preBuildScripts` scripts, and `project.pbxproj` strings such as `shellScript`. A quoted string or comment that never closes refuses the platform, because Nova cannot tell settings from text.
+- **Android shapes** — Nova rewrites a `versionName` only when it sits directly inside `defaultConfig`, on its own line, as a quoted literal such as `versionName = "1.2.3"` or `versionName "1.2.3"`. It refuses `versionName` set from a variable, expression, or template; a `versionName` inside a product flavor, build type, or any other block; a one-line block such as `defaultConfig { versionName = "1.2.3" }`; and related settings such as `versionNameOverride`. A `versionNameSuffix` is left alone.
+- **XcodeGen shapes** — Nova rewrites a `MARKETING_VERSION` only as a block mapping on its own line, bare or quoted, such as `MARKETING_VERSION: "1.2.3"`. It refuses a flow mapping such as `configs: { Release: { MARKETING_VERSION: "1.2.3" } }` and any value that is not a plain version, such as `$(APP_VERSION)`. References such as `$(MARKETING_VERSION)` are not settings and are skipped.
+- **Xcode project shapes** — Nova rewrites `MARKETING_VERSION = 1.2.3;` and `MARKETING_VERSION = "1.2.3";`, keeping the quotes it finds. It refuses a build variable such as `"$(APP_VERSION)"`, a quoted or conditional key such as `"MARKETING_VERSION[sdk=iphoneos*]"`, and any other form it cannot read as one plain value.
+- **Android and Apple refusals** — Nova also refuses a file whose settings disagree, such as two configurations with different values. A refusal covers the whole platform: nothing in it is written when any of its files is refused.
+- **Independent platforms** — A refusal for one platform does not stop the others in the same workspace. Each refusal is a warning that names the file and the reason.
+- **Output** — Each changed file gets its own line, followed by a summary of updated, already up-to-date, and skipped targets.
+
+## Usage
+
+<Tabs groupId="install-state">
+  <TabItem value="nova" label="nova (installed)" default>
+
+    ```bash
+    # Original
+    nova recipe miscellaneous sync-versions
+
+    # Shorthand
+    nova rcp misc sync-ver
+    ```
+
+  </TabItem>
+  <TabItem value="npx" label="npx (no install)">
+
+    ```bash
+    # Original
+    npx --yes @cbnventures/nova@latest recipe miscellaneous sync-versions
+
+    # Shorthand
+    npx --yes @cbnventures/nova@latest rcp misc sync-ver
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Options
+
+| Flag                 | Description                                           |
+|----------------------|-------------------------------------------------------|
+| `-d, --dry-run`      | List every version change without writing any files.  |
+| `-r, --replace-file` | Rewrite files in place without keeping a backup copy. |
+
+## Troubleshooting
+
+- **Recipe is skipped** — Set `recipes.miscellaneous.sync-versions.enabled` to `true`.
+- **"It sets the ... to more than one value"** — Decide which version each flavor or configuration should use. Nova only aligns files where every value already agrees.
+- **"... which is not a plain version"** — The field points at a build variable or template. Update the variable's source instead, or replace it with a literal version.
+- **"... in a form Nova cannot rewrite safely"** — Move the setting onto its own line as a literal, such as `versionName = "1.2.3"` or `MARKETING_VERSION: "1.2.3"`. Flow mappings and one-line blocks are not rewritten.
+- **"... instead of directly inside defaultConfig"** — A flavor or build type overrides `versionName`. Remove the override so `defaultConfig` sets the version, or keep it and align it by hand.
+- **"... cannot prove which Cargo.lock entry ..."** — Run `cargo update --workspace` to refresh the lock, then run the recipe again.
+- **Build numbers did not change** — This is intended. Use [`nova utility changelog`](/docs/cli/utilities/changelog) to release and advance build numbers.

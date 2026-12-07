@@ -6,6 +6,7 @@ import type { PromptObject } from 'prompts';
 import type { Runner as LibNovaConfig } from '../../../lib/nova-config.js';
 
 import type {
+  Shared_CargoManifestPlan,
   Shared_ChangelogDocument,
   Shared_ChangelogEntry,
   Shared_ChangelogEntry_Bump,
@@ -17,6 +18,7 @@ import type {
   Shared_ChangelogNotesWorkspace,
   Shared_ChangelogOptions,
   Shared_ChangelogSection,
+  Shared_NativeVersionFiles,
   Shared_NovaConfig_Workspaces,
   Shared_NovaConfigConfig,
   Shared_NovaConfigSettings_Changelog,
@@ -994,6 +996,10 @@ export type Cli_Utility_Changelog_Runner_Release_NativeCurrentBuilds = Map<Share
 
 export type Cli_Utility_Changelog_Runner_Release_NativeBuildIncrements = Map<Shared_ChangelogEntry_Package, number>;
 
+export type Cli_Utility_Changelog_Runner_Release_CargoPlans = Map<Shared_ChangelogEntry_Package, Shared_CargoManifestPlan>;
+
+export type Cli_Utility_Changelog_Runner_Release_ValidationCargoPlan = Shared_CargoManifestPlan | undefined;
+
 export type Cli_Utility_Changelog_Runner_Release_ValidationAndroidBuild = number | undefined;
 
 export type Cli_Utility_Changelog_Runner_Release_ValidationAppleBuild = number | undefined;
@@ -1042,6 +1048,8 @@ export type Cli_Utility_Changelog_Runner_Release_ConfirmOutput = Shared_PromptWi
 
 export type Cli_Utility_Changelog_Runner_Release_ConfirmOutputResult = Record<Cli_Utility_Changelog_Runner_Release_ConfirmOutputKey, Cli_Utility_Changelog_Runner_Release_ConfirmOutputValue>;
 
+export type Cli_Utility_Changelog_Runner_Release_ConfirmedCargoPlan = Shared_CargoManifestPlan | undefined;
+
 export type Cli_Utility_Changelog_Runner_Release_ReleasedVersions = Map<string, string>;
 
 export type Cli_Utility_Changelog_Runner_Release_ApplyReleasePackageName = Shared_ChangelogEntry_Package;
@@ -1065,6 +1073,8 @@ export type Cli_Utility_Changelog_Runner_Release_AndroidBuild = number | undefin
 export type Cli_Utility_Changelog_Runner_Release_AppleBuild = number | undefined;
 
 export type Cli_Utility_Changelog_Runner_Release_NativeBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_Release_CargoPlan = Shared_CargoManifestPlan | undefined;
 
 export type Cli_Utility_Changelog_Runner_Release_ApplyUpdatedPackageJson = string;
 
@@ -1240,36 +1250,17 @@ export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_ShouldWrite = boolea
 
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_Returns = Promise<number | undefined>;
 
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFilePaths = string[];
+export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_ReadFiles = Shared_NativeVersionFiles;
 
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFile_Path = string;
-
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFile_Content = string;
-
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFile = {
-  path: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFile_Path;
-  content: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFile_Content;
-};
-
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFiles = Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFile[];
+export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFiles = Shared_NativeVersionFiles;
 
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNames = Set<string>;
 
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodes = Set<number>;
 
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFileContent = string;
-
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNamePattern = RegExp;
-
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodePattern = RegExp;
-
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_HasVersionName = boolean;
 
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_HasVersionCode = boolean;
-
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNameValue = string | undefined;
-
-export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodeValue = string | undefined;
 
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_ParsedVersionCode = number;
 
@@ -1298,49 +1289,17 @@ export type Cli_Utility_Changelog_Runner_SyncAppleVersion_ShouldWrite = boolean;
 
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_Returns = Promise<number | undefined>;
 
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_DirectoryEntries = Dirent[];
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFilePaths = string[];
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_HasXcodeGenProject = boolean;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFile_Path = string;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFile_Content = string;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFile_IsXcodeGen = boolean;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFile = {
-  path: Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFile_Path;
-  content: Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFile_Content;
-  isXcodeGen: Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFile_IsXcodeGen;
-};
+export type Cli_Utility_Changelog_Runner_SyncAppleVersion_ReadFiles = Shared_NativeVersionFiles;
 
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingVersions = Set<string>;
 
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildVersions = Set<number>;
 
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFiles = Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFile[];
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFileContent = string;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_IsXcodeGen = boolean;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingPattern = RegExp;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildPattern = RegExp;
+export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFiles = Shared_NativeVersionFiles;
 
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_HasMarketingVersion = boolean;
 
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_HasBuildVersion = boolean;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_TypedMarketingMatch = RegExpMatchArray;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingValue = string | undefined;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_TypedBuildMatch = RegExpMatchArray;
-
-export type Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildValue = string | undefined;
 
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_ParsedBuild = number;
 

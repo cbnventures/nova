@@ -1,6 +1,8 @@
 import type { Dirent } from 'node:fs';
 
 import type {
+  Shared_CargoManifestPlan,
+  Shared_NativeVersionFiles,
   Shared_NovaConfig,
   Shared_NovaConfig_Workspaces,
   Shared_NovaConfigSettings_VersionStrategy,
@@ -168,13 +170,7 @@ export type Lib_VersionStrategyMigration_Runner_Prepare_DependencyName = string;
 
 export type Lib_VersionStrategyMigration_Runner_Prepare_UpdatedContent = string;
 
-export type Lib_VersionStrategyMigration_Runner_Prepare_AndroidFilePaths = string[];
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_AndroidContent = string;
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_VersionNamePattern = RegExp;
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_VersionCodePattern = RegExp;
+export type Lib_VersionStrategyMigration_Runner_Prepare_AndroidFiles = Shared_NativeVersionFiles;
 
 export type Lib_VersionStrategyMigration_Runner_Prepare_VersionNames = string[];
 
@@ -182,26 +178,12 @@ export type Lib_VersionStrategyMigration_Runner_Prepare_VersionCodes = string[];
 
 export type Lib_VersionStrategyMigration_Runner_Prepare_AndroidUpdatedContent = string;
 
-export type Lib_VersionStrategyMigration_Runner_Prepare_AppleDirectoryEntries = Dirent[];
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_AppleVersionFilePaths = string[];
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_XcodeGenPath = string;
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_AppleVersionFileContent = string;
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_AppleIsXcodeGen = boolean;
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_AppleMarketingPattern = RegExp;
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_AppleBuildPattern = RegExp;
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_MarketingValues = string[];
-
-export type Lib_VersionStrategyMigration_Runner_Prepare_MarketingValue = string | undefined;
+export type Lib_VersionStrategyMigration_Runner_Prepare_AppleFiles = Shared_NativeVersionFiles;
 
 export type Lib_VersionStrategyMigration_Runner_Prepare_AppleHasMarketing = boolean;
 
 export type Lib_VersionStrategyMigration_Runner_Prepare_AppleHasBuild = boolean;
 
 export type Lib_VersionStrategyMigration_Runner_Prepare_AppleUpdatedContent = string;
+
+export type Lib_VersionStrategyMigration_Runner_Prepare_CargoPlan = Shared_CargoManifestPlan | undefined;

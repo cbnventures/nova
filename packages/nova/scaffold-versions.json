@@ -869,6 +869,35 @@
         "type": "manual",
         "reason": "Swift language mode changes require an Apple scaffold migration."
       }
+    },
+    "rustToolchain": {
+      "value": "1.100.1",
+      "placeholder": "[__SCAFFOLD_VERSION_RUST_TOOLCHAIN__]",
+      "group": "rust",
+      "source": {
+        "type": "github-release",
+        "repository": "rust-lang/rust",
+        "strategy": "latest-version"
+      }
+    },
+    "rustEdition": {
+      "value": "2024",
+      "placeholder": "[__SCAFFOLD_VERSION_RUST_EDITION__]",
+      "group": "rust",
+      "source": {
+        "type": "manual",
+        "reason": "Rust edition changes require a Rust scaffold migration."
+      }
+    },
+    "uniffi": {
+      "value": "0.33.0",
+      "placeholder": "[__SCAFFOLD_VERSION_UNIFFI__]",
+      "group": "rust",
+      "source": {
+        "type": "crates-io",
+        "crate": "uniffi",
+        "strategy": "latest"
+      }
     }
   }
 }

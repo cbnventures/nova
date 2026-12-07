@@ -1,0 +1,17 @@
+[package]
+name = "[__WORKSPACE_NAME__]-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [
+  "cdylib",
+  "staticlib",
+  "rlib",
+]
+
+[dependencies]
+[__WORKSPACE_NAME__]-core = { path = "../[__WORKSPACE_NAME__]-core" }
+uniffi.workspace = true

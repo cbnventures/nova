@@ -1,0 +1,7 @@
+[bindings.kotlin]
+package_name = "uniffi.[__RUST_CRATE_IDENTIFIER__]"
+
+[bindings.swift]
+module_name = "[__WORKSPACE_IDENTIFIER__]"
+ffi_module_name = "[__WORKSPACE_IDENTIFIER__]FFI"
+generate_immutable_records = true

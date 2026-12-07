@@ -124,6 +124,7 @@ export const libItemRecipesByCategory: Lib_Item_RecipesByCategory = {
   'miscellaneous': [
     'fix-markdown-tables',
     'remove-operating-system-files',
+    'sync-versions',
   ],
   'nova-config': ['normalize-order'],
   'pfsense': ['sync-identity'],

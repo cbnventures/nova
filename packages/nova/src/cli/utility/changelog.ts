@@ -10,6 +10,7 @@ import {
 import chalk from 'chalk';
 import prompts from 'prompts';
 
+import { Runner as LibCargoManifest } from '../../lib/cargo-manifest.js';
 import { LIB_CONSTANTS_DOCS_BASE_URL } from '../../lib/constants.js';
 import { Runner as LibDockerPackaging } from '../../lib/docker-packaging.js';
 import {
@@ -23,14 +24,9 @@ import {
   libItemChangelogVerbs,
   libItemSkipDirectories,
 } from '../../lib/item.js';
+import { Runner as LibNativeVersion } from '../../lib/native-version.js';
 import { Runner as LibNovaConfig } from '../../lib/nova-config.js';
 import {
-  LIB_REGEX_ANDROID_GRADLE_VERSION_CODE,
-  LIB_REGEX_ANDROID_GRADLE_VERSION_NAME,
-  LIB_REGEX_APPLE_PBXPROJ_CURRENT_PROJECT_VERSION,
-  LIB_REGEX_APPLE_PBXPROJ_MARKETING_VERSION,
-  LIB_REGEX_APPLE_XCODEGEN_CURRENT_PROJECT_VERSION,
-  LIB_REGEX_APPLE_XCODEGEN_MARKETING_VERSION,
   LIB_REGEX_PATTERN_CHANGELOG_CAPITAL_START,
   LIB_REGEX_PATTERN_CHANGELOG_FIRST_WORD,
   LIB_REGEX_PATTERN_CSHARP_SINCE_UNRELEASED,
@@ -400,11 +396,14 @@ import type {
   Cli_Utility_Changelog_Runner_Release_ApplyUpdatedContents,
   Cli_Utility_Changelog_Runner_Release_ApplyUpdatedPackageJson,
   Cli_Utility_Changelog_Runner_Release_BumpPriority,
+  Cli_Utility_Changelog_Runner_Release_CargoPlan,
+  Cli_Utility_Changelog_Runner_Release_CargoPlans,
   Cli_Utility_Changelog_Runner_Release_CategoryEntries,
   Cli_Utility_Changelog_Runner_Release_CategoryEntryMessage,
   Cli_Utility_Changelog_Runner_Release_CategoryLabel,
   Cli_Utility_Changelog_Runner_Release_CategoryOrder,
   Cli_Utility_Changelog_Runner_Release_Config,
+  Cli_Utility_Changelog_Runner_Release_ConfirmedCargoPlan,
   Cli_Utility_Changelog_Runner_Release_ConfirmOutput,
   Cli_Utility_Changelog_Runner_Release_ConfirmOutputKey,
   Cli_Utility_Changelog_Runner_Release_ConfirmOutputResult,
@@ -482,6 +481,7 @@ import type {
   Cli_Utility_Changelog_Runner_Release_SummaryReleasePackageName,
   Cli_Utility_Changelog_Runner_Release_ValidationAndroidBuild,
   Cli_Utility_Changelog_Runner_Release_ValidationAppleBuild,
+  Cli_Utility_Changelog_Runner_Release_ValidationCargoPlan,
   Cli_Utility_Changelog_Runner_Release_ValidationNativeBuild,
   Cli_Utility_Changelog_Runner_Release_VersionStrategy,
   Cli_Utility_Changelog_Runner_Release_WorkspaceDirectories,
@@ -563,44 +563,29 @@ import type {
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_NewVersionCode,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_PackageDirectory,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_ParsedVersionCode,
+  Cli_Utility_Changelog_Runner_SyncAndroidVersion_ReadFiles,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_Returns,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_ShouldWrite,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_UpdatedContent,
-  Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodePattern,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodes,
-  Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodeValue,
-  Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFileContent,
-  Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFilePaths,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFiles,
-  Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNamePattern,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNames,
-  Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNameValue,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildPattern,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildValue,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildVersions,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentBuild,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentMarketingVersion,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentVersion,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_DirectoryEntries,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_EntryCount,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_HasBuildVersion,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_HasMarketingVersion,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_HasXcodeGenProject,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_IsXcodeGen,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingPattern,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingValue,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingVersions,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_NewBuild,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_NewVersion,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_PackageDirectory,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_ParsedBuild,
+  Cli_Utility_Changelog_Runner_SyncAppleVersion_ReadFiles,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_Returns,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_ShouldWrite,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_TypedBuildMatch,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_TypedMarketingMatch,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_UpdatedContent,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFileContent,
-  Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFilePaths,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFiles,
   Cli_Utility_Changelog_Runner_SyncPackageReferences_ActionVerb,
   Cli_Utility_Changelog_Runner_SyncPackageReferences_CandidateChanged,
@@ -2651,9 +2636,28 @@ export class Runner {
     // Validate native manifests before confirmation or any project file changes.
     const nativeCurrentBuilds: Cli_Utility_Changelog_Runner_Release_NativeCurrentBuilds = new Map();
     const nativeBuildIncrements: Cli_Utility_Changelog_Runner_Release_NativeBuildIncrements = new Map();
+    const cargoPlans: Cli_Utility_Changelog_Runner_Release_CargoPlans = new Map();
 
     try {
       for (const release of releases) {
+        // A "Cargo.toml" file beside "package.json" follows the release version; unsafe layouts stop here.
+        const validationCargoPlan: Cli_Utility_Changelog_Runner_Release_ValidationCargoPlan = await LibCargoManifest.plan(
+          release['packageDirectory'],
+          release['currentVersion'],
+          release['newVersion'],
+        );
+
+        if (validationCargoPlan !== undefined) {
+          cargoPlans.set(release['packageName'], validationCargoPlan);
+
+          for (const staleLockEntry of validationCargoPlan['staleLockEntries']) {
+            Logger.customize({
+              name: 'Runner.release',
+              purpose: 'cargoVersion',
+            }).warn(`"${release['packageName']}" has a stale "Cargo.lock" entry "${staleLockEntry}". It moves to "${release['newVersion']}" with this release.`);
+          }
+        }
+
         const validationAndroidBuild: Cli_Utility_Changelog_Runner_Release_ValidationAndroidBuild = await Runner.syncAndroidVersion(
           release['packageDirectory'],
           release['currentVersion'],
@@ -2793,6 +2797,10 @@ export class Runner {
         summaryBuildSuffix = `, build ${summaryNativeCurrentBuild} → ${chalk.green(summaryNativeNewBuild)}`;
       }
 
+      if (cargoPlans.has(summaryReleasePackageName) === true) {
+        summaryBuildSuffix = `${summaryBuildSuffix}, Cargo.toml follows`;
+      }
+
       if (versionStrategy === 'calver') {
         process.stdout.write(`\n  ${chalk.bold(summaryReleasePackageName)}: ${summaryReleaseCurrentVersion} → ${chalk.green(summaryReleaseNewVersion)}${summaryBuildSuffix}\n`);
       } else {
@@ -2852,6 +2860,32 @@ export class Runner {
 
         return;
       }
+    }
+
+    // Recheck every Cargo layout after confirmation, before the first write of any kind.
+    try {
+      for (const release of releases) {
+        const confirmedCargoPlan: Cli_Utility_Changelog_Runner_Release_ConfirmedCargoPlan = await LibCargoManifest.plan(
+          release['packageDirectory'],
+          release['currentVersion'],
+          release['newVersion'],
+        );
+
+        if (confirmedCargoPlan !== undefined) {
+          cargoPlans.set(release['packageName'], confirmedCargoPlan);
+        } else {
+          cargoPlans.delete(release['packageName']);
+        }
+      }
+    } catch (error) {
+      Logger.customize({
+        name: 'Runner.release',
+        purpose: 'cargoVersion',
+      }).error((error instanceof Error) ? error.message : 'Unable to validate Cargo manifests.');
+
+      process.exitCode = 1;
+
+      return;
     }
 
     // Map each released package name to its new version for the reference sync.
@@ -2914,6 +2948,16 @@ export class Runner {
       }
 
       const nativeBuild: Cli_Utility_Changelog_Runner_Release_NativeBuild = androidBuild ?? appleBuild;
+      const cargoPlan: Cli_Utility_Changelog_Runner_Release_CargoPlan = cargoPlans.get(applyReleasePackageName);
+
+      if (cargoPlan !== undefined) {
+        await LibCargoManifest.apply(cargoPlan);
+
+        Logger.customize({
+          name: 'Runner.release',
+          purpose: 'bumpVersion',
+        }).info(`Updated "${cargoPlan['manifestPath']}" version to ${applyReleaseNewVersion}.`);
+      }
 
       Reflect.set(packageJson, 'version', applyReleaseNewVersion);
 
@@ -3528,75 +3572,39 @@ export class Runner {
    * @since 0.34.0
    */
   private static async syncAndroidVersion(packageDirectory: Cli_Utility_Changelog_Runner_SyncAndroidVersion_PackageDirectory, currentVersion: Cli_Utility_Changelog_Runner_SyncAndroidVersion_CurrentVersion, newVersion: Cli_Utility_Changelog_Runner_SyncAndroidVersion_NewVersion, entryCount: Cli_Utility_Changelog_Runner_SyncAndroidVersion_EntryCount, shouldWrite: Cli_Utility_Changelog_Runner_SyncAndroidVersion_ShouldWrite): Cli_Utility_Changelog_Runner_SyncAndroidVersion_Returns {
-    const versionFilePaths: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFilePaths = [
-      join(packageDirectory, 'app', 'build.gradle.kts'),
-      join(packageDirectory, 'app', 'build.gradle'),
-    ];
+    const readFiles: Cli_Utility_Changelog_Runner_SyncAndroidVersion_ReadFiles = await LibNativeVersion.readAndroid(packageDirectory, 'release');
     const versionFiles: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFiles = [];
     const versionNames: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNames = new Set();
     const versionCodes: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodes = new Set();
 
-    for (const versionFilePath of versionFilePaths) {
-      let versionFileContent: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFileContent = '';
+    for (const readFile of readFiles) {
+      const hasVersionName: Cli_Utility_Changelog_Runner_SyncAndroidVersion_HasVersionName = readFile['versions'].length > 0;
+      const hasVersionCode: Cli_Utility_Changelog_Runner_SyncAndroidVersion_HasVersionCode = readFile['builds'].length > 0;
 
-      try {
-        versionFileContent = await fs.readFile(versionFilePath, 'utf-8');
-      } catch (error) {
+      for (const versionNameValue of readFile['versions']) {
+        versionNames.add(versionNameValue);
+      }
+
+      for (const versionCodeValue of readFile['builds']) {
+        const parsedVersionCode: Cli_Utility_Changelog_Runner_SyncAndroidVersion_ParsedVersionCode = Number(versionCodeValue);
+
         if (
-          typeof error === 'object'
-          && error !== null
-          && 'code' in error
-          && error.code === 'ENOENT'
+          Number.isSafeInteger(parsedVersionCode) === false
+          || parsedVersionCode < 1
+          || parsedVersionCode > 2_100_000_000
         ) {
-          continue;
+          throw new Error(`Android versionCode "${versionCodeValue}" in "${readFile['path']}" must be a whole number from 1 through 2100000000.`);
         }
 
-        throw new Error(`Unable to read Android version file "${versionFilePath}".`);
-      }
-
-      const versionNamePattern: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNamePattern = new RegExp(LIB_REGEX_ANDROID_GRADLE_VERSION_NAME.source, 'gm');
-      const versionCodePattern: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodePattern = new RegExp(LIB_REGEX_ANDROID_GRADLE_VERSION_CODE.source, 'gm');
-      let hasVersionName: Cli_Utility_Changelog_Runner_SyncAndroidVersion_HasVersionName = false;
-      let hasVersionCode: Cli_Utility_Changelog_Runner_SyncAndroidVersion_HasVersionCode = false;
-
-      for (const versionNameMatch of versionFileContent.matchAll(versionNamePattern)) {
-        const versionNameValue: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNameValue = versionNameMatch[3];
-
-        if (versionNameValue !== undefined) {
-          hasVersionName = true;
-          versionNames.add(versionNameValue);
-        }
-      }
-
-      for (const versionCodeMatch of versionFileContent.matchAll(versionCodePattern)) {
-        const versionCodeValue: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodeValue = versionCodeMatch[2];
-
-        if (versionCodeValue !== undefined) {
-          hasVersionCode = true;
-
-          const parsedVersionCode: Cli_Utility_Changelog_Runner_SyncAndroidVersion_ParsedVersionCode = Number(versionCodeValue);
-
-          if (
-            Number.isSafeInteger(parsedVersionCode) === false
-            || parsedVersionCode < 1
-            || parsedVersionCode > 2_100_000_000
-          ) {
-            throw new Error(`Android versionCode "${versionCodeValue}" in "${versionFilePath}" must be a whole number from 1 through 2100000000.`);
-          }
-
-          versionCodes.add(parsedVersionCode);
-        }
+        versionCodes.add(parsedVersionCode);
       }
 
       if (hasVersionName !== hasVersionCode) {
-        throw new Error(`Android version file "${versionFilePath}" must define both versionName and versionCode.`);
+        throw new Error(`Android version file "${readFile['path']}" must define both versionName and versionCode.`);
       }
 
       if (hasVersionName === true && hasVersionCode === true) {
-        versionFiles.push({
-          path: versionFilePath,
-          content: versionFileContent,
-        });
+        versionFiles.push(readFile);
       }
     }
 
@@ -3626,10 +3634,7 @@ export class Runner {
     }
 
     for (const versionFile of versionFiles) {
-      let updatedContent: Cli_Utility_Changelog_Runner_SyncAndroidVersion_UpdatedContent = versionFile['content'];
-
-      updatedContent = updatedContent.replace(new RegExp(LIB_REGEX_ANDROID_GRADLE_VERSION_NAME.source, 'gm'), `$1$2${newVersion}$4$5`);
-      updatedContent = updatedContent.replace(new RegExp(LIB_REGEX_ANDROID_GRADLE_VERSION_CODE.source, 'gm'), `$1${newVersionCode}$3`);
+      const updatedContent: Cli_Utility_Changelog_Runner_SyncAndroidVersion_UpdatedContent = LibNativeVersion.rewrite(versionFile, newVersion, newVersionCode);
 
       await fs.writeFile(versionFile['path'], updatedContent, 'utf-8');
 
@@ -3662,78 +3667,35 @@ export class Runner {
    * @since 0.34.0
    */
   private static async syncAppleVersion(packageDirectory: Cli_Utility_Changelog_Runner_SyncAppleVersion_PackageDirectory, currentVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentVersion, newVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_NewVersion, entryCount: Cli_Utility_Changelog_Runner_SyncAppleVersion_EntryCount, shouldWrite: Cli_Utility_Changelog_Runner_SyncAppleVersion_ShouldWrite): Cli_Utility_Changelog_Runner_SyncAppleVersion_Returns {
-    const directoryEntries: Cli_Utility_Changelog_Runner_SyncAppleVersion_DirectoryEntries = await fs.readdir(packageDirectory, {
-      withFileTypes: true,
-    });
-    const versionFilePaths: Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFilePaths = [];
-
-    const hasXcodeGenProject: Cli_Utility_Changelog_Runner_SyncAppleVersion_HasXcodeGenProject = directoryEntries.some((directoryEntry) => directoryEntry.isFile() === true && directoryEntry.name === 'project.yml');
-
-    for (const directoryEntry of directoryEntries) {
-      if (hasXcodeGenProject === true) {
-        if (directoryEntry.isFile() === true && directoryEntry.name === 'project.yml') {
-          versionFilePaths.push(join(packageDirectory, directoryEntry.name));
-        }
-      } else if (directoryEntry.isDirectory() === true && directoryEntry.name.endsWith('.xcodeproj') === true) {
-        versionFilePaths.push(join(packageDirectory, directoryEntry.name, 'project.pbxproj'));
-      }
-    }
-
+    const readFiles: Cli_Utility_Changelog_Runner_SyncAppleVersion_ReadFiles = await LibNativeVersion.readApple(packageDirectory, 'release');
     const marketingVersions: Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingVersions = new Set();
     const buildVersions: Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildVersions = new Set();
     const versionFiles: Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFiles = [];
 
-    for (const versionFilePath of versionFilePaths) {
-      const versionFileContent: Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFileContent = await fs.readFile(versionFilePath, 'utf-8');
-      const isXcodeGen: Cli_Utility_Changelog_Runner_SyncAppleVersion_IsXcodeGen = basename(versionFilePath) === 'project.yml';
-      const marketingPattern: Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingPattern = new RegExp(
-        (isXcodeGen === true) ? LIB_REGEX_APPLE_XCODEGEN_MARKETING_VERSION.source : LIB_REGEX_APPLE_PBXPROJ_MARKETING_VERSION.source,
-        (isXcodeGen === true) ? 'gm' : 'g',
-      );
-      const buildPattern: Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildPattern = new RegExp(
-        (isXcodeGen === true) ? LIB_REGEX_APPLE_XCODEGEN_CURRENT_PROJECT_VERSION.source : LIB_REGEX_APPLE_PBXPROJ_CURRENT_PROJECT_VERSION.source,
-        (isXcodeGen === true) ? 'gm' : 'g',
-      );
-      let hasMarketingVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_HasMarketingVersion = false;
-      let hasBuildVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_HasBuildVersion = false;
+    for (const readFile of readFiles) {
+      const hasMarketingVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_HasMarketingVersion = readFile['versions'].length > 0;
+      const hasBuildVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_HasBuildVersion = readFile['builds'].length > 0;
 
-      for (const marketingMatch of versionFileContent.matchAll(marketingPattern)) {
-        const typedMarketingMatch: Cli_Utility_Changelog_Runner_SyncAppleVersion_TypedMarketingMatch = marketingMatch;
-        const marketingValue: Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingValue = typedMarketingMatch[(isXcodeGen === true) ? 3 : 2];
-
-        if (marketingValue !== undefined) {
-          hasMarketingVersion = true;
-          marketingVersions.add(marketingValue.trim());
-        }
+      for (const marketingValue of readFile['versions']) {
+        marketingVersions.add(marketingValue);
       }
 
-      for (const buildMatch of versionFileContent.matchAll(buildPattern)) {
-        const typedBuildMatch: Cli_Utility_Changelog_Runner_SyncAppleVersion_TypedBuildMatch = buildMatch;
-        const buildValue: Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildValue = typedBuildMatch[(isXcodeGen === true) ? 3 : 2];
+      for (const buildValue of readFile['builds']) {
+        const parsedBuild: Cli_Utility_Changelog_Runner_SyncAppleVersion_ParsedBuild = Number(buildValue);
 
-        if (buildValue !== undefined) {
-          hasBuildVersion = true;
-
-          const parsedBuild: Cli_Utility_Changelog_Runner_SyncAppleVersion_ParsedBuild = Number(buildValue);
-
-          if (Number.isSafeInteger(parsedBuild) === false) {
-            throw new Error(`Apple build number "${buildValue}" in "${versionFilePath}" is not a safe integer.`);
-          }
-
-          buildVersions.add(parsedBuild);
+        if (Number.isSafeInteger(parsedBuild) === false) {
+          throw new Error(`Apple build number "${buildValue}" in "${readFile['path']}" is not a safe integer.`);
         }
+
+        buildVersions.add(parsedBuild);
       }
 
       if (hasMarketingVersion !== hasBuildVersion) {
-        throw new Error(`Apple version file "${versionFilePath}" must define both MARKETING_VERSION and CURRENT_PROJECT_VERSION.`);
+        throw new Error(`Apple version file "${readFile['path']}" must define both MARKETING_VERSION and CURRENT_PROJECT_VERSION.`);
       }
 
       if (hasMarketingVersion === true && hasBuildVersion === true) {
-        versionFiles.push({
-          path: versionFilePath,
-          content: versionFileContent,
-          isXcodeGen,
-        });
+        versionFiles.push(readFile);
       }
     }
 
@@ -3759,19 +3721,11 @@ export class Runner {
     }
 
     for (const versionFile of versionFiles) {
-      let updatedContent: Cli_Utility_Changelog_Runner_SyncAppleVersion_UpdatedContent = versionFile['content'];
-
-      if (versionFile['isXcodeGen'] === true) {
-        updatedContent = updatedContent.replace(new RegExp(LIB_REGEX_APPLE_XCODEGEN_MARKETING_VERSION.source, 'gm'), `$1$2${newVersion}$4$5`);
-        updatedContent = updatedContent.replace(new RegExp(LIB_REGEX_APPLE_XCODEGEN_CURRENT_PROJECT_VERSION.source, 'gm'), `$1$2${newBuild}$4$5`);
-      } else {
-        updatedContent = updatedContent.replace(new RegExp(LIB_REGEX_APPLE_PBXPROJ_MARKETING_VERSION.source, 'g'), `$1${newVersion}$3`);
-        updatedContent = updatedContent.replace(new RegExp(LIB_REGEX_APPLE_PBXPROJ_CURRENT_PROJECT_VERSION.source, 'g'), `$1${newBuild}$3`);
-      }
-
       if (shouldWrite === false) {
         continue;
       }
+
+      const updatedContent: Cli_Utility_Changelog_Runner_SyncAppleVersion_UpdatedContent = LibNativeVersion.rewrite(versionFile, newVersion, newBuild);
 
       await fs.writeFile(versionFile['path'], updatedContent, 'utf-8');
 

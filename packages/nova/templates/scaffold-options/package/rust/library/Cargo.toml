@@ -1,0 +1,15 @@
+[workspace]
+members = [
+  "crates/[__WORKSPACE_NAME__]-core",
+]
+resolver = "3"
+
+[workspace.package]
+version = "[__WORKSPACE_VERSION__]"
+edition = "[__SCAFFOLD_VERSION_RUST_EDITION__]"
+rust-version = "[__SCAFFOLD_VERSION_RUST_TOOLCHAIN__]"
+publish = false
+
+[profile.release]
+codegen-units = 1
+lto = true

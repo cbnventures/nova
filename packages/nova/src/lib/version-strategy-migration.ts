@@ -1,34 +1,23 @@
 import { promises as fs } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
-import {
-  LIB_REGEX_ANDROID_GRADLE_VERSION_CODE,
-  LIB_REGEX_ANDROID_GRADLE_VERSION_NAME,
-  LIB_REGEX_APPLE_PBXPROJ_CURRENT_PROJECT_VERSION,
-  LIB_REGEX_APPLE_PBXPROJ_MARKETING_VERSION,
-  LIB_REGEX_APPLE_XCODEGEN_CURRENT_PROJECT_VERSION,
-  LIB_REGEX_APPLE_XCODEGEN_MARKETING_VERSION,
-} from './regex.js';
+import { Runner as LibCargoManifest } from './cargo-manifest.js';
+import { Runner as LibNativeVersion } from './native-version.js';
 import { Runner as LibReleaseHistory } from './release-history.js';
-import { isPlainObject, pathExists } from './utility.js';
+import { isPlainObject } from './utility.js';
 import { Runner as LibVersionContract } from './version-contract.js';
 
 import type {
   Lib_VersionStrategyMigration_Runner_Apply_Plan,
   Lib_VersionStrategyMigration_Runner_Apply_Returns,
   Lib_VersionStrategyMigration_Runner_Apply_Write,
-  Lib_VersionStrategyMigration_Runner_Prepare_AndroidContent,
-  Lib_VersionStrategyMigration_Runner_Prepare_AndroidFilePaths,
+  Lib_VersionStrategyMigration_Runner_Prepare_AndroidFiles,
   Lib_VersionStrategyMigration_Runner_Prepare_AndroidUpdatedContent,
-  Lib_VersionStrategyMigration_Runner_Prepare_AppleBuildPattern,
-  Lib_VersionStrategyMigration_Runner_Prepare_AppleDirectoryEntries,
+  Lib_VersionStrategyMigration_Runner_Prepare_AppleFiles,
   Lib_VersionStrategyMigration_Runner_Prepare_AppleHasBuild,
   Lib_VersionStrategyMigration_Runner_Prepare_AppleHasMarketing,
-  Lib_VersionStrategyMigration_Runner_Prepare_AppleIsXcodeGen,
-  Lib_VersionStrategyMigration_Runner_Prepare_AppleMarketingPattern,
   Lib_VersionStrategyMigration_Runner_Prepare_AppleUpdatedContent,
-  Lib_VersionStrategyMigration_Runner_Prepare_AppleVersionFileContent,
-  Lib_VersionStrategyMigration_Runner_Prepare_AppleVersionFilePaths,
+  Lib_VersionStrategyMigration_Runner_Prepare_CargoPlan,
   Lib_VersionStrategyMigration_Runner_Prepare_Config,
   Lib_VersionStrategyMigration_Runner_Prepare_CurrentStrategy,
   Lib_VersionStrategyMigration_Runner_Prepare_CurrentVersion,
@@ -40,8 +29,6 @@ import type {
   Lib_VersionStrategyMigration_Runner_Prepare_ManifestContent,
   Lib_VersionStrategyMigration_Runner_Prepare_ManifestPath,
   Lib_VersionStrategyMigration_Runner_Prepare_Manifests,
-  Lib_VersionStrategyMigration_Runner_Prepare_MarketingValue,
-  Lib_VersionStrategyMigration_Runner_Prepare_MarketingValues,
   Lib_VersionStrategyMigration_Runner_Prepare_NewVersion,
   Lib_VersionStrategyMigration_Runner_Prepare_NextStrategy,
   Lib_VersionStrategyMigration_Runner_Prepare_ParsedManifest,
@@ -55,9 +42,7 @@ import type {
   Lib_VersionStrategyMigration_Runner_Prepare_UpdatedContent,
   Lib_VersionStrategyMigration_Runner_Prepare_UpdatedDependencies,
   Lib_VersionStrategyMigration_Runner_Prepare_UpdatedManifest,
-  Lib_VersionStrategyMigration_Runner_Prepare_VersionCodePattern,
   Lib_VersionStrategyMigration_Runner_Prepare_VersionCodes,
-  Lib_VersionStrategyMigration_Runner_Prepare_VersionNamePattern,
   Lib_VersionStrategyMigration_Runner_Prepare_VersionNames,
   Lib_VersionStrategyMigration_Runner_Prepare_Workspace,
   Lib_VersionStrategyMigration_Runner_Prepare_WorkspaceDirectory,
@@ -66,7 +51,6 @@ import type {
   Lib_VersionStrategyMigration_Runner_Prepare_WorkspacePath,
   Lib_VersionStrategyMigration_Runner_Prepare_Workspaces,
   Lib_VersionStrategyMigration_Runner_Prepare_Writes,
-  Lib_VersionStrategyMigration_Runner_Prepare_XcodeGenPath,
 } from '../types/lib/version-strategy-migration.d.ts';
 
 /**
@@ -246,21 +230,12 @@ export class Runner {
         continue;
       }
 
-      const androidFilePaths: Lib_VersionStrategyMigration_Runner_Prepare_AndroidFilePaths = [
-        join(manifestEntry['workspaceDirectory'], 'app', 'build.gradle.kts'),
-        join(manifestEntry['workspaceDirectory'], 'app', 'build.gradle'),
-      ];
+      const androidFiles: Lib_VersionStrategyMigration_Runner_Prepare_AndroidFiles = await LibNativeVersion.readAndroid(manifestEntry['workspaceDirectory'], 'migration');
 
-      for (const androidFilePath of androidFilePaths) {
-        if (await pathExists(androidFilePath) === false) {
-          continue;
-        }
-
-        const androidContent: Lib_VersionStrategyMigration_Runner_Prepare_AndroidContent = await fs.readFile(androidFilePath, 'utf-8');
-        const versionNamePattern: Lib_VersionStrategyMigration_Runner_Prepare_VersionNamePattern = new RegExp(LIB_REGEX_ANDROID_GRADLE_VERSION_NAME.source, 'gm');
-        const versionCodePattern: Lib_VersionStrategyMigration_Runner_Prepare_VersionCodePattern = new RegExp(LIB_REGEX_ANDROID_GRADLE_VERSION_CODE.source, 'gm');
-        const versionNames: Lib_VersionStrategyMigration_Runner_Prepare_VersionNames = [...androidContent.matchAll(versionNamePattern)].map((match) => match[3]).filter((value) => value !== undefined);
-        const versionCodes: Lib_VersionStrategyMigration_Runner_Prepare_VersionCodes = [...androidContent.matchAll(versionCodePattern)].map((match) => match[2]).filter((value) => value !== undefined);
+      // Only the version moves here. Build numbers stay with the release that advances them.
+      for (const androidFile of androidFiles) {
+        const versionNames: Lib_VersionStrategyMigration_Runner_Prepare_VersionNames = androidFile['versions'];
+        const versionCodes: Lib_VersionStrategyMigration_Runner_Prepare_VersionCodes = androidFile['builds'];
 
         if (versionNames.length === 0 && versionCodes.length === 0) {
           continue;
@@ -271,60 +246,44 @@ export class Runner {
           || versionCodes.length === 0
           || versionNames.some((value) => value !== manifestEntry['currentVersion']) === true
         ) {
-          throw new Error(`Android version fields in "${androidFilePath}" must include versionName and versionCode, with versionName matching package.json version "${manifestEntry['currentVersion']}".`);
+          throw new Error(`Android version fields in "${androidFile['path']}" must include versionName and versionCode, with versionName matching package.json version "${manifestEntry['currentVersion']}".`);
         }
 
-        const androidUpdatedContent: Lib_VersionStrategyMigration_Runner_Prepare_AndroidUpdatedContent = androidContent.replace(versionNamePattern, `$1$2${manifestEntry['newVersion']}$4$5`);
+        const androidUpdatedContent: Lib_VersionStrategyMigration_Runner_Prepare_AndroidUpdatedContent = LibNativeVersion.rewrite(androidFile, manifestEntry['newVersion'], undefined);
 
         writes.push({
-          path: androidFilePath,
+          path: androidFile['path'],
           content: androidUpdatedContent,
         });
       }
 
-      const appleDirectoryEntries: Lib_VersionStrategyMigration_Runner_Prepare_AppleDirectoryEntries = await fs.readdir(manifestEntry['workspaceDirectory'], {
-        withFileTypes: true,
-      });
-      const appleVersionFilePaths: Lib_VersionStrategyMigration_Runner_Prepare_AppleVersionFilePaths = [];
-      const xcodeGenPath: Lib_VersionStrategyMigration_Runner_Prepare_XcodeGenPath = join(manifestEntry['workspaceDirectory'], 'project.yml');
+      const appleFiles: Lib_VersionStrategyMigration_Runner_Prepare_AppleFiles = await LibNativeVersion.readApple(manifestEntry['workspaceDirectory'], 'migration');
 
-      if (await pathExists(xcodeGenPath) === true) {
-        appleVersionFilePaths.push(xcodeGenPath);
-      } else {
-        for (const directoryEntry of appleDirectoryEntries) {
-          if (directoryEntry.isDirectory() === true && directoryEntry.name.endsWith('.xcodeproj') === true) {
-            appleVersionFilePaths.push(join(manifestEntry['workspaceDirectory'], directoryEntry.name, 'project.pbxproj'));
-          }
-        }
-      }
-
-      for (const appleVersionFilePath of appleVersionFilePaths) {
-        const appleVersionFileContent: Lib_VersionStrategyMigration_Runner_Prepare_AppleVersionFileContent = await fs.readFile(appleVersionFilePath, 'utf-8');
-        const appleIsXcodeGen: Lib_VersionStrategyMigration_Runner_Prepare_AppleIsXcodeGen = basename(appleVersionFilePath) === 'project.yml';
-        const appleMarketingPattern: Lib_VersionStrategyMigration_Runner_Prepare_AppleMarketingPattern = new RegExp((appleIsXcodeGen === true) ? LIB_REGEX_APPLE_XCODEGEN_MARKETING_VERSION.source : LIB_REGEX_APPLE_PBXPROJ_MARKETING_VERSION.source, (appleIsXcodeGen === true) ? 'gm' : 'g');
-        const appleBuildPattern: Lib_VersionStrategyMigration_Runner_Prepare_AppleBuildPattern = new RegExp((appleIsXcodeGen === true) ? LIB_REGEX_APPLE_XCODEGEN_CURRENT_PROJECT_VERSION.source : LIB_REGEX_APPLE_PBXPROJ_CURRENT_PROJECT_VERSION.source, (appleIsXcodeGen === true) ? 'gm' : 'g');
-        const marketingValues: Lib_VersionStrategyMigration_Runner_Prepare_MarketingValues = [...appleVersionFileContent.matchAll(appleMarketingPattern)].map((match) => {
-          const marketingValue: Lib_VersionStrategyMigration_Runner_Prepare_MarketingValue = match[(appleIsXcodeGen === true) ? 3 : 2];
-
-          return (marketingValue === undefined) ? undefined : marketingValue.trim();
-        }).filter((value) => value !== undefined);
-        const appleHasMarketing: Lib_VersionStrategyMigration_Runner_Prepare_AppleHasMarketing = marketingValues.length > 0;
-        const appleHasBuild: Lib_VersionStrategyMigration_Runner_Prepare_AppleHasBuild = appleBuildPattern.test(appleVersionFileContent);
+      for (const appleFile of appleFiles) {
+        const appleHasMarketing: Lib_VersionStrategyMigration_Runner_Prepare_AppleHasMarketing = appleFile['versions'].length > 0;
+        const appleHasBuild: Lib_VersionStrategyMigration_Runner_Prepare_AppleHasBuild = appleFile['builds'].length > 0;
 
         if (appleHasMarketing === false && appleHasBuild === false) {
           continue;
         }
 
-        if (appleHasMarketing !== appleHasBuild || marketingValues.some((value) => value !== manifestEntry['currentVersion']) === true) {
-          throw new Error(`Apple version fields in "${appleVersionFilePath}" must include MARKETING_VERSION and CURRENT_PROJECT_VERSION, with MARKETING_VERSION matching package.json version "${manifestEntry['currentVersion']}".`);
+        if (appleHasMarketing !== appleHasBuild || appleFile['versions'].some((value) => value !== manifestEntry['currentVersion']) === true) {
+          throw new Error(`Apple version fields in "${appleFile['path']}" must include MARKETING_VERSION and CURRENT_PROJECT_VERSION, with MARKETING_VERSION matching package.json version "${manifestEntry['currentVersion']}".`);
         }
 
-        const appleUpdatedContent: Lib_VersionStrategyMigration_Runner_Prepare_AppleUpdatedContent = appleVersionFileContent.replace(appleMarketingPattern, (appleIsXcodeGen === true) ? `$1$2${manifestEntry['newVersion']}$4$5` : `$1${manifestEntry['newVersion']}$3`);
+        const appleUpdatedContent: Lib_VersionStrategyMigration_Runner_Prepare_AppleUpdatedContent = LibNativeVersion.rewrite(appleFile, manifestEntry['newVersion'], undefined);
 
         writes.push({
-          path: appleVersionFilePath,
+          path: appleFile['path'],
           content: appleUpdatedContent,
         });
+      }
+
+      // A "Cargo.toml" file beside "package.json" follows the migrated version, along with its local "Cargo.lock" entries.
+      const cargoPlan: Lib_VersionStrategyMigration_Runner_Prepare_CargoPlan = await LibCargoManifest.plan(manifestEntry['workspaceDirectory'], manifestEntry['currentVersion'], manifestEntry['newVersion']);
+
+      if (cargoPlan !== undefined) {
+        writes.push(...cargoPlan['writes']);
       }
     }
 

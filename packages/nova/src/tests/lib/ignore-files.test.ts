@@ -160,7 +160,10 @@ describe('ignore files', () => {
     ok(gitignoreContent.includes('captures/'));
     ok(gitignoreContent.includes('keystore.properties'));
     ok(gitignoreContent.includes('next-env.d.ts'));
-    ok(gitignoreContent.includes('target/'));
+    ok(gitignoreContent.includes([
+      'Cargo.lock',
+      'target/',
+    ].join('\n')));
     ok(gitignoreContent.includes('graphify-out/'));
     ok(gitignoreContent.includes([
       '##########################',

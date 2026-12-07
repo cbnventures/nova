@@ -1824,6 +1824,7 @@ export type Shared_NovaConfigProjectPlatform =
   | 'csharp'
   | 'php'
   | 'python'
+  | 'rust'
   | 'macos'
   | 'linux'
   | 'windows'
@@ -3314,11 +3315,12 @@ export type Shared_NovaConfig_Recipes_License = {
   [K in Shared_NovaConfigLicenseRecipeName]?: Shared_NovaConfig_RecipeEntry;
 };
 
-export type Shared_NovaConfigMiscellaneousRecipeName = 'fix-markdown-tables' | 'remove-operating-system-files';
+export type Shared_NovaConfigMiscellaneousRecipeName = 'fix-markdown-tables' | 'remove-operating-system-files' | 'sync-versions';
 
 export type Shared_NovaConfig_Recipes_Miscellaneous = {
   'fix-markdown-tables'?: Shared_NovaConfig_RecipeEntry;
   'remove-operating-system-files'?: Shared_NovaConfigOperatingSystemFileRecipeEntry;
+  'sync-versions'?: Shared_NovaConfig_RecipeEntry;
 };
 
 export type Shared_NovaConfigNovaConfigRecipeName = 'normalize-order';
@@ -5255,4 +5257,332 @@ export type Shared_XcodegenExcludeEdit = {
   start: Shared_XcodegenExcludeEdit_Start;
   end: Shared_XcodegenExcludeEdit_End;
   text: Shared_XcodegenExcludeEdit_Text;
+};
+
+/**
+ * Shared - Cargo TOML Token.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoTomlToken_Value = string | undefined;
+
+export type Shared_CargoTomlToken_Start = number;
+
+export type Shared_CargoTomlToken_End = number;
+
+export type Shared_CargoTomlToken = {
+  value: Shared_CargoTomlToken_Value;
+  start: Shared_CargoTomlToken_Start;
+  end: Shared_CargoTomlToken_End;
+};
+
+/**
+ * Shared - Cargo TOML Entry.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoTomlEntry_Kind = 'table' | 'string' | 'array' | 'other';
+
+export type Shared_CargoTomlEntry_Path = string[];
+
+export type Shared_CargoTomlEntry_TableId = number;
+
+export type Shared_CargoTomlEntry_Value = string | undefined;
+
+export type Shared_CargoTomlEntry_Start = number;
+
+export type Shared_CargoTomlEntry_End = number;
+
+export type Shared_CargoTomlEntry_Items = Shared_CargoTomlToken[];
+
+export type Shared_CargoTomlEntry = {
+  kind: Shared_CargoTomlEntry_Kind;
+  path: Shared_CargoTomlEntry_Path;
+  tableId: Shared_CargoTomlEntry_TableId;
+  value: Shared_CargoTomlEntry_Value;
+  start: Shared_CargoTomlEntry_Start;
+  end: Shared_CargoTomlEntry_End;
+  items: Shared_CargoTomlEntry_Items;
+};
+
+export type Shared_CargoTomlEntries = Shared_CargoTomlEntry[];
+
+/**
+ * Shared - Cargo TOML Cursor.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoTomlCursor_Content = string;
+
+export type Shared_CargoTomlCursor_Index = number;
+
+export type Shared_CargoTomlCursor_DisplayPath = string;
+
+export type Shared_CargoTomlCursor = {
+  content: Shared_CargoTomlCursor_Content;
+  index: Shared_CargoTomlCursor_Index;
+  displayPath: Shared_CargoTomlCursor_DisplayPath;
+};
+
+/**
+ * Shared - Cargo Manifest Dependency.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoManifestDependency_Key = string;
+
+export type Shared_CargoManifestDependency_Name = string;
+
+export type Shared_CargoManifestDependency_Path = string | undefined;
+
+export type Shared_CargoManifestDependency_HasVersion = boolean;
+
+export type Shared_CargoManifestDependency_InheritsWorkspace = boolean;
+
+export type Shared_CargoManifestDependency_IsWorkspace = boolean;
+
+export type Shared_CargoManifestDependency = {
+  key: Shared_CargoManifestDependency_Key;
+  name: Shared_CargoManifestDependency_Name;
+  path: Shared_CargoManifestDependency_Path;
+  hasVersion: Shared_CargoManifestDependency_HasVersion;
+  inheritsWorkspace: Shared_CargoManifestDependency_InheritsWorkspace;
+  isWorkspace: Shared_CargoManifestDependency_IsWorkspace;
+};
+
+/**
+ * Shared - Cargo Lock Rewrite.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoLockRewrite_Content = string;
+
+export type Shared_CargoLockRewrite_StaleEntries = string[];
+
+export type Shared_CargoLockRewrite = {
+  content: Shared_CargoLockRewrite_Content;
+  staleEntries: Shared_CargoLockRewrite_StaleEntries;
+};
+
+/**
+ * Shared - Cargo Manifest Parsed.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoManifestParsed_HasWorkspace = boolean;
+
+export type Shared_CargoManifestParsed_HasPackage = boolean;
+
+export type Shared_CargoManifestParsed_PackageName = string | undefined;
+
+export type Shared_CargoManifestParsed_PackageVersion = Shared_CargoTomlEntry | undefined;
+
+export type Shared_CargoManifestParsed_PackageVersionInherited = boolean;
+
+export type Shared_CargoManifestParsed_WorkspacePackageVersion = Shared_CargoTomlEntry | undefined;
+
+export type Shared_CargoManifestParsed_Members = string[];
+
+export type Shared_CargoManifestParsed_Excludes = string[];
+
+export type Shared_CargoManifestParsed_Dependencies = Shared_CargoManifestDependency[];
+
+export type Shared_CargoManifestParsed_HasOverrides = boolean;
+
+export type Shared_CargoManifestParsed = {
+  hasWorkspace: Shared_CargoManifestParsed_HasWorkspace;
+  hasPackage: Shared_CargoManifestParsed_HasPackage;
+  packageName: Shared_CargoManifestParsed_PackageName;
+  packageVersion: Shared_CargoManifestParsed_PackageVersion;
+  packageVersionInherited: Shared_CargoManifestParsed_PackageVersionInherited;
+  workspacePackageVersion: Shared_CargoManifestParsed_WorkspacePackageVersion;
+  members: Shared_CargoManifestParsed_Members;
+  excludes: Shared_CargoManifestParsed_Excludes;
+  dependencies: Shared_CargoManifestParsed_Dependencies;
+  hasOverrides: Shared_CargoManifestParsed_HasOverrides;
+};
+
+/**
+ * Shared - Cargo Workspace Crates.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoWorkspaceCrates_CrateNames = string[];
+
+export type Shared_CargoWorkspaceCrates_ManagedDirectories = string[];
+
+export type Shared_CargoWorkspaceCrates_ExternalDirectories = string[];
+
+export type Shared_CargoWorkspaceCrates = {
+  crateNames: Shared_CargoWorkspaceCrates_CrateNames;
+  managedDirectories: Shared_CargoWorkspaceCrates_ManagedDirectories;
+  externalDirectories: Shared_CargoWorkspaceCrates_ExternalDirectories;
+};
+
+/**
+ * Shared - Cargo External Crates.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoExternalCrates_Versions = Map<string, (string | undefined)[]>;
+
+export type Shared_CargoExternalCrates_IsComplete = boolean;
+
+export type Shared_CargoExternalCrates = {
+  versions: Shared_CargoExternalCrates_Versions;
+  isComplete: Shared_CargoExternalCrates_IsComplete;
+};
+
+/**
+ * Shared - Native Version File.
+ *
+ * @since 0.60.0
+ */
+export type Shared_NativeVersionFile_Path = string;
+
+export type Shared_NativeVersionFile_Content = string;
+
+export type Shared_NativeVersionFile_Platform = 'android' | 'apple';
+
+export type Shared_NativeVersionFile_IsXcodeGen = boolean;
+
+export type Shared_NativeVersionFile_Versions = string[];
+
+export type Shared_NativeVersionFile_Builds = string[];
+
+export type Shared_NativeVersionFile = {
+  path: Shared_NativeVersionFile_Path;
+  content: Shared_NativeVersionFile_Content;
+  platform: Shared_NativeVersionFile_Platform;
+  isXcodeGen: Shared_NativeVersionFile_IsXcodeGen;
+  versions: Shared_NativeVersionFile_Versions;
+  builds: Shared_NativeVersionFile_Builds;
+};
+
+export type Shared_NativeVersionFiles = Shared_NativeVersionFile[];
+
+/**
+ * Shared - Native Version Assignment.
+ *
+ * @since 0.60.0
+ */
+export type Shared_NativeVersionAssignment_Start = number;
+
+export type Shared_NativeVersionAssignment_End = number;
+
+export type Shared_NativeVersionAssignment_Value = string;
+
+export type Shared_NativeVersionAssignment_Quote = string;
+
+export type Shared_NativeVersionAssignment = {
+  start: Shared_NativeVersionAssignment_Start;
+  end: Shared_NativeVersionAssignment_End;
+  value: Shared_NativeVersionAssignment_Value;
+  quote: Shared_NativeVersionAssignment_Quote;
+};
+
+export type Shared_NativeVersionAssignments = Shared_NativeVersionAssignment[];
+
+/**
+ * Shared - Native Version Strict Scan.
+ *
+ * @since 0.60.0
+ */
+export type Shared_NativeVersionStrictScan_Assignments = Shared_NativeVersionAssignments;
+
+export type Shared_NativeVersionStrictScan_Refusal = string | undefined;
+
+export type Shared_NativeVersionStrictScan = {
+  assignments: Shared_NativeVersionStrictScan_Assignments;
+  refusal: Shared_NativeVersionStrictScan_Refusal;
+};
+
+/**
+ * Shared - Native Version Line.
+ *
+ * @since 0.60.0
+ */
+export type Shared_NativeVersionLine_Text = string;
+
+export type Shared_NativeVersionLine_Start = number;
+
+export type Shared_NativeVersionLine_Number = number;
+
+export type Shared_NativeVersionLine = {
+  text: Shared_NativeVersionLine_Text;
+  start: Shared_NativeVersionLine_Start;
+  number: Shared_NativeVersionLine_Number;
+};
+
+/**
+ * Shared - Native Version Mask.
+ *
+ * @since 0.60.0
+ */
+export type Shared_NativeVersionMask_Text = string;
+
+export type Shared_NativeVersionMask_Code = string;
+
+export type Shared_NativeVersionMask_IsComplete = boolean;
+
+export type Shared_NativeVersionMask = {
+  text: Shared_NativeVersionMask_Text;
+  code: Shared_NativeVersionMask_Code;
+  isComplete: Shared_NativeVersionMask_IsComplete;
+};
+
+/**
+ * Shared - Cargo Manifest Edit.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoManifestEdit_Start = number;
+
+export type Shared_CargoManifestEdit_End = number;
+
+export type Shared_CargoManifestEdit_Text = string;
+
+export type Shared_CargoManifestEdit = {
+  start: Shared_CargoManifestEdit_Start;
+  end: Shared_CargoManifestEdit_End;
+  text: Shared_CargoManifestEdit_Text;
+};
+
+export type Shared_CargoManifestEdits = Shared_CargoManifestEdit[];
+
+/**
+ * Shared - Cargo Manifest Plan.
+ *
+ * @since 0.60.0
+ */
+export type Shared_CargoManifestPlan_ManifestPath = string;
+
+export type Shared_CargoManifestPlan_CurrentVersion = string;
+
+export type Shared_CargoManifestPlan_NewVersion = string;
+
+export type Shared_CargoManifestPlan_CrateName = string;
+
+export type Shared_CargoManifestPlan_CrateNames = Shared_CargoManifestPlan_CrateName[];
+
+export type Shared_CargoManifestPlan_StaleLockEntries = string[];
+
+export type Shared_CargoManifestPlan_Write_Path = string;
+
+export type Shared_CargoManifestPlan_Write_Content = string;
+
+export type Shared_CargoManifestPlan_Write = {
+  path: Shared_CargoManifestPlan_Write_Path;
+  content: Shared_CargoManifestPlan_Write_Content;
+};
+
+export type Shared_CargoManifestPlan_Writes = Shared_CargoManifestPlan_Write[];
+
+export type Shared_CargoManifestPlan = {
+  manifestPath: Shared_CargoManifestPlan_ManifestPath;
+  currentVersion: Shared_CargoManifestPlan_CurrentVersion;
+  newVersion: Shared_CargoManifestPlan_NewVersion;
+  crateNames: Shared_CargoManifestPlan_CrateNames;
+  staleLockEntries: Shared_CargoManifestPlan_StaleLockEntries;
+  writes: Shared_CargoManifestPlan_Writes;
 };

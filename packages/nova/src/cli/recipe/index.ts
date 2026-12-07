@@ -12,6 +12,7 @@ import { Runner as CliRecipeGithubSyncSecurity } from './github/sync-security.js
 import { Runner as CliRecipeLicenseUpdateCopyright } from './license/update-copyright.js';
 import { Runner as CliRecipeMiscellaneousFixMarkdownTables } from './miscellaneous/fix-markdown-tables.js';
 import { Runner as CliRecipeMiscellaneousRemoveOperatingSystemFiles } from './miscellaneous/remove-operating-system-files.js';
+import { Runner as CliRecipeMiscellaneousSyncVersions } from './miscellaneous/sync-versions.js';
 import { Runner as CliRecipeNovaConfigNormalizeOrder } from './nova-config/normalize-order.js';
 import { Runner as CliRecipePackageJsonCleanup } from './package-json/cleanup.js';
 import { Runner as CliRecipePackageJsonNormalizeArtifacts } from './package-json/normalize-artifacts.js';
@@ -102,6 +103,10 @@ export const registry: Cli_Recipe_Registry = {
     {
       name: 'remove-operating-system-files',
       run: CliRecipeMiscellaneousRemoveOperatingSystemFiles['run'],
+    },
+    {
+      name: 'sync-versions',
+      run: CliRecipeMiscellaneousSyncVersions['run'],
     },
   ],
   'nova-config': [{

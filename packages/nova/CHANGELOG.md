@@ -1,5 +1,17 @@
 # @cbnventures/nova
 
+## 0.60.0 - 2026-12-07
+
+### UPDATED
+- The built-in `.gitignore` Rust section now ignores `Cargo.lock`, matching how `package-lock.json` is ignored.
+- Switching between SemVer and CalVer now also migrates Cargo versions and local `Cargo.lock` entries.
+
+### ADDED
+- Recipe `nova recipe miscellaneous sync-versions` sets each workspace's Cargo version and local `Cargo.lock` entries, Android `versionName`, and Apple `MARKETING_VERSION` to its `package.json` version, leaving build numbers unchanged, with dry-run and backup support.
+- Project platforms accept `rust` in `nova.config.json` and the `nova utility configure` platform prompt.
+- Releases now move a workspace's `Cargo.toml` version (`[workspace.package]` or `[package]`) and its local `Cargo.lock` entries with `package.json`, refusing before any write when the versions drift, a member crate sets its own version, a `path` dependency also sets `version`, the new version is not valid SemVer, or a `Cargo.lock` entry cannot be proven to belong to a managed crate.
+- Scaffold `nova scaffold package rust` creates a Cargo workspace package with a pinned `rust-toolchain.toml`, a starter core crate on `version.workspace`, Cargo check, build, and clean scripts run through a wrapper that explains how to install Rust when `rustup` is missing, and an optional `--bindings` layer with UniFFI crates and scripts for Swift, Kotlin, and Android JNI libraries.
+
 ## 0.59.0 - 2026-12-07
 
 ### UPDATED

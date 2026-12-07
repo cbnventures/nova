@@ -1598,6 +1598,126 @@ export const LIB_REGEX_APPLE_XCODEGEN_CURRENT_PROJECT_VERSION = /^(\s*CURRENT_PR
 export const LIB_REGEX_APPLE_XCODEGEN_MARKETING_VERSION = /^(\s*MARKETING_VERSION:\s*)(["']?)([^"'\s#]+)(["']?)(\s*(?:#.*)?)$/;
 
 /**
+ * Lib - Regex - Cargo Bare Key Character.
+ *
+ * Matches one character that may appear in a TOML bare key, which is a letter, a digit,
+ * a dash, or an underscore, so the Cargo scanner can read keys one character at a time.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_CARGO_BARE_KEY_CHARACTER = /^[A-Za-z0-9_-]$/;
+
+/**
+ * Lib - Regex - Cargo Glob.
+ *
+ * Matches any glob character in a Cargo workspace "members" or "exclude" path, so
+ * Nova can refuse patterns it cannot expand the same way Cargo does.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_CARGO_GLOB = /[*?[\]{}]/;
+
+/**
+ * Lib - Regex - Cargo Lock Reference.
+ *
+ * Captures the name and version of a "name version" reference in a Cargo.lock
+ * dependencies array. References that also name a source never match.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_CARGO_LOCK_REFERENCE = /^(\S+) ([^\s()]+)$/;
+
+/**
+ * Lib - Regex - Native Plain Version.
+ *
+ * Matches a literal Android versionName or Apple MARKETING_VERSION value such as "1.2.3",
+ * so build variables and string templates are never rewritten as if they were versions.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_PLAIN_VERSION = /^[0-9A-Za-z][0-9A-Za-z.+-]*$/;
+
+/**
+ * Lib - Regex - Native Identifier Character.
+ *
+ * Matches one character of a Gradle or build-setting identifier, so the strict
+ * version scanner can find whole names such as versionName and MARKETING_VERSION.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_IDENTIFIER_CHARACTER = /^[A-Za-z0-9_]$/;
+
+/**
+ * Lib - Regex - Native Gradle Version Name Line.
+ *
+ * Captures a whole-line versionName assignment to a quoted literal, with comments already
+ * blanked, so string templates, expressions, and one-line blocks never match.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_GRADLE_VERSION_NAME_LINE = /^(\s*versionName\s*(?:=\s*)?)(["'])([^"'\\$]*)(["'])\s*$/;
+
+/**
+ * Lib - Regex - Native Xcodegen Marketing Version Line.
+ *
+ * Captures a block-style MARKETING_VERSION mapping on its own line, with comments already
+ * blanked, so flow mappings and multi-key lines never match.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_XCODEGEN_MARKETING_VERSION_LINE = /^(\s*MARKETING_VERSION:[ \t]*)(["']?)([^"'\s]*)(["']?)\s*$/;
+
+/**
+ * Lib - Regex - Native Pbxproj Marketing Version Assignment.
+ *
+ * Captures a MARKETING_VERSION build setting with a bare or double-quoted value,
+ * read from the start of the setting with comments already blanked.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_PBXPROJ_MARKETING_VERSION_ASSIGNMENT = /^(MARKETING_VERSION[ \t]*=[ \t]*)("?)([^";\s]*)("?)[ \t]*;/;
+
+/**
+ * Lib - Regex - Native Pbxproj Bare Value.
+ *
+ * Matches a value an Xcode project file may hold without quotes, so a version with
+ * other characters, such as build metadata after a plus sign, is written quoted.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_PBXPROJ_BARE_VALUE = /^[A-Za-z0-9._/-]+$/;
+
+/**
+ * Lib - Regex - Native Yaml Number Like.
+ *
+ * Matches a value YAML would read as a number when unquoted, such as "2.0",
+ * so an unquoted XcodeGen version that would lose its text is written quoted.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_YAML_NUMBER_LIKE = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/;
+
+/**
+ * Lib - Regex - Native Yaml Block Scalar Header.
+ *
+ * Matches a YAML line ending in a "|" or ">" block scalar indicator, with optional
+ * indentation and chomping indicators, so the lines that follow are read as text.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_YAML_BLOCK_SCALAR_HEADER = /(?:^|[ \t])[|>](?:[1-9][+-]?|[+-][1-9]?)?$/;
+
+/**
+ * Lib - Regex - Native Yaml Sequence Prefix.
+ *
+ * Matches the indentation and any "- " sequence markers at the start of a YAML line,
+ * so the column of the key that owns a block scalar can be measured.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_NATIVE_YAML_SEQUENCE_PREFIX = /^(?:[ \t]*-(?=[ \t]|$))*[ \t]*/;
+
+/**
  * Lib - Regex - Placeholder Astro Adapter.
  *
  * Matches the adapter selection token used by the Astro scaffold. The shared
@@ -2329,6 +2449,36 @@ export const LIB_REGEX_PLACEHOLDER_WORKSPACE_VERSION = /\[__WORKSPACE_VERSION__\
  * @since 0.50.0
  */
 export const LIB_REGEX_PLACEHOLDER_SYNOLOGY_USR_LOCAL_LINK = /\[__SYNOLOGY_USR_LOCAL_LINK__\]/;
+
+/**
+ * Lib - Regex - Placeholder Rust Bindings.
+ *
+ * Matches the optional UniFFI bindings selection used by the Rust package
+ * scaffold to decide whether the FFI and bindgen crates are generated.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_PLACEHOLDER_RUST_BINDINGS = /\[__RUST_BINDINGS__\]/;
+
+/**
+ * Lib - Regex - Placeholder Rust Crate Identifier.
+ *
+ * Matches the snake_case crate identifier that the Rust package scaffold
+ * derives from the workspace name for `use` paths and library file names.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_PLACEHOLDER_RUST_CRATE_IDENTIFIER = /\[__RUST_CRATE_IDENTIFIER__\]/;
+
+/**
+ * Lib - Regex - Pattern Rust Crate Leading Digit.
+ *
+ * Matches a workspace name that begins with a digit. Cargo rejects package
+ * names that start with a digit, so the Rust package scaffold stops early.
+ *
+ * @since 0.60.0
+ */
+export const LIB_REGEX_PATTERN_RUST_CRATE_LEADING_DIGIT = /^[0-9]/;
 
 /**
  * Lib - Regex - Placeholder Terms Of Use.

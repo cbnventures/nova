@@ -139,6 +139,26 @@ describe('scaffold version maintenance', () => {
           },
           value: 'actions/example@v3',
         },
+        githubVersion: {
+          group: 'rust',
+          placeholder: '[__SCAFFOLD_VERSION_GITHUB_VERSION__]',
+          source: {
+            repository: 'rust-lang/example',
+            strategy: 'latest-version',
+            type: 'github-release',
+          },
+          value: '1.99.0',
+        },
+        crate: {
+          group: 'rust',
+          placeholder: '[__SCAFFOLD_VERSION_CRATE__]',
+          source: {
+            crate: 'example',
+            strategy: 'same-major',
+            type: 'crates-io',
+          },
+          value: '2.0.1',
+        },
         maven: {
           group: 'android',
           placeholder: '[__SCAFFOLD_VERSION_MAVEN__]',
@@ -202,9 +222,42 @@ describe('scaffold version maintenance', () => {
         });
       }
 
+      if (url.includes('api.github.com/repos/rust-lang/example') === true) {
+        return jsonResponse({
+          tag_name: '1.100.1',
+        });
+      }
+
       if (url.includes('api.github.com') === true) {
         return jsonResponse({
           tag_name: 'v4.2.1',
+        });
+      }
+
+      if (url.includes('crates.io/api/v1/crates/example') === true) {
+        return jsonResponse({
+          versions: [
+            {
+              num: '3.0.0',
+              yanked: false,
+            },
+            {
+              num: '2.2.0',
+              yanked: true,
+            },
+            {
+              num: '2.1.0',
+              yanked: false,
+            },
+            {
+              num: '2.3.0-beta.1',
+              yanked: false,
+            },
+            {
+              num: '2.0.1',
+              yanked: false,
+            },
+          ],
         });
       }
 
@@ -266,8 +319,10 @@ describe('scaffold version maintenance', () => {
     expect(candidates).toEqual({
       checksum: 'new-checksum',
       cloudflareDate: '2026-10-15',
+      crate: '2.1.0',
       docker: '3.23.2-alpine3.23',
       githubAction: 'actions/example@v4',
+      githubVersion: '1.100.1',
       gradle: '9.2.0',
       manual: '17.0',
       maven: '2.2.0',
@@ -277,7 +332,7 @@ describe('scaffold version maintenance', () => {
 
     expect(audit['manual']).toHaveLength(1);
 
-    expect(audit['updates']).toHaveLength(8);
+    expect(audit['updates']).toHaveLength(10);
 
     return;
   });

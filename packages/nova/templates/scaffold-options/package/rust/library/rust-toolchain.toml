@@ -1,0 +1,7 @@
+[toolchain]
+channel = "[__SCAFFOLD_VERSION_RUST_TOOLCHAIN__]"
+profile = "minimal"
+components = [
+  "clippy",
+  "rustfmt",
+]

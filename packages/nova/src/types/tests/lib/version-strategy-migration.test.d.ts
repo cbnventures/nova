@@ -63,12 +63,40 @@ export type Tests_Lib_VersionStrategyMigration_UpdatedAndroid = string;
 
 export type Tests_Lib_VersionStrategyMigration_UpdatedPackageADependencies = Record<string, unknown>;
 
+export type Tests_Lib_VersionStrategyMigration_CargoManifestPath = string;
+
+export type Tests_Lib_VersionStrategyMigration_CargoLockPath = string;
+
+export type Tests_Lib_VersionStrategyMigration_UpdatedCargoManifest = string;
+
+export type Tests_Lib_VersionStrategyMigration_UpdatedCargoLock = string;
+
+export type Tests_Lib_VersionStrategyMigration_SpecTargetPath = string;
+
+export type Tests_Lib_VersionStrategyMigration_LinkedSpecPath = string;
+
+export type Tests_Lib_VersionStrategyMigration_UpdatedLinkedSpec = string;
+
 /**
  * Tests - Lib - Version Strategy Migration - Prepare And Apply.
  *
  * @since 0.34.0
  */
 export type Tests_Lib_VersionStrategyMigration_PrepareAndApply_Returns = void;
+
+/**
+ * Tests - Lib - Version Strategy Migration - Prepare And Apply - Migrates A Project Spec Reached Through A Symbolic Link.
+ *
+ * @since 0.60.0
+ */
+export type Tests_Lib_VersionStrategyMigration_PrepareAndApply_MigratesAProjectSpecReachedThroughASymbolicLink_Returns = void;
+
+/**
+ * Tests - Lib - Version Strategy Migration - Prepare And Apply - Migrates Cargo Toml And Local Cargo Lock Entries With Package Json.
+ *
+ * @since 0.60.0
+ */
+export type Tests_Lib_VersionStrategyMigration_PrepareAndApply_MigratesCargoTomlAndLocalCargoLockEntriesWithPackageJson_Returns = void;
 
 /**
  * Tests - Lib - Version Strategy Migration - Prepare And Apply - Migrates Manifests Exact Pins And Authoritative Native Mirrors Together.

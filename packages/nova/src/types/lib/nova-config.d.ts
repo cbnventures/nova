@@ -664,6 +664,8 @@ export type Lib_NovaConfig_Runner_GetMiscellaneousRecipes_FixMarkdownTables = Sh
 
 export type Lib_NovaConfig_Runner_GetMiscellaneousRecipes_RemoveOperatingSystemFiles = Shared_NovaConfigOperatingSystemFileRecipeEntry | undefined;
 
+export type Lib_NovaConfig_Runner_GetMiscellaneousRecipes_SyncVersions = Shared_NovaConfig_RecipeEntry | undefined;
+
 /**
  * Lib - Nova Config - Get Non Empty String.
  *

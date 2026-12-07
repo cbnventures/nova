@@ -1,0 +1,32 @@
+{
+  "name": "[__WORKSPACE_PACKAGE_NAME__]",
+  "version": "[__WORKSPACE_VERSION__]",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "check": "nova utility run-scripts --sequential \"check:*\"",
+    "check:format": "node ./scripts/rust.mjs cargo fmt --all -- --check",
+    "check:lint": "node ./scripts/rust.mjs cargo clippy --workspace --all-targets -- -D warnings",
+    "check:lint-scripts": "eslint ./ --max-warnings=0",
+    "check:types-scripts": "nova utility type-check --project tsconfig.scripts.json",
+    "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
+    "check:test": "node ./scripts/rust.mjs cargo test --workspace",
+    "check:test-scripts": "vitest run",
+    "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
+    "build:release": "node ./scripts/rust.mjs cargo build --workspace --release",
+    "clean": "nova utility run-scripts --sequential \"clean:*\"",
+    "clean:target": "node ./scripts/rust.mjs cargo clean"
+  },
+  "engines": {
+    "node": "[__SCAFFOLD_VERSION_NODE_ENGINE__]"
+  },
+  "dependencies": {
+    "@cbnventures/nova": "0.60.0"
+  },
+  "devDependencies": {
+    "@types/node": "[__SCAFFOLD_VERSION_TYPES_NODE_24__]",
+    "eslint": "[__SCAFFOLD_VERSION_ESLINT__]",
+    "typescript": "[__SCAFFOLD_VERSION_TYPESCRIPT__]",
+    "vitest": "[__SCAFFOLD_VERSION_VITEST__]"
+  }
+}

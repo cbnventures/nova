@@ -187,6 +187,7 @@ import type {
   Lib_NovaConfig_Runner_GetMiscellaneousRecipes_RemoveOperatingSystemFiles,
   Lib_NovaConfig_Runner_GetMiscellaneousRecipes_Result,
   Lib_NovaConfig_Runner_GetMiscellaneousRecipes_Returns,
+  Lib_NovaConfig_Runner_GetMiscellaneousRecipes_SyncVersions,
   Lib_NovaConfig_Runner_GetMiscellaneousRecipes_Value,
   Lib_NovaConfig_Runner_GetNonEmptyString_Returns,
   Lib_NovaConfig_Runner_GetNonEmptyString_String,
@@ -1147,6 +1148,7 @@ export class Runner {
         'csharp',
         'php',
         'python',
+        'rust',
         'macos',
         'linux',
         'windows',
@@ -3444,6 +3446,12 @@ export class Runner {
 
     if (removeOperatingSystemFiles !== undefined) {
       Reflect.set(result, 'remove-operating-system-files', removeOperatingSystemFiles);
+    }
+
+    const syncVersions: Lib_NovaConfig_Runner_GetMiscellaneousRecipes_SyncVersions = this.getRecipeEntry(value['sync-versions']);
+
+    if (syncVersions !== undefined) {
+      Reflect.set(result, 'sync-versions', syncVersions);
     }
 
     return (Object.keys(result).length > 0) ? result : undefined;

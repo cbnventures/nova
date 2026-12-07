@@ -1,0 +1,135 @@
+---
+id: "rust"
+title: "Rust Package"
+description: "Scaffold a Cargo workspace package with a pinned Rust toolchain, Nova-managed versions, and optional UniFFI bindings for Swift and Kotlin."
+keywords:
+  - "nova"
+  - "nova scaffold"
+  - "rust"
+  - "cargo"
+  - "uniffi"
+tags:
+  - "cli"
+  - "scaffold"
+  - "package"
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Scaffold a **Rust package** as a Cargo workspace inside a Nova monorepo, with npm scripts that run Cargo through the toolchain pinned for the workspace.
+
+## Why Use This Command?
+
+1. Generates a Cargo workspace with one starter library crate, ready for formatting, Clippy, tests, and release builds.
+2. Pins the Rust toolchain in `rust-toolchain.toml`, so every machine and CI run uses the same compiler.
+3. Keeps the Cargo version in `[workspace.package]`, where the [`sync-versions`](/docs/cli/recipes/miscellaneous/sync-versions) recipe updates it from the workspace `package.json` version.
+4. Runs every Cargo command through a small Node.js wrapper that explains how to install Rust when `rustup` is missing.
+5. Optionally adds UniFFI crates and scripts that generate Swift and Kotlin bindings and Android JNI libraries.
+
+## Requirements
+
+- **Node.js runtime** — Use Node.js 22, 24, or 26 to run the workspace scripts.
+- **rustup** — Install Rust with [rustup](https://rustup.rs), version 1.28 or newer. The first Cargo script installs the pinned toolchain and its components.
+- **Configured <Terminology title="The top folder of the repo, where the root package.json lives" to="/docs/quickstart/terminology#git-and-workflow" color={true}>monorepo root</Terminology>** — Add the package from the root of an existing Nova project, or let the command create a generic monorepo.
+- **Bindings only** — `bindings:android` needs [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) and the Android NDK. Swift and Kotlin generation need no extra tools.
+
+## Usage
+
+<Tabs groupId="install-state">
+  <TabItem value="nova" label="nova (installed)" default>
+
+    ```bash
+    # Original
+    nova scaffold package rust
+
+    # Shorthand
+    nova scaf pkg rust
+    ```
+
+  </TabItem>
+  <TabItem value="npx" label="npx (no install)">
+
+    ```bash
+    # Original
+    npx --yes @cbnventures/nova@latest scaffold package rust
+
+    # Shorthand
+    npx --yes @cbnventures/nova@latest scaf pkg rust
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Options
+
+| Flag                      | Description                                                                               |
+|---------------------------|-------------------------------------------------------------------------------------------|
+| `--bindings`              | Add UniFFI crates and scripts for Swift, Kotlin, and Android bindings.                    |
+| `-d, --dry-run`           | Run without writing any files.                                                            |
+| `--install`               | Install dependencies after scaffolding; this is the default.                              |
+| `--no-install`            | Skip dependency installation.                                                             |
+| `--name <name>`           | Project slug when creating a generic new monorepo.                                        |
+| `--non-interactive`       | Require the workspace name and output as flags and do not open prompts.                   |
+| `--workspace-name <name>` | Workspace directory name; it also prefixes the crate names. It cannot start with a digit. |
+| `--output <dir>`          | Output directory.                                                                         |
+
+Without `--bindings`, the workspace contains only the core library crate.
+
+## Output Files
+
+| File or Directory                               | Description                                                                                                     |
+|-------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
+| `Cargo.toml`                                    | Workspace manifest with `resolver = "3"` and the shared version, edition, and `rust-version`.                   |
+| `rust-toolchain.toml`                           | The pinned toolchain with `clippy` and `rustfmt`, plus the mobile targets when `--bindings` is set.             |
+| `crates/<name>-core/`                           | Starter library crate that inherits the workspace version through `version.workspace = true`.                   |
+| `crates/<name>-ffi/`                            | UniFFI crate that exports the core API and builds `cdylib`, `staticlib`, and `rlib` outputs. Bindings only.     |
+| `crates/<name>-bindgen/`                        | The workspace's own `uniffi-bindgen` binary, so the generator always matches the UniFFI version. Bindings only. |
+| `scripts/rust.mjs`                              | Runs a Rust tool through the pinned toolchain and stops with install steps when `rustup` is missing.            |
+| `scripts/bindings.mjs`                          | Generates Swift or Kotlin bindings from the release FFI library. Bindings only.                                 |
+| `eslint.config.mts` and `tsconfig.*.json`       | Lint and type-check contracts for the Node.js scripts and tests.                                                |
+| `tests/tooling.test.ts` and `vitest.config.mts` | Tooling coverage for the Node.js side of the workspace.                                                         |
+| `package.json`                                  | Private, trackable workspace metadata and the Nova lifecycle scripts.                                           |
+
+## Scripts
+
+| Script                       | What It Runs                                                                                                 |
+|------------------------------|--------------------------------------------------------------------------------------------------------------|
+| `check:format`               | `cargo fmt --all -- --check`                                                                                 |
+| `check:lint`                 | `cargo clippy --workspace --all-targets -- -D warnings`                                                      |
+| `check:test`                 | `cargo test --workspace`                                                                                     |
+| `check:lint-scripts`         | ESLint for the Node.js scripts and tests.                                                                    |
+| `check:types-scripts`        | Type checks for the Node.js scripts.                                                                         |
+| `check:types-tests`          | Type checks for the tests.                                                                                   |
+| `check:test-scripts`         | Vitest for the Node.js side.                                                                                 |
+| `check:target-android`       | `cargo check` of the FFI crate for `aarch64-linux-android`. Bindings only.                                   |
+| `check:target-ios`           | `cargo check` of the FFI crate for `aarch64-apple-ios`. Bindings only.                                       |
+| `check:target-ios-simulator` | `cargo check` of the FFI crate for `aarch64-apple-ios-sim`. Bindings only.                                   |
+| `build:release`              | `cargo build --workspace --release`                                                                          |
+| `clean:target`               | `cargo clean`                                                                                                |
+| `bindings:build`             | Builds the FFI crate in release mode. Bindings only.                                                         |
+| `bindings:swift`             | Writes Swift bindings to `build/bindings/swift`. Bindings only.                                              |
+| `bindings:kotlin`            | Writes Kotlin bindings to `build/bindings/kotlin`. Bindings only.                                            |
+| `bindings:android`           | Builds `arm64-v8a`, `armeabi-v7a`, and `x86_64` JNI libraries into `build/bindings/jni-libs`. Bindings only. |
+
+Run `npm run bindings` to build the FFI library and generate every output in order.
+
+## Versions
+
+The workspace version lives once, in `[workspace.package] version` in `Cargo.toml`. Every crate uses `version.workspace = true`, and path dependencies between crates carry no `version`, so the [`sync-versions`](/docs/cli/recipes/miscellaneous/sync-versions) recipe can update `Cargo.toml` and the local `Cargo.lock` entries from the workspace `package.json` version. Enable the recipe in `nova.config.json` to keep them in step.
+
+## Non-Interactive Mode
+
+```bash
+nova scaffold package rust --non-interactive --workspace-name text-tools --output ./packages/text-tools
+
+# Include the UniFFI crates and bindings scripts.
+nova scaffold package rust --non-interactive --workspace-name text-tools --output ./packages/text-tools --bindings
+```
+
+## Naming and Registration
+
+The crate names come from the workspace name: workspace `text-tools` creates `text-tools-core`, and with `--bindings` also `text-tools-ffi` and `text-tools-bindgen`. Rust code refers to them in snake case, such as `text_tools_core`. Cargo does not allow a crate name that starts with a digit, so Nova stops before writing files when the workspace name starts with one.
+
+The workspace is registered with the `package` role and `trackable` policy so Nova can track its changelog and semantic version without publishing it to npm. Nova also adds `rust` to `project.platforms` in `nova.config.json`.

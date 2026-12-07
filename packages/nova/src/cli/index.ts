@@ -42,6 +42,7 @@ import { Runner as CliRecipeGithubSyncSecurity } from './recipe/github/sync-secu
 import { Runner as CliRecipeLicenseUpdateCopyright } from './recipe/license/update-copyright.js';
 import { Runner as CliRecipeMiscellaneousFixMarkdownTables } from './recipe/miscellaneous/fix-markdown-tables.js';
 import { Runner as CliRecipeMiscellaneousRemoveOperatingSystemFiles } from './recipe/miscellaneous/remove-operating-system-files.js';
+import { Runner as CliRecipeMiscellaneousSyncVersions } from './recipe/miscellaneous/sync-versions.js';
 import { Runner as CliRecipeNovaConfigNormalizeOrder } from './recipe/nova-config/normalize-order.js';
 import { Runner as CliRecipePackageJsonCleanup } from './recipe/package-json/cleanup.js';
 import { Runner as CliRecipePackageJsonNormalizeArtifacts } from './recipe/package-json/normalize-artifacts.js';
@@ -71,6 +72,7 @@ import { Runner as CliScaffoldDocsDocusaurus } from './scaffold/docs/docusaurus.
 import { Runner as CliScaffoldPackageGithubAction } from './scaffold/package/github-action.js';
 import { Runner as CliScaffoldPackageHomebridge } from './scaffold/package/homebridge.js';
 import { Runner as CliScaffoldPackagePfSense } from './scaffold/package/pfsense.js';
+import { Runner as CliScaffoldPackageRust } from './scaffold/package/rust.js';
 import { Runner as CliScaffoldPackageSynology } from './scaffold/package/synology.js';
 import { Runner as CliScaffoldStarterBase } from './scaffold/starter/base.js';
 import { Runner as CliScaffoldToolServerless } from './scaffold/tool/serverless.js';
@@ -1301,6 +1303,19 @@ class CLI {
         return;
       });
 
+    recipeMiscellaneous
+      .command('sync-versions')
+      .alias('sync-ver')
+      .usage('[options]')
+      .description('Set each workspace Cargo, Android, and Apple version to the package.json version')
+      .option('-d, --dry-run', 'Run without writing any files')
+      .option('-r, --replace-file', 'Replace the original file without creating a backup')
+      .action(async (options, command) => {
+        await this.executeCommand<typeof options>(command.optsWithGlobals(), CliRecipeMiscellaneousSyncVersions['run']);
+
+        return;
+      });
+
     /**
      * CLI - Register Commands - Recipe Read Me.
      *
@@ -1679,6 +1694,24 @@ class CLI {
       .option('--output <dir>', 'Output directory')
       .action(async (options) => {
         await this.executeCommand<typeof options>(options, CliScaffoldPackagePfSense['run']);
+
+        return;
+      });
+
+    scaffoldPackage
+      .command('rust')
+      .usage('[options]')
+      .description('Scaffold a Cargo workspace package with optional UniFFI bindings')
+      .option('--bindings', 'Add UniFFI crates and scripts for Swift, Kotlin, and Android bindings')
+      .option('-d, --dry-run', 'Run without writing any files')
+      .option('--install', 'Install dependencies after scaffolding')
+      .option('--no-install', 'Skip dependency installation')
+      .option('--name <name>', 'Project slug when creating a new monorepo')
+      .option('--non-interactive', 'Require every answer as a flag and do not open prompts')
+      .option('--workspace-name <name>', 'Workspace directory name; also prefixes the crate names')
+      .option('--output <dir>', 'Output directory')
+      .action(async (options) => {
+        await this.executeCommand<typeof options>(options, CliScaffoldPackageRust['run']);
 
         return;
       });

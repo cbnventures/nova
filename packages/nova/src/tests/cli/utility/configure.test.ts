@@ -819,6 +819,10 @@ const configFieldCoverage: Tests_Cli_Utility_Configure_ConfigFieldCoverage = {
           },
         },
       },
+      'sync-versions': {
+        enabled: 'promptMiscellaneousRecipes',
+        settings: { $entry: 'promptMiscellaneousRecipes' },
+      },
     },
     'nova-config': {
       'normalize-order': {
@@ -4271,6 +4275,9 @@ describe('prompt recipes', () => {
             thumbnailDatabase: true,
           },
         },
+      },
+      'sync-versions': {
+        enabled: false,
       },
     });
 

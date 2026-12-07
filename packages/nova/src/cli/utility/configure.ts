@@ -848,6 +848,7 @@ import type {
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_ExistingFixMarkdownTables,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_ExistingPlatformSettings,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_ExistingRemoveOperatingSystemFiles,
+  Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_ExistingSyncVersions,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_FileOutput,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_FileOutputKey,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_FileOutputResult,
@@ -862,8 +863,10 @@ import type {
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedFileNames,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedFixMarkdownTables,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedRemoveOperatingSystemFiles,
+  Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedSyncVersions,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_Settings,
   Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SupportedFileNames,
+  Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SyncVersions,
   Cli_Utility_Configure_Runner_PromptProject_Config,
   Cli_Utility_Configure_Runner_PromptProject_CurrentLabel,
   Cli_Utility_Configure_Runner_PromptProject_CurrentSlug,
@@ -3181,6 +3184,11 @@ export class Runner {
         title: 'Python',
         value: 'python',
         selected: existingProjectPlatforms !== undefined && existingProjectPlatforms.includes('python') === true,
+      },
+      {
+        title: 'Rust',
+        value: 'rust',
+        selected: existingProjectPlatforms !== undefined && existingProjectPlatforms.includes('rust') === true,
       },
       {
         title: 'macOS',
@@ -6284,13 +6292,18 @@ export class Runner {
   private static async promptMiscellaneousRecipes(entries: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_Entries): Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_Returns {
     const existingFixMarkdownTables: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_ExistingFixMarkdownTables = (entries !== undefined) ? entries['fix-markdown-tables'] : undefined;
     const existingRemoveOperatingSystemFiles: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_ExistingRemoveOperatingSystemFiles = (entries !== undefined) ? entries['remove-operating-system-files'] : undefined;
+    const existingSyncVersions: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_ExistingSyncVersions = (entries !== undefined) ? entries['sync-versions'] : undefined;
     const promptEntries: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_PromptEntries = {
       'fix-markdown-tables': existingFixMarkdownTables ?? { enabled: false },
       'remove-operating-system-files': {
         enabled: (existingRemoveOperatingSystemFiles !== undefined) ? existingRemoveOperatingSystemFiles['enabled'] : false,
       },
+      'sync-versions': existingSyncVersions ?? { enabled: false },
     };
-    const selectedEntries: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedEntries = await Runner.promptRecipeEntries(promptEntries, libItemRecipesByCategory['miscellaneous'], 'Miscellaneous', ['fix-markdown-tables']);
+    const selectedEntries: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedEntries = await Runner.promptRecipeEntries(promptEntries, libItemRecipesByCategory['miscellaneous'], 'Miscellaneous', [
+      'fix-markdown-tables',
+      'sync-versions',
+    ]);
 
     if (selectedEntries === undefined) {
       return undefined;
@@ -6298,6 +6311,7 @@ export class Runner {
 
     const selectedFixMarkdownTables: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedFixMarkdownTables = selectedEntries['fix-markdown-tables'] ?? { enabled: false };
     const selectedRemoveOperatingSystemFiles: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedRemoveOperatingSystemFiles = selectedEntries['remove-operating-system-files'] ?? { enabled: false };
+    const selectedSyncVersions: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SelectedSyncVersions = selectedEntries['sync-versions'] ?? { enabled: false };
 
     const settings: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_Settings = {};
     const platforms: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_Platforms = Object.keys(libItemOperatingSystemFilesByPlatform) as Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_Platforms;
@@ -6345,9 +6359,13 @@ export class Runner {
       enabled: selectedRemoveOperatingSystemFiles['enabled'],
       settings,
     };
+    const syncVersions: Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_SyncVersions = {
+      ...selectedSyncVersions,
+    };
     return {
       'fix-markdown-tables': fixMarkdownTables,
       'remove-operating-system-files': removeOperatingSystemFiles,
+      'sync-versions': syncVersions,
     } satisfies Cli_Utility_Configure_Runner_PromptMiscellaneousRecipes_NextEntries;
   }
 
