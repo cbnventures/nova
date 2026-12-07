@@ -17,6 +17,9 @@ import type {
   Api_AppStoreConnect_Runner_AcquireApiOperation_PromiseValue,
   Api_AppStoreConnect_Runner_AcquireApiOperation_Returns,
   Api_AppStoreConnect_Runner_ActiveApiOperations,
+  Api_AppStoreConnect_Runner_AddReviewSubmissionItem_Returns,
+  Api_AppStoreConnect_Runner_AddReviewSubmissionItem_ReviewSubmissionId,
+  Api_AppStoreConnect_Runner_AddReviewSubmissionItem_VersionId,
   Api_AppStoreConnect_Runner_ApiOperationQueue,
   Api_AppStoreConnect_Runner_ApiOperationsPausedUntil,
   Api_AppStoreConnect_Runner_ApplyRateLimitBudget_DelayMilliseconds,
@@ -30,6 +33,9 @@ import type {
   Api_AppStoreConnect_Runner_ApplyRateLimitBudget_Returns,
   Api_AppStoreConnect_Runner_ApplyRateLimitBudget_SeparatorIndex,
   Api_AppStoreConnect_Runner_ApplyRateLimitBudget_Value,
+  Api_AppStoreConnect_Runner_AttachBuild_BuildId,
+  Api_AppStoreConnect_Runner_AttachBuild_Returns,
+  Api_AppStoreConnect_Runner_AttachBuild_VersionId,
   Api_AppStoreConnect_Runner_CleanupScreenshotReservation_FileName,
   Api_AppStoreConnect_Runner_CleanupScreenshotReservation_Returns,
   Api_AppStoreConnect_Runner_CleanupScreenshotReservation_ScreenshotId,
@@ -44,6 +50,12 @@ import type {
   Api_AppStoreConnect_Runner_CreateLocalization_RetryDecision,
   Api_AppStoreConnect_Runner_CreateLocalization_Returns,
   Api_AppStoreConnect_Runner_CreateLocalization_VersionId,
+  Api_AppStoreConnect_Runner_CreateReviewDetail_Attributes,
+  Api_AppStoreConnect_Runner_CreateReviewDetail_Returns,
+  Api_AppStoreConnect_Runner_CreateReviewDetail_VersionId,
+  Api_AppStoreConnect_Runner_CreateReviewSubmission_AppId,
+  Api_AppStoreConnect_Runner_CreateReviewSubmission_Platform,
+  Api_AppStoreConnect_Runner_CreateReviewSubmission_Returns,
   Api_AppStoreConnect_Runner_CreateScreenshotSet_Attempt,
   Api_AppStoreConnect_Runner_CreateScreenshotSet_DisplayType,
   Api_AppStoreConnect_Runner_CreateScreenshotSet_LocalizationId,
@@ -53,6 +65,17 @@ import type {
   Api_AppStoreConnect_Runner_CreateScreenshotSet_RetryDecision,
   Api_AppStoreConnect_Runner_CreateScreenshotSet_Returns,
   Api_AppStoreConnect_Runner_CreateScreenshotSet_Sets,
+  Api_AppStoreConnect_Runner_CreateVersion_AppId,
+  Api_AppStoreConnect_Runner_CreateVersion_Platform,
+  Api_AppStoreConnect_Runner_CreateVersion_Returns,
+  Api_AppStoreConnect_Runner_CreateVersion_VersionString,
+  Api_AppStoreConnect_Runner_CreateWithReconciliation_Body,
+  Api_AppStoreConnect_Runner_CreateWithReconciliation_Name,
+  Api_AppStoreConnect_Runner_CreateWithReconciliation_Path,
+  Api_AppStoreConnect_Runner_CreateWithReconciliation_Reconcile,
+  Api_AppStoreConnect_Runner_CreateWithReconciliation_Reconciled,
+  Api_AppStoreConnect_Runner_CreateWithReconciliation_Response,
+  Api_AppStoreConnect_Runner_CreateWithReconciliation_Returns,
   Api_AppStoreConnect_Runner_DeleteResource_Id,
   Api_AppStoreConnect_Runner_DeleteResource_ResourceType,
   Api_AppStoreConnect_Runner_DeleteResource_Returns,
@@ -82,6 +105,10 @@ import type {
   Api_AppStoreConnect_Runner_FindAssetLibraryImage_Query,
   Api_AppStoreConnect_Runner_FindAssetLibraryImage_ReferenceName,
   Api_AppStoreConnect_Runner_FindAssetLibraryImage_Returns,
+  Api_AppStoreConnect_Runner_FindReviewDetail_Data,
+  Api_AppStoreConnect_Runner_FindReviewDetail_Response,
+  Api_AppStoreConnect_Runner_FindReviewDetail_Returns,
+  Api_AppStoreConnect_Runner_FindReviewDetail_VersionId,
   Api_AppStoreConnect_Runner_FindVersion_AppId,
   Api_AppStoreConnect_Runner_FindVersion_Attributes,
   Api_AppStoreConnect_Runner_FindVersion_Platform,
@@ -103,11 +130,21 @@ import type {
   Api_AppStoreConnect_Runner_GetToken_SigningInput,
   Api_AppStoreConnect_Runner_IsAmbiguousCreateError_Error,
   Api_AppStoreConnect_Runner_IsAmbiguousCreateError_TypeGuard,
+  Api_AppStoreConnect_Runner_IsEditableVersion_Attributes,
+  Api_AppStoreConnect_Runner_IsEditableVersion_Returns,
+  Api_AppStoreConnect_Runner_IsEditableVersion_State,
+  Api_AppStoreConnect_Runner_IsEditableVersion_Version,
   Api_AppStoreConnect_Runner_IssuerId,
   Api_AppStoreConnect_Runner_KeyId,
   Api_AppStoreConnect_Runner_List_Path,
   Api_AppStoreConnect_Runner_List_Resources,
   Api_AppStoreConnect_Runner_List_Returns,
+  Api_AppStoreConnect_Runner_ListBuilds_AppId,
+  Api_AppStoreConnect_Runner_ListBuilds_BuildNumber,
+  Api_AppStoreConnect_Runner_ListBuilds_Platform,
+  Api_AppStoreConnect_Runner_ListBuilds_Query,
+  Api_AppStoreConnect_Runner_ListBuilds_Returns,
+  Api_AppStoreConnect_Runner_ListBuilds_Version,
   Api_AppStoreConnect_Runner_ListLocalizations_Query,
   Api_AppStoreConnect_Runner_ListLocalizations_Returns,
   Api_AppStoreConnect_Runner_ListLocalizations_VersionId,
@@ -118,12 +155,26 @@ import type {
   Api_AppStoreConnect_Runner_ListPage_Resources,
   Api_AppStoreConnect_Runner_ListPage_Response,
   Api_AppStoreConnect_Runner_ListPage_Returns,
+  Api_AppStoreConnect_Runner_ListReviewAttachments_Query,
+  Api_AppStoreConnect_Runner_ListReviewAttachments_Returns,
+  Api_AppStoreConnect_Runner_ListReviewAttachments_ReviewDetailId,
+  Api_AppStoreConnect_Runner_ListReviewSubmissionItems_Query,
+  Api_AppStoreConnect_Runner_ListReviewSubmissionItems_Returns,
+  Api_AppStoreConnect_Runner_ListReviewSubmissionItems_ReviewSubmissionId,
+  Api_AppStoreConnect_Runner_ListReviewSubmissions_AppId,
+  Api_AppStoreConnect_Runner_ListReviewSubmissions_Platform,
+  Api_AppStoreConnect_Runner_ListReviewSubmissions_Query,
+  Api_AppStoreConnect_Runner_ListReviewSubmissions_Returns,
   Api_AppStoreConnect_Runner_ListScreenshots_Query,
   Api_AppStoreConnect_Runner_ListScreenshots_Returns,
   Api_AppStoreConnect_Runner_ListScreenshots_ScreenshotSetId,
   Api_AppStoreConnect_Runner_ListScreenshotSets_LocalizationId,
   Api_AppStoreConnect_Runner_ListScreenshotSets_Query,
   Api_AppStoreConnect_Runner_ListScreenshotSets_Returns,
+  Api_AppStoreConnect_Runner_ListVersions_AppId,
+  Api_AppStoreConnect_Runner_ListVersions_Platform,
+  Api_AppStoreConnect_Runner_ListVersions_Query,
+  Api_AppStoreConnect_Runner_ListVersions_Returns,
   Api_AppStoreConnect_Runner_PauseApiOperations_DelayMilliseconds,
   Api_AppStoreConnect_Runner_PauseApiOperations_PausedUntil,
   Api_AppStoreConnect_Runner_PauseApiOperations_Returns,
@@ -142,6 +193,15 @@ import type {
   Api_AppStoreConnect_Runner_PollScreenshotSet_TimedOutWaiter,
   Api_AppStoreConnect_Runner_PollScreenshotSet_Waiters,
   Api_AppStoreConnect_Runner_PrivateKey,
+  Api_AppStoreConnect_Runner_ReadVersionBuildId_Response,
+  Api_AppStoreConnect_Runner_ReadVersionBuildId_Returns,
+  Api_AppStoreConnect_Runner_ReadVersionBuildId_VersionId,
+  Api_AppStoreConnect_Runner_RelationshipId_Data,
+  Api_AppStoreConnect_Runner_RelationshipId_Name,
+  Api_AppStoreConnect_Runner_RelationshipId_Relationship,
+  Api_AppStoreConnect_Runner_RelationshipId_Relationships,
+  Api_AppStoreConnect_Runner_RelationshipId_Resource,
+  Api_AppStoreConnect_Runner_RelationshipId_Returns,
   Api_AppStoreConnect_Runner_ReleaseApiOperation_Resume,
   Api_AppStoreConnect_Runner_ReleaseApiOperation_Returns,
   Api_AppStoreConnect_Runner_ReorderScreenshots_Returns,
@@ -215,12 +275,25 @@ import type {
   Api_AppStoreConnect_Runner_RunOperations_Returns,
   Api_AppStoreConnect_Runner_ScreenshotProcessingPolls,
   Api_AppStoreConnect_Runner_ScreenshotProcessingWaiters,
+  Api_AppStoreConnect_Runner_SubmitReviewSubmission_Returns,
+  Api_AppStoreConnect_Runner_SubmitReviewSubmission_ReviewSubmissionId,
   Api_AppStoreConnect_Runner_Token,
   Api_AppStoreConnect_Runner_TokenExpiresAt,
   Api_AppStoreConnect_Runner_UpdateLocalization_Attributes,
   Api_AppStoreConnect_Runner_UpdateLocalization_LocalizationId,
   Api_AppStoreConnect_Runner_UpdateLocalization_Response,
   Api_AppStoreConnect_Runner_UpdateLocalization_Returns,
+  Api_AppStoreConnect_Runner_UpdateResource_Attributes,
+  Api_AppStoreConnect_Runner_UpdateResource_Id,
+  Api_AppStoreConnect_Runner_UpdateResource_ResourceType,
+  Api_AppStoreConnect_Runner_UpdateResource_Response,
+  Api_AppStoreConnect_Runner_UpdateResource_Returns,
+  Api_AppStoreConnect_Runner_UpdateReviewDetail_Attributes,
+  Api_AppStoreConnect_Runner_UpdateReviewDetail_Returns,
+  Api_AppStoreConnect_Runner_UpdateReviewDetail_ReviewDetailId,
+  Api_AppStoreConnect_Runner_UpdateVersion_Attributes,
+  Api_AppStoreConnect_Runner_UpdateVersion_Returns,
+  Api_AppStoreConnect_Runner_UpdateVersion_VersionId,
   Api_AppStoreConnect_Runner_UploadAssetLibraryImage_AbandonedAttributes,
   Api_AppStoreConnect_Runner_UploadAssetLibraryImage_AbandonedImageIds,
   Api_AppStoreConnect_Runner_UploadAssetLibraryImage_AbandonedImages,
@@ -275,6 +348,16 @@ import type {
   Api_AppStoreConnect_Runner_UploadOperationAttempt_Returns,
   Api_AppStoreConnect_Runner_UploadOperationAttempt_TransientAttempt,
   Api_AppStoreConnect_Runner_UploadOperationAttempt_Url,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_Attributes,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_Checksum,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_File,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_FileName,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_Operations,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_Reservation,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_Resource,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_ResourceId,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_Returns,
+  Api_AppStoreConnect_Runner_UploadReviewAttachment_ReviewDetailId,
   Api_AppStoreConnect_Runner_UploadScreenshot_Attributes,
   Api_AppStoreConnect_Runner_UploadScreenshot_Checksum,
   Api_AppStoreConnect_Runner_UploadScreenshot_File,
@@ -298,6 +381,16 @@ import type {
   Api_AppStoreConnect_Runner_WaitForAssetLibraryImage_Response,
   Api_AppStoreConnect_Runner_WaitForAssetLibraryImage_Returns,
   Api_AppStoreConnect_Runner_WaitForAssetLibraryImage_State,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_AttachmentId,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_Attempt,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_Attributes,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_DelayMilliseconds,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_DeliveryState,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_FileName,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_Query,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_Resource,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_Response,
+  Api_AppStoreConnect_Runner_WaitForReviewAttachment_Returns,
   Api_AppStoreConnect_Runner_WaitForScreenshot_ExistingPoll,
   Api_AppStoreConnect_Runner_WaitForScreenshot_FileName,
   Api_AppStoreConnect_Runner_WaitForScreenshot_Poll,
@@ -1564,6 +1657,635 @@ export class Runner {
     });
 
     return;
+  }
+
+  /**
+   * API - App Store Connect - Is Editable Version.
+   *
+   * Reads appVersionState before the deprecated appStoreState so release commands
+   * only target store versions that Apple still lets developers change.
+   *
+   * @param {Api_AppStoreConnect_Runner_IsEditableVersion_Version} version - Version.
+   *
+   * @returns {Api_AppStoreConnect_Runner_IsEditableVersion_Returns}
+   *
+   * @since 0.59.0
+   */
+  public static isEditableVersion(version: Api_AppStoreConnect_Runner_IsEditableVersion_Version): Api_AppStoreConnect_Runner_IsEditableVersion_Returns {
+    const attributes: Api_AppStoreConnect_Runner_IsEditableVersion_Attributes = requireObject(version['attributes'], 'App Store version attributes');
+    const state: Api_AppStoreConnect_Runner_IsEditableVersion_State = attributes['appVersionState'] ?? attributes['appStoreState'];
+
+    return typeof state === 'string' && editableAppStoreStates.has(state) === true;
+  }
+
+  /**
+   * API - App Store Connect - Relationship ID.
+   *
+   * Reads one to-one JSON:API relationship identifier, returning undefined when
+   * Apple reports the relationship as empty or omits it from the response.
+   *
+   * @param {Api_AppStoreConnect_Runner_RelationshipId_Resource} resource - Resource.
+   * @param {Api_AppStoreConnect_Runner_RelationshipId_Name}     name     - Name.
+   *
+   * @returns {Api_AppStoreConnect_Runner_RelationshipId_Returns}
+   *
+   * @since 0.59.0
+   */
+  public static relationshipId(resource: Api_AppStoreConnect_Runner_RelationshipId_Resource, name: Api_AppStoreConnect_Runner_RelationshipId_Name): Api_AppStoreConnect_Runner_RelationshipId_Returns {
+    const relationships: Api_AppStoreConnect_Runner_RelationshipId_Relationships = (resource['relationships'] === undefined) ? {} : requireObject(resource['relationships'], `${name} relationships`);
+    const relationship: Api_AppStoreConnect_Runner_RelationshipId_Relationship = (relationships[name] === undefined) ? {} : requireObject(relationships[name], `${name} relationship`);
+    const data: Api_AppStoreConnect_Runner_RelationshipId_Data = relationship['data'];
+
+    if (data === undefined || data === null) {
+      return undefined;
+    }
+
+    return requireString(requireObject(data, `${name} relationship data`)['id'], `${name} relationship ID`);
+  }
+
+  /**
+   * API - App Store Connect - List Versions.
+   *
+   * Loads every App Store version of one platform so release commands can reuse,
+   * rename, or create the single editable version Apple allows per platform.
+   *
+   * @param {Api_AppStoreConnect_Runner_ListVersions_AppId}    appId    - App id.
+   * @param {Api_AppStoreConnect_Runner_ListVersions_Platform} platform - Platform.
+   *
+   * @returns {Api_AppStoreConnect_Runner_ListVersions_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async listVersions(appId: Api_AppStoreConnect_Runner_ListVersions_AppId, platform: Api_AppStoreConnect_Runner_ListVersions_Platform): Api_AppStoreConnect_Runner_ListVersions_Returns {
+    const query: Api_AppStoreConnect_Runner_ListVersions_Query = new URLSearchParams({
+      'fields[appStoreVersions]': 'appStoreState,appVersionState,createdDate,platform,versionString',
+      'filter[platform]': platform,
+      'limit': '200',
+    });
+
+    return this.list(`/v1/apps/${appId}/appStoreVersions?${query.toString()}`);
+  }
+
+  /**
+   * API - App Store Connect - Create Version.
+   *
+   * Creates the editable App Store version for one platform and reconciles an
+   * ambiguous create by listing versions before reporting a failure.
+   *
+   * @param {Api_AppStoreConnect_Runner_CreateVersion_AppId}         appId         - App id.
+   * @param {Api_AppStoreConnect_Runner_CreateVersion_Platform}      platform      - Platform.
+   * @param {Api_AppStoreConnect_Runner_CreateVersion_VersionString} versionString - Version string.
+   *
+   * @returns {Api_AppStoreConnect_Runner_CreateVersion_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async createVersion(appId: Api_AppStoreConnect_Runner_CreateVersion_AppId, platform: Api_AppStoreConnect_Runner_CreateVersion_Platform, versionString: Api_AppStoreConnect_Runner_CreateVersion_VersionString): Api_AppStoreConnect_Runner_CreateVersion_Returns {
+    return this.createWithReconciliation(`${platform} App Store version ${versionString}`, '/v1/appStoreVersions', {
+      data: {
+        attributes: {
+          platform,
+          versionString,
+        },
+        relationships: {
+          app: {
+            data: {
+              id: appId,
+              type: 'apps',
+            },
+          },
+        },
+        type: 'appStoreVersions',
+      },
+    }, async () => (await this.listVersions(appId, platform)).find((version) => requireObject(version['attributes'], `${platform} version attributes`)['versionString'] === versionString));
+  }
+
+  /**
+   * API - App Store Connect - Update Version.
+   *
+   * Patches only the supplied App Store version attributes, such as renaming the
+   * editable version string, and returns the resource Apple stored.
+   *
+   * @param {Api_AppStoreConnect_Runner_UpdateVersion_VersionId}  versionId  - Version id.
+   * @param {Api_AppStoreConnect_Runner_UpdateVersion_Attributes} attributes - Attributes.
+   *
+   * @returns {Api_AppStoreConnect_Runner_UpdateVersion_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async updateVersion(versionId: Api_AppStoreConnect_Runner_UpdateVersion_VersionId, attributes: Api_AppStoreConnect_Runner_UpdateVersion_Attributes): Api_AppStoreConnect_Runner_UpdateVersion_Returns {
+    return this.updateResource('appStoreVersions', versionId, attributes);
+  }
+
+  /**
+   * API - App Store Connect - List Builds.
+   *
+   * Finds uploaded builds by marketing version, build number, and platform so a
+   * release can attach a processed build or refuse to reuse a burned number.
+   *
+   * @param {Api_AppStoreConnect_Runner_ListBuilds_AppId}       appId       - App id.
+   * @param {Api_AppStoreConnect_Runner_ListBuilds_Version}     version     - Version.
+   * @param {Api_AppStoreConnect_Runner_ListBuilds_BuildNumber} buildNumber - Build number.
+   * @param {Api_AppStoreConnect_Runner_ListBuilds_Platform}    platform    - Platform.
+   *
+   * @returns {Api_AppStoreConnect_Runner_ListBuilds_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async listBuilds(appId: Api_AppStoreConnect_Runner_ListBuilds_AppId, version: Api_AppStoreConnect_Runner_ListBuilds_Version, buildNumber: Api_AppStoreConnect_Runner_ListBuilds_BuildNumber, platform: Api_AppStoreConnect_Runner_ListBuilds_Platform): Api_AppStoreConnect_Runner_ListBuilds_Returns {
+    const query: Api_AppStoreConnect_Runner_ListBuilds_Query = new URLSearchParams({
+      'fields[builds]': 'expired,processingState,uploadedDate,usesNonExemptEncryption,version',
+      'filter[app]': appId,
+      'filter[preReleaseVersion.platform]': platform,
+      'filter[preReleaseVersion.version]': version,
+      'filter[version]': buildNumber,
+      'limit': '50',
+    });
+
+    return this.list(`/v1/builds?${query.toString()}`);
+  }
+
+  /**
+   * API - App Store Connect - Read Version Build ID.
+   *
+   * Reads the build currently attached to an App Store version so release plans
+   * can skip an attach request when the expected build is already selected.
+   *
+   * @param {Api_AppStoreConnect_Runner_ReadVersionBuildId_VersionId} versionId - Version id.
+   *
+   * @returns {Api_AppStoreConnect_Runner_ReadVersionBuildId_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async readVersionBuildId(versionId: Api_AppStoreConnect_Runner_ReadVersionBuildId_VersionId): Api_AppStoreConnect_Runner_ReadVersionBuildId_Returns {
+    const response: Api_AppStoreConnect_Runner_ReadVersionBuildId_Response = await this.request(`/v1/appStoreVersions/${versionId}/relationships/build`);
+
+    if (response === undefined) {
+      return undefined;
+    }
+
+    return Runner.relationshipId({ relationships: { build: response } }, 'build');
+  }
+
+  /**
+   * API - App Store Connect - Attach Build.
+   *
+   * Selects one processed build for an App Store version through the build
+   * relationship endpoint, leaving every other version attribute unchanged.
+   *
+   * @param {Api_AppStoreConnect_Runner_AttachBuild_VersionId} versionId - Version id.
+   * @param {Api_AppStoreConnect_Runner_AttachBuild_BuildId}   buildId   - Build id.
+   *
+   * @returns {Api_AppStoreConnect_Runner_AttachBuild_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async attachBuild(versionId: Api_AppStoreConnect_Runner_AttachBuild_VersionId, buildId: Api_AppStoreConnect_Runner_AttachBuild_BuildId): Api_AppStoreConnect_Runner_AttachBuild_Returns {
+    await this.request(`/v1/appStoreVersions/${versionId}/relationships/build`, {
+      body: {
+        data: {
+          id: buildId,
+          type: 'builds',
+        },
+      },
+      expectedStatuses: [
+        200,
+        204,
+      ],
+      method: 'PATCH',
+    });
+
+    return;
+  }
+
+  /**
+   * API - App Store Connect - Find Review Detail.
+   *
+   * Reads the App Review contact and notes record of one version, returning
+   * undefined when Apple has not created that record yet.
+   *
+   * @param {Api_AppStoreConnect_Runner_FindReviewDetail_VersionId} versionId - Version id.
+   *
+   * @returns {Api_AppStoreConnect_Runner_FindReviewDetail_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async findReviewDetail(versionId: Api_AppStoreConnect_Runner_FindReviewDetail_VersionId): Api_AppStoreConnect_Runner_FindReviewDetail_Returns {
+    const response: Api_AppStoreConnect_Runner_FindReviewDetail_Response = await this.request(`/v1/appStoreVersions/${versionId}/appStoreReviewDetail`, {
+      expectedStatuses: [
+        200,
+        404,
+      ],
+    });
+    const data: Api_AppStoreConnect_Runner_FindReviewDetail_Data = (response === undefined) ? undefined : response['data'];
+
+    if (data === undefined || data === null) {
+      return undefined;
+    }
+
+    return requireObject(data, `Review details for version ${versionId}`);
+  }
+
+  /**
+   * API - App Store Connect - Create Review Detail.
+   *
+   * Creates the App Review record for a version with the supplied attributes and
+   * reconciles an ambiguous create by reading the version's record again.
+   *
+   * @param {Api_AppStoreConnect_Runner_CreateReviewDetail_VersionId}  versionId  - Version id.
+   * @param {Api_AppStoreConnect_Runner_CreateReviewDetail_Attributes} attributes - Attributes.
+   *
+   * @returns {Api_AppStoreConnect_Runner_CreateReviewDetail_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async createReviewDetail(versionId: Api_AppStoreConnect_Runner_CreateReviewDetail_VersionId, attributes: Api_AppStoreConnect_Runner_CreateReviewDetail_Attributes): Api_AppStoreConnect_Runner_CreateReviewDetail_Returns {
+    return this.createWithReconciliation(`review details for version ${versionId}`, '/v1/appStoreReviewDetails', {
+      data: {
+        attributes,
+        relationships: {
+          appStoreVersion: {
+            data: {
+              id: versionId,
+              type: 'appStoreVersions',
+            },
+          },
+        },
+        type: 'appStoreReviewDetails',
+      },
+    }, () => this.findReviewDetail(versionId));
+  }
+
+  /**
+   * API - App Store Connect - Update Review Detail.
+   *
+   * Patches only the App Review fields supplied by the repository and returns
+   * the record Apple stored after the update.
+   *
+   * @param {Api_AppStoreConnect_Runner_UpdateReviewDetail_ReviewDetailId} reviewDetailId - Review detail id.
+   * @param {Api_AppStoreConnect_Runner_UpdateReviewDetail_Attributes}     attributes     - Attributes.
+   *
+   * @returns {Api_AppStoreConnect_Runner_UpdateReviewDetail_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async updateReviewDetail(reviewDetailId: Api_AppStoreConnect_Runner_UpdateReviewDetail_ReviewDetailId, attributes: Api_AppStoreConnect_Runner_UpdateReviewDetail_Attributes): Api_AppStoreConnect_Runner_UpdateReviewDetail_Returns {
+    return this.updateResource('appStoreReviewDetails', reviewDetailId, attributes);
+  }
+
+  /**
+   * API - App Store Connect - List Review Attachments.
+   *
+   * Reads every App Review attachment with its checksum and delivery state so
+   * unchanged files are kept and stale or abandoned ones can be replaced.
+   *
+   * @param {Api_AppStoreConnect_Runner_ListReviewAttachments_ReviewDetailId} reviewDetailId - Review detail id.
+   *
+   * @returns {Api_AppStoreConnect_Runner_ListReviewAttachments_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async listReviewAttachments(reviewDetailId: Api_AppStoreConnect_Runner_ListReviewAttachments_ReviewDetailId): Api_AppStoreConnect_Runner_ListReviewAttachments_Returns {
+    const query: Api_AppStoreConnect_Runner_ListReviewAttachments_Query = new URLSearchParams({
+      'fields[appStoreReviewAttachments]': 'assetDeliveryState,fileName,fileSize,sourceFileChecksum',
+      'limit': '50',
+    });
+
+    return this.list(`/v1/appStoreReviewDetails/${reviewDetailId}/appStoreReviewAttachments?${query.toString()}`);
+  }
+
+  /**
+   * API - App Store Connect - Upload Review Attachment.
+   *
+   * Reserves, uploads, commits, and waits for one App Review attachment, removing
+   * the reservation again when any later step of the upload fails.
+   *
+   * @param {Api_AppStoreConnect_Runner_UploadReviewAttachment_ReviewDetailId} reviewDetailId - Review detail id.
+   * @param {Api_AppStoreConnect_Runner_UploadReviewAttachment_FileName}       fileName       - File name.
+   * @param {Api_AppStoreConnect_Runner_UploadReviewAttachment_File}           file           - File.
+   *
+   * @returns {Api_AppStoreConnect_Runner_UploadReviewAttachment_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async uploadReviewAttachment(reviewDetailId: Api_AppStoreConnect_Runner_UploadReviewAttachment_ReviewDetailId, fileName: Api_AppStoreConnect_Runner_UploadReviewAttachment_FileName, file: Api_AppStoreConnect_Runner_UploadReviewAttachment_File): Api_AppStoreConnect_Runner_UploadReviewAttachment_Returns {
+    const checksum: Api_AppStoreConnect_Runner_UploadReviewAttachment_Checksum = createHash('md5').update(file).digest('hex');
+    const reservation: Api_AppStoreConnect_Runner_UploadReviewAttachment_Reservation = await this.request('/v1/appStoreReviewAttachments', {
+      body: {
+        data: {
+          attributes: {
+            fileName,
+            fileSize: file.length,
+          },
+          relationships: {
+            appStoreReviewDetail: {
+              data: {
+                id: reviewDetailId,
+                type: 'appStoreReviewDetails',
+              },
+            },
+          },
+          type: 'appStoreReviewAttachments',
+        },
+      },
+      expectedStatuses: [201],
+      method: 'POST',
+    });
+
+    if (reservation === undefined) {
+      throw new Error(`Reserving review attachment ${fileName} returned no resource.`);
+    }
+
+    const resource: Api_AppStoreConnect_Runner_UploadReviewAttachment_Resource = requireObject(reservation['data'], `Reserved review attachment ${fileName}`);
+    const resourceId: Api_AppStoreConnect_Runner_UploadReviewAttachment_ResourceId = requireString(resource['id'], `Reserved review attachment ID for ${fileName}`);
+
+    try {
+      const attributes: Api_AppStoreConnect_Runner_UploadReviewAttachment_Attributes = requireObject(resource['attributes'], `Reserved review attachment attributes for ${fileName}`);
+      const operations: Api_AppStoreConnect_Runner_UploadReviewAttachment_Operations = requireArray(attributes['uploadOperations'], `Upload operations for ${fileName}`).map((operation) => requireObject(operation, `Upload operation for ${fileName}`));
+
+      if (operations.length === 0) {
+        throw new Error(`${fileName} did not receive upload operations.`);
+      }
+
+      await Runner.runOperations(operations, (operation) => this.uploadOperation(operation, file));
+
+      await this.updateResource('appStoreReviewAttachments', resourceId, {
+        sourceFileChecksum: checksum,
+        uploaded: true,
+      });
+
+      return await this.waitForReviewAttachment(resourceId, fileName, 1);
+    } catch (error) {
+      try {
+        await this.deleteResource('appStoreReviewAttachments', resourceId);
+      } catch (cleanupError) {
+        Logger.warn(`Unable to remove failed review attachment reservation ${fileName} (${resourceId}): ${String(cleanupError)}`);
+      }
+
+      throw error;
+    }
+  }
+
+  /**
+   * API - App Store Connect - List Review Submissions.
+   *
+   * Reads the App Review submissions of one platform so a release reuses an open
+   * draft and refuses to start a second submission while one is in review.
+   *
+   * @param {Api_AppStoreConnect_Runner_ListReviewSubmissions_AppId}    appId    - App id.
+   * @param {Api_AppStoreConnect_Runner_ListReviewSubmissions_Platform} platform - Platform.
+   *
+   * @returns {Api_AppStoreConnect_Runner_ListReviewSubmissions_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async listReviewSubmissions(appId: Api_AppStoreConnect_Runner_ListReviewSubmissions_AppId, platform: Api_AppStoreConnect_Runner_ListReviewSubmissions_Platform): Api_AppStoreConnect_Runner_ListReviewSubmissions_Returns {
+    const query: Api_AppStoreConnect_Runner_ListReviewSubmissions_Query = new URLSearchParams({
+      'fields[reviewSubmissions]': 'platform,state,submittedDate',
+      'filter[app]': appId,
+      'filter[platform]': platform,
+      'filter[state]': 'READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,CANCELING,COMPLETING',
+      'limit': '50',
+    });
+
+    return this.list(`/v1/reviewSubmissions?${query.toString()}`);
+  }
+
+  /**
+   * API - App Store Connect - Create Review Submission.
+   *
+   * Opens a draft App Review submission for one platform and reconciles an
+   * ambiguous create by reusing a draft that appeared for the same platform.
+   *
+   * @param {Api_AppStoreConnect_Runner_CreateReviewSubmission_AppId}    appId    - App id.
+   * @param {Api_AppStoreConnect_Runner_CreateReviewSubmission_Platform} platform - Platform.
+   *
+   * @returns {Api_AppStoreConnect_Runner_CreateReviewSubmission_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async createReviewSubmission(appId: Api_AppStoreConnect_Runner_CreateReviewSubmission_AppId, platform: Api_AppStoreConnect_Runner_CreateReviewSubmission_Platform): Api_AppStoreConnect_Runner_CreateReviewSubmission_Returns {
+    return this.createWithReconciliation(`${platform} review submission`, '/v1/reviewSubmissions', {
+      data: {
+        attributes: {
+          platform,
+        },
+        relationships: {
+          app: {
+            data: {
+              id: appId,
+              type: 'apps',
+            },
+          },
+        },
+        type: 'reviewSubmissions',
+      },
+    }, async () => (await this.listReviewSubmissions(appId, platform)).find((submission) => requireObject(submission['attributes'], `${platform} review submission attributes`)['state'] === 'READY_FOR_REVIEW'));
+  }
+
+  /**
+   * API - App Store Connect - List Review Submission Items.
+   *
+   * Reads the items of one review submission with their App Store version
+   * relationship so a version is never added to the same submission twice.
+   *
+   * @param {Api_AppStoreConnect_Runner_ListReviewSubmissionItems_ReviewSubmissionId} reviewSubmissionId - Review submission id.
+   *
+   * @returns {Api_AppStoreConnect_Runner_ListReviewSubmissionItems_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async listReviewSubmissionItems(reviewSubmissionId: Api_AppStoreConnect_Runner_ListReviewSubmissionItems_ReviewSubmissionId): Api_AppStoreConnect_Runner_ListReviewSubmissionItems_Returns {
+    const query: Api_AppStoreConnect_Runner_ListReviewSubmissionItems_Query = new URLSearchParams({
+      'fields[reviewSubmissionItems]': 'appStoreVersion,state',
+      'include': 'appStoreVersion',
+      'limit': '50',
+    });
+
+    return this.list(`/v1/reviewSubmissions/${reviewSubmissionId}/items?${query.toString()}`);
+  }
+
+  /**
+   * API - App Store Connect - Add Review Submission Item.
+   *
+   * Adds one App Store version to a draft review submission and reconciles an
+   * ambiguous create by listing the submission's items again.
+   *
+   * @param {Api_AppStoreConnect_Runner_AddReviewSubmissionItem_ReviewSubmissionId} reviewSubmissionId - Review submission id.
+   * @param {Api_AppStoreConnect_Runner_AddReviewSubmissionItem_VersionId}          versionId          - Version id.
+   *
+   * @returns {Api_AppStoreConnect_Runner_AddReviewSubmissionItem_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async addReviewSubmissionItem(reviewSubmissionId: Api_AppStoreConnect_Runner_AddReviewSubmissionItem_ReviewSubmissionId, versionId: Api_AppStoreConnect_Runner_AddReviewSubmissionItem_VersionId): Api_AppStoreConnect_Runner_AddReviewSubmissionItem_Returns {
+    return this.createWithReconciliation(`review submission item for version ${versionId}`, '/v1/reviewSubmissionItems', {
+      data: {
+        relationships: {
+          appStoreVersion: {
+            data: {
+              id: versionId,
+              type: 'appStoreVersions',
+            },
+          },
+          reviewSubmission: {
+            data: {
+              id: reviewSubmissionId,
+              type: 'reviewSubmissions',
+            },
+          },
+        },
+        type: 'reviewSubmissionItems',
+      },
+    }, async () => (await this.listReviewSubmissionItems(reviewSubmissionId)).find((item) => Runner.relationshipId(item, 'appStoreVersion') === versionId));
+  }
+
+  /**
+   * API - App Store Connect - Submit Review Submission.
+   *
+   * Marks a draft review submission as submitted, which hands every attached
+   * item to App Review; this is the only irreversible release request.
+   *
+   * @param {Api_AppStoreConnect_Runner_SubmitReviewSubmission_ReviewSubmissionId} reviewSubmissionId - Review submission id.
+   *
+   * @returns {Api_AppStoreConnect_Runner_SubmitReviewSubmission_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async submitReviewSubmission(reviewSubmissionId: Api_AppStoreConnect_Runner_SubmitReviewSubmission_ReviewSubmissionId): Api_AppStoreConnect_Runner_SubmitReviewSubmission_Returns {
+    return this.updateResource('reviewSubmissions', reviewSubmissionId, { submitted: true });
+  }
+
+  /**
+   * API - App Store Connect - Create With Reconciliation.
+   *
+   * Sends one JSON:API create and, when the failure may have reached Apple, asks
+   * the caller-specific lookup for the created resource before failing.
+   *
+   * @param {Api_AppStoreConnect_Runner_CreateWithReconciliation_Name}      name      - Name.
+   * @param {Api_AppStoreConnect_Runner_CreateWithReconciliation_Path}      path      - Path.
+   * @param {Api_AppStoreConnect_Runner_CreateWithReconciliation_Body}      body      - Body.
+   * @param {Api_AppStoreConnect_Runner_CreateWithReconciliation_Reconcile} reconcile - Reconcile.
+   *
+   * @private
+   *
+   * @returns {Api_AppStoreConnect_Runner_CreateWithReconciliation_Returns}
+   *
+   * @since 0.59.0
+   */
+  private async createWithReconciliation(name: Api_AppStoreConnect_Runner_CreateWithReconciliation_Name, path: Api_AppStoreConnect_Runner_CreateWithReconciliation_Path, body: Api_AppStoreConnect_Runner_CreateWithReconciliation_Body, reconcile: Api_AppStoreConnect_Runner_CreateWithReconciliation_Reconcile): Api_AppStoreConnect_Runner_CreateWithReconciliation_Returns {
+    let response: Api_AppStoreConnect_Runner_CreateWithReconciliation_Response = undefined;
+
+    try {
+      response = await this.request(path, {
+        body,
+        expectedStatuses: [201],
+        method: 'POST',
+      });
+    } catch (error) {
+      if (Runner.isAmbiguousCreateError(error) === false) {
+        throw error;
+      }
+
+      const reconciled: Api_AppStoreConnect_Runner_CreateWithReconciliation_Reconciled = await reconcile();
+
+      if (reconciled !== undefined) {
+        return reconciled;
+      }
+
+      throw error;
+    }
+
+    if (response === undefined) {
+      throw new Error(`Creating ${name} returned no resource.`);
+    }
+
+    return requireObject(response['data'], `Created ${name}`);
+  }
+
+  /**
+   * API - App Store Connect - Update Resource.
+   *
+   * Sends one JSON:API attribute patch to a known resource and returns the
+   * resource Apple stored so callers can confirm the values that changed.
+   *
+   * @param {Api_AppStoreConnect_Runner_UpdateResource_ResourceType} resourceType - Resource type.
+   * @param {Api_AppStoreConnect_Runner_UpdateResource_Id}           id           - Id.
+   * @param {Api_AppStoreConnect_Runner_UpdateResource_Attributes}   attributes   - Attributes.
+   *
+   * @private
+   *
+   * @returns {Api_AppStoreConnect_Runner_UpdateResource_Returns}
+   *
+   * @since 0.59.0
+   */
+  private async updateResource(resourceType: Api_AppStoreConnect_Runner_UpdateResource_ResourceType, id: Api_AppStoreConnect_Runner_UpdateResource_Id, attributes: Api_AppStoreConnect_Runner_UpdateResource_Attributes): Api_AppStoreConnect_Runner_UpdateResource_Returns {
+    const response: Api_AppStoreConnect_Runner_UpdateResource_Response = await this.request(`/v1/${resourceType}/${id}`, {
+      body: {
+        data: {
+          attributes,
+          id,
+          type: resourceType,
+        },
+      },
+      expectedStatuses: [200],
+      method: 'PATCH',
+    });
+
+    if (response === undefined) {
+      throw new Error(`Updating ${resourceType} ${id} returned no resource.`);
+    }
+
+    return requireObject(response['data'], `Updated ${resourceType} ${id}`);
+  }
+
+  /**
+   * API - App Store Connect - Wait For Review Attachment.
+   *
+   * Reads an uploaded App Review attachment until Apple reports it complete or
+   * failed, checking immediately before each bounded backoff interval.
+   *
+   * @param {Api_AppStoreConnect_Runner_WaitForReviewAttachment_AttachmentId} attachmentId - Attachment id.
+   * @param {Api_AppStoreConnect_Runner_WaitForReviewAttachment_FileName}     fileName     - File name.
+   * @param {Api_AppStoreConnect_Runner_WaitForReviewAttachment_Attempt}      attempt      - Attempt.
+   *
+   * @private
+   *
+   * @returns {Api_AppStoreConnect_Runner_WaitForReviewAttachment_Returns}
+   *
+   * @since 0.59.0
+   */
+  private async waitForReviewAttachment(attachmentId: Api_AppStoreConnect_Runner_WaitForReviewAttachment_AttachmentId, fileName: Api_AppStoreConnect_Runner_WaitForReviewAttachment_FileName, attempt: Api_AppStoreConnect_Runner_WaitForReviewAttachment_Attempt): Api_AppStoreConnect_Runner_WaitForReviewAttachment_Returns {
+    if (attempt > maximumProcessingAttempts) {
+      throw new Error(`Review attachment ${fileName} did not finish Apple processing in time.`);
+    }
+
+    const query: Api_AppStoreConnect_Runner_WaitForReviewAttachment_Query = new URLSearchParams({
+      'fields[appStoreReviewAttachments]': 'assetDeliveryState,fileName,sourceFileChecksum',
+    });
+    const response: Api_AppStoreConnect_Runner_WaitForReviewAttachment_Response = await this.request(`/v1/appStoreReviewAttachments/${attachmentId}?${query.toString()}`);
+
+    if (response === undefined) {
+      throw new Error(`Review attachment ${fileName} returned no processing state.`);
+    }
+
+    const resource: Api_AppStoreConnect_Runner_WaitForReviewAttachment_Resource = requireObject(response['data'], `Review attachment ${fileName}`);
+    const attributes: Api_AppStoreConnect_Runner_WaitForReviewAttachment_Attributes = requireObject(resource['attributes'], `Review attachment attributes for ${fileName}`);
+    const deliveryState: Api_AppStoreConnect_Runner_WaitForReviewAttachment_DeliveryState = requireObject(attributes['assetDeliveryState'], `Review attachment delivery state for ${fileName}`);
+
+    if (deliveryState['state'] === 'COMPLETE') {
+      return resource;
+    }
+
+    if (deliveryState['state'] === 'FAILED') {
+      throw new Error(`Review attachment ${fileName} failed Apple processing: ${JSON.stringify(deliveryState['errors'] ?? [])}`);
+    }
+
+    const delayMilliseconds: Api_AppStoreConnect_Runner_WaitForReviewAttachment_DelayMilliseconds = Math.min(processingPollInitialDelayMilliseconds * Math.pow(2, attempt - 1), processingPollMaximumDelayMilliseconds);
+
+    await wait(delayMilliseconds);
+
+    return this.waitForReviewAttachment(attachmentId, fileName, attempt + 1);
   }
 
   /**

@@ -42,10 +42,12 @@ jobs:
       summary_workspace_0: "${{ steps.nova-summary.outputs.summary_workspace_0 }}"
       summary_destination_0: "${{ steps.nova-summary.outputs.summary_destination_0 }}"
       summary_detail_0: "${{ steps.nova-summary.outputs.summary_detail_0 }}"
+      summary_result_0: "${{ steps.nova-summary.outputs.summary_result_0 }}"
       summary_work_1: "${{ steps.nova-summary.outputs.summary_work_1 }}"
       summary_workspace_1: "${{ steps.nova-summary.outputs.summary_workspace_1 }}"
       summary_destination_1: "${{ steps.nova-summary.outputs.summary_destination_1 }}"
       summary_detail_1: "${{ steps.nova-summary.outputs.summary_detail_1 }}"
+      summary_result_1: "${{ steps.nova-summary.outputs.summary_result_1 }}"
     steps:
       - name: "Check for Nova placeholders"
         timeout-minutes: 10
@@ -98,38 +100,84 @@ jobs:
       - name: "Write environment file (apps-cbnventures)"
         timeout-minutes: 10
         env:
-          PUBLIC_GOOGLE_TAG_MANAGER_ID: "${{ vars.CBN_PUBLIC_GOOGLE_TAG_MANAGER_ID }}"
-          PUBLIC_TURNSTILE_SITE_KEY: "${{ vars.CBN_PUBLIC_TURNSTILE_SITE_KEY }}"
-          PUBLIC_STRIPE_PUBLISHABLE_KEY: "${{ vars.CBN_PUBLIC_STRIPE_PUBLISHABLE_KEY }}"
+          NOVA_DELIVERY_PUBLIC_GOOGLE_TAG_MANAGER_ID: "${{ vars.CBN_PUBLIC_GOOGLE_TAG_MANAGER_ID }}"
+          NOVA_DELIVERY_PUBLIC_TURNSTILE_SITE_KEY: "${{ vars.CBN_PUBLIC_TURNSTILE_SITE_KEY }}"
+          NOVA_DELIVERY_PUBLIC_STRIPE_PUBLISHABLE_KEY: "${{ vars.CBN_PUBLIC_STRIPE_PUBLISHABLE_KEY }}"
         run: |
+          set -euo pipefail
+
+          # Writes one double-quoted, backslash-escaped line per value. Bootstrap.loadEnv reverses
+          # the escaping, so quotes, apostrophes, spaces, and backslashes survive the round trip.
+          nova_escape_value() {
+            case "$2" in
+              *$'\n'* | *$'\r'*)
+                echo "::error::Build value $1 contains a line break; dotenv values must be one line." >&2
+                return 1
+                ;;
+            esac
+
+            printf '%s' "$2" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+          }
+
+          nova_env_file=".env"
+
+          nova_value_0="$(nova_escape_value 'PUBLIC_GOOGLE_TAG_MANAGER_ID' "${NOVA_DELIVERY_PUBLIC_GOOGLE_TAG_MANAGER_ID:-}")"
+          nova_value_1="$(nova_escape_value 'PUBLIC_TURNSTILE_SITE_KEY' "${NOVA_DELIVERY_PUBLIC_TURNSTILE_SITE_KEY:-}")"
+          nova_value_2="$(nova_escape_value 'PUBLIC_STRIPE_PUBLISHABLE_KEY' "${NOVA_DELIVERY_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}")"
+
           {
-            echo "PUBLIC_GOOGLE_TAG_MANAGER_ID=\"$PUBLIC_GOOGLE_TAG_MANAGER_ID\""
-            echo "PUBLIC_TURNSTILE_SITE_KEY=\"$PUBLIC_TURNSTILE_SITE_KEY\""
-            echo "PUBLIC_STRIPE_PUBLISHABLE_KEY=\"$PUBLIC_STRIPE_PUBLISHABLE_KEY\""
-          } > .env
+            printf '%s="%s"\n' 'PUBLIC_GOOGLE_TAG_MANAGER_ID' "$nova_value_0"
+            printf '%s="%s"\n' 'PUBLIC_TURNSTILE_SITE_KEY' "$nova_value_1"
+            printf '%s="%s"\n' 'PUBLIC_STRIPE_PUBLISHABLE_KEY' "$nova_value_2"
+          } > "$nova_env_file"
         working-directory: "./apps/cbnventures"
 
       - name: "Write environment file (apps-mrjackyliang)"
         timeout-minutes: 10
         env:
-          PUBLIC_GOOGLE_TAG_MANAGER_ID: "${{ vars.MJL_PUBLIC_GOOGLE_TAG_MANAGER_ID }}"
-          PUBLIC_TURNSTILE_SITE_KEY: "${{ vars.MJL_PUBLIC_TURNSTILE_SITE_KEY }}"
+          NOVA_DELIVERY_PUBLIC_GOOGLE_TAG_MANAGER_ID: "${{ vars.MJL_PUBLIC_GOOGLE_TAG_MANAGER_ID }}"
+          NOVA_DELIVERY_PUBLIC_TURNSTILE_SITE_KEY: "${{ vars.MJL_PUBLIC_TURNSTILE_SITE_KEY }}"
         run: |
+          set -euo pipefail
+
+          # Writes one double-quoted, backslash-escaped line per value. Bootstrap.loadEnv reverses
+          # the escaping, so quotes, apostrophes, spaces, and backslashes survive the round trip.
+          nova_escape_value() {
+            case "$2" in
+              *$'\n'* | *$'\r'*)
+                echo "::error::Build value $1 contains a line break; dotenv values must be one line." >&2
+                return 1
+                ;;
+            esac
+
+            printf '%s' "$2" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+          }
+
+          nova_env_file=".env"
+
+          nova_value_0="$(nova_escape_value 'PUBLIC_GOOGLE_TAG_MANAGER_ID' "${NOVA_DELIVERY_PUBLIC_GOOGLE_TAG_MANAGER_ID:-}")"
+          nova_value_1="$(nova_escape_value 'PUBLIC_TURNSTILE_SITE_KEY' "${NOVA_DELIVERY_PUBLIC_TURNSTILE_SITE_KEY:-}")"
+
           {
-            echo "PUBLIC_GOOGLE_TAG_MANAGER_ID=\"$PUBLIC_GOOGLE_TAG_MANAGER_ID\""
-            echo "PUBLIC_TURNSTILE_SITE_KEY=\"$PUBLIC_TURNSTILE_SITE_KEY\""
-          } > .env
+            printf '%s="%s"\n' 'PUBLIC_GOOGLE_TAG_MANAGER_ID' "$nova_value_0"
+            printf '%s="%s"\n' 'PUBLIC_TURNSTILE_SITE_KEY' "$nova_value_1"
+          } > "$nova_env_file"
         working-directory: "./apps/mrjackyliang"
 
       - name: "Check project"
+        id: "nova-check"
         timeout-minutes: 15
         env:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
         run: |
+          # Nova writes the one workflow report, so Vitest's GitHub Actions job summary is turned
+          # off here. Failure annotations still print to the log because GITHUB_ACTIONS stays set.
+          unset GITHUB_STEP_SUMMARY
           npm run check -- --workspace portfolio-app-cbnventures --workspace portfolio-app-mrjackyliang --exclude-workspace ./
         working-directory: "${{ env.ROOT_DIR }}"
 
       - name: "Build project"
+        id: "nova-build"
         timeout-minutes: 15
         run: |
           npm run build -- --workspace portfolio-app-cbnventures --workspace portfolio-app-mrjackyliang
@@ -259,20 +307,24 @@ jobs:
           NOVA_SUMMARY_ROW_0_WORKSPACE: "portfolio-app-cbnventures, portfolio-app-mrjackyliang"
           NOVA_SUMMARY_ROW_0_DESTINATION: "Nova checks"
           NOVA_SUMMARY_ROW_0_DETAIL: ""
+          NOVA_SUMMARY_ROW_0_RESULT: "${{ steps.nova-check.conclusion }}"
           NOVA_SUMMARY_ROW_1_WORK: "Build project"
           NOVA_SUMMARY_ROW_1_WORKSPACE: "portfolio-app-cbnventures, portfolio-app-mrjackyliang"
           NOVA_SUMMARY_ROW_1_DESTINATION: "Build artifacts"
           NOVA_SUMMARY_ROW_1_DETAIL: ""
+          NOVA_SUMMARY_ROW_1_RESULT: "${{ steps.nova-build.conclusion }}"
         run: |
           {
             printf "summary_work_0=%s\\n" "$NOVA_SUMMARY_ROW_0_WORK"
             printf "summary_workspace_0=%s\\n" "$NOVA_SUMMARY_ROW_0_WORKSPACE"
             printf "summary_destination_0=%s\\n" "$NOVA_SUMMARY_ROW_0_DESTINATION"
             printf "summary_detail_0=%s\\n" "$NOVA_SUMMARY_ROW_0_DETAIL"
+            printf "summary_result_0=%s\\n" "$NOVA_SUMMARY_ROW_0_RESULT"
             printf "summary_work_1=%s\\n" "$NOVA_SUMMARY_ROW_1_WORK"
             printf "summary_workspace_1=%s\\n" "$NOVA_SUMMARY_ROW_1_WORKSPACE"
             printf "summary_destination_1=%s\\n" "$NOVA_SUMMARY_ROW_1_DESTINATION"
             printf "summary_detail_1=%s\\n" "$NOVA_SUMMARY_ROW_1_DETAIL"
+            printf "summary_result_1=%s\\n" "$NOVA_SUMMARY_ROW_1_RESULT"
           } >> "$GITHUB_OUTPUT"
 
   publish-cloudflare-workers-apps-cbnventures:
@@ -361,12 +413,12 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
-          TURNSTILE_SECRET_KEY: "${{ secrets.CBN_TURNSTILE_SECRET_KEY }}"
-          STRIPE_SECRET_KEY: "${{ secrets.CBN_STRIPE_SECRET_KEY }}"
-          STRIPE_WEBHOOK_SECRET: "${{ secrets.CBN_STRIPE_WEBHOOK_SECRET }}"
-          AMAZON_ACCESS_KEY_ID: "${{ secrets.CBN_AMAZON_ACCESS_KEY_ID }}"
-          AMAZON_ACCESS_KEY_SECRET: "${{ secrets.CBN_AMAZON_ACCESS_KEY_SECRET }}"
-          AMAZON_REGION: "${{ secrets.CBN_AMAZON_REGION }}"
+          NOVA_DELIVERY_TURNSTILE_SECRET_KEY: "${{ secrets.CBN_TURNSTILE_SECRET_KEY }}"
+          NOVA_DELIVERY_STRIPE_SECRET_KEY: "${{ secrets.CBN_STRIPE_SECRET_KEY }}"
+          NOVA_DELIVERY_STRIPE_WEBHOOK_SECRET: "${{ secrets.CBN_STRIPE_WEBHOOK_SECRET }}"
+          NOVA_DELIVERY_AMAZON_ACCESS_KEY_ID: "${{ secrets.CBN_AMAZON_ACCESS_KEY_ID }}"
+          NOVA_DELIVERY_AMAZON_ACCESS_KEY_SECRET: "${{ secrets.CBN_AMAZON_ACCESS_KEY_SECRET }}"
+          NOVA_DELIVERY_AMAZON_REGION: "${{ secrets.CBN_AMAZON_REGION }}"
         run: |
           DECLARED="TURNSTILE_SECRET_KEY STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET AMAZON_ACCESS_KEY_ID AMAZON_ACCESS_KEY_SECRET AMAZON_REGION"
           npx wrangler secret list | jq -r '.[].name' | while read -r name; do
@@ -376,7 +428,7 @@ jobs:
             esac
           done
           echo "Syncing declared secrets: $DECLARED"
-          jq -n 'env | {TURNSTILE_SECRET_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, AMAZON_ACCESS_KEY_ID, AMAZON_ACCESS_KEY_SECRET, AMAZON_REGION}' | npx wrangler secret bulk /dev/stdin
+          jq -n '{TURNSTILE_SECRET_KEY: env.NOVA_DELIVERY_TURNSTILE_SECRET_KEY, STRIPE_SECRET_KEY: env.NOVA_DELIVERY_STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET: env.NOVA_DELIVERY_STRIPE_WEBHOOK_SECRET, AMAZON_ACCESS_KEY_ID: env.NOVA_DELIVERY_AMAZON_ACCESS_KEY_ID, AMAZON_ACCESS_KEY_SECRET: env.NOVA_DELIVERY_AMAZON_ACCESS_KEY_SECRET, AMAZON_REGION: env.NOVA_DELIVERY_AMAZON_REGION}' | npx wrangler secret bulk /dev/stdin
         working-directory: "./apps/cbnventures"
 
       - name: "Expose Nova summary rows"
@@ -478,10 +530,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
-          TURNSTILE_SECRET_KEY: "${{ secrets.MJL_TURNSTILE_SECRET_KEY }}"
-          AMAZON_ACCESS_KEY_ID: "${{ secrets.MJL_AMAZON_ACCESS_KEY_ID }}"
-          AMAZON_ACCESS_KEY_SECRET: "${{ secrets.MJL_AMAZON_ACCESS_KEY_SECRET }}"
-          AMAZON_REGION: "${{ secrets.MJL_AMAZON_REGION }}"
+          NOVA_DELIVERY_TURNSTILE_SECRET_KEY: "${{ secrets.MJL_TURNSTILE_SECRET_KEY }}"
+          NOVA_DELIVERY_AMAZON_ACCESS_KEY_ID: "${{ secrets.MJL_AMAZON_ACCESS_KEY_ID }}"
+          NOVA_DELIVERY_AMAZON_ACCESS_KEY_SECRET: "${{ secrets.MJL_AMAZON_ACCESS_KEY_SECRET }}"
+          NOVA_DELIVERY_AMAZON_REGION: "${{ secrets.MJL_AMAZON_REGION }}"
         run: |
           DECLARED="TURNSTILE_SECRET_KEY AMAZON_ACCESS_KEY_ID AMAZON_ACCESS_KEY_SECRET AMAZON_REGION"
           npx wrangler secret list | jq -r '.[].name' | while read -r name; do
@@ -491,7 +543,7 @@ jobs:
             esac
           done
           echo "Syncing declared secrets: $DECLARED"
-          jq -n 'env | {TURNSTILE_SECRET_KEY, AMAZON_ACCESS_KEY_ID, AMAZON_ACCESS_KEY_SECRET, AMAZON_REGION}' | npx wrangler secret bulk /dev/stdin
+          jq -n '{TURNSTILE_SECRET_KEY: env.NOVA_DELIVERY_TURNSTILE_SECRET_KEY, AMAZON_ACCESS_KEY_ID: env.NOVA_DELIVERY_AMAZON_ACCESS_KEY_ID, AMAZON_ACCESS_KEY_SECRET: env.NOVA_DELIVERY_AMAZON_ACCESS_KEY_SECRET, AMAZON_REGION: env.NOVA_DELIVERY_AMAZON_REGION}' | npx wrangler secret bulk /dev/stdin
         working-directory: "./apps/mrjackyliang"
 
       - name: "Expose Nova summary rows"
@@ -512,6 +564,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   summary:
+    name: "Nova report"
     needs: ["build", "publish-cloudflare-workers-apps-cbnventures", "publish-cloudflare-workers-apps-mrjackyliang"]
     runs-on: "ubuntu-24.04"
     timeout-minutes: 5
@@ -533,6 +586,7 @@ jobs:
           NOVA_SUMMARY_ROW_0_DESTINATION_OUTPUT: "${{ needs['build'].outputs.summary_destination_0 || '' }}"
           NOVA_SUMMARY_ROW_0_DETAIL_OUTPUT: "${{ needs['build'].outputs.summary_detail_0 || '' }}"
           NOVA_SUMMARY_ROW_0_RESULT: "${{ needs['build'].result }}"
+          NOVA_SUMMARY_ROW_0_RESULT_OUTPUT: "${{ needs['build'].outputs.summary_result_0 || '' }}"
           NOVA_SUMMARY_ROW_0_PUBLISH: "false"
           NOVA_SUMMARY_ROW_1_WORK: "Build project"
           NOVA_SUMMARY_ROW_1_WORK_OUTPUT: "${{ needs['build'].outputs.summary_work_1 || '' }}"
@@ -542,6 +596,7 @@ jobs:
           NOVA_SUMMARY_ROW_1_DESTINATION_OUTPUT: "${{ needs['build'].outputs.summary_destination_1 || '' }}"
           NOVA_SUMMARY_ROW_1_DETAIL_OUTPUT: "${{ needs['build'].outputs.summary_detail_1 || '' }}"
           NOVA_SUMMARY_ROW_1_RESULT: "${{ needs['build'].result }}"
+          NOVA_SUMMARY_ROW_1_RESULT_OUTPUT: "${{ needs['build'].outputs.summary_result_1 || '' }}"
           NOVA_SUMMARY_ROW_1_PUBLISH: "false"
           NOVA_SUMMARY_ROW_2_WORK: "Deploy worker"
           NOVA_SUMMARY_ROW_2_WORK_OUTPUT: "${{ needs['publish-cloudflare-workers-apps-cbnventures'].outputs.summary_work_0 || '' }}"
@@ -561,6 +616,9 @@ jobs:
           NOVA_SUMMARY_ROW_3_DETAIL_OUTPUT: "${{ needs['publish-cloudflare-workers-apps-mrjackyliang'].outputs.summary_detail_0 || '' }}"
           NOVA_SUMMARY_ROW_3_RESULT: "${{ needs['publish-cloudflare-workers-apps-mrjackyliang'].result }}"
           NOVA_SUMMARY_ROW_3_PUBLISH: "true"
+          NOVA_SUMMARY_JOB_0_RESULT: "${{ needs['build'].result }}"
+          NOVA_SUMMARY_JOB_1_RESULT: "${{ needs['publish-cloudflare-workers-apps-cbnventures'].result }}"
+          NOVA_SUMMARY_JOB_2_RESULT: "${{ needs['publish-cloudflare-workers-apps-mrjackyliang'].result }}"
         run: |
           set -euo pipefail
 
@@ -574,140 +632,223 @@ jobs:
             printf '%s' "$value"
           }
 
+          format_summary_result() {
+            case "$1" in
+              success) printf '%s' '✅ success' ;;
+              failure) printf '%s' '❌ failure' ;;
+              cancelled) printf '%s' '🚫 cancelled' ;;
+              skipped) printf '%s' '⏭️ skipped' ;;
+              *) printf '❔ %s' "$1" ;;
+            esac
+          }
+
+          count_summary_result() {
+            case "$1" in
+              success) NOVA_SUMMARY_SUCCEEDED=$((NOVA_SUMMARY_SUCCEEDED + 1)) ;;
+              failure) NOVA_SUMMARY_FAILED=$((NOVA_SUMMARY_FAILED + 1)) ;;
+              cancelled) NOVA_SUMMARY_CANCELLED=$((NOVA_SUMMARY_CANCELLED + 1)) ;;
+              *) NOVA_SUMMARY_SKIPPED=$((NOVA_SUMMARY_SKIPPED + 1)) ;;
+            esac
+          }
+
+          count_job_result() {
+            case "$1" in
+              success) NOVA_SUMMARY_JOBS_SUCCEEDED=$((NOVA_SUMMARY_JOBS_SUCCEEDED + 1)) ;;
+              failure) NOVA_SUMMARY_JOBS_FAILED=$((NOVA_SUMMARY_JOBS_FAILED + 1)) ;;
+              cancelled) NOVA_SUMMARY_JOBS_CANCELLED=$((NOVA_SUMMARY_JOBS_CANCELLED + 1)) ;;
+              *) NOVA_SUMMARY_JOBS_SKIPPED=$((NOVA_SUMMARY_JOBS_SKIPPED + 1)) ;;
+            esac
+          }
+
           NOVA_SUMMARY_DISPLAY_VERSION="${NOVA_SUMMARY_VERSION#refs/tags/}"
           NOVA_SUMMARY_DISPLAY_VERSION="${NOVA_SUMMARY_DISPLAY_VERSION#refs/heads/}"
+          NOVA_SUMMARY_SUCCEEDED=0
+          NOVA_SUMMARY_FAILED=0
+          NOVA_SUMMARY_SKIPPED=0
+          NOVA_SUMMARY_CANCELLED=0
+          NOVA_SUMMARY_JOBS_SUCCEEDED=0
+          NOVA_SUMMARY_JOBS_FAILED=0
+          NOVA_SUMMARY_JOBS_SKIPPED=0
+          NOVA_SUMMARY_JOBS_CANCELLED=0
+          NOVA_SUMMARY_ROWS=""
+
+          NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_0_WORK_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
+            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_0_WORK"
+          fi
+
+          NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_0_WORKSPACE_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
+            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_0_WORKSPACE"
+          fi
+
+          NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_0_DESTINATION_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_0_DESTINATION"
+          fi
+
+          NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_0_DETAIL_OUTPUT"
+          if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
+          fi
+
+          NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_0_RESULT"
+          if [[ -n "$NOVA_SUMMARY_ROW_0_RESULT_OUTPUT" ]]; then
+            NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_0_RESULT_OUTPUT"
+          fi
+          count_summary_result "$NOVA_SUMMARY_ROW_RESULT"
+          NOVA_SUMMARY_RESULT="$(format_summary_result "$NOVA_SUMMARY_ROW_RESULT")"
+          if [[ "$NOVA_SUMMARY_ROW_0_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
+            NOVA_SUMMARY_RESULT="🧪 dry run ($NOVA_SUMMARY_RESULT)"
+          fi
+
+          NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
+          NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
+          NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
+          NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
+
+          printf -v NOVA_SUMMARY_ROW "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
+          NOVA_SUMMARY_ROWS+="$NOVA_SUMMARY_ROW"
+
+          NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_1_WORK_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
+            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_1_WORK"
+          fi
+
+          NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_1_WORKSPACE_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
+            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_1_WORKSPACE"
+          fi
+
+          NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_1_DESTINATION_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_1_DESTINATION"
+          fi
+
+          NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_1_DETAIL_OUTPUT"
+          if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
+          fi
+
+          NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_1_RESULT"
+          if [[ -n "$NOVA_SUMMARY_ROW_1_RESULT_OUTPUT" ]]; then
+            NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_1_RESULT_OUTPUT"
+          fi
+          count_summary_result "$NOVA_SUMMARY_ROW_RESULT"
+          NOVA_SUMMARY_RESULT="$(format_summary_result "$NOVA_SUMMARY_ROW_RESULT")"
+          if [[ "$NOVA_SUMMARY_ROW_1_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
+            NOVA_SUMMARY_RESULT="🧪 dry run ($NOVA_SUMMARY_RESULT)"
+          fi
+
+          NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
+          NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
+          NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
+          NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
+
+          printf -v NOVA_SUMMARY_ROW "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
+          NOVA_SUMMARY_ROWS+="$NOVA_SUMMARY_ROW"
+
+          NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_2_WORK_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
+            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_2_WORK"
+          fi
+
+          NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_2_WORKSPACE_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
+            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_2_WORKSPACE"
+          fi
+
+          NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_2_DESTINATION_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_2_DESTINATION"
+          fi
+
+          NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_2_DETAIL_OUTPUT"
+          if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
+          fi
+
+          NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_2_RESULT"
+          count_summary_result "$NOVA_SUMMARY_ROW_RESULT"
+          NOVA_SUMMARY_RESULT="$(format_summary_result "$NOVA_SUMMARY_ROW_RESULT")"
+          if [[ "$NOVA_SUMMARY_ROW_2_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
+            NOVA_SUMMARY_RESULT="🧪 dry run ($NOVA_SUMMARY_RESULT)"
+          fi
+
+          NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
+          NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
+          NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
+          NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
+
+          printf -v NOVA_SUMMARY_ROW "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
+          NOVA_SUMMARY_ROWS+="$NOVA_SUMMARY_ROW"
+
+          NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_3_WORK_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
+            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_3_WORK"
+          fi
+
+          NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_3_WORKSPACE_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
+            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_3_WORKSPACE"
+          fi
+
+          NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_3_DESTINATION_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_3_DESTINATION"
+          fi
+
+          NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_3_DETAIL_OUTPUT"
+          if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
+          fi
+
+          NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_3_RESULT"
+          count_summary_result "$NOVA_SUMMARY_ROW_RESULT"
+          NOVA_SUMMARY_RESULT="$(format_summary_result "$NOVA_SUMMARY_ROW_RESULT")"
+          if [[ "$NOVA_SUMMARY_ROW_3_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
+            NOVA_SUMMARY_RESULT="🧪 dry run ($NOVA_SUMMARY_RESULT)"
+          fi
+
+          NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
+          NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
+          NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
+          NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
+
+          printf -v NOVA_SUMMARY_ROW "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
+          NOVA_SUMMARY_ROWS+="$NOVA_SUMMARY_ROW"
+
+          count_job_result "$NOVA_SUMMARY_JOB_0_RESULT"
+          count_job_result "$NOVA_SUMMARY_JOB_1_RESULT"
+          count_job_result "$NOVA_SUMMARY_JOB_2_RESULT"
+
+          if (( NOVA_SUMMARY_JOBS_FAILED > 0 )); then
+            NOVA_SUMMARY_STATUS='❌ Failed'
+          elif (( NOVA_SUMMARY_JOBS_CANCELLED > 0 )); then
+            NOVA_SUMMARY_STATUS='🚫 Cancelled'
+          elif (( NOVA_SUMMARY_JOBS_SUCCEEDED == 0 && NOVA_SUMMARY_JOBS_SKIPPED > 0 )); then
+            NOVA_SUMMARY_STATUS='⏭️ Skipped'
+          else
+            NOVA_SUMMARY_STATUS='✅ Succeeded'
+          fi
+
+          NOVA_SUMMARY_ENVIRONMENT="$(sanitize_summary_value "${DEPLOY_ENVIRONMENT:-}")"
 
           {
-            printf "## Nova · %s · %s\\n" "$NOVA_SUMMARY_PROJECT" "$NOVA_SUMMARY_DISPLAY_VERSION"
+            printf "## Nova report · %s · %s\\n" "$NOVA_SUMMARY_PROJECT" "$NOVA_SUMMARY_DISPLAY_VERSION"
+            printf "\\n"
+            printf -- "- **Status:** %s\\n" "$NOVA_SUMMARY_STATUS"
+            if [[ "$NOVA_SUMMARY_PUBLISH" == "true" ]]; then
+              printf -- "- **Mode:** 🚀 Publish\\n"
+            else
+              printf -- "- **Mode:** 🧪 Dry run\\n"
+            fi
+            if [[ -n "$NOVA_SUMMARY_ENVIRONMENT" ]]; then
+              printf -- "- **Environment:** 🌐 %s\\n" "$NOVA_SUMMARY_ENVIRONMENT"
+            fi
+            printf -- "- **Work:** %s succeeded · %s failed · %s skipped · %s cancelled\\n" "$NOVA_SUMMARY_SUCCEEDED" "$NOVA_SUMMARY_FAILED" "$NOVA_SUMMARY_SKIPPED" "$NOVA_SUMMARY_CANCELLED"
             printf "\\n"
             printf "| Work | Workspace | Destination | Result |\\n"
             printf "| --- | --- | --- | --- |\\n"
-
-            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_0_WORK_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
-              NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_0_WORK"
-            fi
-
-            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_0_WORKSPACE_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
-              NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_0_WORKSPACE"
-            fi
-
-            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_0_DESTINATION_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
-              NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_0_DESTINATION"
-            fi
-
-            NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_0_DETAIL_OUTPUT"
-            if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
-              NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
-            fi
-
-            NOVA_SUMMARY_RESULT="$NOVA_SUMMARY_ROW_0_RESULT"
-            if [[ "$NOVA_SUMMARY_ROW_0_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
-              NOVA_SUMMARY_RESULT="dry run ($NOVA_SUMMARY_RESULT)"
-            fi
-
-            NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
-            NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
-            NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
-            NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
-
-            printf "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
-
-            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_1_WORK_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
-              NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_1_WORK"
-            fi
-
-            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_1_WORKSPACE_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
-              NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_1_WORKSPACE"
-            fi
-
-            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_1_DESTINATION_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
-              NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_1_DESTINATION"
-            fi
-
-            NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_1_DETAIL_OUTPUT"
-            if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
-              NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
-            fi
-
-            NOVA_SUMMARY_RESULT="$NOVA_SUMMARY_ROW_1_RESULT"
-            if [[ "$NOVA_SUMMARY_ROW_1_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
-              NOVA_SUMMARY_RESULT="dry run ($NOVA_SUMMARY_RESULT)"
-            fi
-
-            NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
-            NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
-            NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
-            NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
-
-            printf "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
-
-            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_2_WORK_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
-              NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_2_WORK"
-            fi
-
-            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_2_WORKSPACE_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
-              NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_2_WORKSPACE"
-            fi
-
-            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_2_DESTINATION_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
-              NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_2_DESTINATION"
-            fi
-
-            NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_2_DETAIL_OUTPUT"
-            if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
-              NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
-            fi
-
-            NOVA_SUMMARY_RESULT="$NOVA_SUMMARY_ROW_2_RESULT"
-            if [[ "$NOVA_SUMMARY_ROW_2_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
-              NOVA_SUMMARY_RESULT="dry run ($NOVA_SUMMARY_RESULT)"
-            fi
-
-            NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
-            NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
-            NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
-            NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
-
-            printf "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
-
-            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_3_WORK_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
-              NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_3_WORK"
-            fi
-
-            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_3_WORKSPACE_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
-              NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_3_WORKSPACE"
-            fi
-
-            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_3_DESTINATION_OUTPUT"
-            if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
-              NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_3_DESTINATION"
-            fi
-
-            NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_3_DETAIL_OUTPUT"
-            if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
-              NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
-            fi
-
-            NOVA_SUMMARY_RESULT="$NOVA_SUMMARY_ROW_3_RESULT"
-            if [[ "$NOVA_SUMMARY_ROW_3_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
-              NOVA_SUMMARY_RESULT="dry run ($NOVA_SUMMARY_RESULT)"
-            fi
-
-            NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
-            NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
-            NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
-            NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
-
-            printf "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
+            printf '%s' "$NOVA_SUMMARY_ROWS"
           } >> "$GITHUB_STEP_SUMMARY"

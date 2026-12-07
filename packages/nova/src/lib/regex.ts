@@ -407,12 +407,12 @@ export const LIB_REGEX_PATTERN_EMPTY_ARRAY_BRACKETS = /\[\]/;
 /**
  * Lib - Regex - Pattern Env Line.
  *
- * Parses KEY=value lines from .env files, with optional single or double quotes
- * around the value. Used by the bootstrap toolkit to load environment variables.
+ * Splits a KEY=value line from a .env file into the key and the raw value, keeping
+ * Unicode line separators. The bootstrap toolkit then unquotes the raw value.
  *
  * @since 0.14.0
  */
-export const LIB_REGEX_PATTERN_ENV_LINE = /^([A-Z_][A-Z0-9_]*)=["']?([^"'\n]*)["']?$/;
+export const LIB_REGEX_PATTERN_ENV_LINE = /^([A-Z_][A-Z0-9_]*)=([\s\S]*)$/;
 
 /**
  * Lib - Regex - Pattern Environment Prefix.
@@ -1515,6 +1515,47 @@ export const LIB_REGEX_ANDROID_GRADLE_VERSION_CODE = /^(\s*versionCode\s*(?:=\s*
  * @since 0.34.0
  */
 export const LIB_REGEX_ANDROID_GRADLE_VERSION_NAME = /^(\s*versionName\s*(?:=\s*)?)(["'])([^"']+)(["'])(\s*(?:\/\/.*)?)$/;
+
+/**
+ * Lib - Regex - Jarsigner Verbose Entry.
+ *
+ * Captures the marker letters (such as "sm") and the entry name from one
+ * "jarsigner -verify -verbose" entry line. Unsigned entries have no "s".
+ *
+ * @since 0.59.0
+ */
+export const LIB_REGEX_JARSIGNER_VERBOSE_ENTRY = /^\s*([A-Za-z?]*)\s*\d+\s+[A-Z][a-z]{2}\s+[A-Z][a-z]{2}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}\s+\S+\s+\d{4}\s+(\S.*)$/;
+
+/**
+ * Lib - Regex - Jarsigner Jar Input Stream Warning.
+ *
+ * Matches one whole jarsigner line saying an entry
+ * "is signed in JarFile but is not signed in JarInputStream", which Gradle
+ * prints for every entry. Lines with other text still get checked.
+ *
+ * @since 0.59.0
+ */
+export const LIB_REGEX_JARSIGNER_JAR_INPUT_STREAM_WARNING = /^\s*-?\s*Entry \S+ is signed in JarFile but is not signed in JarInputStream\.?\s*$/;
+
+/**
+ * Lib - Regex - Jarsigner Signature File.
+ *
+ * Matches the manifest and signature block entries under META-INF, which
+ * jarsigner lists without the "s" marker even in a fully signed archive.
+ *
+ * @since 0.59.0
+ */
+export const LIB_REGEX_JARSIGNER_SIGNATURE_FILE = /^META-INF\/(?:MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC)|SIG-[^/]+)$/;
+
+/**
+ * Lib - Regex - Jarsigner Unsigned Warning.
+ *
+ * Matches jarsigner warnings that some entries are unsigned, not signed, not
+ * covered by the signature, or not integrity-checked.
+ *
+ * @since 0.59.0
+ */
+export const LIB_REGEX_JARSIGNER_UNSIGNED_WARNING = /\bunsigned entr(?:y|ies)\b|\b(?:aren't|are not|isn't|is not) signed\b|\bnot covered\b|\bnot (?:been )?integrity-checked\b/;
 
 /**
  * Lib - Regex - Apple Pbxproj Current Project Version.

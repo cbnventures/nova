@@ -40,6 +40,24 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_EnvMigrationHint_WorkspaceEntry,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_EnvMigrationHint_WorkspaceList,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_EnvMigrationHint_Workspaces,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Environment,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_HasProjectPrefix,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_HasWorkspacePrefix,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Messages,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Metadata,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Project,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_ProjectPrefix,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Returns,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Target,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_TargetPath,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Targets,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_TargetType,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_VariableMeta,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_VariableName,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Variables,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Workspace,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_WorkspacePrefix,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Workspaces,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_IsContainerCoordinate_Returns,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_IsContainerCoordinate_Value,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_IsContainerCoordinateComponent_Returns,
@@ -125,6 +143,7 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_Metadata,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_MinimumJobTimeoutMinutes,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_MissingLiterals,
+  Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_MissingProfilePrefixes,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_NonCloudflareTargetCount,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_RawEntries,
   Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_RawEnvironmentSelection,
@@ -1196,6 +1215,17 @@ export class Runner {
             });
 
             hasError = true;
+          } else {
+            const missingProfilePrefixes: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_MissingProfilePrefixes = Runner.findMissingProfilePrefixes(targets, environment);
+
+            for (const missingProfilePrefix of missingProfilePrefixes) {
+              diagnostics.push({
+                severity: 'error',
+                message: `Workflow "${workflowKey}": ${missingProfilePrefix}`,
+              });
+
+              hasError = true;
+            }
           }
         }
 
@@ -1829,5 +1859,63 @@ export class Runner {
     }
 
     return undefined;
+  }
+
+  /**
+   * CLI - Generate - GitHub - Workflows Blueprint Validate - Find Missing Profile Prefixes.
+   *
+   * Lists each environment-selected target whose scoped deploy credential has no
+   * prefix, since an unprefixed name would be read the same way for staging and production.
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Targets}     targets     - Targets.
+   * @param {Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Environment} environment - Environment.
+   *
+   * @private
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static findMissingProfilePrefixes(targets: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Targets, environment: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Environment): Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Returns {
+    const messages: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Messages = [];
+    const project: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Project = environment['project'];
+    const projectPrefix: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_ProjectPrefix = (project === undefined) ? undefined : project['prefix'];
+    const workspaces: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Workspaces = environment['workspaces'];
+
+    for (const targetValue of targets) {
+      const target: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Target = (Runner.isPlainObject(targetValue) === true) ? targetValue as Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Target : {};
+      const targetType: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_TargetType = target['to'];
+      const targetPath: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_TargetPath = target['path'];
+
+      if (typeof targetType !== 'string' || typeof targetPath !== 'string') {
+        continue;
+      }
+
+      const metadata: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Metadata = Variables.getTargetMetadata('publish', targetType);
+      const variables: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Variables = (metadata === undefined) ? {} : metadata['variables'];
+      const workspace: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Workspace = (workspaces === undefined) ? undefined : workspaces[targetPath];
+      const workspacePrefix: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_WorkspacePrefix = (workspace === undefined) ? undefined : workspace['prefix'];
+      const hasProjectPrefix: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_HasProjectPrefix = projectPrefix !== undefined && projectPrefix !== '';
+      const hasWorkspacePrefix: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_HasWorkspacePrefix = workspacePrefix !== undefined && workspacePrefix !== '';
+
+      for (const variableEntry of Object.entries(variables)) {
+        const variableName: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_VariableName = variableEntry[0];
+        const variableMeta: Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_VariableMeta = variableEntry[1];
+
+        if (variableMeta['auto'] === true || variableMeta['format'] === 'literal') {
+          continue;
+        }
+
+        if (variableMeta['scope'] === 'account' && hasProjectPrefix === false) {
+          messages.push(`Target "${targetType}" at "${targetPath}" reads "${variableName}" per profile, but "environment.project.prefix" is not set. Set it so staging and production read isolated GitHub names. Skipping.`);
+        }
+
+        if (variableMeta['scope'] === 'app' && hasWorkspacePrefix === false) {
+          messages.push(`Target "${targetType}" at "${targetPath}" reads "${variableName}" per profile, but "environment.workspaces[\"${targetPath}\"].prefix" is not set. Set it so staging and production read isolated GitHub names. Skipping.`);
+        }
+      }
+    }
+
+    return [...new Set(messages)];
   }
 }

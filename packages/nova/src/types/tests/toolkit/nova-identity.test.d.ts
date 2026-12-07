@@ -1,6 +1,13 @@
 import type NovaIdentity from '../../../toolkit/nova-identity.js';
 
 /**
+ * Tests - Toolkit - Nova Identity.
+ *
+ * @since 0.21.0
+ */
+export type Tests_Toolkit_NovaIdentity_TempDirs = string[];
+
+/**
  * Tests - Toolkit - Nova Identity - NovaIdentity ComposeCopyright - Composes The Full Copyright Line.
  *
  * @since 0.21.0

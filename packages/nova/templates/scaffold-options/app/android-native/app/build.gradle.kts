@@ -4,6 +4,20 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
+// Upload signing: a per-app <APP>_UPLOAD_* value wins, then the account-level ANDROID_UPLOAD_* value.
+// <APP> is the application ID in upper snake case. Each key is read as a Gradle property
+// (-P, ORG_GRADLE_PROJECT_*, ~/.gradle/gradle.properties, or gradle.properties); when that
+// is missing or blank, the environment variable is used. Keep these values out of version control.
+val uploadSigningPrefix = "[__ANDROID_APPLICATION_ID__]".uppercase().replace('.', '_')
+val uploadSigningValue: (String) -> String? = { name ->
+  listOf("${uploadSigningPrefix}_UPLOAD_$name", "ANDROID_UPLOAD_$name").firstNotNullOfOrNull { key ->
+    providers.gradleProperty(key).orNull?.takeIf { it.isNotBlank() } ?: providers.environmentVariable(key).orNull?.takeIf { it.isNotBlank() }
+  }
+}
+val uploadStoreFile = uploadSigningValue("STORE_FILE")?.let { path ->
+  if (path.startsWith("~/")) System.getProperty("user.home") + path.substring(1) else path
+}
+
 android {
   namespace = "[__ANDROID_APPLICATION_ID__]"
   compileSdk = [__SCAFFOLD_VERSION_ANDROID_COMPILE_SDK__]
@@ -16,8 +30,22 @@ android {
     versionName = "[__WORKSPACE_VERSION__]"
   }
 
+  signingConfigs {
+    if (uploadStoreFile != null) {
+      create("upload") {
+        storeFile = file(requireNotNull(uploadStoreFile))
+        storePassword = uploadSigningValue("STORE_PASSWORD")
+        keyAlias = uploadSigningValue("KEY_ALIAS")
+        keyPassword = uploadSigningValue("KEY_PASSWORD")
+      }
+    }
+  }
+
   buildTypes {
     release {
+      if (uploadStoreFile != null) {
+        signingConfig = signingConfigs.getByName("upload")
+      }
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }

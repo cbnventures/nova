@@ -56,6 +56,17 @@ export type Api_AppStoreConnect_Runner_AcquireApiOperation_Returns = Promise<voi
 export type Api_AppStoreConnect_Runner_AcquireApiOperation_PromiseValue = void;
 
 /**
+ * API - App Store Connect - Add Review Submission Item.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_AddReviewSubmissionItem_ReviewSubmissionId = string;
+
+export type Api_AppStoreConnect_Runner_AddReviewSubmissionItem_VersionId = string;
+
+export type Api_AppStoreConnect_Runner_AddReviewSubmissionItem_Returns = Promise<Shared_AppStoreConnectResource>;
+
+/**
  * API - App Store Connect - Apply Rate Limit Budget.
  *
  * @since 0.39.0
@@ -81,6 +92,17 @@ export type Api_AppStoreConnect_Runner_ApplyRateLimitBudget_Value = number;
 export type Api_AppStoreConnect_Runner_ApplyRateLimitBudget_RemainingRatio = number;
 
 export type Api_AppStoreConnect_Runner_ApplyRateLimitBudget_DelayMilliseconds = number;
+
+/**
+ * API - App Store Connect - Attach Build.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_AttachBuild_VersionId = string;
+
+export type Api_AppStoreConnect_Runner_AttachBuild_BuildId = string;
+
+export type Api_AppStoreConnect_Runner_AttachBuild_Returns = Promise<void>;
 
 /**
  * API - App Store Connect - Cleanup Screenshot Reservation.
@@ -130,6 +152,28 @@ export type Api_AppStoreConnect_Runner_CreateLocalization_RetryDecision = {
 } | undefined;
 
 /**
+ * API - App Store Connect - Create Review Detail.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_CreateReviewDetail_VersionId = string;
+
+export type Api_AppStoreConnect_Runner_CreateReviewDetail_Attributes = Record<string, boolean | string>;
+
+export type Api_AppStoreConnect_Runner_CreateReviewDetail_Returns = Promise<Shared_AppStoreConnectResource>;
+
+/**
+ * API - App Store Connect - Create Review Submission.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_CreateReviewSubmission_AppId = string;
+
+export type Api_AppStoreConnect_Runner_CreateReviewSubmission_Platform = string;
+
+export type Api_AppStoreConnect_Runner_CreateReviewSubmission_Returns = Promise<Shared_AppStoreConnectResource>;
+
+/**
  * API - App Store Connect - Create Screenshot Set.
  *
  * @since 0.34.0
@@ -155,6 +199,38 @@ export type Api_AppStoreConnect_Runner_CreateScreenshotSet_RetryDecision_DelayMi
 export type Api_AppStoreConnect_Runner_CreateScreenshotSet_RetryDecision = {
   delayMilliseconds: Api_AppStoreConnect_Runner_CreateScreenshotSet_RetryDecision_DelayMilliseconds;
 } | undefined;
+
+/**
+ * API - App Store Connect - Create Version.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_CreateVersion_AppId = string;
+
+export type Api_AppStoreConnect_Runner_CreateVersion_Platform = string;
+
+export type Api_AppStoreConnect_Runner_CreateVersion_VersionString = string;
+
+export type Api_AppStoreConnect_Runner_CreateVersion_Returns = Promise<Shared_AppStoreConnectResource>;
+
+/**
+ * API - App Store Connect - Create With Reconciliation.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_CreateWithReconciliation_Name = string;
+
+export type Api_AppStoreConnect_Runner_CreateWithReconciliation_Path = string;
+
+export type Api_AppStoreConnect_Runner_CreateWithReconciliation_Body = Record<string, unknown>;
+
+export type Api_AppStoreConnect_Runner_CreateWithReconciliation_Reconcile = () => Promise<Shared_AppStoreConnectResource | undefined>;
+
+export type Api_AppStoreConnect_Runner_CreateWithReconciliation_Returns = Promise<Shared_AppStoreConnectResource>;
+
+export type Api_AppStoreConnect_Runner_CreateWithReconciliation_Response = Shared_AppStoreConnectResource | undefined;
+
+export type Api_AppStoreConnect_Runner_CreateWithReconciliation_Reconciled = Shared_AppStoreConnectResource | undefined;
 
 /**
  * API - App Store Connect - Delete Resource.
@@ -263,6 +339,19 @@ export type Api_AppStoreConnect_Runner_FindAssetLibraryImage_ExistingAttributes 
 export type Api_AppStoreConnect_Runner_FindAssetLibraryImage_ExistingState = unknown;
 
 /**
+ * API - App Store Connect - Find Review Detail.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_FindReviewDetail_VersionId = string;
+
+export type Api_AppStoreConnect_Runner_FindReviewDetail_Returns = Promise<Shared_AppStoreConnectResource | undefined>;
+
+export type Api_AppStoreConnect_Runner_FindReviewDetail_Response = Shared_AppStoreConnectResource | undefined;
+
+export type Api_AppStoreConnect_Runner_FindReviewDetail_Data = unknown;
+
+/**
  * API - App Store Connect - Find Version.
  *
  * @since 0.34.0
@@ -324,6 +413,19 @@ export type Api_AppStoreConnect_Runner_IsAmbiguousCreateError_TypeGuard = Error 
 };
 
 /**
+ * API - App Store Connect - Is Editable Version.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_IsEditableVersion_Version = Shared_AppStoreConnectResource;
+
+export type Api_AppStoreConnect_Runner_IsEditableVersion_Returns = boolean;
+
+export type Api_AppStoreConnect_Runner_IsEditableVersion_Attributes = Record<string, unknown>;
+
+export type Api_AppStoreConnect_Runner_IsEditableVersion_State = unknown;
+
+/**
  * API - App Store Connect - List.
  *
  * @since 0.34.0
@@ -333,6 +435,23 @@ export type Api_AppStoreConnect_Runner_List_Path = string;
 export type Api_AppStoreConnect_Runner_List_Returns = Promise<Shared_AppStoreConnectResource[]>;
 
 export type Api_AppStoreConnect_Runner_List_Resources = Shared_AppStoreConnectResource[];
+
+/**
+ * API - App Store Connect - List Builds.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_ListBuilds_AppId = string;
+
+export type Api_AppStoreConnect_Runner_ListBuilds_Version = string;
+
+export type Api_AppStoreConnect_Runner_ListBuilds_BuildNumber = string;
+
+export type Api_AppStoreConnect_Runner_ListBuilds_Platform = string;
+
+export type Api_AppStoreConnect_Runner_ListBuilds_Returns = Promise<Shared_AppStoreConnectResource[]>;
+
+export type Api_AppStoreConnect_Runner_ListBuilds_Query = URLSearchParams;
 
 /**
  * API - App Store Connect - List Localizations.
@@ -365,6 +484,41 @@ export type Api_AppStoreConnect_Runner_ListPage_Links = Record<string, unknown>;
 export type Api_AppStoreConnect_Runner_ListPage_Next = string | undefined;
 
 /**
+ * API - App Store Connect - List Review Attachments.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_ListReviewAttachments_ReviewDetailId = string;
+
+export type Api_AppStoreConnect_Runner_ListReviewAttachments_Returns = Promise<Shared_AppStoreConnectResource[]>;
+
+export type Api_AppStoreConnect_Runner_ListReviewAttachments_Query = URLSearchParams;
+
+/**
+ * API - App Store Connect - List Review Submission Items.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_ListReviewSubmissionItems_ReviewSubmissionId = string;
+
+export type Api_AppStoreConnect_Runner_ListReviewSubmissionItems_Returns = Promise<Shared_AppStoreConnectResource[]>;
+
+export type Api_AppStoreConnect_Runner_ListReviewSubmissionItems_Query = URLSearchParams;
+
+/**
+ * API - App Store Connect - List Review Submissions.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_ListReviewSubmissions_AppId = string;
+
+export type Api_AppStoreConnect_Runner_ListReviewSubmissions_Platform = string;
+
+export type Api_AppStoreConnect_Runner_ListReviewSubmissions_Returns = Promise<Shared_AppStoreConnectResource[]>;
+
+export type Api_AppStoreConnect_Runner_ListReviewSubmissions_Query = URLSearchParams;
+
+/**
  * API - App Store Connect - List Screenshots.
  *
  * @since 0.39.0
@@ -385,6 +539,19 @@ export type Api_AppStoreConnect_Runner_ListScreenshotSets_LocalizationId = strin
 export type Api_AppStoreConnect_Runner_ListScreenshotSets_Returns = Promise<Shared_AppStoreConnectResource[]>;
 
 export type Api_AppStoreConnect_Runner_ListScreenshotSets_Query = URLSearchParams;
+
+/**
+ * API - App Store Connect - List Versions.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_ListVersions_AppId = string;
+
+export type Api_AppStoreConnect_Runner_ListVersions_Platform = string;
+
+export type Api_AppStoreConnect_Runner_ListVersions_Returns = Promise<Shared_AppStoreConnectResource[]>;
+
+export type Api_AppStoreConnect_Runner_ListVersions_Query = URLSearchParams;
 
 /**
  * API - App Store Connect - Pause API Operations.
@@ -429,6 +596,34 @@ export type Api_AppStoreConnect_Runner_PollScreenshotSet_State = Record<string, 
 export type Api_AppStoreConnect_Runner_PollScreenshotSet_Errors = string;
 
 export type Api_AppStoreConnect_Runner_PollScreenshotSet_PollingWaiter = Shared_AppStoreConnectScreenshotProcessingWaiter;
+
+/**
+ * API - App Store Connect - Read Version Build ID.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_ReadVersionBuildId_VersionId = string;
+
+export type Api_AppStoreConnect_Runner_ReadVersionBuildId_Returns = Promise<string | undefined>;
+
+export type Api_AppStoreConnect_Runner_ReadVersionBuildId_Response = Shared_AppStoreConnectResource | undefined;
+
+/**
+ * API - App Store Connect - Relationship ID.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_RelationshipId_Resource = Shared_AppStoreConnectResource;
+
+export type Api_AppStoreConnect_Runner_RelationshipId_Name = string;
+
+export type Api_AppStoreConnect_Runner_RelationshipId_Returns = string | undefined;
+
+export type Api_AppStoreConnect_Runner_RelationshipId_Relationships = Record<string, unknown>;
+
+export type Api_AppStoreConnect_Runner_RelationshipId_Relationship = Record<string, unknown>;
+
+export type Api_AppStoreConnect_Runner_RelationshipId_Data = unknown;
 
 /**
  * API - App Store Connect - Release API Operation.
@@ -653,6 +848,15 @@ export type Api_AppStoreConnect_Runner_RunOperations_Returns<Result> = Promise<R
 export type Api_AppStoreConnect_Runner_RunOperations_Results<Result> = Result[];
 
 /**
+ * API - App Store Connect - Submit Review Submission.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_SubmitReviewSubmission_ReviewSubmissionId = string;
+
+export type Api_AppStoreConnect_Runner_SubmitReviewSubmission_Returns = Promise<Shared_AppStoreConnectResource>;
+
+/**
  * API - App Store Connect - Update Localization.
  *
  * @since 0.39.0
@@ -664,6 +868,43 @@ export type Api_AppStoreConnect_Runner_UpdateLocalization_Attributes = Record<st
 export type Api_AppStoreConnect_Runner_UpdateLocalization_Returns = Promise<Shared_AppStoreConnectResource>;
 
 export type Api_AppStoreConnect_Runner_UpdateLocalization_Response = Shared_AppStoreConnectResource | undefined;
+
+/**
+ * API - App Store Connect - Update Resource.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_UpdateResource_ResourceType = string;
+
+export type Api_AppStoreConnect_Runner_UpdateResource_Id = string;
+
+export type Api_AppStoreConnect_Runner_UpdateResource_Attributes = Record<string, unknown>;
+
+export type Api_AppStoreConnect_Runner_UpdateResource_Returns = Promise<Shared_AppStoreConnectResource>;
+
+export type Api_AppStoreConnect_Runner_UpdateResource_Response = Shared_AppStoreConnectResource | undefined;
+
+/**
+ * API - App Store Connect - Update Review Detail.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_UpdateReviewDetail_ReviewDetailId = string;
+
+export type Api_AppStoreConnect_Runner_UpdateReviewDetail_Attributes = Record<string, boolean | string>;
+
+export type Api_AppStoreConnect_Runner_UpdateReviewDetail_Returns = Promise<Shared_AppStoreConnectResource>;
+
+/**
+ * API - App Store Connect - Update Version.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_UpdateVersion_VersionId = string;
+
+export type Api_AppStoreConnect_Runner_UpdateVersion_Attributes = Record<string, string>;
+
+export type Api_AppStoreConnect_Runner_UpdateVersion_Returns = Promise<Shared_AppStoreConnectResource>;
 
 /**
  * API - App Store Connect - Upload Asset Library Image.
@@ -805,6 +1046,31 @@ export type Api_AppStoreConnect_Runner_UploadOperationAttempt_ResponseRetryDecis
 } | undefined;
 
 /**
+ * API - App Store Connect - Upload Review Attachment.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_ReviewDetailId = string;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_FileName = string;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_File = Buffer;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_Returns = Promise<Shared_AppStoreConnectResource>;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_Checksum = string;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_Reservation = Shared_AppStoreConnectResource | undefined;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_Resource = Shared_AppStoreConnectResource;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_ResourceId = string;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_Attributes = Record<string, unknown>;
+
+export type Api_AppStoreConnect_Runner_UploadReviewAttachment_Operations = Shared_AppStoreConnectResource[];
+
+/**
  * API - App Store Connect - Upload Screenshot.
  *
  * @since 0.39.0
@@ -864,6 +1130,31 @@ export type Api_AppStoreConnect_Runner_WaitForAssetLibraryImage_Attributes = Rec
 export type Api_AppStoreConnect_Runner_WaitForAssetLibraryImage_State = string;
 
 export type Api_AppStoreConnect_Runner_WaitForAssetLibraryImage_DelayMilliseconds = number;
+
+/**
+ * API - App Store Connect - Wait For Review Attachment.
+ *
+ * @since 0.59.0
+ */
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_AttachmentId = string;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_FileName = string;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_Attempt = number;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_Returns = Promise<Shared_AppStoreConnectResource>;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_Query = URLSearchParams;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_Response = Shared_AppStoreConnectResource | undefined;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_Resource = Shared_AppStoreConnectResource;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_Attributes = Record<string, unknown>;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_DeliveryState = Record<string, unknown>;
+
+export type Api_AppStoreConnect_Runner_WaitForReviewAttachment_DelayMilliseconds = number;
 
 /**
  * API - App Store Connect - Wait For Screenshot.

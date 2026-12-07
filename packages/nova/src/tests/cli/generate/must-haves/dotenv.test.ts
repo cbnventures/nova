@@ -1,5 +1,8 @@
 import { ok, strictEqual } from 'node:assert/strict';
-import { promises as fsPromises } from 'node:fs';
+import {
+  existsSync, mkdirSync, mkdtempSync, promises as fsPromises, rmSync, writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import {
   basename,
   join,
@@ -17,6 +20,16 @@ import { Runner as LibNovaConfig } from '../../../../lib/nova-config.js';
 import * as utility from '../../../../lib/utility.js';
 
 import type {
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_CwdSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_IsProjectRootSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_LoadSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_PromptMessage,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_Result,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_RootPlainFilePath,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_SaveSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_TempDir,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_WebDirectory,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_WebPlainFilePath,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DropsKeysNotDeclaredInTheConfigOrTemplate_ActualReadFile,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DropsKeysNotDeclaredInTheConfigOrTemplate_Calls,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DropsKeysNotDeclaredInTheConfigOrTemplate_EnvTargetCall,
@@ -25,6 +38,13 @@ import type {
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DropsKeysNotDeclaredInTheConfigOrTemplate_LoadSpy,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DropsKeysNotDeclaredInTheConfigOrTemplate_ReadFileSpy,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DropsKeysNotDeclaredInTheConfigOrTemplate_SaveSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_CwdSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_IsProjectRootSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_LoadSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_Result,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_SaveSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_StagingFilePath,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_TempDir,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_KeepsManagedValuesInTheSample_ActualReadFile,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_KeepsManagedValuesInTheSample_Calls,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_KeepsManagedValuesInTheSample_IsProjectRootSpy,
@@ -57,6 +77,13 @@ import type {
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_PreservesUndeclaredKeysWithoutPrune_LoadSpy,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_PreservesUndeclaredKeysWithoutPrune_ReadFileSpy,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_PreservesUndeclaredKeysWithoutPrune_SaveSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_CwdSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_IsProjectRootSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_LoadSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_PlainFilePath,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_Result,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_SaveSpy,
+  Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_TempDir,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_SetsExitCodeWhenNotAtProjectRoot_IsProjectRootSpy,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_WarnsWhenNoWorkspaceDeclaresDotenv_IsProjectRootSpy,
   Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_WarnsWhenNoWorkspaceDeclaresDotenv_LoadSpy,
@@ -351,6 +378,176 @@ describe('CliGenerateMustHavesDotenv.run', () => {
     readFileSpy.mockRestore();
 
     saveSpy.mockRestore();
+
+    return;
+  });
+
+  it('deletes defunct dotenv files after the user confirms', async () => {
+    const tempDir: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_TempDir = mkdtempSync(join(tmpdir(), 'nova-dotenv-defunct-'));
+    const rootPlainFilePath: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_RootPlainFilePath = join(tempDir, '.env');
+    const webDirectory: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_WebDirectory = join(tempDir, 'apps', 'web');
+    const webPlainFilePath: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_WebPlainFilePath = join(webDirectory, '.env');
+    const cwdSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_CwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(tempDir);
+    const isProjectRootSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_IsProjectRootSpy = vi.spyOn(utility, 'isProjectRoot').mockResolvedValue(true);
+    const loadSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_LoadSpy = vi.spyOn(LibNovaConfig.prototype, 'load').mockResolvedValue({
+      environment: {
+        profiles: {
+          enabled: true,
+        },
+        workspaces: {
+          './apps/web': {
+            prefix: 'WEB_',
+            variables: [],
+          },
+        },
+      },
+    });
+    const saveSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_SaveSpy = vi.spyOn(utility, 'saveGeneratedFile').mockResolvedValue(undefined);
+
+    mkdirSync(webDirectory, { recursive: true });
+
+    writeFileSync(rootPlainFilePath, 'FAKE_ROOT_KEY="fake-root-secret"\n');
+
+    writeFileSync(webPlainFilePath, 'FAKE_WEB_KEY="fake-web-secret"\n');
+
+    vi.mocked(prompts).mockClear();
+
+    vi.mocked(prompts).mockResolvedValue({ confirm: true });
+
+    try {
+      const result: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_Result = await CliGenerateMustHavesDotenv.run({});
+      const promptMessage: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_PromptMessage = JSON.stringify(vi.mocked(prompts).mock.calls);
+
+      strictEqual(result, 'completed');
+
+      ok(promptMessage.includes(rootPlainFilePath) && promptMessage.includes(webPlainFilePath), `the prompt lists both defunct files; got: ${promptMessage}`);
+
+      strictEqual(promptMessage.includes('fake-'), false, 'the prompt never prints a value');
+
+      strictEqual(existsSync(rootPlainFilePath), false, 'the root ".env" is deleted');
+
+      strictEqual(existsSync(webPlainFilePath), false, 'the workspace ".env" is deleted');
+
+      ok(saveSpy.mock.calls.length > 0, 'the generator proceeds to write profile files');
+    } finally {
+      cwdSpy.mockRestore();
+
+      isProjectRootSpy.mockRestore();
+
+      loadSpy.mockRestore();
+
+      saveSpy.mockRestore();
+
+      rmSync(tempDir, {
+        recursive: true,
+        force: true,
+      });
+    }
+
+    return;
+  });
+
+  it('fails and keeps defunct dotenv files when the user refuses', async () => {
+    const tempDir: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_TempDir = mkdtempSync(join(tmpdir(), 'nova-dotenv-defunct-'));
+    const stagingFilePath: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_StagingFilePath = join(tempDir, '.env.staging');
+    const cwdSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_CwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(tempDir);
+    const isProjectRootSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_IsProjectRootSpy = vi.spyOn(utility, 'isProjectRoot').mockResolvedValue(true);
+    const loadSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_LoadSpy = vi.spyOn(LibNovaConfig.prototype, 'load').mockResolvedValue({
+      environment: {
+        workspaces: {
+          './': {
+            prefix: 'DEMO_',
+            variables: [],
+          },
+        },
+      },
+    });
+    const saveSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_SaveSpy = vi.spyOn(utility, 'saveGeneratedFile').mockResolvedValue(undefined);
+
+    writeFileSync(stagingFilePath, 'FAKE_KEY="fake-staging-secret"\n');
+
+    vi.mocked(prompts).mockResolvedValue({ confirm: false });
+
+    process.exitCode = 0;
+
+    try {
+      const result: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_Result = await CliGenerateMustHavesDotenv.run({});
+
+      strictEqual(result, 'cancelled');
+
+      strictEqual(process.exitCode, 1, 'a refusal fails the command');
+
+      strictEqual(existsSync(stagingFilePath), true, 'the defunct file is kept');
+
+      strictEqual(saveSpy.mock.calls.length, 0, 'nothing is generated after a refusal');
+    } finally {
+      process.exitCode = 0;
+
+      vi.mocked(prompts).mockResolvedValue({ confirm: true });
+
+      cwdSpy.mockRestore();
+
+      isProjectRootSpy.mockRestore();
+
+      loadSpy.mockRestore();
+
+      saveSpy.mockRestore();
+
+      rmSync(tempDir, {
+        recursive: true,
+        force: true,
+      });
+    }
+
+    return;
+  });
+
+  it('reports defunct dotenv files without deleting them during a dry run', async () => {
+    const tempDir: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_TempDir = mkdtempSync(join(tmpdir(), 'nova-dotenv-defunct-'));
+    const plainFilePath: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_PlainFilePath = join(tempDir, '.env');
+    const cwdSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_CwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(tempDir);
+    const isProjectRootSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_IsProjectRootSpy = vi.spyOn(utility, 'isProjectRoot').mockResolvedValue(true);
+    const loadSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_LoadSpy = vi.spyOn(LibNovaConfig.prototype, 'load').mockResolvedValue({
+      environment: {
+        profiles: {
+          enabled: true,
+        },
+        workspaces: {
+          './': {
+            prefix: 'DEMO_',
+            variables: [],
+          },
+        },
+      },
+    });
+    const saveSpy: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_SaveSpy = vi.spyOn(utility, 'saveGeneratedFile').mockResolvedValue(undefined);
+
+    writeFileSync(plainFilePath, 'FAKE_KEY="fake-plain-secret"\n');
+
+    vi.mocked(prompts).mockClear();
+
+    try {
+      const result: Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_Result = await CliGenerateMustHavesDotenv.run({ dryRun: true });
+
+      strictEqual(result, 'completed');
+
+      strictEqual(vi.mocked(prompts).mock.calls.length, 0, 'a dry run never prompts');
+
+      strictEqual(existsSync(plainFilePath), true, 'a dry run never deletes');
+    } finally {
+      cwdSpy.mockRestore();
+
+      isProjectRootSpy.mockRestore();
+
+      loadSpy.mockRestore();
+
+      saveSpy.mockRestore();
+
+      rmSync(tempDir, {
+        recursive: true,
+        force: true,
+      });
+    }
 
     return;
   });

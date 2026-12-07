@@ -171,6 +171,17 @@ export type Lib_Item_ReservedDotenvKeys = readonly [
 export type Lib_Item_EnvironmentProfiles = readonly Shared_NovaConfigEnvironmentProfile[];
 
 /**
+ * Lib - Item - Environment Control Keys.
+ *
+ * @since 0.59.0
+ */
+export type Lib_Item_EnvironmentControlKeys = readonly [
+  'NOVA_ENV_PROFILE',
+  'DEPLOY_ENVIRONMENT',
+  'CLOUDFLARE_ENV',
+];
+
+/**
  * Lib - Item - Environment Profile Dotenv Files.
  *
  * @since 0.42.0

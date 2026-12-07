@@ -1,3 +1,77 @@
+import type { Shared_BootstrapEnvConfig } from '../../shared.d.ts';
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_TempDir = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_TempDirPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch - Allows A Project With No Dotenv Files In Either Mode.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_AllowsAProjectWithNoDotenvFilesInEitherMode_ConfigFilePath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch - Rejects A Plain Env File Beside The Config When Loading A Nested Workspace.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_ConfigFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_PlainFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_NestedDirectory = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_NestedProfileFilePath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch - Rejects A Plain Env File When Profiles Are Enabled Without Printing Its Values.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_ConfigFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_PlainFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_DevelopmentFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_ErrorMessage = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch - Rejects Profile Env Files When Profiles Are Disabled.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_ConfigFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_StagingFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_ProductionFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_PlainFilePath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch - Uses The Nearest Nova Config As The Boundary.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_ParentConfigFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_ParentPlainFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedDirectory = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedConfigFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedPlainFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedEnvConfig = Shared_BootstrapEnvConfig;
+
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap GetCacheDir - Creates Directory.
  *
@@ -164,14 +238,68 @@ export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ConfigFilePath = string;
 
 export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ConfigContent = string;
 
-export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_PlainFilePath = string;
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Does Not Fall Back To Another Profile When The Selected Profile File Is Missing.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_DoesNotFallBackToAnotherProfileWhenTheSelectedProfileFileIsMissing_ProductionFilePath = string;
 
 /**
- * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Falls Back To Env When The Profile File Is Missing.
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Keeps An Inherited Value When Profiles Are Disabled.
  *
- * @since 0.42.0
+ * @since 0.59.0
  */
-export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_FallsBackToEnvWhenTheProfileFileIsMissing_EnvDirectory = string;
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWhenProfilesAreDisabled_ConfigFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWhenProfilesAreDisabled_PlainFilePath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Keeps An Inherited Value Without Reading Env When The Profile File Is Missing.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWithoutReadingEnvWhenTheProfileFileIsMissing_InheritedValue = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Keeps Inherited Runner Control Values When The Profile File Declares Them.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ProfileFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ProductionFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ControlKeys = string[];
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_OriginalControls = Record<string, string | undefined>;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_OriginalControl = string | undefined;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Keeps Inherited Values For Keys The Profile File Does Not Declare.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedValuesForKeysTheProfileFileDoesNotDeclare_ProfileFilePath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Loads A Distinct Value For Each Profile.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_DevelopmentFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_StagingFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_ProductionFilePath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Loads A Profile File With Windows Line Endings And Emoji Values.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsAProfileFileWithWindowsLineEndingsAndEmojiValues_ProfileFilePath = string;
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Loads Env When Profiles Are Disabled.
@@ -180,7 +308,7 @@ export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_FallsBackToEnvWhenThePro
  */
 export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_ConfigFilePath = string;
 
-export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_ProfileFilePath = string;
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_PlainFilePath = string;
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Loads The Development Profile File By Default.
@@ -204,11 +332,40 @@ export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsTheProfileFileNamed
 export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_PrefersAnExplicitProfileOverTheNodeEnv_ProfileFilePath = string;
 
 /**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Replaces An Inherited Value With The Selected Profile Value.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ReplacesAnInheritedValueWithTheSelectedProfileValue_ProfileFilePath = string;
+
+/**
  * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Reports Profiles Enabled From The Nearest Nova Config Json.
  *
  * @since 0.42.0
  */
 export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ReportsProfilesEnabledFromTheNearestNovaConfigJson_NestedDirectory = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Selects The Profile Named By NOVA_ENV_PROFILE Over The Node Env.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SelectsTheProfileNamedByNOVAENVPROFILEOverTheNodeEnv_ProfileFilePath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Profile Env - Skips Unset Runner Control Keys When The Profile File Declares Them.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ProfileFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ProductionFilePath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ControlKeys = string[];
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_OriginalControls = Record<string, string | undefined>;
+
+export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_OriginalControl = string | undefined;
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap ResolveFileDir.

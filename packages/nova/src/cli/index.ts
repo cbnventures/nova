@@ -88,7 +88,9 @@ import type {
   Cli_Index_CLI_Constructor_HeaderText,
   Cli_Index_CLI_ExecuteCommand_Command,
   Cli_Index_CLI_ExecuteCommand_CommandArguments,
+  Cli_Index_CLI_ExecuteCommand_CommandError,
   Cli_Index_CLI_ExecuteCommand_CommandLabel,
+  Cli_Index_CLI_ExecuteCommand_ErrorMessage,
   Cli_Index_CLI_ExecuteCommand_MatchedInlineSecretOptionFlag,
   Cli_Index_CLI_ExecuteCommand_MatchedSecretOptionFlag,
   Cli_Index_CLI_ExecuteCommand_Options,
@@ -162,9 +164,17 @@ import type {
   Cli_Index_CLI_StyleText_TitleFunctions,
   Cli_Index_CLI_StyleText_TitleStyles,
   Cli_Index_CLI_StyleText_Type,
+  Cli_Index_EnvConfig,
+  Cli_Index_EnvConfigDirectory,
   Cli_Index_EnvDir,
-  Cli_Index_EnvProfileFileName,
+  Cli_Index_EnvErrorMessage,
+  Cli_Index_EnvFileName,
+  Cli_Index_EnvLoadDir,
+  Cli_Index_EnvLoadFailed,
+  Cli_Index_EnvMismatches,
+  Cli_Index_EnvProfilesEnabled,
   Cli_Index_EnvSearchOrder,
+  Cli_Index_IsDotenvGenerator,
   Cli_Index_PackageJson,
   Cli_Index_StartupArguments,
 } from '../types/cli/index.d.ts';
@@ -204,28 +214,69 @@ if (
 const packageJson: Cli_Index_PackageJson = readPackageJsonFile('package.json') as Cli_Index_PackageJson;
 
 /**
+ * CLI - Env Config.
+ *
+ * Resolves the nearest "nova.config.json" boundary and its profile mode once, so file
+ * discovery, mismatch validation, and loading all read the same config.
+ *
+ * @since 0.59.0
+ */
+const envConfig: Cli_Index_EnvConfig = Bootstrap.resolveEnvConfig(process.cwd());
+
+/**
+ * CLI - Env Profiles Enabled.
+ *
+ * Reports whether the resolved config enables environment profiles, which decides
+ * whether the CLI reads the selected profile file or the legacy ".env".
+ *
+ * @since 0.59.0
+ */
+const envProfilesEnabled: Cli_Index_EnvProfilesEnabled = envConfig['profilesEnabled'];
+
+/**
+ * CLI - Env Config Directory.
+ *
+ * Holds the directory of the resolved "nova.config.json", which bounds where project
+ * dotenv files are searched so a parent repository's file never leaks in.
+ *
+ * @since 0.59.0
+ */
+const envConfigDirectory: Cli_Index_EnvConfigDirectory = envConfig['configDirectory'];
+
+/**
  * CLI - Env Search Order.
  *
  * Lists the places searched for the Nova dotenv file, nearest first, so a project
- * file wins over the user's config directory.
+ * file wins over the user's config directory. A profile file is only read from the project.
  *
  * @since 0.42.0
  */
-const envSearchOrder: Cli_Index_EnvSearchOrder = [
+let envSearchOrder: Cli_Index_EnvSearchOrder = [
   'cwd',
   'project-root',
   'config-dir',
 ];
 
+if (envConfigDirectory !== undefined) {
+  envSearchOrder = (envProfilesEnabled === true) ? [
+    'cwd',
+    envConfigDirectory,
+  ] : [
+    'cwd',
+    envConfigDirectory,
+    'config-dir',
+  ];
+}
+
 /**
- * CLI - Env Profile File Name.
+ * CLI - Env File Name.
  *
- * Names the active profile's dotenv file so a project with environment profiles
- * enabled and no plain ".env" still loads its values.
+ * Names the dotenv file the CLI loads: the selected profile's file when profiles are
+ * enabled, never a plain ".env" in its place, and ".env" for projects without profiles.
  *
- * @since 0.42.0
+ * @since 0.59.0
  */
-const envProfileFileName: Cli_Index_EnvProfileFileName = `.env.${Bootstrap.getEnvProfile()}`;
+const envFileName: Cli_Index_EnvFileName = (envProfilesEnabled === true) ? `.env.${Bootstrap.getEnvProfile()}` : '.env';
 
 /**
  * CLI - Env Dir.
@@ -235,10 +286,81 @@ const envProfileFileName: Cli_Index_EnvProfileFileName = `.env.${Bootstrap.getEn
  *
  * @since 0.21.0
  */
-const envDir: Cli_Index_EnvDir = Bootstrap.resolveFileDir('nova', '.env', envSearchOrder) ?? Bootstrap.resolveFileDir('nova', envProfileFileName, envSearchOrder);
+const envDir: Cli_Index_EnvDir = Bootstrap.resolveFileDir('nova', envFileName, envSearchOrder);
 
-if (envDir !== undefined) {
-  Bootstrap.loadEnv(envDir);
+/**
+ * CLI - Env Mismatches.
+ *
+ * Lists wrong-group dotenv files in the cwd and the config directory, such as a
+ * plain ".env" while profiles are enabled, so the CLI refuses to start before any command
+ * runs. Only file names are checked, never values.
+ *
+ * @since 0.59.0
+ */
+const envMismatches: Cli_Index_EnvMismatches = Bootstrap.findEnvMismatches(process.cwd(), envConfig);
+
+/**
+ * CLI - Is Dotenv Generator.
+ *
+ * Detects "nova generate must-haves dotenv" and its aliases, which must still run
+ * when dotenv files mismatch because that generator is how they get cleaned up.
+ *
+ * @since 0.59.0
+ */
+const isDotenvGenerator: Cli_Index_IsDotenvGenerator = (
+  (
+    startupArguments[0] === 'generate'
+    || startupArguments[0] === 'gen'
+  )
+  && (
+    startupArguments[1] === 'must-haves'
+    || startupArguments[1] === 'must'
+  )
+  && (
+    startupArguments[2] === 'dotenv'
+    || startupArguments[2] === 'env'
+  )
+);
+
+/**
+ * CLI - Env Load Dir.
+ *
+ * Picks the directory passed to the loader: the cwd when it holds mismatched files, so
+ * the loader rejects them, otherwise the discovered dotenv directory.
+ *
+ * @since 0.59.0
+ */
+const envLoadDir: Cli_Index_EnvLoadDir = (envMismatches.length > 0) ? process.cwd() : envDir;
+
+/**
+ * CLI - Env Load Failed.
+ *
+ * Records a rejected dotenv setup so the CLI exits non-zero with only the error
+ * message instead of a stack trace, and never runs the requested command.
+ *
+ * @since 0.59.0
+ */
+let envLoadFailed: Cli_Index_EnvLoadFailed = false;
+
+if (envLoadDir !== undefined) {
+  try {
+    Bootstrap.loadEnv(envLoadDir, undefined, envConfig);
+  } catch (error) {
+    const envErrorMessage: Cli_Index_EnvErrorMessage = (error instanceof Error) ? error.message : String(error);
+
+    if (isDotenvGenerator === true) {
+      Logger.customize({
+        name: 'cli',
+        purpose: 'loadEnv',
+      }).debug(`Skipped loading dotenv files so the dotenv generator can clean them up. ${envErrorMessage}`);
+    } else {
+      Logger.error(envErrorMessage);
+
+      envLoadFailed = true;
+
+      process.exitCode = 1;
+    }
+  }
 }
 
 /**
@@ -507,11 +629,32 @@ class CLI {
       .command('app-store-connect')
       .alias('asc')
       .usage('[subcommand] [options]')
-      .description('Upload metadata, screenshots, and creative assets to App Store Connect')
+      .description('Build, upload, and submit apps, and publish metadata, screenshots, and creative assets with App Store Connect')
       .commandsGroup('Subcommands:')
       .helpCommand(false)
       .action(async (options) => {
         await this.executeCommand<typeof options>(options, CliIntegration['appStoreConnect']);
+
+        return;
+      });
+
+    integrationAppStoreConnect
+      .command('build')
+      .usage('[options]')
+      .description('Archive, export, and validate App Store binaries without uploading')
+      .option('--build-number <number>', 'App Store build number (CFBundleVersion)')
+      .option('--bundle-id <id>', 'App Store application bundle identifier')
+      .option('-d, --dry-run', 'Validate and display the plan without authentication or changes')
+      .option('--issuer-id <id>', 'App Store Connect API issuer ID (required: altool accepts only team keys)')
+      .option('--key-id <id>', 'Select one discovered App Store Connect API key')
+      .option('-n, --non-interactive', 'Disable prompts and require explicit mutation confirmation')
+      .option('--plan', 'Sign in, check build numbers, and display the plan without building')
+      .option('--platforms <platforms>', 'Comma-separated platform selection')
+      .option('--version <version>', 'App Store marketing version')
+      .option('--workspace <workspace>', 'Configured Apple workspace name or path')
+      .option('-y, --yes', 'Confirm the complete mutation plan')
+      .action(async (options) => {
+        await this.executeCommand<typeof options>(options, CliIntegrationAppStoreConnect['build']);
 
         return;
       });
@@ -583,6 +726,50 @@ class CLI {
         return;
       });
 
+    integrationAppStoreConnect
+      .command('submit')
+      .usage('[options]')
+      .description('Attach the processed build, sync release notes and App Review details, and submit for review')
+      .option('--build-number <number>', 'App Store build number (CFBundleVersion)')
+      .option('--bundle-id <id>', 'App Store application bundle identifier')
+      .option('-d, --dry-run', 'Validate and display the plan without authentication or changes')
+      .option('--issuer-id <id>', 'App Store Connect API issuer ID when required by the key')
+      .option('--key-id <id>', 'Select one discovered App Store Connect API key')
+      .option('--locales <locales>', 'Comma-separated locale selection')
+      .option('-n, --non-interactive', 'Disable prompts and require explicit mutation confirmation')
+      .option('--plan', 'Sign in, compare with App Store Connect, and display the changes without making them')
+      .option('--platforms <platforms>', 'Comma-separated platform selection')
+      .option('--version <version>', 'App Store marketing version')
+      .option('--workspace <workspace>', 'Configured Apple workspace name or path')
+      .option('-y, --yes', 'Confirm the complete mutation plan')
+      .action(async (options) => {
+        await this.executeCommand<typeof options>(options, CliIntegrationAppStoreConnect['submit']);
+
+        return;
+      });
+
+    integrationAppStoreConnect
+      .command('upload')
+      .usage('[options]')
+      .description('Validate and upload App Store binaries')
+      .option('--archive <path>', 'Upload this .xcarchive, .ipa, or .pkg instead of the build output (one platform)')
+      .option('--build-number <number>', 'App Store build number (CFBundleVersion)')
+      .option('--bundle-id <id>', 'App Store application bundle identifier')
+      .option('-d, --dry-run', 'Validate and display the plan without authentication or changes')
+      .option('--issuer-id <id>', 'App Store Connect API issuer ID (required: altool accepts only team keys)')
+      .option('--key-id <id>', 'Select one discovered App Store Connect API key')
+      .option('-n, --non-interactive', 'Disable prompts and require explicit mutation confirmation')
+      .option('--plan', 'Sign in, check build numbers, and display the plan without uploading')
+      .option('--platforms <platforms>', 'Comma-separated platform selection')
+      .option('--version <version>', 'App Store marketing version')
+      .option('--workspace <workspace>', 'Configured Apple workspace name or path')
+      .option('-y, --yes', 'Confirm the complete mutation plan')
+      .action(async (options) => {
+        await this.executeCommand<typeof options>(options, CliIntegrationAppStoreConnect['upload']);
+
+        return;
+      });
+
     const integrationDiscordDeveloperPortal: Cli_Index_CLI_RegisterCommands_IntegrationDiscordDeveloperPortal = integration
       .command('discord-developer-portal')
       .alias('ddp')
@@ -612,11 +799,31 @@ class CLI {
       .command('google-play-console')
       .alias('gpc')
       .usage('[subcommand] [options]')
-      .description('Upload metadata, screenshots, and graphic assets to Google Play Console')
+      .description('Build, upload, and publish metadata, screenshots, and graphic assets to Google Play Console')
       .commandsGroup('Subcommands:')
       .helpCommand(false)
       .action(async (options) => {
         await this.executeCommand<typeof options>(options, CliIntegration['googlePlayConsole']);
+
+        return;
+      });
+
+    integrationGooglePlayConsole
+      .command('build')
+      .usage('[options]')
+      .description('Build or verify a signed Android App Bundle for Google Play')
+      .option('--aab <path>', 'Verify this existing Android App Bundle instead of building one')
+      .option('--build-number <number>', 'Expected versionCode; defaults to app/build.gradle.kts')
+      .option('-d, --dry-run', 'Validate and display the plan without running tools, authentication, or changes')
+      .option('-n, --non-interactive', 'Disable prompts and require explicit confirmation')
+      .option('--package-name <name>', 'Google Play Android package name')
+      .option('--plan', 'Sign in and require a versionCode higher than every Google Play track without committing a release')
+      .option('--plan-check-play', 'With --plan, open a temporary Play edit to check versionCode and tracks without asking; cancels any open edit for the app')
+      .option('--version <version>', 'Expected versionName; defaults to the workspace package.json version')
+      .option('--workspace <workspace>', 'Configured Android workspace name or path')
+      .option('-y, --yes', 'Confirm the Gradle build')
+      .action(async (options) => {
+        await this.executeCommand<typeof options>(options, CliIntegrationGooglePlayConsole['build']);
 
         return;
       });
@@ -665,6 +872,28 @@ class CLI {
       .option('-y, --yes', 'Confirm the complete mutation plan')
       .action(async (options) => {
         await this.executeCommand<typeof options>(options, CliIntegrationGooglePlayConsole['screenshots']);
+
+        return;
+      });
+
+    integrationGooglePlayConsole
+      .command('upload')
+      .usage('[options]')
+      .description('Upload a verified Android App Bundle to a Google Play track')
+      .option('--aab <path>', 'Android App Bundle to upload; defaults to app/build/outputs/bundle/release/app-release.aab')
+      .option('--build-number <number>', 'Expected versionCode; defaults to app/build.gradle.kts')
+      .option('-d, --dry-run', 'Validate and display the plan without authentication or changes')
+      .option('--locales <locales>', 'Comma-separated locale selection for release notes')
+      .option('-n, --non-interactive', 'Disable prompts and require explicit mutation confirmation')
+      .option('--package-name <name>', 'Google Play Android package name')
+      .option('--plan', 'Sign in, compare with Google Play tracks, and display the release without making it')
+      .option('--plan-check-play', 'With --plan, open a temporary Play edit to compare tracks without asking; cancels any open edit for the app')
+      .option('--track <track>', 'Release track: internal (default), alpha, beta, or production')
+      .option('--version <version>', 'Expected versionName; defaults to the workspace package.json version')
+      .option('--workspace <workspace>', 'Configured Android workspace name or path')
+      .option('-y, --yes', 'Confirm the complete upload plan')
+      .action(async (options) => {
+        await this.executeCommand<typeof options>(options, CliIntegrationGooglePlayConsole['upload']);
 
         return;
       });
@@ -1769,8 +1998,24 @@ class CLI {
 
     process.stdout.write(`${chalk.bold.bgBlue('CURRENTLY RUNNING:')} ${commandLabel}\n\n`);
 
-    // Attempts to run the passed in function or method.
-    await target(options);
+    // Attempts to run the passed in function or method; a thrown error becomes a clean message and a failing exit code.
+    try {
+      await target(options);
+    } catch (error) {
+      const commandError: Cli_Index_CLI_ExecuteCommand_CommandError = error;
+      const errorMessage: Cli_Index_CLI_ExecuteCommand_ErrorMessage = (commandError instanceof Error) ? commandError.message : String(commandError);
+
+      Logger.customize({
+        name: 'CLI.executeCommand',
+        purpose: 'command',
+      }).error(errorMessage);
+
+      if (commandError instanceof Error && commandError.stack !== undefined) {
+        Logger.debug(commandError.stack);
+      }
+
+      process.exitCode = 1;
+    }
 
     return;
   }
@@ -1982,5 +2227,7 @@ class CLI {
   }
 }
 
-// Initiate script.
-void new CLI();
+// Initiate script unless the dotenv setup was rejected.
+if (envLoadFailed === false) {
+  void new CLI();
+}

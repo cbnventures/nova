@@ -1,4 +1,42 @@
-import type { Shared_NovaConfigEnvironmentProfile } from '../shared.d.ts';
+import type { Shared_BootstrapEnvConfig, Shared_NovaConfigEnvironmentProfile } from '../shared.d.ts';
+
+/**
+ * Toolkit - Bootstrap - Describe Env Mismatches.
+ *
+ * @since 0.59.0
+ */
+export type Toolkit_Bootstrap_Runner_DescribeEnvMismatches_Mismatches = string[];
+
+export type Toolkit_Bootstrap_Runner_DescribeEnvMismatches_EnvConfig = Shared_BootstrapEnvConfig;
+
+export type Toolkit_Bootstrap_Runner_DescribeEnvMismatches_Returns = string;
+
+export type Toolkit_Bootstrap_Runner_DescribeEnvMismatches_ConfigPath = string;
+
+export type Toolkit_Bootstrap_Runner_DescribeEnvMismatches_FileList = string;
+
+/**
+ * Toolkit - Bootstrap - Find Env Mismatches.
+ *
+ * @since 0.59.0
+ */
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_Directory = string;
+
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_EnvConfig = Shared_BootstrapEnvConfig | undefined;
+
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_Returns = string[];
+
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_ResolvedEnvConfig = Shared_BootstrapEnvConfig;
+
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_ConfigDirectory = string | undefined;
+
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_Mismatches = string[];
+
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_WrongFileNames = string[];
+
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_SearchDirectories = string[];
+
+export type Toolkit_Bootstrap_Runner_FindEnvMismatches_WrongFilePath = string;
 
 /**
  * Toolkit - Bootstrap - Get Cache Dir.
@@ -76,6 +114,10 @@ export type Toolkit_Bootstrap_Runner_GetEnvProfile_Returns = Shared_NovaConfigEn
 
 export type Toolkit_Bootstrap_Runner_GetEnvProfile_ExplicitProfile = Shared_NovaConfigEnvironmentProfile | undefined;
 
+export type Toolkit_Bootstrap_Runner_GetEnvProfile_NovaEnvProfileValue = string | undefined;
+
+export type Toolkit_Bootstrap_Runner_GetEnvProfile_NovaEnvProfile = Shared_NovaConfigEnvironmentProfile | undefined;
+
 export type Toolkit_Bootstrap_Runner_GetEnvProfile_NodeEnvProfile = Shared_NovaConfigEnvironmentProfile | undefined;
 
 /**
@@ -106,21 +148,18 @@ export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Directory = string;
 
 export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Returns = boolean;
 
-export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Dir = string;
+export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_EnvConfig = Shared_BootstrapEnvConfig;
 
-export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_ConfigPath = string;
+/**
+ * Toolkit - Bootstrap - Is Env Value Tail.
+ *
+ * @since 0.59.0
+ */
+export type Toolkit_Bootstrap_Runner_IsEnvValueTail_Tail = string;
 
-export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawConfig = Record<string, unknown>;
+export type Toolkit_Bootstrap_Runner_IsEnvValueTail_Returns = boolean;
 
-export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawEnvironmentValue = unknown;
-
-export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawEnvironment = Record<string, unknown>;
-
-export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawProfilesValue = unknown;
-
-export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawProfiles = Record<string, unknown>;
-
-export type Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Parent = string;
+export type Toolkit_Bootstrap_Runner_IsEnvValueTail_TrimmedTail = string;
 
 /**
  * Toolkit - Bootstrap - Load Env.
@@ -131,15 +170,21 @@ export type Toolkit_Bootstrap_Runner_LoadEnv_Directory = string;
 
 export type Toolkit_Bootstrap_Runner_LoadEnv_Profile = string | undefined;
 
+export type Toolkit_Bootstrap_Runner_LoadEnv_EnvConfig = Shared_BootstrapEnvConfig | undefined;
+
 export type Toolkit_Bootstrap_Runner_LoadEnv_Returns = void;
+
+export type Toolkit_Bootstrap_Runner_LoadEnv_ResolvedEnvConfig = Shared_BootstrapEnvConfig;
+
+export type Toolkit_Bootstrap_Runner_LoadEnv_ProfilesEnabled = boolean;
+
+export type Toolkit_Bootstrap_Runner_LoadEnv_Mismatches = string[];
+
+export type Toolkit_Bootstrap_Runner_LoadEnv_MismatchMessage = string;
 
 export type Toolkit_Bootstrap_Runner_LoadEnv_FileName = string;
 
 export type Toolkit_Bootstrap_Runner_LoadEnv_EnvProfile = Shared_NovaConfigEnvironmentProfile;
-
-export type Toolkit_Bootstrap_Runner_LoadEnv_ProfileFileName = string;
-
-export type Toolkit_Bootstrap_Runner_LoadEnv_ProfileFilePath = string;
 
 export type Toolkit_Bootstrap_Runner_LoadEnv_FilePath = string;
 
@@ -147,13 +192,40 @@ export type Toolkit_Bootstrap_Runner_LoadEnv_Content = string;
 
 export type Toolkit_Bootstrap_Runner_LoadEnv_Lines = string[];
 
+export type Toolkit_Bootstrap_Runner_LoadEnv_OverriddenKeys = string[];
+
+export type Toolkit_Bootstrap_Runner_LoadEnv_ProtectedKeys = string[];
+
 export type Toolkit_Bootstrap_Runner_LoadEnv_TrimmedLine = string;
 
 export type Toolkit_Bootstrap_Runner_LoadEnv_Match = RegExpMatchArray | null;
 
 export type Toolkit_Bootstrap_Runner_LoadEnv_Key = string;
 
-export type Toolkit_Bootstrap_Runner_LoadEnv_Value = string;
+export type Toolkit_Bootstrap_Runner_LoadEnv_Value = string | undefined;
+
+export type Toolkit_Bootstrap_Runner_LoadEnv_ControlKeys = readonly string[];
+
+export type Toolkit_Bootstrap_Runner_LoadEnv_InheritedValue = string | undefined;
+
+/**
+ * Toolkit - Bootstrap - Parse Env Value.
+ *
+ * @since 0.59.0
+ */
+export type Toolkit_Bootstrap_Runner_ParseEnvValue_RawValue = string;
+
+export type Toolkit_Bootstrap_Runner_ParseEnvValue_Returns = string | undefined;
+
+export type Toolkit_Bootstrap_Runner_ParseEnvValue_TrimmedValue = string;
+
+export type Toolkit_Bootstrap_Runner_ParseEnvValue_ClosingIndex = number;
+
+export type Toolkit_Bootstrap_Runner_ParseEnvValue_Result = string;
+
+export type Toolkit_Bootstrap_Runner_ParseEnvValue_Escaped = boolean;
+
+export type Toolkit_Bootstrap_Runner_ParseEnvValue_Position = number;
 
 /**
  * Toolkit - Bootstrap - Resolve Dir.
@@ -165,6 +237,31 @@ export type Toolkit_Bootstrap_Runner_ResolveDir_AppName = string;
 export type Toolkit_Bootstrap_Runner_ResolveDir_Keyword = string;
 
 export type Toolkit_Bootstrap_Runner_ResolveDir_Returns = string;
+
+/**
+ * Toolkit - Bootstrap - Resolve Env Config.
+ *
+ * @since 0.59.0
+ */
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_Directory = string;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_Returns = Shared_BootstrapEnvConfig;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_Dir = string;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_ConfigPath = string;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawConfig = Record<string, unknown>;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawEnvironmentValue = unknown;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawEnvironment = Record<string, unknown>;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawProfilesValue = unknown;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawProfiles = Record<string, unknown>;
+
+export type Toolkit_Bootstrap_Runner_ResolveEnvConfig_Parent = string;
 
 /**
  * Toolkit - Bootstrap - Resolve File Dir.

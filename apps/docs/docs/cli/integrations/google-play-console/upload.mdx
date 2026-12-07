@@ -1,0 +1,92 @@
+---
+id: "upload"
+title: "Upload"
+description: "Upload a verified Android App Bundle to a Google Play track with localized release notes in one transactional edit."
+keywords:
+  - "nova"
+  - "google play console"
+  - "android app bundle"
+  - "release notes"
+  - "tracks"
+tags:
+  - "cli"
+  - "integration"
+  - "google-play-console"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Upload a signed Android App Bundle to the `internal`, `alpha`, `beta`, or `production` track. Nova creates a release named `v<version> (<build>)`, for example `v1.2.3 (45)`, with release notes for every selected locale.
+
+Before uploading, Nova verifies the bundle the same way [build](/docs/cli/integrations/google-play-console/build) does: it must be signed, and its `applicationId`, `versionName`, and `versionCode` must match. Its `versionCode` must also be higher than every version code on every Google Play track.
+
+## Release Notes
+
+Release notes live in the same files as listing [metadata](/docs/cli/integrations/google-play-console/metadata): `assets/google-play-console/{workspace}/metadata/android/{locale}.json`. Add a `releaseNotes` string of up to 500 characters to each locale file:
+
+```json
+{
+  "title": "Example",
+  "releaseNotes": "Bug fixes and performance improvements."
+}
+```
+
+Every selected locale file must include `releaseNotes`. Nova fails before signing in if any locale is missing notes. The metadata command ignores `releaseNotes`, so one file holds both your listing and your release notes. Nova never builds release notes from your changelog; these files are the only source.
+
+## Credentials
+
+Nova uses [Google Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials) with the Android Publisher scope. Configure ADC using Google's supported tools or credential locations. Nova does not accept alternative credential flags and never stores credentials in `nova.config.json`.
+
+## Usage
+
+<Tabs groupId="install-state">
+  <TabItem value="nova" label="nova (installed)" default>
+
+    ```bash
+    nova integration google-play-console upload [options]
+    nova int gpc upload [options]
+    ```
+
+  </TabItem>
+  <TabItem value="npx" label="npx (no install)">
+
+    ```bash
+    npx --yes @cbnventures/nova@latest integration google-play-console upload [options]
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Options
+
+| Flag                      | Description                                                                                      |
+|---------------------------|--------------------------------------------------------------------------------------------------|
+| `--aab <path>`            | Bundle to upload. Defaults to `app/build/outputs/bundle/release/app-release.aab`.                |
+| `--build-number <number>` | Expected `versionCode`. Defaults to `versionCode` in `app/build.gradle.kts`.                     |
+| `-d, --dry-run`           | Check local files and print the plan without signing in or running tools.                        |
+| `--locales <locales>`     | Comma-separated locales whose release notes are included.                                        |
+| `-n, --non-interactive`   | Disable prompts; uploads also require `-y, --yes`.                                               |
+| `--package-name <name>`   | Override the application ID derived from the Android workspace.                                  |
+| `--plan`                  | Sign in, compare with Google Play tracks, and commit no release.                                 |
+| `--plan-check-play`       | With `--plan`, open the temporary Play edit without asking. Required to run the check with `-n`. |
+| `--track <track>`         | `internal` (default), `alpha`, `beta`, or `production`.                                          |
+| `--version <version>`     | Expected `versionName`. Defaults to the workspace `package.json` version.                        |
+| `--workspace <workspace>` | Select a configured Android workspace by name or path.                                           |
+| `-y, --yes`               | Confirm the complete upload plan.                                                                |
+
+`--plan` cannot be combined with `--dry-run`, and `--plan-check-play` only works together with `--plan`. Plan mode opens a temporary edit, reads every track, prints the target track's current releases next to the planned release, and deletes the edit. No release is committed, but opening the edit is itself a change on Google Play (see below), so the closing line names the tracks it checked and the edit it deleted instead of claiming nothing changed.
+
+Opening an edit cancels any edit already open for the same app and account, for example one you started in Play Console ([Google's concurrency notes](https://developers.google.com/android-publisher/concurrency-considerations)). So plan mode explains this and asks first, defaulting to no. If you answer no, Nova opens no edit and finishes the local plan. With `--non-interactive`, the Play comparison is skipped unless you pass `--plan-check-play`, which also counts as consent in interactive runs.
+
+## How the Upload Works
+
+Nova does every step inside one Google Play edit:
+
+1. Read every track and confirm the `versionCode` is higher than all of them.
+   If the selected track still has a release that is rolling out (`inProgress`) or `halted`, Nova asks before replacing it. With `--non-interactive`, it refuses instead.
+2. Upload the bundle and confirm Google processed the expected `versionCode`.
+3. Replace the selected track's releases with one `completed` release that carries the release notes.
+4. Ask Google to validate the edit, then commit it.
+
+If any step fails, Nova deletes the edit, so nothing partial is ever committed. Nova reports the edit as deleted only after Google confirms the delete; if the delete itself fails, Nova prints a warning with the edit ID and the cause and still reports the original error. A `completed` release on `production` rolls out to all users. Use a testing track first when you are unsure.

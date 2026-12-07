@@ -800,6 +800,7 @@ describe('WorkflowsBlueprintPublishParity.containers', () => {
     strictEqual(generated.includes('cache-to: "type=gha,mode=max,scope=container-linux-arm64"'), true);
     strictEqual(generated.includes([
       '      - name: "Check project"',
+      '        id: "nova-check"',
       '        timeout-minutes: 45',
       '        env:',
       [

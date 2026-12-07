@@ -6,6 +6,13 @@ import type {
 } from '../../../shared.d.ts';
 
 /**
+ * Tests - Lib - I18n - Content Scan.
+ *
+ * @since 0.21.0
+ */
+export type Tests_Lib_I18n_ContentScan_TempDirs = string[];
+
+/**
  * Tests - Lib - I18n - Content Scan - ContentScanBuildDescriptors - AddsADescriptorForEachVersionedDocsDirectory.
  *
  * @since 0.21.0

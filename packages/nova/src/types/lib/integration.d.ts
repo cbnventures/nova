@@ -112,6 +112,45 @@ export type Lib_Integration_ConfirmPlan_Returns = Promise<boolean>;
 export type Lib_Integration_ConfirmPlan_Answers = Record<string, unknown>;
 
 /**
+ * Lib - Integration - Confirm Prompt.
+ *
+ * @since 0.59.0
+ */
+export type Lib_Integration_ConfirmPrompt_Message = string;
+
+export type Lib_Integration_ConfirmPrompt_Returns = Promise<boolean>;
+
+export type Lib_Integration_ConfirmPrompt_Answers = Record<string, unknown>;
+
+/**
+ * Lib - Integration - Contain Workspace.
+ *
+ * @since 0.59.0
+ */
+export type Lib_Integration_ContainWorkspace_Workspace = Shared_IntegrationWorkspace;
+
+export type Lib_Integration_ContainWorkspace_RootDirectory = string;
+
+export type Lib_Integration_ContainWorkspace_Returns = Promise<Shared_IntegrationWorkspace>;
+
+export type Lib_Integration_ContainWorkspace_RealRoot = string;
+
+export type Lib_Integration_ContainWorkspace_RealWorkspace = string | undefined;
+
+/**
+ * Lib - Integration - Is Inside Directory.
+ *
+ * @since 0.59.0
+ */
+export type Lib_Integration_IsInsideDirectory_Directory = string;
+
+export type Lib_Integration_IsInsideDirectory_Candidate = string;
+
+export type Lib_Integration_IsInsideDirectory_Returns = boolean;
+
+export type Lib_Integration_IsInsideDirectory_RelativePath = string;
+
+/**
  * Lib - Integration - Parse Comma Separated.
  *
  * @since 0.34.0
@@ -119,6 +158,19 @@ export type Lib_Integration_ConfirmPlan_Answers = Record<string, unknown>;
 export type Lib_Integration_ParseCommaSeparated_Value = string | undefined;
 
 export type Lib_Integration_ParseCommaSeparated_Returns = string[] | undefined;
+
+/**
+ * Lib - Integration - Prompt Secret.
+ *
+ * @since 0.59.0
+ */
+export type Lib_Integration_PromptSecret_Message = string;
+
+export type Lib_Integration_PromptSecret_Returns = Promise<string | undefined>;
+
+export type Lib_Integration_PromptSecret_Answers = Record<string, unknown>;
+
+export type Lib_Integration_PromptSecret_Value = unknown;
 
 /**
  * Lib - Integration - Read Dotenv Value.

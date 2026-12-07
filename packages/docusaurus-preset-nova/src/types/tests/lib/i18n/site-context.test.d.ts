@@ -1,6 +1,13 @@
 import type { TranslationFileContent } from '@docusaurus/types';
 
 /**
+ * Tests - Lib - I18n - Site Context.
+ *
+ * @since 0.21.0
+ */
+export type Tests_Lib_I18n_SiteContext_TempDirs = string[];
+
+/**
  * Tests - Lib - I18n - Site Context - SiteContextReadAreaFile - ReadsAWellFormedAreaBundle.
  *
  * @since 0.21.0

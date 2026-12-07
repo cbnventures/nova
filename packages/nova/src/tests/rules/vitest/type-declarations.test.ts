@@ -1,4 +1,9 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -54,4 +59,13 @@ registerTypeDeclarationSuite({
   packageRoot: fixtureRoot,
   typeRoots: ['src'],
   enable: ['inspector-filename-validation'],
+});
+
+vitest.afterAll(() => {
+  rmSync(fixtureRoot, {
+    recursive: true,
+    force: true,
+  });
+
+  return;
 });

@@ -160,21 +160,34 @@ Every generated step has a timeout, grouped into these stable kinds:
 
 ### Workflow Summary
 
-Every generated workflow ends with one **summary** job that depends on every work job and runs with `if: always()`. It writes one table in work-job order, including jobs that failed, were cancelled, or were skipped. When a job stops before it can expose dynamic details, the table keeps the generated work, workspace, and destination instead of dropping the row. Publish rows report `dry run (<result>)` when the workflow is not publishing; container destinations include their image tags and digest, and site destinations show the known deployment URL or provider.
+Every generated workflow ends with one **summary** job named `Nova report` (GitHub shows its output as **Nova report summary**). It depends on every work job, runs with `if: always()`, and writes a short overview followed by one table in work-job order, including jobs that failed, were cancelled, or were skipped.
+
+The overview lists:
+
+- **Status** — Read from every job's result, so a failure outside the listed rows (such as installing packages or uploading artifacts) still counts: `❌ Failed` when any job failed, `🚫 Cancelled` when any job was cancelled, `⏭️ Skipped` when no job succeeded and at least one was skipped (for example, a `workflow_run` gate that skipped every job), otherwise `✅ Succeeded`.
+- **Mode** — `🚀 Publish` or `🧪 Dry run`, shown only when the workflow has a publishing row.
+- **Environment** — The selected deployment environment (for example `🌐 staging`), shown only with `environmentSelection`. The summary job reselects it the same way the work jobs do.
+- **Work** — How many rows succeeded, failed, were skipped, and were cancelled, using each row's own result.
+
+Each **Result** cell carries a status emoji: `✅ success`, `❌ failure`, `⏭️ skipped`, or `🚫 cancelled`. **Check project** and **Build project** share one job, so each row reports its own step's result: a failed check shows the build as skipped, and a failed build leaves the passing check as a success. When the job never reached those steps, both rows fall back to the job result. Publish rows report `🧪 dry run (<result>)` when the workflow is not publishing. When a job stops before it can expose dynamic details, the table keeps the generated work, workspace, and destination instead of dropping the row; container destinations include their image tags and digest, and site destinations show the known deployment URL or provider.
 
 ```md title="Example combined workflow summary"
-## Nova · cbnventures/nova · v0.50.0
+## Nova report · cbnventures/nova · v0.50.0
+
+- **Status:** ✅ Succeeded
+- **Mode:** 🧪 Dry run
+- **Work:** 2 succeeded · 0 failed · 1 skipped · 0 cancelled
 
 | Work | Workspace | Destination | Result |
 | --- | --- | --- | --- |
-| Check project | @cbnventures/nova | Nova checks | success |
-| Publish package | @cbnventures/nova | https://www.npmjs.com/package/@cbnventures/nova · v0.50.0 | dry run (success) |
-| Deploy site | nova-docs | Cloudflare Pages | skipped |
+| Check project | @cbnventures/nova | Nova checks | ✅ success |
+| Publish package | @cbnventures/nova | https://www.npmjs.com/package/@cbnventures/nova · v0.50.0 | 🧪 dry run (✅ success) |
+| Deploy site | nova-docs | Cloudflare Pages | ⏭️ skipped |
 ```
 
 Work jobs expose only non-secret row metadata as job outputs. The final job passes all job results, outputs, and generated fallback values through environment variables before its shell renders the table; it never interpolates those values directly into the script.
 
-Nova disables the summaries produced by `docker/build-push-action` and `actions/attest`, including Docker's build-record artifact, so they do not compete with the Nova table. Scaffolded Vitest configurations use `VitestReporters.options()` to keep the default terminal reporter and inline GitHub failure annotations while disabling Vitest's per-run job summary. Scaffolded GitHub Actions likewise leave run-page summaries to the generated workflow. Summary steps receive only non-secret status and destination metadata; tokens and secret values are never forwarded to them.
+Nova disables the summaries produced by `docker/build-push-action` and `actions/attest`, including Docker's build-record artifact, so they do not compete with the Nova table. The generated `Check project` step clears `GITHUB_STEP_SUMMARY` before it runs the checks, so Vitest never adds its own **Vitest Test Report** to the job summary, even in projects whose Vitest configuration predates `VitestReporters.options()`. Failure annotations still reach the log, because `GITHUB_ACTIONS` stays set. Scaffolded Vitest configurations also use `VitestReporters.options()` to keep the default terminal reporter and inline GitHub failure annotations while disabling Vitest's per-run job summary. Scaffolded GitHub Actions likewise leave run-page summaries to the generated workflow. Summary steps receive only non-secret status and destination metadata; tokens and secret values are never forwarded to them.
 
 ### Deploy Fields
 
@@ -687,7 +700,9 @@ Any other deploy target in the same workflow is rejected. Keep npm, container, a
 
 The run name shows the selected profile in brackets. Tag-push runs show `staging` when the tag carries a pre-release suffix (a hyphen right after a version digit, such as `v1.2.0-beta.1`) and `production` otherwise, matching the profile the deploy step selects. A digit-hyphen inside the configured tag prefix is ignored, so `app2-v1.0.0` from an `app2-v*` pattern shows `production`.
 
-The generated workflow sets `CLOUDFLARE_ENV` for Wrangler and validates every Workers target before any project check or build begins. Missing profile-specific GitHub variables or secrets fail that preflight; Nova does not reuse values from another profile.
+The generated workflow sets `CLOUDFLARE_ENV` for Wrangler and `NOVA_ENV_PROFILE` for the Nova CLI (the build runs with `NODE_ENV=production` even for staging), and validates every Workers target before any project check or build begins. Missing or blank profile-specific GitHub variables or secrets fail that preflight; Nova does not reuse values from another profile. Each workflow step selects the profile's GitHub name first and then reads only that name, so an empty staging value stays empty instead of reading production. The failure names the profile, the workspace key, and the GitHub name it read, never a value. The check also runs on dry runs, so a manual dry run validates the selected profile without deploying or syncing anything. A `secret: false` Variable with a `defaultValue` is not required and falls back to that default.
+
+Profile-specific names need a prefix. With `environmentSelection`, the validator rejects the workflow when `environment.project.prefix` is missing (account credentials such as the deploy token and account ID) or when a Pages target's `environment.workspaces.<path>.prefix` is missing (its project name), because an unprefixed name would be read the same way for staging and production.
 
 A Cloudflare Pages target follows the selected profile too. Its deploy credentials and project name read the profile-specific names, such as `<PROJECT_PREFIX>STAGING_CLOUDFLARE_DEPLOY_TOKEN` and `<APP_PREFIX>PRODUCTION_CLOUDFLARE_PROJECT_NAME`, and the same preflight requires them. The two project-name values can point at the same Pages project, because the deploy branch keeps the profiles apart:
 
@@ -700,7 +715,22 @@ The workflow summary links the URL for the selected profile. A Pages target in a
 
 ### Build Delivery
 
-Every workspace value with `reach: "build"` or `reach: ["build", "runtime"]` is written into the build `.env` before `check` / `build`. Nova reads it from its GitHub **Variable** (`${{ vars.<name> }}`) when `secret: false`, or its GitHub **Secret** (`${{ secrets.<name> }}`) when `secret: true`.
+Every workspace value with `reach: "build"` or `reach: ["build", "runtime"]` is written into the workspace's dotenv file before `check` / `build`. The file follows the project's dotenv mode:
+
+| Project setup                                    | Baked file        | Profile used by the build                              |
+|--------------------------------------------------|-------------------|--------------------------------------------------------|
+| Profiles enabled, with `environmentSelection`    | `.env.<profile>`  | The selected profile; the step fails when none is set. |
+| Profiles enabled, without `environmentSelection` | `.env.production` | `production`, exported as `NOVA_ENV_PROFILE`.          |
+| Profiles disabled                                | `.env`            | None; the plain file is loaded.                        |
+
+Without `environmentSelection`, the values keep their original GitHub names (no profile prefix), even when profiles are enabled. The build runs through the Nova CLI, which loads that same file into the build's environment. Nova reads each value from its GitHub **Variable** (`${{ vars.<name> }}`) when `secret: false`, or its GitHub **Secret** (`${{ secrets.<name> }}`) when `secret: true`.
+
+Workspace keys can never change the workflow's control variables (`DEPLOY_ENVIRONMENT`, `NOVA_ENV_PROFILE`, and `CLOUDFLARE_ENV`), at either stage:
+
+- **Workflow steps** — Each value reaches the write step and the runtime sync under an isolated step variable named `NOVA_DELIVERY_<KEY>`, so a workspace key with a control name never replaces the step's own control variable. The baked file and the runtime store still use the configured key name.
+- **Loading the baked file** — When the Nova CLI loads the file, an inherited control variable always wins. A control key in the file is ignored, and a warning names the key (never the value), so the build and any later load stay on the selected profile.
+
+Values are written double-quoted with backslashes and double quotes escaped, so quotes, apostrophes, spaces, `$`, `#`, and emoji load back unchanged. A value containing a line feed or carriage return fails the step, and the error names the key, never the value.
 
 A `secret: false` Variable falls back to its `defaultValue` when the Variable is unset. Deploy credentials and workflow-config keys never reach the build.
 
@@ -728,7 +758,7 @@ The config is identical across both targets; only the deploy step differs.
 | `cloudflare-workers` | `wrangler secret` for encrypted values and `wrangler deploy --var` for plaintext, run around `wrangler deploy`. | Live worker.     |
 | `vercel-nextjs`      | `vercel env` add and remove for both channels, run before the prebuilt deploy.                                  | Production only. |
 
-Dev is unchanged — the values live in the local `.env` from [`nova generate must-haves dotenv`](/docs/cli/generators/must-haves/dotenv), which you fill in with real values.
+Local development is unchanged — the values live in the local dotenv files from [`nova generate must-haves dotenv`](/docs/cli/generators/must-haves/dotenv), which you fill in with real values: the plain `.env` when profiles are disabled, or the profile files (`.env.development`, `.env.staging`, `.env.production`) when they are enabled.
 
 ## Variable Formats
 

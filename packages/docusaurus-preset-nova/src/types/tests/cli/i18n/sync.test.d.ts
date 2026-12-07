@@ -2,6 +2,13 @@ import type { TranslationFileContent } from '@docusaurus/types';
 import type { vi } from 'vitest';
 
 /**
+ * Tests - CLI - I18n - Sync.
+ *
+ * @since 0.21.0
+ */
+export type Tests_Cli_I18n_Sync_TempDirs = string[];
+
+/**
  * Tests - CLI - I18n - Sync - LibI18nSiteContextJs - Mock Module.
  *
  * @since 0.21.0

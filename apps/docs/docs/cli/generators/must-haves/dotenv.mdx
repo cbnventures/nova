@@ -102,7 +102,7 @@ The command writes these files into each workspace directory that declares an `e
 
 ## How It Works
 
-The command reads `nova.config.json`, then generates `.env` and `.env.sample` for every workspace that declares an `environment.workspaces` entry. Normal runs are non-interactive; `--prune` asks before deleting undeclared keys from an existing `.env`.
+The command reads `nova.config.json`, then generates `.env` and `.env.sample` for every workspace that declares an `environment.workspaces` entry. Normal runs are non-interactive unless dotenv files from the wrong mode exist (see [Defunct Dotenv Files](#defunct-dotenv-files)); `--prune` asks before deleting undeclared keys from an existing `.env`.
 
 To change a workspace's variables, edit its `environment.workspaces` entry directly in `nova.config.json`.
 
@@ -125,6 +125,16 @@ The `.env.sample` file is always rebuilt from the config defaults and sample val
 By default, an existing `.env` line survives even after its key is removed from `nova.config.json`. This prevents a filled local value from disappearing silently.
 
 Pass `--prune` to list the undeclared keys for each affected file and ask whether to remove them. Declining or canceling preserves every line, and `--dry-run --prune` never prompts or removes anything.
+
+### Defunct Dotenv Files
+
+Each project uses one dotenv mode. With [environment profiles](/docs/quickstart/nova-config#environment-profiles) enabled, a plain `.env` is defunct; with them disabled, `.env.development`, `.env.staging`, and `.env.production` are defunct. Before writing anything, the command looks for defunct files beside `nova.config.json` and in every configured workspace, and asks whether to delete them. It lists file paths only and never prints their values.
+
+- **Yes** deletes the listed files and generates the files for the current mode.
+- **No** or canceling keeps every file, writes nothing, and fails the command with exit code `1`, because the Nova CLI refuses to run while defunct files remain.
+- With `--dry-run`, the command only lists the files it would ask to delete.
+
+Move any values you still need into the current mode's files before you confirm. This command runs even while defunct files exist, so it is the way to clean them up.
 
 ### Dry Run
 

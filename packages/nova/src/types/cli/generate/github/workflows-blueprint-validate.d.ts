@@ -8,6 +8,11 @@ import type {
   Shared_NovaConfig_DockerHub,
   Shared_NovaConfig_Workspaces,
   Shared_NovaConfigEnvironment,
+  Shared_NovaConfigEnvironment_Project,
+  Shared_NovaConfigEnvironment_Workspaces,
+  Shared_NovaConfigEnvironmentProject_Prefix,
+  Shared_NovaConfigEnvironmentWorkspace,
+  Shared_NovaConfigEnvironmentWorkspace_Prefix,
   Shared_NovaConfigSettings_VersionStrategy,
   Shared_NovaConfigWorkflow_ContainerPlatforms,
   Shared_NovaConfigWorkflow_Settings,
@@ -17,6 +22,8 @@ import type {
   Shared_NovaConfigWorkspace,
   Shared_WorkflowTemplateTarget,
   Shared_WorkflowTemplateVariable,
+  Shared_WorkflowTemplateVariableName,
+  Shared_WorkflowTemplateVariables,
 } from '../../../shared.d.ts';
 
 /**
@@ -169,6 +176,47 @@ export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_EnvMigrationHi
 export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_EnvMigrationHint_WorkspaceList = Shared_NovaConfigWorkspace[];
 
 export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_EnvMigrationHint_WorkspaceEntry = Record<string, unknown>;
+
+/**
+ * CLI - Generate - GitHub - Workflows Blueprint Validate - Runner - Find Missing Profile Prefixes.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Targets = unknown[];
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Environment = Shared_NovaConfigEnvironment;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Returns = string[];
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Messages = string[];
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Project = Shared_NovaConfigEnvironment_Project | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_ProjectPrefix = Shared_NovaConfigEnvironmentProject_Prefix | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Workspaces = Shared_NovaConfigEnvironment_Workspaces | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Target = Record<string, unknown>;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_TargetType = unknown;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_TargetPath = unknown;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Metadata = Shared_WorkflowTemplateTarget | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Variables = Shared_WorkflowTemplateVariables;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_Workspace = Shared_NovaConfigEnvironmentWorkspace | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_WorkspacePrefix = Shared_NovaConfigEnvironmentWorkspace_Prefix | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_HasProjectPrefix = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_HasWorkspacePrefix = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_VariableName = Shared_WorkflowTemplateVariableName;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_FindMissingProfilePrefixes_VariableMeta = Shared_WorkflowTemplateVariable;
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint Validate - Runner - Is Container Coordinate.
@@ -428,6 +476,8 @@ export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_Targe
 export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_IsEligibleWorkspace = boolean;
 
 export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_GhcrImageRepository = unknown;
+
+export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_MissingProfilePrefixes = string[];
 
 export type Cli_Generate_Github_WorkflowsBlueprintValidate_Runner_Validate_EffectiveContainerPlatformList = unknown[];
 

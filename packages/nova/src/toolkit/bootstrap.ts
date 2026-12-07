@@ -2,11 +2,25 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir, platform, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import { libItemEnvironmentProfiles } from '../lib/item.js';
-import { LIB_REGEX_PATTERN_ENV_LINE } from '../lib/regex.js';
+import { libItemEnvironmentControlKeys, libItemEnvironmentProfiles } from '../lib/item.js';
+import { LIB_REGEX_LINEBREAK_CRLF_OR_LF, LIB_REGEX_PATTERN_ENV_LINE } from '../lib/regex.js';
 import { Logger } from './index.js';
 
 import type {
+  Toolkit_Bootstrap_Runner_DescribeEnvMismatches_ConfigPath,
+  Toolkit_Bootstrap_Runner_DescribeEnvMismatches_EnvConfig,
+  Toolkit_Bootstrap_Runner_DescribeEnvMismatches_FileList,
+  Toolkit_Bootstrap_Runner_DescribeEnvMismatches_Mismatches,
+  Toolkit_Bootstrap_Runner_DescribeEnvMismatches_Returns,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_ConfigDirectory,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_Directory,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_EnvConfig,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_Mismatches,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_ResolvedEnvConfig,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_Returns,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_SearchDirectories,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_WrongFileNames,
+  Toolkit_Bootstrap_Runner_FindEnvMismatches_WrongFilePath,
   Toolkit_Bootstrap_Runner_GetCacheDir_AppName,
   Toolkit_Bootstrap_Runner_GetCacheDir_BasePath,
   Toolkit_Bootstrap_Runner_GetCacheDir_CachePath,
@@ -34,6 +48,8 @@ import type {
   Toolkit_Bootstrap_Runner_GetDataDir_WindowsDataPath,
   Toolkit_Bootstrap_Runner_GetEnvProfile_ExplicitProfile,
   Toolkit_Bootstrap_Runner_GetEnvProfile_NodeEnvProfile,
+  Toolkit_Bootstrap_Runner_GetEnvProfile_NovaEnvProfile,
+  Toolkit_Bootstrap_Runner_GetEnvProfile_NovaEnvProfileValue,
   Toolkit_Bootstrap_Runner_GetEnvProfile_Profile,
   Toolkit_Bootstrap_Runner_GetEnvProfile_Returns,
   Toolkit_Bootstrap_Runner_GetProjectRoot_Content,
@@ -43,33 +59,53 @@ import type {
   Toolkit_Bootstrap_Runner_GetProjectRoot_Parent,
   Toolkit_Bootstrap_Runner_GetProjectRoot_Parsed,
   Toolkit_Bootstrap_Runner_GetProjectRoot_Returns,
-  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_ConfigPath,
-  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Dir,
   Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Directory,
-  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Parent,
-  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawConfig,
-  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawEnvironment,
-  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawEnvironmentValue,
-  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawProfiles,
-  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawProfilesValue,
+  Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_EnvConfig,
   Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Returns,
+  Toolkit_Bootstrap_Runner_IsEnvValueTail_Returns,
+  Toolkit_Bootstrap_Runner_IsEnvValueTail_Tail,
+  Toolkit_Bootstrap_Runner_IsEnvValueTail_TrimmedTail,
   Toolkit_Bootstrap_Runner_LoadEnv_Content,
+  Toolkit_Bootstrap_Runner_LoadEnv_ControlKeys,
   Toolkit_Bootstrap_Runner_LoadEnv_Directory,
+  Toolkit_Bootstrap_Runner_LoadEnv_EnvConfig,
   Toolkit_Bootstrap_Runner_LoadEnv_EnvProfile,
   Toolkit_Bootstrap_Runner_LoadEnv_FileName,
   Toolkit_Bootstrap_Runner_LoadEnv_FilePath,
+  Toolkit_Bootstrap_Runner_LoadEnv_InheritedValue,
   Toolkit_Bootstrap_Runner_LoadEnv_Key,
   Toolkit_Bootstrap_Runner_LoadEnv_Lines,
   Toolkit_Bootstrap_Runner_LoadEnv_Match,
+  Toolkit_Bootstrap_Runner_LoadEnv_Mismatches,
+  Toolkit_Bootstrap_Runner_LoadEnv_MismatchMessage,
+  Toolkit_Bootstrap_Runner_LoadEnv_OverriddenKeys,
   Toolkit_Bootstrap_Runner_LoadEnv_Profile,
-  Toolkit_Bootstrap_Runner_LoadEnv_ProfileFileName,
-  Toolkit_Bootstrap_Runner_LoadEnv_ProfileFilePath,
+  Toolkit_Bootstrap_Runner_LoadEnv_ProfilesEnabled,
+  Toolkit_Bootstrap_Runner_LoadEnv_ProtectedKeys,
+  Toolkit_Bootstrap_Runner_LoadEnv_ResolvedEnvConfig,
   Toolkit_Bootstrap_Runner_LoadEnv_Returns,
   Toolkit_Bootstrap_Runner_LoadEnv_TrimmedLine,
   Toolkit_Bootstrap_Runner_LoadEnv_Value,
+  Toolkit_Bootstrap_Runner_ParseEnvValue_ClosingIndex,
+  Toolkit_Bootstrap_Runner_ParseEnvValue_Escaped,
+  Toolkit_Bootstrap_Runner_ParseEnvValue_Position,
+  Toolkit_Bootstrap_Runner_ParseEnvValue_RawValue,
+  Toolkit_Bootstrap_Runner_ParseEnvValue_Result,
+  Toolkit_Bootstrap_Runner_ParseEnvValue_Returns,
+  Toolkit_Bootstrap_Runner_ParseEnvValue_TrimmedValue,
   Toolkit_Bootstrap_Runner_ResolveDir_AppName,
   Toolkit_Bootstrap_Runner_ResolveDir_Keyword,
   Toolkit_Bootstrap_Runner_ResolveDir_Returns,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_ConfigPath,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_Dir,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_Directory,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_Parent,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawConfig,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawEnvironment,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawEnvironmentValue,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawProfiles,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawProfilesValue,
+  Toolkit_Bootstrap_Runner_ResolveEnvConfig_Returns,
   Toolkit_Bootstrap_Runner_ResolveFileDir_AppName,
   Toolkit_Bootstrap_Runner_ResolveFileDir_Directory,
   Toolkit_Bootstrap_Runner_ResolveFileDir_Filename,
@@ -273,8 +309,8 @@ class Runner {
    * Toolkit - Bootstrap - Get Env Profile.
    *
    * Picks the environment profile whose dotenv file loads when profiles are enabled.
-   * An explicit profile wins, then NODE_ENV when it names a profile, then development, so
-   * local runs read ".env.development" unless told otherwise.
+   * An explicit profile wins, then NOVA_ENV_PROFILE, then NODE_ENV when it names a profile,
+   * then development, so local runs read ".env.development" unless told otherwise.
    *
    * @param {Toolkit_Bootstrap_Runner_GetEnvProfile_Profile} [profile] - Profile.
    *
@@ -296,6 +332,21 @@ class Runner {
       }).warn(`Unknown environment profile "${profile}". Expected one of: ${libItemEnvironmentProfiles.join(', ')}.`);
     }
 
+    // A workflow names its deployment profile here, since NODE_ENV stays "production" for staging builds.
+    const novaEnvProfileValue: Toolkit_Bootstrap_Runner_GetEnvProfile_NovaEnvProfileValue = process.env['NOVA_ENV_PROFILE'];
+    const novaEnvProfile: Toolkit_Bootstrap_Runner_GetEnvProfile_NovaEnvProfile = libItemEnvironmentProfiles.find((environmentProfile) => environmentProfile === novaEnvProfileValue);
+
+    if (novaEnvProfile !== undefined) {
+      return novaEnvProfile;
+    }
+
+    if (novaEnvProfileValue !== undefined && novaEnvProfileValue !== '') {
+      Logger.customize({
+        name: 'bootstrap',
+        purpose: 'getEnvProfile',
+      }).warn(`Unknown NOVA_ENV_PROFILE "${novaEnvProfileValue}". Expected one of: ${libItemEnvironmentProfiles.join(', ')}.`);
+    }
+
     const nodeEnvProfile: Toolkit_Bootstrap_Runner_GetEnvProfile_NodeEnvProfile = libItemEnvironmentProfiles.find((environmentProfile) => environmentProfile === process.env['NODE_ENV']);
 
     return nodeEnvProfile ?? 'development';
@@ -315,73 +366,153 @@ class Runner {
    * @since 0.42.0
    */
   public static isEnvProfilesEnabled(directory: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Directory): Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Returns {
-    let dir: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Dir = resolve(directory);
+    const envConfig: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_EnvConfig = Runner.resolveEnvConfig(directory);
+
+    return envConfig['profilesEnabled'];
+  }
+
+  /**
+   * Toolkit - Bootstrap - Resolve Env Config.
+   *
+   * Walks up from the given directory to the nearest "nova.config.json" and returns
+   * its directory and whether its profiles are enabled, so discovery, validation, and loading
+   * share one config boundary. A missing or unreadable config disables profiles.
+   *
+   * @param {Toolkit_Bootstrap_Runner_ResolveEnvConfig_Directory} directory - Directory.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_ResolveEnvConfig_Returns}
+   *
+   * @since 0.59.0
+   */
+  public static resolveEnvConfig(directory: Toolkit_Bootstrap_Runner_ResolveEnvConfig_Directory): Toolkit_Bootstrap_Runner_ResolveEnvConfig_Returns {
+    let dir: Toolkit_Bootstrap_Runner_ResolveEnvConfig_Dir = resolve(directory);
 
     while (dir !== dirname(dir)) {
-      const configPath: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_ConfigPath = join(dir, 'nova.config.json');
+      const configPath: Toolkit_Bootstrap_Runner_ResolveEnvConfig_ConfigPath = join(dir, 'nova.config.json');
 
       if (existsSync(configPath) === true) {
         try {
-          const rawConfig: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawConfig = JSON.parse(readFileSync(configPath, 'utf-8')) as Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawConfig;
-          const rawEnvironmentValue: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawEnvironmentValue = rawConfig['environment'];
-          const rawEnvironment: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawEnvironment = (typeof rawEnvironmentValue === 'object' && rawEnvironmentValue !== null) ? rawEnvironmentValue as Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawEnvironment : {};
-          const rawProfilesValue: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawProfilesValue = rawEnvironment['profiles'];
-          const rawProfiles: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawProfiles = (typeof rawProfilesValue === 'object' && rawProfilesValue !== null) ? rawProfilesValue as Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_RawProfiles : {};
+          const rawConfig: Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawConfig = JSON.parse(readFileSync(configPath, 'utf-8')) as Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawConfig;
+          const rawEnvironmentValue: Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawEnvironmentValue = rawConfig['environment'];
+          const rawEnvironment: Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawEnvironment = (typeof rawEnvironmentValue === 'object' && rawEnvironmentValue !== null) ? rawEnvironmentValue as Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawEnvironment : {};
+          const rawProfilesValue: Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawProfilesValue = rawEnvironment['profiles'];
+          const rawProfiles: Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawProfiles = (typeof rawProfilesValue === 'object' && rawProfilesValue !== null) ? rawProfilesValue as Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawProfiles : {};
 
-          return rawProfiles['enabled'] === true;
+          return {
+            configDirectory: dir,
+            profilesEnabled: rawProfiles['enabled'] === true,
+          };
         } catch {
-          return false;
+          return {
+            configDirectory: dir,
+            profilesEnabled: false,
+          };
         }
       }
 
-      const parent: Toolkit_Bootstrap_Runner_IsEnvProfilesEnabled_Parent = dirname(dir);
+      const parent: Toolkit_Bootstrap_Runner_ResolveEnvConfig_Parent = dirname(dir);
 
       dir = parent;
     }
 
-    return false;
+    return {
+      configDirectory: undefined,
+      profilesEnabled: false,
+    };
+  }
+
+  /**
+   * Toolkit - Bootstrap - Find Env Mismatches.
+   *
+   * Lists dotenv files from the wrong group in the directory and config directory:
+   * a plain ".env" while profiles are enabled, or ".env.<profile>" while they are disabled.
+   * Without a "nova.config.json" nothing is a mismatch, so other projects keep files.
+   *
+   * @param {Toolkit_Bootstrap_Runner_FindEnvMismatches_Directory} directory   - Directory.
+   * @param {Toolkit_Bootstrap_Runner_FindEnvMismatches_EnvConfig} [envConfig] - Env config.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_FindEnvMismatches_Returns}
+   *
+   * @since 0.59.0
+   */
+  public static findEnvMismatches(directory: Toolkit_Bootstrap_Runner_FindEnvMismatches_Directory, envConfig?: Toolkit_Bootstrap_Runner_FindEnvMismatches_EnvConfig): Toolkit_Bootstrap_Runner_FindEnvMismatches_Returns {
+    const resolvedEnvConfig: Toolkit_Bootstrap_Runner_FindEnvMismatches_ResolvedEnvConfig = envConfig ?? Runner.resolveEnvConfig(directory);
+    const configDirectory: Toolkit_Bootstrap_Runner_FindEnvMismatches_ConfigDirectory = resolvedEnvConfig['configDirectory'];
+    const mismatches: Toolkit_Bootstrap_Runner_FindEnvMismatches_Mismatches = [];
+
+    if (configDirectory === undefined) {
+      return mismatches;
+    }
+
+    const wrongFileNames: Toolkit_Bootstrap_Runner_FindEnvMismatches_WrongFileNames = (resolvedEnvConfig['profilesEnabled'] === true) ? ['.env'] : libItemEnvironmentProfiles.map((environmentProfile) => `.env.${environmentProfile}`);
+    const searchDirectories: Toolkit_Bootstrap_Runner_FindEnvMismatches_SearchDirectories = [...new Set([
+      resolve(directory),
+      configDirectory,
+    ])];
+
+    for (const searchDirectory of searchDirectories) {
+      for (const wrongFileName of wrongFileNames) {
+        const wrongFilePath: Toolkit_Bootstrap_Runner_FindEnvMismatches_WrongFilePath = join(searchDirectory, wrongFileName);
+
+        if (existsSync(wrongFilePath) === true) {
+          mismatches.push(wrongFilePath);
+        }
+      }
+    }
+
+    return mismatches;
   }
 
   /**
    * Toolkit - Bootstrap - Load Env.
    *
-   * Reads a .env file from the given directory and sets each KEY=value pair
-   * in process.env, without overriding existing variables. With environment profiles
-   * enabled it reads ".env.<profile>" and falls back to ".env".
+   * Reads a .env file from the given directory and sets each KEY=value pair in process.env.
+   * With profiles enabled it reads only ".env.<profile>" and replaces inherited values, except
+   * inherited runner control keys. Wrong-group dotenv files beside "nova.config.json" throw.
    *
-   * @param {Toolkit_Bootstrap_Runner_LoadEnv_Directory} directory - Directory.
-   * @param {Toolkit_Bootstrap_Runner_LoadEnv_Profile}   [profile] - Profile.
+   * @param {Toolkit_Bootstrap_Runner_LoadEnv_Directory} directory   - Directory.
+   * @param {Toolkit_Bootstrap_Runner_LoadEnv_Profile}   [profile]   - Profile.
+   * @param {Toolkit_Bootstrap_Runner_LoadEnv_EnvConfig} [envConfig] - Env config.
    *
    * @returns {Toolkit_Bootstrap_Runner_LoadEnv_Returns}
    *
    * @since 0.14.0
    */
-  public static loadEnv(directory: Toolkit_Bootstrap_Runner_LoadEnv_Directory, profile?: Toolkit_Bootstrap_Runner_LoadEnv_Profile): Toolkit_Bootstrap_Runner_LoadEnv_Returns {
+  public static loadEnv(directory: Toolkit_Bootstrap_Runner_LoadEnv_Directory, profile?: Toolkit_Bootstrap_Runner_LoadEnv_Profile, envConfig?: Toolkit_Bootstrap_Runner_LoadEnv_EnvConfig): Toolkit_Bootstrap_Runner_LoadEnv_Returns {
+    const resolvedEnvConfig: Toolkit_Bootstrap_Runner_LoadEnv_ResolvedEnvConfig = envConfig ?? Runner.resolveEnvConfig(directory);
+    const profilesEnabled: Toolkit_Bootstrap_Runner_LoadEnv_ProfilesEnabled = resolvedEnvConfig['profilesEnabled'];
+    const mismatches: Toolkit_Bootstrap_Runner_LoadEnv_Mismatches = Runner.findEnvMismatches(directory, resolvedEnvConfig);
+
+    if (mismatches.length > 0) {
+      const mismatchMessage: Toolkit_Bootstrap_Runner_LoadEnv_MismatchMessage = Runner.#describeEnvMismatches(mismatches, resolvedEnvConfig);
+
+      throw new Error(mismatchMessage);
+    }
+
     let fileName: Toolkit_Bootstrap_Runner_LoadEnv_FileName = '.env';
 
-    if (Runner.isEnvProfilesEnabled(directory) === true) {
+    if (profilesEnabled === true) {
       const envProfile: Toolkit_Bootstrap_Runner_LoadEnv_EnvProfile = Runner.getEnvProfile(profile);
-      const profileFileName: Toolkit_Bootstrap_Runner_LoadEnv_ProfileFileName = `.env.${envProfile}`;
-      const profileFilePath: Toolkit_Bootstrap_Runner_LoadEnv_ProfileFilePath = join(directory, profileFileName);
 
-      if (existsSync(profileFilePath) === true) {
-        fileName = profileFileName;
-      } else {
-        Logger.customize({
-          name: 'bootstrap',
-          purpose: 'loadEnv',
-        }).debug(`Environment profiles are enabled, but "${profileFileName}" is missing in "${directory}". Falling back to ".env" ...`);
-      }
+      fileName = `.env.${envProfile}`;
     }
 
     const filePath: Toolkit_Bootstrap_Runner_LoadEnv_FilePath = join(directory, fileName);
 
+    // A selected profile never borrows another file's values, so a missing profile file loads nothing.
     if (existsSync(filePath) === false) {
+      Logger.customize({
+        name: 'bootstrap',
+        purpose: 'loadEnv',
+      }).debug(`"${fileName}" is missing in "${directory}". No dotenv file was loaded.`);
+
       return;
     }
 
     const content: Toolkit_Bootstrap_Runner_LoadEnv_Content = readFileSync(filePath, 'utf-8');
-    const lines: Toolkit_Bootstrap_Runner_LoadEnv_Lines = content.split('\n');
+    const lines: Toolkit_Bootstrap_Runner_LoadEnv_Lines = content.split(LIB_REGEX_LINEBREAK_CRLF_OR_LF);
+    const overriddenKeys: Toolkit_Bootstrap_Runner_LoadEnv_OverriddenKeys = [];
+    const protectedKeys: Toolkit_Bootstrap_Runner_LoadEnv_ProtectedKeys = [];
 
     for (const line of lines) {
       const trimmedLine: Toolkit_Bootstrap_Runner_LoadEnv_TrimmedLine = line.trim();
@@ -397,11 +528,50 @@ class Runner {
       }
 
       const key: Toolkit_Bootstrap_Runner_LoadEnv_Key = match[1] ?? '';
-      const value: Toolkit_Bootstrap_Runner_LoadEnv_Value = match[2] ?? '';
+      const value: Toolkit_Bootstrap_Runner_LoadEnv_Value = Runner.#parseEnvValue(match[2] ?? '');
 
-      if (process.env[key] === undefined) {
-        Reflect.set(process.env, key, value);
+      // A malformed value, such as an unterminated quote, is skipped rather than half-loaded.
+      if (value === undefined) {
+        continue;
       }
+      const controlKeys: Toolkit_Bootstrap_Runner_LoadEnv_ControlKeys = libItemEnvironmentControlKeys;
+      const inheritedValue: Toolkit_Bootstrap_Runner_LoadEnv_InheritedValue = process.env[key];
+
+      // Runner control keys pick the profile and deploy target, so a dotenv file can never set or switch them.
+      if (controlKeys.includes(key) === true) {
+        if (inheritedValue !== value) {
+          protectedKeys.push(key);
+        }
+
+        continue;
+      }
+
+      if (inheritedValue === undefined) {
+        Reflect.set(process.env, key, value);
+
+        continue;
+      }
+
+      // An inherited value (a shell export or an earlier load) must not outrank the selected profile.
+      if (profilesEnabled === true && inheritedValue !== value) {
+        Reflect.set(process.env, key, value);
+
+        overriddenKeys.push(key);
+      }
+    }
+
+    if (protectedKeys.length > 0) {
+      Logger.customize({
+        name: 'bootstrap',
+        purpose: 'loadEnv',
+      }).warn(`"${fileName}" cannot set or replace runner control values for: ${protectedKeys.join(', ')}.`);
+    }
+
+    if (overriddenKeys.length > 0) {
+      Logger.customize({
+        name: 'bootstrap',
+        purpose: 'loadEnv',
+      }).warn(`"${fileName}" replaced inherited environment values for: ${overriddenKeys.join(', ')}.`);
     }
 
     Logger.customize({
@@ -470,6 +640,117 @@ class Runner {
     }
 
     return results;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Describe Env Mismatches.
+   *
+   * Builds the error for wrong-group dotenv files, naming the files to delete and the
+   * generator that removes them, without reading or printing any value.
+   *
+   * @param {Toolkit_Bootstrap_Runner_DescribeEnvMismatches_Mismatches} mismatches - Mismatches.
+   * @param {Toolkit_Bootstrap_Runner_DescribeEnvMismatches_EnvConfig}  envConfig  - Env config.
+   *
+   * @private
+   *
+   * @returns {Toolkit_Bootstrap_Runner_DescribeEnvMismatches_Returns}
+   *
+   * @since 0.59.0
+   */
+  static #describeEnvMismatches(mismatches: Toolkit_Bootstrap_Runner_DescribeEnvMismatches_Mismatches, envConfig: Toolkit_Bootstrap_Runner_DescribeEnvMismatches_EnvConfig): Toolkit_Bootstrap_Runner_DescribeEnvMismatches_Returns {
+    const configPath: Toolkit_Bootstrap_Runner_DescribeEnvMismatches_ConfigPath = join(envConfig['configDirectory'] ?? '', 'nova.config.json');
+    const fileList: Toolkit_Bootstrap_Runner_DescribeEnvMismatches_FileList = mismatches.map((mismatch) => `"${mismatch}"`).join(', ');
+
+    if (envConfig['profilesEnabled'] === true) {
+      return `Environment profiles are enabled in "${configPath}", so plain ".env" files are not allowed. Delete ${fileList} (move any values you still need into ".env.<profile>" first), or run "nova generate must-haves dotenv" to remove them.`;
+    }
+
+    return `Environment profiles are disabled in "${configPath}", so ".env.<profile>" files are not allowed. Delete ${fileList} (move any values you still need into ".env" first), or run "nova generate must-haves dotenv" to remove them.`;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Parse Env Value.
+   *
+   * Unquotes a raw dotenv value: a double-quoted value reverses backslash escaping of
+   * backslashes and double quotes, a single-quoted value is literal, and an unquoted value is
+   * kept as written. Returns undefined for an unterminated or trailing-text quoted value.
+   *
+   * @param {Toolkit_Bootstrap_Runner_ParseEnvValue_RawValue} rawValue - Raw value.
+   *
+   * @private
+   *
+   * @returns {Toolkit_Bootstrap_Runner_ParseEnvValue_Returns}
+   *
+   * @since 0.59.0
+   */
+  static #parseEnvValue(rawValue: Toolkit_Bootstrap_Runner_ParseEnvValue_RawValue): Toolkit_Bootstrap_Runner_ParseEnvValue_Returns {
+    const trimmedValue: Toolkit_Bootstrap_Runner_ParseEnvValue_TrimmedValue = rawValue.trim();
+
+    if (trimmedValue.startsWith('\'') === true) {
+      const closingIndex: Toolkit_Bootstrap_Runner_ParseEnvValue_ClosingIndex = trimmedValue.indexOf('\'', 1);
+
+      if (closingIndex < 0 || Runner.#isEnvValueTail(trimmedValue.slice(closingIndex + 1)) === false) {
+        return undefined;
+      }
+
+      return trimmedValue.slice(1, closingIndex);
+    }
+
+    if (trimmedValue.startsWith('"') === false) {
+      return trimmedValue;
+    }
+
+    let result: Toolkit_Bootstrap_Runner_ParseEnvValue_Result = '';
+    let escaped: Toolkit_Bootstrap_Runner_ParseEnvValue_Escaped = false;
+    let position: Toolkit_Bootstrap_Runner_ParseEnvValue_Position = 1;
+
+    for (const character of trimmedValue.slice(1)) {
+      // Advance by UTF-16 code units so a surrogate pair (such as an emoji) keeps "slice" aligned.
+      position += character.length;
+
+      if (escaped === true) {
+        // Only an escaped backslash or double quote is unescaped; any other pair stays literal.
+        result += (character === '\\' || character === '"') ? character : `\\${character}`;
+
+        escaped = false;
+
+        continue;
+      }
+
+      if (character === '\\') {
+        escaped = true;
+
+        continue;
+      }
+
+      if (character === '"') {
+        return (Runner.#isEnvValueTail(trimmedValue.slice(position)) === true) ? result : undefined;
+      }
+
+      result += character;
+    }
+
+    return undefined;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Is Env Value Tail.
+   *
+   * Reports whether the text after a closing quote is empty or a comment, so a
+   * quoted value followed by stray text is rejected instead of silently truncated.
+   *
+   * @param {Toolkit_Bootstrap_Runner_IsEnvValueTail_Tail} tail - Tail.
+   *
+   * @private
+   *
+   * @returns {Toolkit_Bootstrap_Runner_IsEnvValueTail_Returns}
+   *
+   * @since 0.59.0
+   */
+  static #isEnvValueTail(tail: Toolkit_Bootstrap_Runner_IsEnvValueTail_Tail): Toolkit_Bootstrap_Runner_IsEnvValueTail_Returns {
+    const trimmedTail: Toolkit_Bootstrap_Runner_IsEnvValueTail_TrimmedTail = tail.trim();
+
+    return trimmedTail === '' || trimmedTail.startsWith('#') === true;
   }
 
   /**

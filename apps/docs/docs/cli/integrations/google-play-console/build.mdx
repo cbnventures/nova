@@ -1,0 +1,98 @@
+---
+id: "build"
+title: "Build"
+description: "Build or verify a signed Android App Bundle and confirm its application ID, version name, and version code."
+keywords:
+  - "nova"
+  - "google play console"
+  - "android app bundle"
+  - "gradle"
+  - "upload signing"
+tags:
+  - "cli"
+  - "integration"
+  - "google-play-console"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Build a signed release Android App Bundle with `./gradlew :app:bundleRelease`, or verify an existing bundle with `--aab`, before you upload it.
+
+After the bundle exists, Nova reads its manifest with `bundletool` and checks its signature with the JDK's `jarsigner -verify -strict -verbose`. Every entry must be covered by the signature; a bundle with unsigned or uncovered entries fails. Certificate warnings for a self-signed upload key are expected and accepted. The command fails unless the bundle is fully signed, its `applicationId` matches the package name, its `versionName` matches the target version, and its `versionCode` matches the build number. The release name is always `v<version> (<build>)`, for example `v1.2.3 (45)`.
+
+## Requirements
+
+- **Android toolchain:** a Java runtime and the Android SDK that the Gradle wrapper needs.
+- **bundletool:** the `bundletool` command must be on `PATH` (for example `brew install bundletool`).
+- **jarsigner:** ships with the JDK and must be on `PATH`.
+
+## Usage
+
+<Tabs groupId="install-state">
+  <TabItem value="nova" label="nova (installed)" default>
+
+    ```bash
+    nova integration google-play-console build [options]
+    nova int gpc build [options]
+    ```
+
+  </TabItem>
+  <TabItem value="npx" label="npx (no install)">
+
+    ```bash
+    npx --yes @cbnventures/nova@latest integration google-play-console build [options]
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Options
+
+| Flag                      | Description                                                                                      |
+|---------------------------|--------------------------------------------------------------------------------------------------|
+| `--aab <path>`            | Verify this existing bundle instead of building one.                                             |
+| `--build-number <number>` | Expected `versionCode`. Defaults to `versionCode` in `app/build.gradle.kts`.                     |
+| `-d, --dry-run`           | Print the plan without running Gradle, bundletool, or Google requests.                           |
+| `-n, --non-interactive`   | Disable prompts; building also requires `-y, --yes`.                                             |
+| `--package-name <name>`   | Override the application ID derived from the Android workspace.                                  |
+| `--plan`                  | Also sign in and require a `versionCode` higher than every Google Play track.                    |
+| `--plan-check-play`       | With `--plan`, open the temporary Play edit without asking. Required to run the check with `-n`. |
+| `--version <version>`     | Expected `versionName`. Defaults to the workspace `package.json` version.                        |
+| `--workspace <workspace>` | Select a configured Android workspace by name or path.                                           |
+| `-y, --yes`               | Confirm the Gradle build.                                                                        |
+
+`--plan` cannot be combined with `--dry-run`, and `--plan-check-play` only works together with `--plan`.
+
+To compare with Google Play, plan mode opens a temporary Google Play edit, reads every track, and deletes the edit again, all before Gradle runs, so a `versionCode` that is too low fails before any build. Opening an edit cancels any edit already open for the same app and account, for example one you started in Play Console ([Google's concurrency notes](https://developers.google.com/android-publisher/concurrency-considerations)). So Nova explains this and asks first, defaulting to no:
+
+- If you answer no, Nova opens no edit, prints that the Play check was skipped, and continues the rest of the plan locally.
+- With `--non-interactive`, Nova skips the Play check unless you pass `--plan-check-play`.
+- Passing `--plan-check-play` counts as consent, so interactive runs don't ask either.
+
+After the check, Nova prints which tracks it compared and which temporary edit it deleted, and that no release was committed. It does not claim that nothing changed, because opening the edit can cancel another open edit. Nova reports the edit as deleted only after Google confirms the delete. If the delete fails, Nova prints a warning with the edit ID and the cause instead; nothing was committed, and Google expires the edit on its own. The built bundle is verified as usual. Plan mode uses [Google Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials), like the other Google Play commands.
+
+## Upload Signing
+
+Gradle signs the bundle; Nova never reads your keystore. Nova only checks which signing values are set, so it can prompt for missing passwords or fail early. One upload keystore, for example `~/.android/keystores/upload.jks`, can serve every app on the same Play developer account. Add these four lines to `~/.gradle/gradle.properties`:
+
+```properties
+ANDROID_UPLOAD_STORE_FILE=/Users/you/.android/keystores/upload.jks
+ANDROID_UPLOAD_STORE_PASSWORD=...
+ANDROID_UPLOAD_KEY_ALIAS=upload
+ANDROID_UPLOAD_KEY_PASSWORD=...
+```
+
+To give one app its own keystore, set `<APP>_UPLOAD_STORE_FILE`, `<APP>_UPLOAD_STORE_PASSWORD`, `<APP>_UPLOAD_KEY_ALIAS`, and `<APP>_UPLOAD_KEY_PASSWORD`. `<APP>` is the application ID in upper snake case: `io.example.app` becomes `IO_EXAMPLE_APP`. Each value is looked up separately. Sources 1 to 3 follow Gradle's own property precedence: the first of them that defines the key is the Gradle property, as in Gradle itself. If that value is missing or blank, the plain environment variable is used instead:
+
+| Order | Source                                                                                                            |
+|-------|-------------------------------------------------------------------------------------------------------------------|
+| 1     | `ORG_GRADLE_PROJECT_<APP>_UPLOAD_*` environment variable                                                          |
+| 2     | `<APP>_UPLOAD_*` Gradle property in `$GRADLE_USER_HOME/gradle.properties` (default `~/.gradle/gradle.properties`) |
+| 3     | `<APP>_UPLOAD_*` Gradle property in the workspace `gradle.properties`                                             |
+| 4     | `<APP>_UPLOAD_*` environment variable, used only when sources 1 to 3 give no value or a blank one                 |
+| 5     | `ANDROID_UPLOAD_*` from the same four sources, in the same order                                                  |
+
+The Android scaffold's `app/build.gradle.kts` applies the same per-app-then-account lookup. A store file path that starts with `~/` is expanded to your home folder, and a relative path is resolved from the `app` folder.
+
+When a store file is configured but a password is missing, an interactive `build` asks for it with masked input. Nova passes the answer only to the Gradle process as the `<APP>_UPLOAD_STORE_PASSWORD` or `<APP>_UPLOAD_KEY_PASSWORD` environment variable. It never appears on the command line, so other users cannot see it in the process list, and Nova never prints or logs it. With `--non-interactive`, the command fails and names only the missing keys. When no store file is configured anywhere, Nova leaves signing to your own Gradle configuration. The signature check still rejects an unsigned bundle.

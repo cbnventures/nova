@@ -5,12 +5,14 @@ import {
 } from 'node:assert/strict';
 import {
   mkdtempSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  afterEach,
   describe,
   it,
 } from 'vitest';
@@ -75,7 +77,28 @@ import type {
   Tests_Toolkit_NovaIdentity_NovaIdentityGithubUserUrl_BuildsTheProfileUrl_Url,
   Tests_Toolkit_NovaIdentity_NovaIdentityNormalizeRepoUrl_StripsTheGitPrefixAndSuffix_Url,
   Tests_Toolkit_NovaIdentity_NovaIdentityStripTrailingSlash_RemovesASingleTrailingSlash_Url,
+  Tests_Toolkit_NovaIdentity_TempDirs,
 } from '../../types/tests/toolkit/nova-identity.test.d.ts';
+
+const tempDirs: Tests_Toolkit_NovaIdentity_TempDirs = [];
+
+/**
+ * Tests - Toolkit - Nova Identity.
+ *
+ * @since 0.21.0
+ */
+afterEach(() => {
+  for (const tempDir of tempDirs) {
+    rmSync(tempDir, {
+      recursive: true,
+      force: true,
+    });
+  }
+
+  tempDirs.length = 0;
+
+  return;
+});
 
 /**
  * Tests - Toolkit - Nova Identity - Compose Copyright.
@@ -255,6 +278,9 @@ describe('NovaIdentity.docsBaseUrl', () => {
 describe('NovaIdentity.constructor', () => {
   it('resolves and projects a full config', () => {
     const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_ResolvesAndProjectsAFullConfig_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
     const configPath: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_ResolvesAndProjectsAFullConfig_ConfigPath = join(temporaryDirectory, 'nova.config.json');
     const configJson: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_ResolvesAndProjectsAFullConfig_ConfigJson = JSON.stringify({
       project: {
@@ -302,6 +328,9 @@ describe('NovaIdentity.constructor', () => {
 
   it('leaves optional links undefined when absent', () => {
     const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_LeavesOptionalLinksUndefinedWhenAbsent_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
     const configPath: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_LeavesOptionalLinksUndefinedWhenAbsent_ConfigPath = join(temporaryDirectory, 'nova.config.json');
     const configJson: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_LeavesOptionalLinksUndefinedWhenAbsent_ConfigJson = JSON.stringify({
       project: {
@@ -337,6 +366,9 @@ describe('NovaIdentity.constructor', () => {
 
   it('leaves missing fields undefined', () => {
     const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_LeavesMissingFieldsUndefined_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
     const configPath: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_LeavesMissingFieldsUndefined_ConfigPath = join(temporaryDirectory, 'nova.config.json');
     const configJson: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_LeavesMissingFieldsUndefined_ConfigJson = JSON.stringify({
       project: {
@@ -370,6 +402,9 @@ describe('NovaIdentity.constructor', () => {
 
   it('throws on wrong field types', () => {
     const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_ThrowsOnWrongFieldTypes_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
     const configPath: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_ThrowsOnWrongFieldTypes_ConfigPath = join(temporaryDirectory, 'nova.config.json');
     const configJson: Tests_Toolkit_NovaIdentity_NovaIdentityConstructor_ThrowsOnWrongFieldTypes_ConfigJson = JSON.stringify({
       project: {
@@ -399,6 +434,9 @@ describe('NovaIdentity.constructor', () => {
 describe('NovaIdentity.forDocs', () => {
   it('splits a subpath documentation url', () => {
     const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_SplitsASubpathDocumentationUrl_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
     const configPath: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_SplitsASubpathDocumentationUrl_ConfigPath = join(temporaryDirectory, 'nova.config.json');
     const configJson: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_SplitsASubpathDocumentationUrl_ConfigJson = JSON.stringify({
       project: {
@@ -427,6 +465,9 @@ describe('NovaIdentity.forDocs', () => {
 
   it('uses a root base url for root documentation', () => {
     const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_UsesARootBaseUrlForRootDocumentation_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
     const configPath: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_UsesARootBaseUrlForRootDocumentation_ConfigPath = join(temporaryDirectory, 'nova.config.json');
     const configJson: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_UsesARootBaseUrlForRootDocumentation_ConfigJson = JSON.stringify({
       project: {
@@ -454,6 +495,9 @@ describe('NovaIdentity.forDocs', () => {
 
   it('leaves the url and base url undefined without documentation', () => {
     const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_LeavesTheUrlAndBaseUrlUndefinedWithoutDocumentation_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
     const configPath: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_LeavesTheUrlAndBaseUrlUndefinedWithoutDocumentation_ConfigPath = join(temporaryDirectory, 'nova.config.json');
     const configJson: Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_LeavesTheUrlAndBaseUrlUndefinedWithoutDocumentation_ConfigJson = JSON.stringify({
       project: {

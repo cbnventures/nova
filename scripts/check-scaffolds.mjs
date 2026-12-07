@@ -27,7 +27,10 @@ import {
   pathToFileURL,
 } from 'node:url';
 
-import { ensureDockerEngine } from './lib/docker-engine.mjs';
+import {
+  ensureDockerEngine,
+  stopDockerEngine,
+} from './lib/docker-engine.mjs';
 import { PATTERN_APPLE_SCAFFOLD_SMOKE_CHANGELOG_RELEASE_HEADING } from './lib/regex.mjs';
 import {
   createScaffoldTemporaryDirectory,
@@ -1722,6 +1725,33 @@ async function verifyVercelFunctionRuntime(projectDirectory) {
 }
 
 /**
+ * Check Scaffolds - Disable Gradle Daemon.
+ *
+ * Appends the Gradle no-daemon JVM option to GRADLE_OPTS for this smoke
+ * process so Android scaffold checks do not leave a background daemon behind.
+ *
+ * @returns {void}
+ *
+ * @since 0.0.0
+ */
+function disableGradleDaemon() {
+  const gradleNoDaemonOption = '-Dorg.gradle.daemon=false';
+  const existingGradleOpts = (typeof process.env['GRADLE_OPTS'] === 'string') ? process.env['GRADLE_OPTS'].trim() : '';
+
+  if (existingGradleOpts === '') {
+    Reflect.set(process.env, 'GRADLE_OPTS', gradleNoDaemonOption);
+
+    return;
+  }
+
+  if (existingGradleOpts.split(' ').includes(gradleNoDaemonOption) === false) {
+    Reflect.set(process.env, 'GRADLE_OPTS', `${existingGradleOpts} ${gradleNoDaemonOption}`);
+  }
+
+  return;
+}
+
+/**
  * Check Scaffolds - Check Scaffolds.
  *
  * Builds and packs the current Nova workspaces, generates every supported
@@ -1733,16 +1763,22 @@ async function verifyVercelFunctionRuntime(projectDirectory) {
  * @since 0.0.0
  */
 async function checkScaffolds() {
+  disableGradleDaemon();
+
   const repositoryDirectory = process.cwd();
-  const dockerAvailable = ensureDockerEngine();
   const scaffoldConcurrency = (process.platform === 'win32') ? 2 : Math.min(4, availableParallelism());
   const temporaryDirectory = createScaffoldTemporaryDirectory();
   const projectDirectory = join(temporaryDirectory, 'project');
   const baseProjectDirectory = join(temporaryDirectory, 'base-project');
   const novaCliPath = join(repositoryDirectory, 'packages', 'nova', 'bin', 'nova.mjs');
+  let dockerEngine = /** @type {ReturnType<typeof ensureDockerEngine> | undefined} */ (undefined);
   let primaryError = undefined;
 
   try {
+    dockerEngine = ensureDockerEngine();
+
+    const dockerAvailable = dockerEngine['available'];
+
     runCommand(process.execPath, [
       './scripts/nova-run-workspaces.mjs',
       'build',
@@ -2604,16 +2640,32 @@ async function checkScaffolds() {
 
     throw error;
   } finally {
+    const cleanupErrors = [];
+
     try {
       removeScaffoldTemporaryDirectory(temporaryDirectory);
     } catch (cleanupError) {
+      cleanupErrors.push(cleanupError);
+    }
+
+    try {
+      if (dockerEngine !== undefined) {
+        stopDockerEngine(dockerEngine['startedEngine']);
+      }
+    } catch (cleanupError) {
+      cleanupErrors.push(cleanupError);
+    }
+
+    if (cleanupErrors.length > 0) {
       if (primaryError === undefined) {
-        throw cleanupError;
+        throw cleanupErrors[0];
       }
 
-      const cleanupMessage = (cleanupError instanceof Error) ? cleanupError.message : String(cleanupError);
+      for (const cleanupError of cleanupErrors) {
+        const cleanupMessage = (cleanupError instanceof Error) ? cleanupError.message : String(cleanupError);
 
-      process.stderr.write(`Scaffold cleanup also failed without replacing the primary error: ${cleanupMessage}\n`);
+        process.stderr.write(`Scaffold cleanup also failed without replacing the primary error: ${cleanupMessage}\n`);
+      }
     }
   }
 

@@ -7,6 +7,13 @@ import type {
 } from '../../../shared.d.ts';
 
 /**
+ * Tests - Lib - I18n - Apply Plan.
+ *
+ * @since 0.21.0
+ */
+export type Tests_Lib_I18n_ApplyPlan_TempDirs = string[];
+
+/**
  * Tests - Lib - I18n - Apply Plan - ApplyPlanApply - BlocksANonInteractiveOrphanRunAndWritesNothing.
  *
  * @since 0.21.0

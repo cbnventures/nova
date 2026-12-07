@@ -5,6 +5,48 @@ import type { Runner as ApiAppStoreConnect } from '../../../api/app-store-connec
 import type { Shared_AppStoreConnectResource } from '../../shared.d.ts';
 
 /**
+ * Tests - API - App Store Connect - API App Store Connect Create Version - Reconciles An Ambiguous Create By Listing Versions.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_Version = Shared_AppStoreConnectResource;
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_ListCall = Parameters<typeof fetch> | undefined;
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_ListUrl = URL;
+
+/**
+ * Tests - API - App Store Connect - API App Store Connect Is Editable Version - Prefers App Version State Over The Deprecated App Store State.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectIsEditableVersion_PrefersAppVersionStateOverTheDeprecatedAppStoreState_LiveVersion = Shared_AppStoreConnectResource;
+
+/**
+ * Tests - API - App Store Connect - API App Store Connect List Builds - Filters By App Platform Marketing Version And Build Number.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_FetchCall = Parameters<typeof fetch> | undefined;
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_RequestUrl = URL;
+
+/**
+ * Tests - API - App Store Connect - API App Store Connect List Review Submissions - Requests Only Readable Fields And Open States.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_FetchCall = Parameters<typeof fetch> | undefined;
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_RequestUrl = URL;
+
+/**
  * Tests - API - App Store Connect - API App Store Connect Request - Honors Retry After Before Retrying.
  *
  * @since 0.39.0
@@ -134,6 +176,17 @@ export type Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadAssetLibraryImage_
 export type Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadAssetLibraryImage_ReusesAReadyChecksumNamedImage_FetchCall = Parameters<typeof fetch> | undefined;
 
 export type Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadAssetLibraryImage_ReusesAReadyChecksumNamedImage_RequestUrl = URL;
+
+/**
+ * Tests - API - App Store Connect - API App Store Connect Upload Review Attachment - Deletes The Reservation When The Commit Fails.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Requests = string[];
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Url = URL;
+
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Method = string;
 
 /**
  * Tests - API - App Store Connect - API App Store Connect Upload Screenshot - Applies The Rate Limit Policy To Chunk Uploads.

@@ -422,8 +422,7 @@
       ],
       "patterns": [
         "!packages/nova/bin/",
-        "!packages/docusaurus-preset-nova/bin/",
-        "graphify-out/"
+        "!packages/docusaurus-preset-nova/bin/"
       ]
     }
   },

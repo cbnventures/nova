@@ -16,6 +16,7 @@ import type {
   Lib_Item_CorepackKeys,
   Lib_Item_EcosystemKeys,
   Lib_Item_EmailFields,
+  Lib_Item_EnvironmentControlKeys,
   Lib_Item_EnvironmentProfileDotenvFiles,
   Lib_Item_EnvironmentProfiles,
   Lib_Item_GenericProtocols,
@@ -227,15 +228,22 @@ export const libItemAllowedAgents: Lib_Item_AllowedAgents = [
 export const libItemAgentToolPaths: Lib_Item_AgentToolPaths = [
   '.aider*',
   '.amazonq/',
+  '.antigravity/',
   '.claude/',
   '.cline/',
   '.codex/',
+  '.codex-artifacts/',
   '.continue/',
   '.cursor/',
   '.gemini/',
+  '.graphifyignore',
   '.junie/',
+  '.kilocode/',
+  '.opencode/',
+  '.playwright-mcp/',
   '.roo/',
   '.windsurf/',
+  'graphify-out/',
 ];
 
 /**
@@ -264,6 +272,20 @@ export const libItemEnvironmentProfiles: Lib_Item_EnvironmentProfiles = [
   'development',
   'staging',
   'production',
+];
+
+/**
+ * Lib - Item - Environment Control Keys.
+ *
+ * Runner control variables that pick the profile and the deploy target. Bootstrap keeps an
+ * inherited value for these keys, so a dotenv file can never switch the active profile.
+ *
+ * @since 0.59.0
+ */
+export const libItemEnvironmentControlKeys: Lib_Item_EnvironmentControlKeys = [
+  'NOVA_ENV_PROFILE',
+  'DEPLOY_ENVIRONMENT',
+  'CLOUDFLARE_ENV',
 ];
 
 /**

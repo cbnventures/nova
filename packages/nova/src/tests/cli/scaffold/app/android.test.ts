@@ -90,6 +90,16 @@ describe.sequential('CliScaffoldAppAndroid.run', async () => {
     const runGradle: Tests_Cli_Scaffold_App_Android_CliScaffoldAppAndroidRun_OwnsCompleteNativeProject_RunGradle = await readFile(join(outputPath, 'apps', 'mobile', 'scripts', 'run-gradle.mjs'), 'utf-8');
 
     strictEqual(buildGradle.includes('applicationId = "io.cbnventures.mobile"'), true);
+    strictEqual(buildGradle.includes('val uploadSigningPrefix = "io.cbnventures.mobile".uppercase().replace(\'.\', \'_\')'), true);
+    strictEqual(buildGradle.includes('uploadSigningPrefix}_UPLOAD_$name", "ANDROID_UPLOAD_$name")'), true);
+    strictEqual(buildGradle.includes('signingConfig = signingConfigs.getByName("upload")'), true);
+    strictEqual(buildGradle.includes('providers.gradleProperty(key).orNull?.takeIf { it.isNotBlank() } ?: providers.environmentVariable(key).orNull?.takeIf { it.isNotBlank() }'), true);
+    strictEqual(buildGradle.includes('storeFile = file(requireNotNull(uploadStoreFile))'), true);
+    strictEqual(buildGradle.split('if (uploadStoreFile != null) {').length, 3);
+    strictEqual(buildGradle.indexOf('signingConfigs {') < buildGradle.indexOf('if (uploadStoreFile != null) {'), true);
+    strictEqual(buildGradle.indexOf('if (uploadStoreFile != null) {') < buildGradle.indexOf('create("upload") {'), true);
+    strictEqual(buildGradle.indexOf('release {') < buildGradle.lastIndexOf('if (uploadStoreFile != null) {'), true);
+    strictEqual(buildGradle.lastIndexOf('if (uploadStoreFile != null) {') < buildGradle.indexOf('signingConfig = signingConfigs.getByName("upload")'), true);
     strictEqual(gitAttributes, [
       'gradlew text eol=lf',
       'gradlew.bat text eol=crlf',

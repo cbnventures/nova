@@ -15,6 +15,17 @@ import {
 import { Runner as ApiAppStoreConnect } from '../../api/app-store-connect.js';
 
 import type {
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_FetchSpy,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_ListCall,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_ListUrl,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_Version,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectIsEditableVersion_PrefersAppVersionStateOverTheDeprecatedAppStoreState_LiveVersion,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_FetchCall,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_FetchSpy,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_RequestUrl,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_FetchCall,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_FetchSpy,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_RequestUrl,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectRequest_HonorsRetryAfterBeforeRetrying_CallCount,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectRequest_HonorsRetryAfterBeforeRetrying_RequestPromise,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectRequest_HonorsRetryAfterBeforeRetrying_Result,
@@ -53,6 +64,9 @@ import type {
   Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadAssetLibraryImage_ReusesAReadyChecksumNamedImage_ReferenceName,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadAssetLibraryImage_ReusesAReadyChecksumNamedImage_RequestUrl,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadAssetLibraryImage_ReusesAReadyChecksumNamedImage_Result,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Method,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Requests,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Url,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadScreenshot_AppliesTheRateLimitPolicyToChunkUploads_CallCount,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadScreenshot_AppliesTheRateLimitPolicyToChunkUploads_ChunkAttempts,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadScreenshot_AppliesTheRateLimitPolicyToChunkUploads_Committed,
@@ -542,6 +556,223 @@ describe('ApiAppStoreConnect.uploadScreenshot', () => {
     strictEqual(callCount, 10);
     strictEqual(chunkAttempts, 6);
     strictEqual(result['id'], 'screenshot-new');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - API - App Store Connect - Create Version.
+ *
+ * @since 0.59.0
+ */
+describe('ApiAppStoreConnect.createVersion', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('reconciles an ambiguous create by listing versions', async () => {
+    const fetchSpy: Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_FetchSpy = vi.spyOn(global, 'fetch')
+      .mockRejectedValueOnce(new TypeError('fetch failed', { cause: new Error('connection reset') }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        data: [{
+          attributes: {
+            appVersionState: 'PREPARE_FOR_SUBMISSION',
+            platform: 'IOS',
+            versionString: '1.2.3',
+          },
+          id: 'version-reconciled',
+          type: 'appStoreVersions',
+        }],
+        links: {},
+      })));
+    const version: Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_Version = await createClient().createVersion('app-1', 'IOS', '1.2.3');
+    const listCall: Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_ListCall = fetchSpy.mock.calls[1];
+
+    if (listCall === undefined) {
+      throw new Error('Reconciliation did not list App Store versions.');
+    }
+
+    const listUrl: Tests_Api_AppStoreConnect_ApiAppStoreConnectCreateVersion_ReconcilesAnAmbiguousCreateByListingVersions_ListUrl = new URL(String(listCall[0]));
+
+    strictEqual(version['id'], 'version-reconciled');
+    strictEqual(fetchSpy.mock.calls.length, 2);
+    strictEqual(listUrl.pathname, '/v1/apps/app-1/appStoreVersions');
+    strictEqual(listUrl.searchParams.get('filter[platform]'), 'IOS');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - API - App Store Connect - Is Editable Version.
+ *
+ * @since 0.59.0
+ */
+describe('ApiAppStoreConnect.isEditableVersion', () => {
+  it('prefers app version state over the deprecated app store state', () => {
+    const liveVersion: Tests_Api_AppStoreConnect_ApiAppStoreConnectIsEditableVersion_PrefersAppVersionStateOverTheDeprecatedAppStoreState_LiveVersion = {
+      attributes: {
+        appStoreState: 'PREPARE_FOR_SUBMISSION',
+        appVersionState: 'READY_FOR_DISTRIBUTION',
+      },
+    };
+
+    strictEqual(ApiAppStoreConnect.isEditableVersion(liveVersion), false);
+    strictEqual(ApiAppStoreConnect.isEditableVersion({ attributes: { appStoreState: 'DEVELOPER_REJECTED' } }), true);
+    strictEqual(ApiAppStoreConnect.isEditableVersion({ attributes: {} }), false);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - API - App Store Connect - List Builds.
+ *
+ * @since 0.59.0
+ */
+describe('ApiAppStoreConnect.listBuilds', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('filters by app, platform, marketing version, and build number', async () => {
+    const fetchSpy: Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_FetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify({
+      data: [],
+      links: {},
+    })));
+
+    await createClient().listBuilds('app-1', '1.2.3', '7', 'MAC_OS');
+
+    const fetchCall: Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_FetchCall = fetchSpy.mock.calls[0];
+
+    if (fetchCall === undefined) {
+      throw new Error('listBuilds did not issue a request.');
+    }
+
+    const requestUrl: Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_RequestUrl = new URL(String(fetchCall[0]));
+
+    strictEqual(requestUrl.pathname, '/v1/builds');
+    strictEqual(requestUrl.searchParams.get('filter[app]'), 'app-1');
+    strictEqual(requestUrl.searchParams.get('filter[preReleaseVersion.platform]'), 'MAC_OS');
+    strictEqual(requestUrl.searchParams.get('filter[preReleaseVersion.version]'), '1.2.3');
+    strictEqual(requestUrl.searchParams.get('filter[version]'), '7');
+    strictEqual(requestUrl.searchParams.get('fields[builds]'), 'expired,processingState,uploadedDate,usesNonExemptEncryption,version');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - API - App Store Connect - List Review Submissions.
+ *
+ * @since 0.59.0
+ */
+describe('ApiAppStoreConnect.listReviewSubmissions', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('requests only readable fields and open states', async () => {
+    const fetchSpy: Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_FetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(new Response(JSON.stringify({
+      data: [],
+      links: {},
+    })));
+
+    await createClient().listReviewSubmissions('app-1', 'IOS');
+
+    const fetchCall: Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_FetchCall = fetchSpy.mock.calls[0];
+
+    if (fetchCall === undefined) {
+      throw new Error('listReviewSubmissions did not issue a request.');
+    }
+
+    const requestUrl: Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_RequestUrl = new URL(String(fetchCall[0]));
+
+    strictEqual(requestUrl.pathname, '/v1/reviewSubmissions');
+    strictEqual(requestUrl.searchParams.get('fields[reviewSubmissions]'), 'platform,state,submittedDate');
+    strictEqual(requestUrl.searchParams.get('filter[app]'), 'app-1');
+    strictEqual(requestUrl.searchParams.get('filter[platform]'), 'IOS');
+    strictEqual(requestUrl.searchParams.get('filter[state]'), 'READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,CANCELING,COMPLETING');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - API - App Store Connect - Upload Review Attachment.
+ *
+ * @since 0.59.0
+ */
+describe('ApiAppStoreConnect.uploadReviewAttachment', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('deletes the reservation when the commit fails', async () => {
+    const requests: Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Requests = [];
+
+    vi.spyOn(global, 'fetch').mockImplementation(async (input, requestOptions = {}) => {
+      const url: Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Url = new URL(String(input));
+      const method: Tests_Api_AppStoreConnect_ApiAppStoreConnectUploadReviewAttachment_DeletesTheReservationWhenTheCommitFails_Method = requestOptions['method'] ?? 'GET';
+
+      requests.push(`${method} ${url.pathname}`);
+
+      if (method === 'POST') {
+        return new Response(JSON.stringify({
+          data: {
+            attributes: {
+              uploadOperations: [{
+                length: 4,
+                method: 'PUT',
+                offset: 0,
+                requestHeaders: [],
+                url: 'https://uploads.example.test/attachments/attachment-1',
+              }],
+            },
+            id: 'attachment-1',
+            type: 'appStoreReviewAttachments',
+          },
+        }), { status: 201 });
+      }
+
+      if (method === 'PUT') {
+        return new Response(undefined, { status: 200 });
+      }
+
+      if (method === 'PATCH') {
+        return new Response(JSON.stringify({ errors: [{ detail: 'Fake commit conflict.' }] }), { status: 409 });
+      }
+
+      return new Response(undefined, { status: 204 });
+    });
+
+    await rejects(createClient().uploadReviewAttachment('review-detail-1', 'notes.txt', Buffer.from('fake')), (error) => String(error).includes('409'));
+
+    deepStrictEqual(requests, [
+      'POST /v1/appStoreReviewAttachments',
+      'PUT /attachments/attachment-1',
+      'PATCH /v1/appStoreReviewAttachments/attachment-1',
+      'DELETE /v1/appStoreReviewAttachments/attachment-1',
+    ]);
 
     return;
   });

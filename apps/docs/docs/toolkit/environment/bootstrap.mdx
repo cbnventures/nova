@@ -41,7 +41,8 @@ The `Bootstrap` battery resolves platform-specific directories (XDG on macOS and
 - Discovers files across a configurable search order using keywords like `cwd`, `config-dir`, `data-dir`, `cache-dir`, `home`, `temp`, and `project-root`.
 - Accepts absolute paths alongside keywords for custom search locations.
 - Creates directories automatically when accessed through app-scoped getter methods (`getConfigDir`, `getDataDir`, `getCacheDir`).
-- Loads the active profile's `.env.<profile>` file when [environment profiles](/docs/quickstart/nova-config#environment-profiles) are enabled in the nearest `nova.config.json`, falling back to `.env` when that file is missing.
+- Loads the active profile's `.env.<profile>` file when [environment profiles](/docs/quickstart/nova-config#environment-profiles) are enabled in the nearest `nova.config.json`, and never falls back to `.env` or another profile's file when that file is missing.
+- Refuses to load when dotenv files from the wrong mode sit beside `nova.config.json`: a plain `.env` while profiles are enabled, or any `.env.<profile>` while they are disabled.
 - Logs `.env` loading activity through `Logger.debug` for development visibility.
 
 ## Usage
@@ -68,7 +69,7 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
       Bootstrap.loadEnv(envDir);
 
       // Or, with environment profiles enabled, pick the profile explicitly
-      // -> reads .env.staging, or .env when .env.staging is missing
+      // -> reads only .env.staging, and loads nothing when it is missing
       Bootstrap.loadEnv(envDir, 'staging');
     }
     ```
@@ -135,8 +136,10 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
 | `appName`           | Directory getters and file resolvers | —                    | Required application namespace appended to platform-managed directories. |
 | `filename`          | `resolveFileDir`, `resolveFileDirs`  | —                    | Required file name searched for in each resolved location.               |
 | `searchOrder`       | `resolveFileDir`, `resolveFileDirs`  | —                    | Required ordered array of search keywords or absolute directory paths.   |
-| `directory`         | `loadEnv`, `isEnvProfilesEnabled`    | —                    | Required directory containing the `.env` file to load.                   |
-| `profile`           | `loadEnv`, `getEnvProfile`           | `NODE_ENV`           | Optional `development`, `staging`, or `production` profile to load.      |
+| `directory`         | `loadEnv`, `findEnvMismatches`       | —                    | Required directory holding the dotenv file to load or check.             |
+| `envConfig`         | `loadEnv`, `findEnvMismatches`       | Nearest config       | Optional resolved config boundary from `resolveEnvConfig`.               |
+| `profile`           | `loadEnv`, `getEnvProfile`           | `NOVA_ENV_PROFILE`   | Optional `development`, `staging`, or `production` profile to load.      |
+| `NOVA_ENV_PROFILE`  | `loadEnv`, `getEnvProfile`           | —                    | Picks the profile when no `profile` is passed; wins over `NODE_ENV`.     |
 | `NODE_ENV`          | `loadEnv`, `getEnvProfile`           | `development`        | Picks the profile when no `profile` is passed and it names a profile.    |
 | `XDG_CONFIG_HOME`   | `getConfigDir` on macOS and Linux    | Platform path        | Overrides the base configuration directory.                              |
 | `XDG_DATA_HOME`     | `getDataDir` on Linux                | `~/.local/share`     | Overrides the base data directory.                                       |
@@ -174,7 +177,7 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
     process.env.API_URL === "https://api.example.com"
     ```
 
-    `loadEnv` returns `undefined` after filling only keys that were not already present in `process.env`.
+    Without environment profiles (legacy mode), `loadEnv` returns `undefined` after filling only keys that were not already present in `process.env`. With environment profiles enabled, the profile file replaces inherited values for the keys it declares. In either mode, a dotenv file from the wrong mode makes `loadEnv` throw instead.
 
   </TabItem>
 </Tabs>
@@ -220,7 +223,7 @@ KEY='single quoted value'
 # Empty lines are ignored
 ```
 
-Variables already present in `process.env` are not overridden.
+Without environment profiles, variables already present in `process.env` are not overridden. With profiles enabled, see [Environment Profiles](#environment-profiles).
 
 ## Environment Profiles
 
@@ -229,16 +232,34 @@ Variables already present in `process.env` are not overridden.
 When profiles are enabled, `loadEnv` reads `.env.<profile>` instead of `.env`. `getEnvProfile` picks the profile in this order:
 
 1. The `profile` argument, when it is `development`, `staging`, or `production`.
-2. `NODE_ENV`, when it names one of those profiles.
-3. `development`.
+2. `NOVA_ENV_PROFILE`, when it names one of those profiles. An unknown value logs a warning and is skipped. Nova's publish workflows set it to the selected deployment environment, because their builds run with `NODE_ENV=production` for staging too.
+3. `NODE_ENV`, when it names one of those profiles.
+4. `development`.
 
-If the profile file is missing, `loadEnv` loads `.env` and logs the fallback through `Logger.debug`. The Nova CLI loads its own environment the same way, so `NODE_ENV=production nova …` reads `.env.production`.
+If the profile file is missing, `loadEnv` loads nothing. It never reads `.env` or another profile's file instead.
+
+`resolveEnvConfig(directory)` returns the nearest `nova.config.json` directory and its profile mode, and `findEnvMismatches(directory, envConfig?)` lists the dotenv files from the wrong mode in `directory` and that config directory, without reading them. Each project picks one mode:
+
+| Mode              | Allowed files                                         | Rejected files                                        |
+|-------------------|-------------------------------------------------------|-------------------------------------------------------|
+| Profiles enabled  | `.env.development`, `.env.staging`, `.env.production` | `.env`                                                |
+| Profiles disabled | `.env`                                                | `.env.development`, `.env.staging`, `.env.production` |
+
+A project with no dotenv files is allowed in either mode. When a rejected file exists, `loadEnv` throws an error that names the files to delete (never their values) and loads nothing. Move any values you still need into the right file, then delete the rejected files or run `nova generate must-haves dotenv`, which asks before deleting them.
+
+The selected profile file is authoritative for every key it declares. An inherited `process.env` value for one of those keys, such as a shell export or an earlier load, is replaced, and a warning lists the replaced key names (never their values). Keys the profile file does not declare keep their inherited values, so CI can still supply them. Without environment profiles, `loadEnv` keeps the original behavior and never replaces an existing value.
+
+The Nova CLI loads its own environment the same way, so `NODE_ENV=production nova …` reads only `.env.production`. Discovery, the mode check, and loading all use the nearest `nova.config.json`: the CLI looks in the current directory and that config directory, and only without profiles also in the user config directory. When a rejected file exists, the CLI prints the error and exits with code `1` before running any command, except `nova generate must-haves dotenv` (and its aliases), which runs so it can clean the files up.
 
 ## Troubleshooting
 
 **`.env` is not being loaded**
 
-Confirm the file exists in the directory passed to `loadEnv`. With environment profiles enabled, `loadEnv` reads `.env.<profile>` first, so check `NODE_ENV` and the `profile` argument. Set `LOG_LEVEL=debug` to see the search output in the terminal.
+Confirm the file exists in the directory passed to `loadEnv`. With environment profiles enabled, `loadEnv` reads only `.env.<profile>`, so check the `profile` argument, `NOVA_ENV_PROFILE`, and `NODE_ENV`. Set `LOG_LEVEL=debug` to see the search output in the terminal.
+
+**`loadEnv` or the CLI fails with "Environment profiles are enabled" or "disabled"**
+
+A dotenv file from the other mode sits beside `nova.config.json` or in the current directory. Move any values you still need, then delete the listed files or run `nova generate must-haves dotenv`.
 
 **Directory getters return unexpected paths**
 

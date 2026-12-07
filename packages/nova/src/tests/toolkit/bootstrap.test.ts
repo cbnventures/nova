@@ -1,4 +1,6 @@
-import { doesNotThrow, ok, strictEqual } from 'node:assert/strict';
+import {
+  deepStrictEqual, doesNotThrow, ok, strictEqual, throws,
+} from 'node:assert/strict';
 import {
   existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync,
 } from 'node:fs';
@@ -12,6 +14,27 @@ import {
 import { Bootstrap } from '../../toolkit/index.js';
 
 import type {
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_AllowsAProjectWithNoDotenvFilesInEitherMode_ConfigFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_ConfigFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_NestedDirectory,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_NestedProfileFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_PlainFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_ConfigFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_DevelopmentFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_ErrorMessage,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_PlainFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_ConfigFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_PlainFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_ProductionFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_StagingFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_TempDir,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_TempDirPath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedConfigFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedDirectory,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedEnvConfig,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedPlainFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_ParentConfigFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_ParentPlainFilePath,
   Tests_Toolkit_Bootstrap_BootstrapGetCacheDir_CreatesDirectory_DirectoryExists,
   Tests_Toolkit_Bootstrap_BootstrapGetCacheDir_CreatesDirectory_Result,
   Tests_Toolkit_Bootstrap_BootstrapGetCacheDir_ResultIncludesAppName_IncludesAppName,
@@ -47,15 +70,34 @@ import type {
   Tests_Toolkit_Bootstrap_BootstrapLoadEnv_TempTmpDir,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ConfigContent,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ConfigFilePath,
-  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_FallsBackToEnvWhenTheProfileFileIsMissing_EnvDirectory,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_DoesNotFallBackToAnotherProfileWhenTheSelectedProfileFileIsMissing_ProductionFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWhenProfilesAreDisabled_ConfigFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWhenProfilesAreDisabled_PlainFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWithoutReadingEnvWhenTheProfileFileIsMissing_InheritedValue,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ControlKeys,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_OriginalControl,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_OriginalControls,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ProductionFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ProfileFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedValuesForKeysTheProfileFileDoesNotDeclare_ProfileFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_DevelopmentFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_ProductionFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_StagingFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsAProfileFileWithWindowsLineEndingsAndEmojiValues_ProfileFilePath,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_ConfigFilePath,
-  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_ProfileFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_PlainFilePath,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsTheDevelopmentProfileFileByDefault_ProfileFilePath,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsTheProfileFileNamedByTheNodeEnv_ProfileFilePath,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_OriginalNodeEnv,
-  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_PlainFilePath,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_PrefersAnExplicitProfileOverTheNodeEnv_ProfileFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ReplacesAnInheritedValueWithTheSelectedProfileValue_ProfileFilePath,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ReportsProfilesEnabledFromTheNearestNovaConfigJson_NestedDirectory,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SelectsTheProfileNamedByNOVAENVPROFILEOverTheNodeEnv_ProfileFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ControlKeys,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_OriginalControl,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_OriginalControls,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ProductionFilePath,
+  Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ProfileFilePath,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_TempDir,
   Tests_Toolkit_Bootstrap_BootstrapProfileEnv_TempDirPath,
   Tests_Toolkit_Bootstrap_BootstrapResolveFileDir_FindsFileAtAbsolutePath_FilePath,
@@ -506,11 +548,10 @@ describe('Bootstrap profile env', async () => {
         },
       },
     });
-    const plainFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_PlainFilePath = join(tempDir, '.env');
+
+    Reflect.deleteProperty(process.env, 'NOVA_ENV_PROFILE');
 
     writeFileSync(configFilePath, configContent);
-
-    writeFileSync(plainFilePath, 'NOVA_TEST_KEY="plain"\n');
 
     return;
   });
@@ -527,7 +568,9 @@ describe('Bootstrap profile env', async () => {
       Reflect.set(process.env, 'NODE_ENV', originalNodeEnv);
     }
 
+    Reflect.deleteProperty(process.env, 'NOVA_ENV_PROFILE');
     Reflect.deleteProperty(process.env, 'NOVA_TEST_KEY');
+    Reflect.deleteProperty(process.env, 'NOVA_TEST_OTHER');
 
     return;
   });
@@ -582,27 +625,457 @@ describe('Bootstrap profile env', async () => {
     return;
   });
 
-  it('falls back to .env when the profile file is missing', () => {
-    const envDirectory: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_FallsBackToEnvWhenTheProfileFileIsMissing_EnvDirectory = tempDir!;
+  it('selects the profile named by NOVA_ENV_PROFILE over the node env', () => {
+    const profileFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SelectsTheProfileNamedByNOVAENVPROFILEOverTheNodeEnv_ProfileFilePath = join(tempDir!, '.env.staging');
 
-    Bootstrap.loadEnv(envDirectory);
+    writeFileSync(profileFilePath, 'NOVA_TEST_KEY="fake-staging"\n');
 
-    strictEqual(process.env['NOVA_TEST_KEY'], 'plain');
+    Reflect.set(process.env, 'NODE_ENV', 'production');
+
+    Reflect.set(process.env, 'NOVA_ENV_PROFILE', 'staging');
+
+    Bootstrap.loadEnv(tempDir!);
+
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-staging');
+
+    return;
+  });
+
+  it('does not fall back to another profile when the selected profile file is missing', () => {
+    const productionFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_DoesNotFallBackToAnotherProfileWhenTheSelectedProfileFileIsMissing_ProductionFilePath = join(tempDir!, '.env.production');
+
+    writeFileSync(productionFilePath, 'NOVA_TEST_KEY="fake-production"\n');
+
+    Bootstrap.loadEnv(tempDir!, 'staging');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], undefined);
+
+    return;
+  });
+
+  it('loads a distinct value for each profile', () => {
+    const developmentFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_DevelopmentFilePath = join(tempDir!, '.env.development');
+    const stagingFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_StagingFilePath = join(tempDir!, '.env.staging');
+    const productionFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsADistinctValueForEachProfile_ProductionFilePath = join(tempDir!, '.env.production');
+
+    writeFileSync(developmentFilePath, 'NOVA_TEST_KEY="fake-development"\n');
+
+    writeFileSync(stagingFilePath, 'NOVA_TEST_KEY="fake-staging"\n');
+
+    writeFileSync(productionFilePath, 'NOVA_TEST_KEY="fake-production"\n');
+
+    Bootstrap.loadEnv(tempDir!, 'development');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-development');
+
+    Bootstrap.loadEnv(tempDir!, 'staging');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-staging', 'a later staging load replaces the development value');
+
+    Bootstrap.loadEnv(tempDir!, 'production');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-production', 'a later production load replaces the staging value');
+
+    return;
+  });
+
+  it('loads a profile file with windows line endings and emoji values', () => {
+    const profileFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsAProfileFileWithWindowsLineEndingsAndEmojiValues_ProfileFilePath = join(tempDir!, '.env.staging');
+
+    writeFileSync(profileFilePath, [
+      'NOVA_TEST_KEY="🚀 fake \\"quoted\\" rocket 🌕"',
+      'NOVA_TEST_OTHER=\'fake-single\'',
+      '',
+    ].join(String.fromCharCode(13, 10)));
+
+    Bootstrap.loadEnv(tempDir!, 'staging');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], '🚀 fake "quoted" rocket 🌕', 'an emoji value survives the double-quoted parser');
+
+    strictEqual(process.env['NOVA_TEST_OTHER'], 'fake-single', 'a CRLF line ending never leaks into the value');
+
+    return;
+  });
+
+  it('replaces an inherited value with the selected profile value', () => {
+    const profileFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_ReplacesAnInheritedValueWithTheSelectedProfileValue_ProfileFilePath = join(tempDir!, '.env.staging');
+
+    writeFileSync(profileFilePath, 'NOVA_TEST_KEY="fake-staging"\n');
+
+    Reflect.set(process.env, 'NOVA_TEST_KEY', 'fake-inherited-production');
+
+    Bootstrap.loadEnv(tempDir!, 'staging');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-staging');
+
+    return;
+  });
+
+  it('keeps inherited runner control values when the profile file declares them', () => {
+    const profileFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ProfileFilePath = join(tempDir!, '.env.staging');
+    const productionFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ProductionFilePath = join(tempDir!, '.env.production');
+    const controlKeys: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_ControlKeys = [
+      'NOVA_ENV_PROFILE',
+      'DEPLOY_ENVIRONMENT',
+      'CLOUDFLARE_ENV',
+    ];
+    const originalControls: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_OriginalControls = {};
+
+    for (const controlKey of controlKeys) {
+      Reflect.set(originalControls, controlKey, process.env[controlKey]);
+
+      Reflect.set(process.env, controlKey, 'staging');
+    }
+
+    writeFileSync(profileFilePath, [
+      'NOVA_ENV_PROFILE="production"',
+      'DEPLOY_ENVIRONMENT="production"',
+      'CLOUDFLARE_ENV="production"',
+      'NOVA_TEST_KEY="fake-staging"',
+      '',
+    ].join(String.fromCharCode(10)));
+
+    writeFileSync(productionFilePath, 'NOVA_TEST_KEY="fake-production"\n');
+
+    try {
+      Bootstrap.loadEnv(tempDir!);
+
+      for (const controlKey of controlKeys) {
+        strictEqual(process.env[controlKey], 'staging', `the profile file cannot replace the inherited ${controlKey}`);
+      }
+
+      strictEqual(process.env['NOVA_TEST_KEY'], 'fake-staging');
+
+      Bootstrap.loadEnv(tempDir!);
+
+      strictEqual(process.env['NOVA_ENV_PROFILE'], 'staging', 'a second load keeps the staging profile');
+
+      strictEqual(process.env['NOVA_TEST_KEY'], 'fake-staging', 'a second load still reads .env.staging');
+    } finally {
+      for (const controlKey of controlKeys) {
+        const originalControl: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedRunnerControlValuesWhenTheProfileFileDeclaresThem_OriginalControl = Reflect.get(originalControls, controlKey);
+
+        if (originalControl === undefined) {
+          Reflect.deleteProperty(process.env, controlKey);
+        } else {
+          Reflect.set(process.env, controlKey, originalControl);
+        }
+      }
+    }
+
+    return;
+  });
+
+  it('skips unset runner control keys when the profile file declares them', () => {
+    const profileFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ProfileFilePath = join(tempDir!, '.env.staging');
+    const productionFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ProductionFilePath = join(tempDir!, '.env.production');
+    const controlKeys: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_ControlKeys = [
+      'NOVA_ENV_PROFILE',
+      'DEPLOY_ENVIRONMENT',
+      'CLOUDFLARE_ENV',
+    ];
+    const originalControls: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_OriginalControls = {};
+
+    for (const controlKey of controlKeys) {
+      Reflect.set(originalControls, controlKey, process.env[controlKey]);
+
+      Reflect.deleteProperty(process.env, controlKey);
+    }
+
+    writeFileSync(profileFilePath, [
+      'NOVA_ENV_PROFILE="production"',
+      'DEPLOY_ENVIRONMENT="production"',
+      'CLOUDFLARE_ENV="production"',
+      'NOVA_TEST_KEY="fake-staging"',
+      '',
+    ].join(String.fromCharCode(10)));
+
+    writeFileSync(productionFilePath, 'NOVA_TEST_KEY="fake-production"\n');
+
+    try {
+      Bootstrap.loadEnv(tempDir!, 'staging');
+
+      for (const controlKey of controlKeys) {
+        strictEqual(process.env[controlKey], undefined, `the profile file cannot populate unset ${controlKey}`);
+      }
+
+      strictEqual(process.env['NOVA_TEST_KEY'], 'fake-staging');
+
+      Bootstrap.loadEnv(tempDir!);
+
+      strictEqual(process.env['NOVA_ENV_PROFILE'], undefined, 'a follow-up load does not inherit a fake NOVA_ENV_PROFILE');
+
+      strictEqual(process.env['NOVA_TEST_KEY'], 'fake-staging', 'a follow-up load does not switch to .env.production');
+    } finally {
+      for (const controlKey of controlKeys) {
+        const originalControl: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_OriginalControl = Reflect.get(originalControls, controlKey);
+
+        if (originalControl === undefined) {
+          Reflect.deleteProperty(process.env, controlKey);
+        } else {
+          Reflect.set(process.env, controlKey, originalControl);
+        }
+      }
+    }
+
+    return;
+  });
+
+  it('keeps inherited values for keys the profile file does not declare', () => {
+    const profileFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsInheritedValuesForKeysTheProfileFileDoesNotDeclare_ProfileFilePath = join(tempDir!, '.env.staging');
+
+    writeFileSync(profileFilePath, 'NOVA_TEST_KEY="fake-staging"\n');
+
+    Reflect.set(process.env, 'NOVA_TEST_OTHER', 'fake-inherited');
+
+    Bootstrap.loadEnv(tempDir!, 'staging');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-staging');
+
+    strictEqual(process.env['NOVA_TEST_OTHER'], 'fake-inherited');
+
+    return;
+  });
+
+  it('keeps an inherited value without reading .env when the profile file is missing', () => {
+    const inheritedValue: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWithoutReadingEnvWhenTheProfileFileIsMissing_InheritedValue = 'fake-inherited';
+
+    Reflect.set(process.env, 'NOVA_TEST_KEY', inheritedValue);
+
+    Bootstrap.loadEnv(tempDir!, 'production');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], inheritedValue);
+
+    return;
+  });
+
+  it('keeps an inherited value when profiles are disabled', () => {
+    const configFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWhenProfilesAreDisabled_ConfigFilePath = join(tempDir!, 'nova.config.json');
+    const plainFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_KeepsAnInheritedValueWhenProfilesAreDisabled_PlainFilePath = join(tempDir!, '.env');
+
+    writeFileSync(configFilePath, '{}');
+
+    writeFileSync(plainFilePath, 'NOVA_TEST_KEY="fake-plain"\n');
+
+    Reflect.set(process.env, 'NOVA_TEST_KEY', 'fake-inherited');
+
+    Bootstrap.loadEnv(tempDir!);
+
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-inherited');
 
     return;
   });
 
   it('loads .env when profiles are disabled', () => {
     const configFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_ConfigFilePath = join(tempDir!, 'nova.config.json');
-    const profileFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_ProfileFilePath = join(tempDir!, '.env.development');
+    const plainFilePath: Tests_Toolkit_Bootstrap_BootstrapProfileEnv_LoadsEnvWhenProfilesAreDisabled_PlainFilePath = join(tempDir!, '.env');
 
     writeFileSync(configFilePath, '{}');
 
-    writeFileSync(profileFilePath, 'NOVA_TEST_KEY="development"\n');
+    writeFileSync(plainFilePath, 'NOVA_TEST_KEY="fake-plain"\n');
 
     Bootstrap.loadEnv(tempDir!);
 
-    strictEqual(process.env['NOVA_TEST_KEY'], 'plain');
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-plain');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch.
+ *
+ * @since 0.59.0
+ */
+describe('Bootstrap env mismatch', async () => {
+  let tempDir: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_TempDir = undefined;
+
+  beforeEach(() => {
+    const tempDirPath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_TempDirPath = join(tmpdir(), 'nova-bootstrap-env-mismatch-');
+
+    tempDir = mkdtempSync(tempDirPath);
+
+    return;
+  });
+
+  afterEach(() => {
+    rmSync(tempDir!, {
+      recursive: true,
+      force: true,
+    });
+
+    Reflect.deleteProperty(process.env, 'NOVA_TEST_KEY');
+
+    return;
+  });
+
+  it('rejects a plain env file when profiles are enabled without printing its values', () => {
+    const configFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_ConfigFilePath = join(tempDir!, 'nova.config.json');
+    const plainFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_PlainFilePath = join(tempDir!, '.env');
+    const developmentFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_DevelopmentFilePath = join(tempDir!, '.env.development');
+    let errorMessage: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileWhenProfilesAreEnabledWithoutPrintingItsValues_ErrorMessage = '';
+
+    writeFileSync(configFilePath, JSON.stringify({
+      environment: {
+        profiles: {
+          enabled: true,
+        },
+      },
+    }));
+
+    writeFileSync(plainFilePath, 'NOVA_TEST_KEY="fake-plain-secret"\n');
+
+    writeFileSync(developmentFilePath, 'NOVA_TEST_KEY="fake-development"\n');
+
+    deepStrictEqual(Bootstrap.findEnvMismatches(tempDir!), [plainFilePath]);
+
+    try {
+      Bootstrap.loadEnv(tempDir!);
+    } catch (error) {
+      errorMessage = (error instanceof Error) ? error.message : String(error);
+    }
+
+    ok(errorMessage.includes(plainFilePath), 'the error names the file to delete');
+
+    ok(errorMessage.includes('nova generate must-haves dotenv'), 'the error names the cleanup command');
+
+    strictEqual(errorMessage.includes('fake-plain-secret'), false, 'the error never prints a value');
+
+    strictEqual(process.env['NOVA_TEST_KEY'], undefined, 'nothing loads when the files mismatch');
+
+    return;
+  });
+
+  it('rejects profile env files when profiles are disabled', () => {
+    const configFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_ConfigFilePath = join(tempDir!, 'nova.config.json');
+    const stagingFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_StagingFilePath = join(tempDir!, '.env.staging');
+    const productionFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_ProductionFilePath = join(tempDir!, '.env.production');
+    const plainFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsProfileEnvFilesWhenProfilesAreDisabled_PlainFilePath = join(tempDir!, '.env');
+
+    writeFileSync(configFilePath, '{}');
+
+    writeFileSync(stagingFilePath, 'NOVA_TEST_KEY="fake-staging"\n');
+
+    writeFileSync(productionFilePath, 'NOVA_TEST_KEY="fake-production"\n');
+
+    writeFileSync(plainFilePath, 'NOVA_TEST_KEY="fake-plain"\n');
+
+    deepStrictEqual(Bootstrap.findEnvMismatches(tempDir!), [
+      stagingFilePath,
+      productionFilePath,
+    ]);
+
+    throws(() => {
+      Bootstrap.loadEnv(tempDir!);
+
+      return;
+    }, Error);
+
+    strictEqual(process.env['NOVA_TEST_KEY'], undefined);
+
+    return;
+  });
+
+  it('allows a project with no dotenv files in either mode', () => {
+    const configFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_AllowsAProjectWithNoDotenvFilesInEitherMode_ConfigFilePath = join(tempDir!, 'nova.config.json');
+
+    writeFileSync(configFilePath, JSON.stringify({
+      environment: {
+        profiles: {
+          enabled: true,
+        },
+      },
+    }));
+
+    deepStrictEqual(Bootstrap.findEnvMismatches(tempDir!), []);
+
+    doesNotThrow(() => {
+      Bootstrap.loadEnv(tempDir!);
+
+      return;
+    });
+
+    writeFileSync(configFilePath, '{}');
+
+    deepStrictEqual(Bootstrap.findEnvMismatches(tempDir!), []);
+
+    doesNotThrow(() => {
+      Bootstrap.loadEnv(tempDir!);
+
+      return;
+    });
+
+    return;
+  });
+
+  it('rejects a plain env file beside the config when loading a nested workspace', () => {
+    const configFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_ConfigFilePath = join(tempDir!, 'nova.config.json');
+    const plainFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_PlainFilePath = join(tempDir!, '.env');
+    const nestedDirectory: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_NestedDirectory = join(tempDir!, 'apps', 'site');
+    const nestedProfileFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_NestedProfileFilePath = join(nestedDirectory, '.env.development');
+
+    writeFileSync(configFilePath, JSON.stringify({
+      environment: {
+        profiles: {
+          enabled: true,
+        },
+      },
+    }));
+
+    writeFileSync(plainFilePath, 'NOVA_TEST_KEY="fake-plain"\n');
+
+    mkdirSync(nestedDirectory, { recursive: true });
+
+    writeFileSync(nestedProfileFilePath, 'NOVA_TEST_KEY="fake-development"\n');
+
+    deepStrictEqual(Bootstrap.findEnvMismatches(nestedDirectory), [plainFilePath]);
+
+    throws(() => {
+      Bootstrap.loadEnv(nestedDirectory);
+
+      return;
+    }, Error);
+
+    return;
+  });
+
+  it('uses the nearest nova config as the boundary', () => {
+    const parentConfigFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_ParentConfigFilePath = join(tempDir!, 'nova.config.json');
+    const parentPlainFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_ParentPlainFilePath = join(tempDir!, '.env');
+    const nestedDirectory: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedDirectory = join(tempDir!, 'packages', 'tool');
+    const nestedConfigFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedConfigFilePath = join(nestedDirectory, 'nova.config.json');
+    const nestedPlainFilePath: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedPlainFilePath = join(nestedDirectory, '.env');
+
+    writeFileSync(parentConfigFilePath, JSON.stringify({
+      environment: {
+        profiles: {
+          enabled: true,
+        },
+      },
+    }));
+
+    writeFileSync(parentPlainFilePath, 'NOVA_TEST_KEY="fake-parent"\n');
+
+    mkdirSync(nestedDirectory, { recursive: true });
+
+    writeFileSync(nestedConfigFilePath, '{}');
+
+    writeFileSync(nestedPlainFilePath, 'NOVA_TEST_KEY="fake-nested"\n');
+
+    const nestedEnvConfig: Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_UsesTheNearestNovaConfigAsTheBoundary_NestedEnvConfig = Bootstrap.resolveEnvConfig(nestedDirectory);
+
+    deepStrictEqual(nestedEnvConfig, {
+      configDirectory: nestedDirectory,
+      profilesEnabled: false,
+    });
+
+    deepStrictEqual(Bootstrap.findEnvMismatches(nestedDirectory, nestedEnvConfig), []);
+
+    Bootstrap.loadEnv(nestedDirectory, undefined, nestedEnvConfig);
+
+    strictEqual(process.env['NOVA_TEST_KEY'], 'fake-nested');
 
     return;
   });

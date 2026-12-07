@@ -1,4 +1,8 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -72,4 +76,17 @@ registerDotenvSuite({
   vitest,
   rootDir: profilesFixtureRoot,
   enable: ['values-double-quoted'],
+});
+
+vitest.afterAll(() => {
+  rmSync(fixtureRoot, {
+    recursive: true,
+    force: true,
+  });
+  rmSync(profilesFixtureRoot, {
+    recursive: true,
+    force: true,
+  });
+
+  return;
 });

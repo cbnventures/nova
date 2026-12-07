@@ -119,8 +119,8 @@ export class Runner {
   /**
    * CLI - Integration - App Store Connect.
    *
-   * Selects one Apple upload operation while preserving direct leaf commands for
-   * agents and automation.
+   * Selects one Apple build, release, or listing operation while keeping direct leaf
+   * commands available for agents and automation.
    *
    * @param {Cli_Integration_Index_Runner_AppStoreConnect_Options} _options - Options.
    *
@@ -135,6 +135,10 @@ export class Runner {
       message: 'App Store Connect operation:',
       choices: [
         {
+          title: 'Build',
+          value: 'build',
+        },
+        {
           title: 'Creative assets',
           value: 'creative-assets',
         },
@@ -146,18 +150,32 @@ export class Runner {
           title: 'Screenshots',
           value: 'screenshots',
         },
+        {
+          title: 'Submit for review',
+          value: 'submit',
+        },
+        {
+          title: 'Upload',
+          value: 'upload',
+        },
       ],
     }, {
       onCancel: () => false,
     });
     const selection: Cli_Integration_Index_Runner_AppStoreConnect_Selection = answers['selection'];
 
-    if (selection === 'creative-assets') {
+    if (selection === 'build') {
+      await AppStoreConnect.build({});
+    } else if (selection === 'creative-assets') {
       await AppStoreConnect.creativeAssets({});
     } else if (selection === 'metadata') {
       await AppStoreConnect.metadata({});
     } else if (selection === 'screenshots') {
       await AppStoreConnect.screenshots({});
+    } else if (selection === 'submit') {
+      await AppStoreConnect.submit({});
+    } else if (selection === 'upload') {
+      await AppStoreConnect.upload({});
     } else {
       throw new Error('App Store Connect operation selection was cancelled.');
     }
@@ -168,7 +186,7 @@ export class Runner {
   /**
    * CLI - Integration - Google Play Console.
    *
-   * Selects one Google Play upload operation using the vendor's public naming.
+   * Selects one Google Play build, release, or listing operation by its public name.
    * Direct leaf commands remain available for non-interactive use.
    *
    * @param {Cli_Integration_Index_Runner_GooglePlayConsole_Options} _options - Options.
@@ -184,6 +202,10 @@ export class Runner {
       message: 'Google Play Console operation:',
       choices: [
         {
+          title: 'Build',
+          value: 'build',
+        },
+        {
           title: 'Graphic assets',
           value: 'graphic-assets',
         },
@@ -195,18 +217,26 @@ export class Runner {
           title: 'Screenshots',
           value: 'screenshots',
         },
+        {
+          title: 'Upload',
+          value: 'upload',
+        },
       ],
     }, {
       onCancel: () => false,
     });
     const selection: Cli_Integration_Index_Runner_GooglePlayConsole_Selection = answers['selection'];
 
-    if (selection === 'graphic-assets') {
+    if (selection === 'build') {
+      await GooglePlayConsole.build({});
+    } else if (selection === 'graphic-assets') {
       await GooglePlayConsole.graphicAssets({});
     } else if (selection === 'metadata') {
       await GooglePlayConsole.metadata({});
     } else if (selection === 'screenshots') {
       await GooglePlayConsole.screenshots({});
+    } else if (selection === 'upload') {
+      await GooglePlayConsole.upload({});
     } else {
       throw new Error('Google Play Console operation selection was cancelled.');
     }

@@ -2,12 +2,14 @@ import { deepStrictEqual } from 'node:assert/strict';
 import {
   mkdir,
   mkdtemp,
+  rm,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  afterEach,
   describe,
   it,
 } from 'vitest';
@@ -38,7 +40,28 @@ import type {
   Tests_Lib_I18n_ContentScan_ContentScanCollect_ResolvesPresenceUnderAVersionedDocsSegment_VersionDir,
   Tests_Lib_I18n_ContentScan_ContentScanCollect_SkipsADescriptorWhoseSourceDirectoryIsMissing_Dir,
   Tests_Lib_I18n_ContentScan_ContentScanCollect_SkipsADescriptorWhoseSourceDirectoryIsMissing_Result,
+  Tests_Lib_I18n_ContentScan_TempDirs,
 } from '../../../types/tests/lib/i18n/content-scan.test.d.ts';
+
+const tempDirs: Tests_Lib_I18n_ContentScan_TempDirs = [];
+
+/**
+ * Tests - Lib - I18n - Content Scan.
+ *
+ * @since 0.21.0
+ */
+afterEach(async () => {
+  for (const tempDir of tempDirs) {
+    await rm(tempDir, {
+      recursive: true,
+      force: true,
+    });
+  }
+
+  tempDirs.length = 0;
+
+  return;
+});
 
 /**
  * Tests - Lib - I18n - Content Scan - Collect.
@@ -48,6 +71,8 @@ import type {
 describe('ContentScan.collect', () => {
   it('skips a descriptor whose source directory is missing', async () => {
     const dir: Tests_Lib_I18n_ContentScan_ContentScanCollect_SkipsADescriptorWhoseSourceDirectoryIsMissing_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
+
+    tempDirs.push(dir);
 
     // The descriptor's source directory is never created, so it must be dropped
     // without error rather than throwing on the missing folder.
@@ -90,6 +115,8 @@ describe('ContentScan.collect', () => {
     const siteDir: Tests_Lib_I18n_ContentScan_ContentScanCollect_CountsASourceFileWithATranslatedCopyAsPresent_SiteDir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const docsDir: Tests_Lib_I18n_ContentScan_ContentScanCollect_CountsASourceFileWithATranslatedCopyAsPresent_DocsDir = join(siteDir, 'docs');
 
+    tempDirs.push(siteDir);
+
     await mkdir(docsDir, { recursive: true });
     await writeFile(join(docsDir, 'intro.md'), '# Intro');
     await writeFile(join(docsDir, 'advanced.md'), '# Advanced');
@@ -130,6 +157,8 @@ describe('ContentScan.collect', () => {
     const siteDir: Tests_Lib_I18n_ContentScan_ContentScanCollect_ResolvesPresenceUnderAVersionedDocsSegment_SiteDir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const versionDir: Tests_Lib_I18n_ContentScan_ContentScanCollect_ResolvesPresenceUnderAVersionedDocsSegment_VersionDir = join(siteDir, 'versioned_docs', 'version-2.0');
 
+    tempDirs.push(siteDir);
+
     await mkdir(versionDir, { recursive: true });
     await writeFile(join(versionDir, 'intro.md'), '# Intro 2.0');
 
@@ -168,6 +197,8 @@ describe('ContentScan.collect', () => {
     const siteDir: Tests_Lib_I18n_ContentScan_ContentScanCollect_GivesInstancesOfTheSamePluginDistinctIds_SiteDir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const defaultDir: Tests_Lib_I18n_ContentScan_ContentScanCollect_GivesInstancesOfTheSamePluginDistinctIds_DefaultDir = join(siteDir, 'docs');
     const communityDir: Tests_Lib_I18n_ContentScan_ContentScanCollect_GivesInstancesOfTheSamePluginDistinctIds_CommunityDir = join(siteDir, 'community');
+
+    tempDirs.push(siteDir);
 
     await mkdir(defaultDir, { recursive: true });
     await writeFile(join(defaultDir, 'intro.md'), '# Intro');
@@ -218,6 +249,8 @@ describe('ContentScan.buildDescriptors', () => {
   it('emits a descriptor for every instance of a plugin', async () => {
     const siteDir: Tests_Lib_I18n_ContentScan_ContentScanBuildDescriptors_EmitsADescriptorForEveryInstanceOfAPlugin_SiteDir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
 
+    tempDirs.push(siteDir);
+
     // Two blog instances share a name; `plugins.filter` must keep both, not just
     // the first, so each contributes its own descriptor.
     const plugins: Tests_Lib_I18n_ContentScan_ContentScanBuildDescriptors_EmitsADescriptorForEveryInstanceOfAPlugin_Plugins = [
@@ -265,6 +298,8 @@ describe('ContentScan.buildDescriptors', () => {
   it('adds a descriptor for each versioned docs directory', async () => {
     const siteDir: Tests_Lib_I18n_ContentScan_ContentScanBuildDescriptors_AddsADescriptorForEachVersionedDocsDirectory_SiteDir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
 
+    tempDirs.push(siteDir);
+
     await mkdir(join(siteDir, 'versioned_docs', 'version-1.0'), { recursive: true });
 
     // The docs instance yields its live `current` version plus one descriptor for
@@ -302,6 +337,8 @@ describe('ContentScan.buildDescriptors', () => {
 
   it('falls back to the default source path when path is unset', async () => {
     const siteDir: Tests_Lib_I18n_ContentScan_ContentScanBuildDescriptors_FallsBackToTheDefaultSourcePathWhenPathIsUnset_SiteDir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
+
+    tempDirs.push(siteDir);
 
     // With no `path` option, the pages instance resolves its default `src/pages`.
     const plugins: Tests_Lib_I18n_ContentScan_ContentScanBuildDescriptors_FallsBackToTheDefaultSourcePathWhenPathIsUnset_Plugins = [{

@@ -1,0 +1,143 @@
+---
+id: "submit"
+title: "Submit"
+description: "Prepare the App Store version, attach its processed build, sync release notes and App Review details, and submit it for review."
+keywords:
+  - "nova"
+  - "app store connect"
+  - "app review"
+  - "release notes"
+  - "submit"
+tags:
+  - "cli"
+  - "integration"
+  - "app-store-connect"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Prepare the App Store version for each selected platform, attach its processed build, sync release notes and App Review details from the repository, and submit it to App Review.
+
+## Repository files
+
+`submit` reads the same `assets/app-store-connect/{workspace}/metadata` folder as [`metadata`](./metadata.mdx):
+
+```text
+assets/app-store-connect/{workspace}/metadata/
+  {platform}/
+    {locale}.json                 # whatsNew is read; other fields are ignored here
+    app-review/
+      details.json                # App Review contact details and notes
+      attachments/                # files for App Review (optional)
+        walkthrough.mov
+```
+
+### Release notes
+
+`whatsNew` comes from `{platform}/{locale}.json`, with the same 4000-character limit as `metadata`. Other fields in those files are ignored by `submit`, so use `metadata` to update them.
+
+- **Initial release:** when the platform has no App Store version other than the one being submitted, Apple does not accept release notes. Nova never sends `whatsNew`, even if the local files contain it.
+- **Update:** Nova sets `whatsNew` for every locale that already exists on the version (only the `--locales` selection, when given). If any of those locales has no local `whatsNew`, submit stops before attaching the build or changing anything else. When a new version has to be created, Nova checks the locales of the latest existing version, because App Store Connect copies them into the new one.
+
+### App Review details
+
+`app-review/details.json` can contain these fields:
+
+| Field                 | Type                          |
+|-----------------------|-------------------------------|
+| `contactEmail`        | string                        |
+| `contactFirstName`    | string                        |
+| `contactLastName`     | string                        |
+| `contactPhone`        | string                        |
+| `demoAccountName`     | string                        |
+| `demoAccountRequired` | `true` or `false`             |
+| `notes`               | string, up to 4000 characters |
+
+`null` is a placeholder that is never sent. Unknown fields fail before signing in. `demoAccountPassword` is always rejected, and its value is never shown, because a password must not be stored in the repository. Enter the demo password in App Store Connect instead. Nova only sends fields that differ from the values App Store Connect holds. Without `details.json`, the App Review details in App Store Connect are left as they are.
+
+### App Review attachments
+
+If the `app-review/attachments/` folder exists, Nova makes App Store Connect match it. Hidden files are ignored.
+
+- A remote attachment whose MD5 checksum matches a local file and has finished processing is kept.
+- A local file with no matching attachment is uploaded.
+- Any other remote attachment is deleted, but only after every upload has succeeded. If an upload fails, the old attachments stay in place.
+
+If the folder does not exist, remote attachments are left as they are. An empty folder removes every remote attachment.
+
+## Steps
+
+Nova first checks the current state of every selected platform without changing anything. A platform is blocked when:
+
+- No build matches the version and build number with state `VALID`. This happens when the build was never uploaded, is still processing, or has expired.
+- The `VALID` build has no export compliance answer (`usesNonExemptEncryption` is empty). Set `ITSAppUsesNonExemptEncryption` in the app's `Info.plist` and upload a new build, or answer the question for that build in App Store Connect.
+- A review submission for the platform is already `WAITING_FOR_REVIEW`, `IN_REVIEW`, `CANCELING`, or `COMPLETING`, or is `UNRESOLVED_ISSUES` for a different version.
+- The version exists but can no longer be edited, and it is not waiting to be submitted (see below).
+- A locale has no local `whatsNew` (updates only).
+
+If any platform is blocked, Nova lists every platform's status, such as `ios: 2.2.3 is WAITING_FOR_REVIEW - pass a new --version` or `macos: ready to submit`. It then stops with one error that names every blocked platform, and changes nothing on any platform. Every platform is checked before the first change, but App Store Connect cannot undo a submission. If a request fails partway, platforms already submitted stay submitted, and the error lists each platform's outcome, for example `Submitting stopped partway: ios: submitted; macos: failed (may have unsubmitted edits) - <reason>; remaining: none`. The failed platform may keep version edits or an added review item without a submission. When a reused draft holds other items, Nova also asks about them (or stops under `--non-interactive`) for every platform before the first change.
+
+When every platform is clear, Nova makes these changes for each platform in order:
+
+1. Use the editable App Store version, renaming it to `--version` if needed, or create one when none can be edited.
+2. Attach the `VALID` build (`CURRENT_PROJECT_VERSION` or `--build-number`).
+3. Update `whatsNew` for every locale on the version (updates only).
+4. Create or update the App Review details, then sync the attachments.
+5. Reuse a review submission or create one, add the version to it if it isn't there yet, and submit it.
+
+Nova reuses these review submissions, in this order:
+
+- **Rejected:** an `UNRESOLVED_ISSUES` submission that already holds this version. Nova applies the changes above and submits the same submission again.
+- **Draft:** a `READY_FOR_REVIEW` submission. If it already holds items other than this version, such as an in-app purchase or a subscription, Nova warns you, because submitting it sends those items to App Review too. It asks before continuing (the default answer is no), and `--non-interactive` stops instead. When the version doesn't exist yet, every item already in the draft counts as another item.
+
+Right before the final submit, Nova lists the submission's items again and compares them by item ID with the items you already accepted. Any new item ID, even one that replaced an accepted item, makes it warn and ask again (default no), or stop under `--non-interactive`. After each confirmation it reads the items once more, and stops with an error if they are still changing after three confirmations. If the version's own item is no longer in the submission, Nova stops without submitting. Nothing is submitted when you decline or when a check fails; the version stays in the review submission.
+
+### Resuming a submission
+
+If a previous run prepared the version but the final submit request failed, the version is left `READY_FOR_REVIEW` or `WAITING_FOR_EXPORT_COMPLIANCE`. Run `submit` again with the same version: Nova skips the version, build, release notes, and App Review changes and only submits the pending review submission.
+
+Before resuming, Nova checks that the requested build exists, is `VALID` and not expired, has an export compliance answer, and is the build already attached to the version. If any check fails, it stops without changing anything. Pass the attached build with `--build-number`, or cancel the submission in App Store Connect.
+
+## Credentials
+
+`submit` uses only the App Store Connect API, so both team keys (`AuthKey_{KEY_ID}.p8` with `--issuer-id`) and individual keys (`ApiKey_{KEY_ID}.p8` without an issuer ID) work. Nova looks for keys only in the `API_PRIVATE_KEYS_DIR` folder (when set), `./private_keys`, `~/private_keys`, `~/.private_keys`, and `~/.appstoreconnect/private_keys`.
+
+## Usage
+
+<Tabs groupId="install-state">
+  <TabItem value="nova" label="nova (installed)" default>
+
+    ```bash
+    nova integration app-store-connect submit [options]
+    nova int asc submit [options]
+    ```
+
+  </TabItem>
+  <TabItem value="npx" label="npx (no install)">
+
+    ```bash
+    npx --yes @cbnventures/nova@latest integration app-store-connect submit [options]
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Options
+
+| Flag                      | Description                                                                      |
+|---------------------------|----------------------------------------------------------------------------------|
+| `--build-number <number>` | Override the build number derived from `CURRENT_PROJECT_VERSION`.                |
+| `--bundle-id <id>`        | Override the bundle identifier derived from the Apple workspace.                 |
+| `-d, --dry-run`           | Check the local files and show the plan without signing in.                      |
+| `--issuer-id <id>`        | App Store Connect API issuer ID for team keys.                                   |
+| `--key-id <id>`           | Select one of the API keys Nova found.                                           |
+| `--locales <locales>`     | Comma-separated locales whose `whatsNew` is checked and updated.                 |
+| `-n, --non-interactive`   | Disable prompts; submitting also requires `-y, --yes`.                           |
+| `--plan`                  | Sign in, compare with App Store Connect, and show each change without making it. |
+| `--platforms <platforms>` | Comma-separated `ios`, `macos`, or `visionos` platforms to submit.               |
+| `--version <version>`     | Override the marketing version derived from `project.yml`.                       |
+| `--workspace <workspace>` | Select a configured Apple workspace by name or path.                             |
+| `-y, --yes`               | Confirm the submission plan.                                                     |
+
+`--dry-run` makes no network requests and needs no API key. `--plan` reads the version, build, release notes, App Review details, attachments, and review submissions for every selected platform, and shows what would change. A platform whose version can no longer be edited gets one status line, and the other platforms still get their full plan. If any platform is blocked, `--plan` ends with one error that names every blocked platform and exits with code 1. It never sends a write request. The two flags can't be combined.

@@ -76,9 +76,9 @@ flowchart TD
 
     subgraph Integrations
         direction LR
-        INT --> ASC[app-store-connect] --> ASC1[creative-assets / metadata / screenshots]
+        INT --> ASC[app-store-connect] --> ASC1[build / creative-assets / metadata / screenshots / submit / upload]
         INT --> DDP[discord-developer-portal] --> DDP1[validate-token]
-        INT --> GPC[google-play-console] --> GPC1[graphic-assets / metadata / screenshots]
+        INT --> GPC[google-play-console] --> GPC1[build / graphic-assets / metadata / screenshots / upload]
     end
 
     subgraph Recipes
@@ -152,11 +152,14 @@ Mutating commands print their complete plan before authentication. Use `-d, --dr
 #### App Store Connect
 _Category: `app-store-connect` · Alias: `asc`_
 
-| Subcommand                                                                    | Shorthand | What It Does                                                        |
-|-------------------------------------------------------------------------------|-----------|---------------------------------------------------------------------|
-| [`creative-assets`](/docs/cli/integrations/app-store-connect/creative-assets) | —         | Replace selected App Store promotional artwork.                     |
-| [`metadata`](/docs/cli/integrations/app-store-connect/metadata)               | —         | Update selected localized App Store version metadata.               |
-| [`screenshots`](/docs/cli/integrations/app-store-connect/screenshots)         | —         | Replace selected iPhone, iPad, Apple Watch, or Mac screenshot sets. |
+| Subcommand                                                                    | Shorthand | What It Does                                                                       |
+|-------------------------------------------------------------------------------|-----------|------------------------------------------------------------------------------------|
+| [`build`](/docs/cli/integrations/app-store-connect/build)                     | —         | Archive, export, and validate App Store binaries without uploading.                |
+| [`creative-assets`](/docs/cli/integrations/app-store-connect/creative-assets) | —         | Replace selected App Store promotional artwork.                                    |
+| [`metadata`](/docs/cli/integrations/app-store-connect/metadata)               | —         | Update selected localized App Store version metadata.                              |
+| [`screenshots`](/docs/cli/integrations/app-store-connect/screenshots)         | —         | Replace selected iPhone, iPad, Apple Watch, or Mac screenshot sets.                |
+| [`submit`](/docs/cli/integrations/app-store-connect/submit)                   | —         | Attach the processed build, sync release notes and App Review details, and submit. |
+| [`upload`](/docs/cli/integrations/app-store-connect/upload)                   | —         | Validate and upload App Store binaries.                                            |
 
 #### Discord Developer Portal
 _Category: `discord-developer-portal` · Alias: `ddp`_
@@ -168,11 +171,13 @@ _Category: `discord-developer-portal` · Alias: `ddp`_
 #### Google Play Console
 _Category: `google-play-console` · Alias: `gpc`_
 
-| Subcommand                                                                    | Shorthand | What It Does                                          |
-|-------------------------------------------------------------------------------|-----------|-------------------------------------------------------|
-| [`graphic-assets`](/docs/cli/integrations/google-play-console/graphic-assets) | —         | Replace selected Google Play graphic asset sets.      |
-| [`metadata`](/docs/cli/integrations/google-play-console/metadata)             | —         | Update selected localized Google Play listing fields. |
-| [`screenshots`](/docs/cli/integrations/google-play-console/screenshots)       | —         | Replace selected Google Play screenshot sets.         |
+| Subcommand                                                                    | Shorthand | What It Does                                                 |
+|-------------------------------------------------------------------------------|-----------|--------------------------------------------------------------|
+| [`build`](/docs/cli/integrations/google-play-console/build)                   | —         | Build or verify a signed Android App Bundle.                 |
+| [`graphic-assets`](/docs/cli/integrations/google-play-console/graphic-assets) | —         | Replace selected Google Play graphic asset sets.             |
+| [`metadata`](/docs/cli/integrations/google-play-console/metadata)             | —         | Update selected localized Google Play listing fields.        |
+| [`screenshots`](/docs/cli/integrations/google-play-console/screenshots)       | —         | Replace selected Google Play screenshot sets.                |
+| [`upload`](/docs/cli/integrations/google-play-console/upload)                 | —         | Upload a verified Android App Bundle to a Google Play track. |
 
 ### Recipes
 

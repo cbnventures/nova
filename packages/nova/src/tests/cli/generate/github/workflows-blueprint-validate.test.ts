@@ -78,6 +78,11 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_RawWorkflows,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_Result,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionBesideANonCloudflareTarget_Workspaces,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_Environment,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_Messages,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_RawWorkflows,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_Result,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_Workspaces,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWithoutProfiles_Environment,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWithoutProfiles_RawWorkflows,
   Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWithoutProfiles_Result,
@@ -220,6 +225,9 @@ describe('Validator.validate', () => {
       profiles: {
         enabled: true,
       },
+      project: {
+        prefix: 'PROJECT_',
+      },
     };
     const result: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWhenProfilesAreEnabled_Result = Validator.validate(rawWorkflows, workspaces, 'semver', environment);
 
@@ -276,6 +284,14 @@ describe('Validator.validate', () => {
     const environment: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_Environment = {
       profiles: {
         enabled: true,
+      },
+      project: {
+        prefix: 'PROJECT_',
+      },
+      workspaces: {
+        './apps/website': {
+          prefix: 'WEBSITE_',
+        },
       },
     };
     const result: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_AcceptsDeploymentEnvironmentSelectionWithCloudflarePagesBesideWorkers_Result = Validator.validate(rawWorkflows, workspaces, 'semver', environment);
@@ -337,6 +353,49 @@ describe('Validator.validate', () => {
     strictEqual(result['workflows'].length, 0);
 
     strictEqual(result['diagnostics'].map((diagnostic) => diagnostic['message']).join(' ').includes('other than Cloudflare Workers or Cloudflare Pages'), true);
+
+    return;
+  });
+
+  it('flags deployment environment selection when a deploy credential has no prefix', () => {
+    const workspaces: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_Workspaces = {
+      './apps/website': {
+        name: 'website-app',
+        role: 'app',
+        policy: 'trackable',
+      },
+    };
+    const rawWorkflows: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_RawWorkflows = [{
+      template: 'publish',
+      runsOn: 'ubuntu-24.04',
+      name: 'project',
+      triggers: ['release'],
+      build: ['./apps/website'],
+      deploy: [{
+        to: 'cloudflare-pages',
+        path: './apps/website',
+      }],
+      environmentSelection: {
+        versionTags: {
+          prerelease: 'staging',
+          stable: 'production',
+        },
+        manual: false,
+      },
+    }];
+    const environment: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_Environment = {
+      profiles: {
+        enabled: true,
+      },
+    };
+    const result: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_Result = Validator.validate(rawWorkflows, workspaces, 'semver', environment);
+    const messages: Tests_Cli_Generate_Github_WorkflowsBlueprintValidate_ValidatorValidate_FlagsDeploymentEnvironmentSelectionWhenADeployCredentialHasNoPrefix_Messages = result['diagnostics'].map((diagnostic) => diagnostic['message']).join(' ');
+
+    strictEqual(result['workflows'].length, 0);
+
+    strictEqual(messages.includes('"CLOUDFLARE_DEPLOY_TOKEN" per profile, but "environment.project.prefix" is not set'), true, `the account credential needs the project prefix; got: ${messages}`);
+
+    strictEqual(messages.includes('"CLOUDFLARE_PROJECT_NAME" per profile, but "environment.workspaces["./apps/website"].prefix" is not set'), true, `the app credential needs the workspace prefix; got: ${messages}`);
 
     return;
   });

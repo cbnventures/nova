@@ -3,12 +3,18 @@ import {
   rejects,
   strictEqual,
 } from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import * as vitest from 'vitest';
 import {
+  afterAll,
   afterEach,
   describe,
   it,
@@ -214,4 +220,17 @@ registerTerminologySuite({
   contentDirs: ['docs'],
   terminologyPath,
   enable: ['terminology-title-attr-present'],
+});
+
+afterAll(() => {
+  rmSync(fixtureRoot, {
+    recursive: true,
+    force: true,
+  });
+  rmSync(badRootDir, {
+    recursive: true,
+    force: true,
+  });
+
+  return;
 });

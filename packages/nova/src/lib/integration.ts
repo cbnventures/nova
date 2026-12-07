@@ -1,8 +1,11 @@
 import { promises as fs } from 'node:fs';
 import {
   basename,
+  isAbsolute,
   join,
   normalize,
+  relative,
+  sep,
 } from 'node:path';
 
 import prompts from 'prompts';
@@ -56,8 +59,24 @@ import type {
   Lib_Integration_ConfirmPlan_IsNonInteractive,
   Lib_Integration_ConfirmPlan_IsYes,
   Lib_Integration_ConfirmPlan_Returns,
+  Lib_Integration_ConfirmPrompt_Answers,
+  Lib_Integration_ConfirmPrompt_Message,
+  Lib_Integration_ConfirmPrompt_Returns,
+  Lib_Integration_ContainWorkspace_RealRoot,
+  Lib_Integration_ContainWorkspace_RealWorkspace,
+  Lib_Integration_ContainWorkspace_Returns,
+  Lib_Integration_ContainWorkspace_RootDirectory,
+  Lib_Integration_ContainWorkspace_Workspace,
+  Lib_Integration_IsInsideDirectory_Candidate,
+  Lib_Integration_IsInsideDirectory_Directory,
+  Lib_Integration_IsInsideDirectory_RelativePath,
+  Lib_Integration_IsInsideDirectory_Returns,
   Lib_Integration_ParseCommaSeparated_Returns,
   Lib_Integration_ParseCommaSeparated_Value,
+  Lib_Integration_PromptSecret_Answers,
+  Lib_Integration_PromptSecret_Message,
+  Lib_Integration_PromptSecret_Returns,
+  Lib_Integration_PromptSecret_Value,
   Lib_Integration_ReadDotenvValue_CandidateKey,
   Lib_Integration_ReadDotenvValue_Content,
   Lib_Integration_ReadDotenvValue_DotenvLine,
@@ -207,7 +226,7 @@ export async function resolveWorkspace(options: Lib_Integration_ResolveWorkspace
       throw new Error(`No configured workspace matched "${requestedWorkspace}".`);
     }
 
-    return requestedCandidate;
+    return containWorkspace(requestedCandidate, currentDirectory);
   }
 
   if (candidates.length === 0) {
@@ -221,7 +240,7 @@ export async function resolveWorkspace(options: Lib_Integration_ResolveWorkspace
       throw new Error('The compatible workspace could not be resolved.');
     }
 
-    return singleCandidate;
+    return containWorkspace(singleCandidate, currentDirectory);
   }
 
   if (options['nonInteractive'] === true) {
@@ -248,7 +267,65 @@ export async function resolveWorkspace(options: Lib_Integration_ResolveWorkspace
     throw new Error('Workspace selection was cancelled.');
   }
 
-  return candidate;
+  return containWorkspace(candidate, currentDirectory);
+}
+
+/**
+ * Lib - Integration - Contain Workspace.
+ *
+ * Resolves a workspace and the repository root through symlinks and refuses a
+ * workspace whose real folder sits outside the real repository root.
+ *
+ * @param {Lib_Integration_ContainWorkspace_Workspace}     workspace     - Workspace.
+ * @param {Lib_Integration_ContainWorkspace_RootDirectory} rootDirectory - Root directory.
+ *
+ * @returns {Lib_Integration_ContainWorkspace_Returns}
+ *
+ * @since 0.59.0
+ */
+export async function containWorkspace(workspace: Lib_Integration_ContainWorkspace_Workspace, rootDirectory: Lib_Integration_ContainWorkspace_RootDirectory): Lib_Integration_ContainWorkspace_Returns {
+  const realRoot: Lib_Integration_ContainWorkspace_RealRoot = await fs.realpath(rootDirectory);
+  const realWorkspace: Lib_Integration_ContainWorkspace_RealWorkspace = await fs.realpath(workspace['absolutePath']).catch(() => undefined);
+
+  if (realWorkspace === undefined) {
+    throw new Error(`Workspace "${workspace['path']}" does not exist at ${workspace['absolutePath']}.`);
+  }
+
+  if (realWorkspace === realRoot) {
+    throw new Error(`Workspace "${workspace['path']}" is the repository root; point it at a workspace folder inside the repository.`);
+  }
+
+  if (isInsideDirectory(realRoot, realWorkspace) === false) {
+    throw new Error(`Workspace "${workspace['path']}" resolves to ${realWorkspace}, which is outside the repository ${realRoot}. Workspaces must be folders inside the repository.`);
+  }
+
+  return {
+    ...workspace,
+    absolutePath: realWorkspace,
+  };
+}
+
+/**
+ * Lib - Integration - Is Inside Directory.
+ *
+ * Says whether a path lies strictly inside a directory by comparing path
+ * segments from path.relative, never raw string prefixes.
+ *
+ * @param {Lib_Integration_IsInsideDirectory_Directory} directory - Directory.
+ * @param {Lib_Integration_IsInsideDirectory_Candidate} candidate - Candidate.
+ *
+ * @returns {Lib_Integration_IsInsideDirectory_Returns}
+ *
+ * @since 0.59.0
+ */
+export function isInsideDirectory(directory: Lib_Integration_IsInsideDirectory_Directory, candidate: Lib_Integration_IsInsideDirectory_Candidate): Lib_Integration_IsInsideDirectory_Returns {
+  const relativePath: Lib_Integration_IsInsideDirectory_RelativePath = relative(directory, candidate);
+
+  return (
+    relativePath !== ''
+    && isAbsolute(relativePath) === false
+    && relativePath.split(sep)[0] !== '..'
+  );
 }
 
 /**
@@ -507,6 +584,60 @@ export async function confirmPlan(isDryRun: Lib_Integration_ConfirmPlan_IsDryRun
   });
 
   return answers['confirmed'] === true;
+}
+
+/**
+ * Lib - Integration - Confirm Prompt.
+ *
+ * Asks one yes-or-no question that defaults to no. A cancelled prompt counts
+ * as no, so callers never proceed without an explicit yes.
+ *
+ * @param {Lib_Integration_ConfirmPrompt_Message} message - Message.
+ *
+ * @returns {Lib_Integration_ConfirmPrompt_Returns}
+ *
+ * @since 0.59.0
+ */
+export async function confirmPrompt(message: Lib_Integration_ConfirmPrompt_Message): Lib_Integration_ConfirmPrompt_Returns {
+  const answers: Lib_Integration_ConfirmPrompt_Answers = await prompts({
+    type: 'confirm',
+    name: 'confirmed',
+    message,
+    initial: false,
+  }, {
+    onCancel: () => false,
+  });
+
+  return answers['confirmed'] === true;
+}
+
+/**
+ * Lib - Integration - Prompt Secret.
+ *
+ * Asks for one secret with masked input. Returns undefined when the prompt is
+ * cancelled or left empty, so callers can fail without echoing anything.
+ *
+ * @param {Lib_Integration_PromptSecret_Message} message - Message.
+ *
+ * @returns {Lib_Integration_PromptSecret_Returns}
+ *
+ * @since 0.59.0
+ */
+export async function promptSecret(message: Lib_Integration_PromptSecret_Message): Lib_Integration_PromptSecret_Returns {
+  const answers: Lib_Integration_PromptSecret_Answers = await prompts({
+    type: 'password',
+    name: 'value',
+    message,
+  }, {
+    onCancel: () => false,
+  });
+  const value: Lib_Integration_PromptSecret_Value = answers['value'];
+
+  if (typeof value !== 'string' || value === '') {
+    return undefined;
+  }
+
+  return value;
 }
 
 /**

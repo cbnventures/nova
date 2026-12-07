@@ -1490,12 +1490,15 @@ export type Shared_BlueprintSummaryRow_Detail = string;
 
 export type Shared_BlueprintSummaryRow_Publish = boolean;
 
+export type Shared_BlueprintSummaryRow_StepId = string;
+
 export type Shared_BlueprintSummaryRow = {
   work: Shared_BlueprintSummaryRow_Work;
   workspace: Shared_BlueprintSummaryRow_Workspace;
   destination: Shared_BlueprintSummaryRow_Destination;
   detail: Shared_BlueprintSummaryRow_Detail;
   publish: Shared_BlueprintSummaryRow_Publish;
+  stepId?: Shared_BlueprintSummaryRow_StepId;
 };
 
 export type Shared_BlueprintSummaryRows = Shared_BlueprintSummaryRow[];
@@ -1523,6 +1526,8 @@ export type Shared_BlueprintJobOutputs = Shared_BlueprintJobOutput[];
  */
 export type Shared_BlueprintJob_Id = string;
 
+export type Shared_BlueprintJob_Name = string;
+
 export type Shared_BlueprintJobNeedsEntry = string;
 
 export type Shared_BlueprintJob_Needs = Shared_BlueprintJobNeedsEntry[];
@@ -1545,6 +1550,7 @@ export type Shared_BlueprintJob_SummaryRows = Shared_BlueprintSummaryRows;
 
 export type Shared_BlueprintJob = {
   id: Shared_BlueprintJob_Id;
+  name?: Shared_BlueprintJob_Name;
   needs?: Shared_BlueprintJob_Needs;
   runsOn: Shared_BlueprintJob_RunsOn;
   runnerArchitecture?: Shared_BlueprintJob_RunnerArchitecture;
@@ -2957,6 +2963,45 @@ export type Shared_BlueprintDeliveryValue = {
 };
 
 export type Shared_BlueprintDeliveryValues = Shared_BlueprintDeliveryValue[];
+
+export type Shared_BlueprintDotenvMode = 'plain' | 'production' | 'selected';
+
+/**
+ * Shared - Bootstrap Env Config.
+ *
+ * The nearest "nova.config.json" directory (undefined outside a Nova project) and whether
+ * its environment profiles are enabled, shared by dotenv discovery, validation, and loading.
+ *
+ * @since 0.59.0
+ */
+export type Shared_BootstrapEnvConfig_ConfigDirectory = string | undefined;
+
+export type Shared_BootstrapEnvConfig_ProfilesEnabled = boolean;
+
+export type Shared_BootstrapEnvConfig = {
+  configDirectory: Shared_BootstrapEnvConfig_ConfigDirectory;
+  profilesEnabled: Shared_BootstrapEnvConfig_ProfilesEnabled;
+};
+
+/**
+ * Shared - Blueprint Profiled Names.
+ *
+ * The GitHub namespace and the staging and production names of one profile-isolated
+ * credential, so a workflow selects the profile's name before reading any value.
+ *
+ * @since 0.59.0
+ */
+export type Shared_BlueprintProfiledNames_Namespace = 'secrets' | 'vars';
+
+export type Shared_BlueprintProfiledNames_StagingName = string;
+
+export type Shared_BlueprintProfiledNames_ProductionName = string;
+
+export type Shared_BlueprintProfiledNames = {
+  namespace: Shared_BlueprintProfiledNames_Namespace;
+  stagingName: Shared_BlueprintProfiledNames_StagingName;
+  productionName: Shared_BlueprintProfiledNames_ProductionName;
+};
 
 /**
  * Shared - Nova Config Environment.
@@ -4374,6 +4419,10 @@ export type Shared_AppStoreConnectRequestOptions = {
   method?: Shared_AppStoreConnectRequestOptions_Method;
 };
 
+export type Shared_AppStoreConnectIntegrationOptions_Archive = string;
+
+export type Shared_AppStoreConnectIntegrationOptions_BuildNumber = string;
+
 export type Shared_AppStoreConnectIntegrationOptions_BundleId = string;
 
 export type Shared_AppStoreConnectIntegrationOptions_DryRun = true;
@@ -4401,6 +4450,8 @@ export type Shared_AppStoreConnectIntegrationOptions_Workspace = string;
 export type Shared_AppStoreConnectIntegrationOptions_Yes = true;
 
 export type Shared_AppStoreConnectIntegrationOptions = {
+  archive?: Shared_AppStoreConnectIntegrationOptions_Archive;
+  buildNumber?: Shared_AppStoreConnectIntegrationOptions_BuildNumber;
   bundleId?: Shared_AppStoreConnectIntegrationOptions_BundleId;
   dryRun?: Shared_AppStoreConnectIntegrationOptions_DryRun;
   issuerId?: Shared_AppStoreConnectIntegrationOptions_IssuerId;
@@ -4466,6 +4517,395 @@ export type Shared_AppStoreConnectKeyCandidate = {
   path: Shared_AppStoreConnectKeyCandidate_Path;
 };
 
+export type Shared_AppStoreConnectRelease_BuildNumber = string;
+
+export type Shared_AppStoreConnectRelease_Platforms = string[];
+
+export type Shared_AppStoreConnectRelease_ProjectPath = string;
+
+export type Shared_AppStoreConnectRelease_Scheme = string;
+
+export type Shared_AppStoreConnectRelease_SigningStyle = string | undefined;
+
+export type Shared_AppStoreConnectRelease_TeamId = string | undefined;
+
+export type Shared_AppStoreConnectRelease = {
+  buildNumber: Shared_AppStoreConnectRelease_BuildNumber;
+  platforms: Shared_AppStoreConnectRelease_Platforms;
+  projectPath: Shared_AppStoreConnectRelease_ProjectPath;
+  scheme: Shared_AppStoreConnectRelease_Scheme;
+  signingStyle: Shared_AppStoreConnectRelease_SigningStyle;
+  teamId: Shared_AppStoreConnectRelease_TeamId;
+};
+
+export type Shared_AppStoreConnectToolCredentials_Credentials = Shared_AppStoreConnectCredentials;
+
+export type Shared_AppStoreConnectToolCredentials_Signing = Shared_XcodeToolsSigning;
+
+export type Shared_AppStoreConnectToolCredentials = {
+  credentials: Shared_AppStoreConnectToolCredentials_Credentials;
+  signing: Shared_AppStoreConnectToolCredentials_Signing;
+};
+
+export type Shared_AppStoreConnectUploadBinary_ExportFirst = boolean;
+
+export type Shared_AppStoreConnectUploadBinary_ExportPath = string;
+
+export type Shared_AppStoreConnectUploadBinary_Platform = string;
+
+export type Shared_AppStoreConnectUploadBinary_SourcePath = string;
+
+export type Shared_AppStoreConnectUploadBinary = {
+  exportFirst: Shared_AppStoreConnectUploadBinary_ExportFirst;
+  exportPath: Shared_AppStoreConnectUploadBinary_ExportPath;
+  platform: Shared_AppStoreConnectUploadBinary_Platform;
+  sourcePath: Shared_AppStoreConnectUploadBinary_SourcePath;
+};
+
+export type Shared_AppStoreConnectReviewDetailAttributes = Record<string, boolean | string>;
+
+export type Shared_AppStoreConnectReviewAttachmentFile_FileName = string;
+
+export type Shared_AppStoreConnectReviewAttachmentFile_FilePath = string;
+
+export type Shared_AppStoreConnectReviewAttachmentFile = {
+  fileName: Shared_AppStoreConnectReviewAttachmentFile_FileName;
+  filePath: Shared_AppStoreConnectReviewAttachmentFile_FilePath;
+};
+
+export type Shared_AppStoreConnectSubmitTarget_Attachments = Shared_AppStoreConnectReviewAttachmentFile[] | undefined;
+
+export type Shared_AppStoreConnectSubmitTarget_Platform = string;
+
+export type Shared_AppStoreConnectSubmitTarget_ReleaseNotes = Map<string, string>;
+
+export type Shared_AppStoreConnectSubmitTarget_ReviewDetail = Shared_AppStoreConnectReviewDetailAttributes | undefined;
+
+export type Shared_AppStoreConnectSubmitTarget = {
+  attachments: Shared_AppStoreConnectSubmitTarget_Attachments;
+  platform: Shared_AppStoreConnectSubmitTarget_Platform;
+  releaseNotes: Shared_AppStoreConnectSubmitTarget_ReleaseNotes;
+  reviewDetail: Shared_AppStoreConnectSubmitTarget_ReviewDetail;
+};
+
+export type Shared_AppStoreConnectReleaseState_ApiPlatform = string;
+
+export type Shared_AppStoreConnectReleaseState_AttachedBuildId = string | undefined;
+
+export type Shared_AppStoreConnectReleaseState_Attachments = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseState_BlockingSubmission = Shared_AppStoreConnectResource | undefined;
+
+export type Shared_AppStoreConnectReleaseState_BuildProblem = string | undefined;
+
+export type Shared_AppStoreConnectReleaseState_InitialRelease = boolean;
+
+export type Shared_AppStoreConnectReleaseState_Localizations = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseState_OtherItemCount = number;
+
+export type Shared_AppStoreConnectReleaseState_PreviousVersionString = string | undefined;
+
+export type Shared_AppStoreConnectReleaseState_ReusableSubmission = Shared_AppStoreConnectResource | undefined;
+
+export type Shared_AppStoreConnectReleaseState_ReviewDetail = Shared_AppStoreConnectResource | undefined;
+
+export type Shared_AppStoreConnectReleaseState_SubmissionHasVersion = boolean;
+
+export type Shared_AppStoreConnectReleaseState_ValidBuild = Shared_AppStoreConnectResource | undefined;
+
+export type Shared_AppStoreConnectReleaseState_Version = Shared_AppStoreConnectResource | undefined;
+
+export type Shared_AppStoreConnectReleaseState_VersionAction = 'create' | 'rename' | 'resume' | 'reuse';
+
+export type Shared_AppStoreConnectReleaseState = {
+  apiPlatform: Shared_AppStoreConnectReleaseState_ApiPlatform;
+  attachedBuildId: Shared_AppStoreConnectReleaseState_AttachedBuildId;
+  attachments: Shared_AppStoreConnectReleaseState_Attachments;
+  blockingSubmission: Shared_AppStoreConnectReleaseState_BlockingSubmission;
+  buildProblem: Shared_AppStoreConnectReleaseState_BuildProblem;
+  initialRelease: Shared_AppStoreConnectReleaseState_InitialRelease;
+  localizations: Shared_AppStoreConnectReleaseState_Localizations;
+  otherItemCount: Shared_AppStoreConnectReleaseState_OtherItemCount;
+  previousVersionString: Shared_AppStoreConnectReleaseState_PreviousVersionString;
+  reusableSubmission: Shared_AppStoreConnectReleaseState_ReusableSubmission;
+  reviewDetail: Shared_AppStoreConnectReleaseState_ReviewDetail;
+  submissionHasVersion: Shared_AppStoreConnectReleaseState_SubmissionHasVersion;
+  validBuild: Shared_AppStoreConnectReleaseState_ValidBuild;
+  version: Shared_AppStoreConnectReleaseState_Version;
+  versionAction: Shared_AppStoreConnectReleaseState_VersionAction;
+};
+
+export type Shared_AppStoreConnectPlatformInspection_LockedState = string | undefined;
+
+export type Shared_AppStoreConnectPlatformInspection_Problem = string | undefined;
+
+export type Shared_AppStoreConnectPlatformInspection_State = Shared_AppStoreConnectReleaseState | undefined;
+
+export type Shared_AppStoreConnectPlatformInspection_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Shared_AppStoreConnectPlatformInspection = {
+  lockedState: Shared_AppStoreConnectPlatformInspection_LockedState;
+  problem: Shared_AppStoreConnectPlatformInspection_Problem;
+  state: Shared_AppStoreConnectPlatformInspection_State;
+  target: Shared_AppStoreConnectPlatformInspection_Target;
+};
+
+export type Shared_AppStoreConnectWhatsNewChange_Locale = string;
+
+export type Shared_AppStoreConnectWhatsNewChange_LocalizationId = string;
+
+export type Shared_AppStoreConnectWhatsNewChange_RemoteWhatsNew = unknown;
+
+export type Shared_AppStoreConnectWhatsNewChange_WhatsNew = string;
+
+export type Shared_AppStoreConnectWhatsNewChange = {
+  locale: Shared_AppStoreConnectWhatsNewChange_Locale;
+  localizationId: Shared_AppStoreConnectWhatsNewChange_LocalizationId;
+  remoteWhatsNew: Shared_AppStoreConnectWhatsNewChange_RemoteWhatsNew;
+  whatsNew: Shared_AppStoreConnectWhatsNewChange_WhatsNew;
+};
+
+export type Shared_AppStoreConnectWhatsNewPlan_Changes = Shared_AppStoreConnectWhatsNewChange[];
+
+export type Shared_AppStoreConnectWhatsNewPlan_MissingLocales = string[];
+
+export type Shared_AppStoreConnectWhatsNewPlan = {
+  changes: Shared_AppStoreConnectWhatsNewPlan_Changes;
+  missingLocales: Shared_AppStoreConnectWhatsNewPlan_MissingLocales;
+};
+
+export type Shared_AppStoreConnectAttachmentPlan_DeleteIds = string[];
+
+export type Shared_AppStoreConnectAttachmentPlan_KeepCount = number;
+
+export type Shared_AppStoreConnectAttachmentPlan_UploadFiles = Shared_AppStoreConnectReviewAttachmentFile[];
+
+export type Shared_AppStoreConnectAttachmentPlan = {
+  deleteIds: Shared_AppStoreConnectAttachmentPlan_DeleteIds;
+  keepCount: Shared_AppStoreConnectAttachmentPlan_KeepCount;
+  uploadFiles: Shared_AppStoreConnectAttachmentPlan_UploadFiles;
+};
+
+export type Shared_XcodeToolsSigning_IssuerId = string;
+
+export type Shared_XcodeToolsSigning_KeyId = string;
+
+export type Shared_XcodeToolsSigning_KeyPath = string;
+
+export type Shared_XcodeToolsSigning = {
+  issuerId: Shared_XcodeToolsSigning_IssuerId;
+  keyId: Shared_XcodeToolsSigning_KeyId;
+  keyPath: Shared_XcodeToolsSigning_KeyPath;
+};
+
+export type Shared_XcodeToolsExportSettings_SigningStyle = string | undefined;
+
+export type Shared_XcodeToolsExportSettings_TeamId = string | undefined;
+
+export type Shared_XcodeToolsExportSettings = {
+  signingStyle: Shared_XcodeToolsExportSettings_SigningStyle;
+  teamId: Shared_XcodeToolsExportSettings_TeamId;
+};
+
+export type Shared_XcodeToolsArchiveOptions_ArchivePath = string;
+
+export type Shared_XcodeToolsArchiveOptions_BuildNumber = string;
+
+export type Shared_XcodeToolsArchiveOptions_Destination = string;
+
+export type Shared_XcodeToolsArchiveOptions_ProjectPath = string;
+
+export type Shared_XcodeToolsArchiveOptions_Scheme = string;
+
+export type Shared_XcodeToolsArchiveOptions_Signing = Shared_XcodeToolsSigning;
+
+export type Shared_XcodeToolsArchiveOptions_Version = string;
+
+export type Shared_XcodeToolsArchiveOptions = {
+  archivePath: Shared_XcodeToolsArchiveOptions_ArchivePath;
+  buildNumber: Shared_XcodeToolsArchiveOptions_BuildNumber;
+  destination: Shared_XcodeToolsArchiveOptions_Destination;
+  projectPath: Shared_XcodeToolsArchiveOptions_ProjectPath;
+  scheme: Shared_XcodeToolsArchiveOptions_Scheme;
+  signing: Shared_XcodeToolsArchiveOptions_Signing;
+  version: Shared_XcodeToolsArchiveOptions_Version;
+};
+
+export type Shared_XcodeToolsUploadOptions_AppId = string;
+
+export type Shared_XcodeToolsUploadOptions_BinaryPath = string;
+
+export type Shared_XcodeToolsUploadOptions_BuildNumber = string;
+
+export type Shared_XcodeToolsUploadOptions_BundleId = string;
+
+export type Shared_XcodeToolsUploadOptions_Platform = string;
+
+export type Shared_XcodeToolsUploadOptions_Signing = Shared_XcodeToolsSigning;
+
+export type Shared_XcodeToolsUploadOptions_Version = string;
+
+export type Shared_XcodeToolsUploadOptions = {
+  appId: Shared_XcodeToolsUploadOptions_AppId;
+  binaryPath: Shared_XcodeToolsUploadOptions_BinaryPath;
+  buildNumber: Shared_XcodeToolsUploadOptions_BuildNumber;
+  bundleId: Shared_XcodeToolsUploadOptions_BundleId;
+  platform: Shared_XcodeToolsUploadOptions_Platform;
+  signing: Shared_XcodeToolsUploadOptions_Signing;
+  version: Shared_XcodeToolsUploadOptions_Version;
+};
+
+export type Shared_XcodeToolsRunOptions_CaptureStdout = boolean;
+
+export type Shared_XcodeToolsRunOptions_Environment = Record<string, string>;
+
+export type Shared_XcodeToolsRunOptions_WorkingDirectory = string;
+
+export type Shared_XcodeToolsRunOptions = {
+  captureStdout: Shared_XcodeToolsRunOptions_CaptureStdout;
+  environment: Shared_XcodeToolsRunOptions_Environment;
+  workingDirectory?: Shared_XcodeToolsRunOptions_WorkingDirectory;
+};
+
+export type Shared_XcodeToolsRunResult_ExitCode = number;
+
+export type Shared_XcodeToolsRunResult_OutputTail = string[];
+
+export type Shared_XcodeToolsRunResult_Stdout = string;
+
+export type Shared_XcodeToolsRunResult = {
+  exitCode: Shared_XcodeToolsRunResult_ExitCode;
+  outputTail: Shared_XcodeToolsRunResult_OutputTail;
+  stdout: Shared_XcodeToolsRunResult_Stdout;
+};
+
+export type Shared_XcodeToolsBundleVersions_BuildNumber = string;
+
+export type Shared_XcodeToolsBundleVersions_Version = string;
+
+export type Shared_XcodeToolsBundleVersions = {
+  buildNumber: Shared_XcodeToolsBundleVersions_BuildNumber;
+  version: Shared_XcodeToolsBundleVersions_Version;
+};
+
+export type Shared_AppStoreConnectReleaseTestSandbox_HomeRoot = string;
+
+export type Shared_AppStoreConnectReleaseTestSandbox_OriginalCwd = string;
+
+export type Shared_AppStoreConnectReleaseTestSandbox_OriginalHome = string | undefined;
+
+export type Shared_AppStoreConnectReleaseTestSandbox_OriginalKeysDirectory = string | undefined;
+
+export type Shared_AppStoreConnectReleaseTestSandbox_PrivateKey = string;
+
+export type Shared_AppStoreConnectReleaseTestSandbox_ProjectRoot = string;
+
+export type Shared_AppStoreConnectReleaseTestSandbox_SandboxRoot = string;
+
+export type Shared_AppStoreConnectReleaseTestSandbox_WorkspaceRoot = string;
+
+export type Shared_AppStoreConnectReleaseTestSandbox = {
+  homeRoot: Shared_AppStoreConnectReleaseTestSandbox_HomeRoot;
+  originalCwd: Shared_AppStoreConnectReleaseTestSandbox_OriginalCwd;
+  originalHome: Shared_AppStoreConnectReleaseTestSandbox_OriginalHome;
+  originalKeysDirectory: Shared_AppStoreConnectReleaseTestSandbox_OriginalKeysDirectory;
+  privateKey: Shared_AppStoreConnectReleaseTestSandbox_PrivateKey;
+  projectRoot: Shared_AppStoreConnectReleaseTestSandbox_ProjectRoot;
+  sandboxRoot: Shared_AppStoreConnectReleaseTestSandbox_SandboxRoot;
+  workspaceRoot: Shared_AppStoreConnectReleaseTestSandbox_WorkspaceRoot;
+};
+
+export type Shared_AppStoreConnectReleaseTestSandboxOptions_KeyFileName = string;
+
+export type Shared_AppStoreConnectReleaseTestSandboxOptions_XcodeProject = boolean;
+
+export type Shared_AppStoreConnectReleaseTestSandboxOptions = {
+  keyFileName?: Shared_AppStoreConnectReleaseTestSandboxOptions_KeyFileName;
+  xcodeProject?: Shared_AppStoreConnectReleaseTestSandboxOptions_XcodeProject;
+};
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_AttachedBuildId = string;
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_Attachments = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_Builds = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_FailAttachmentUpload = boolean;
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_Items = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_Localizations = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_ReviewDetail = Shared_AppStoreConnectResource;
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_Submissions = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_Unauthorized = boolean;
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions_Versions = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeOptions = {
+  attachedBuildId?: Shared_AppStoreConnectReleaseTestFakeOptions_AttachedBuildId;
+  attachments?: Shared_AppStoreConnectReleaseTestFakeOptions_Attachments;
+  builds?: Shared_AppStoreConnectReleaseTestFakeOptions_Builds;
+  failAttachmentUpload?: Shared_AppStoreConnectReleaseTestFakeOptions_FailAttachmentUpload;
+  items?: Shared_AppStoreConnectReleaseTestFakeOptions_Items;
+  localizations?: Shared_AppStoreConnectReleaseTestFakeOptions_Localizations;
+  reviewDetail?: Shared_AppStoreConnectReleaseTestFakeOptions_ReviewDetail;
+  submissions?: Shared_AppStoreConnectReleaseTestFakeOptions_Submissions;
+  unauthorized?: Shared_AppStoreConnectReleaseTestFakeOptions_Unauthorized;
+  versions?: Shared_AppStoreConnectReleaseTestFakeOptions_Versions;
+};
+
+export type Shared_AppStoreConnectReleaseTestWrite_Data = Record<string, unknown>;
+
+export type Shared_AppStoreConnectReleaseTestWrite_Request = string;
+
+export type Shared_AppStoreConnectReleaseTestWrite = {
+  data: Shared_AppStoreConnectReleaseTestWrite_Data;
+  request: Shared_AppStoreConnectReleaseTestWrite_Request;
+};
+
+export type Shared_AppStoreConnectReleaseTestFakeState_AttachedBuildId = string | undefined;
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Attachments = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Authorizations = string[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Builds = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Items = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Localizations = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Queries = string[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Requests = string[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_ReviewDetail = Shared_AppStoreConnectResource | undefined;
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Submissions = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Versions = Shared_AppStoreConnectResource[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState_Writes = Shared_AppStoreConnectReleaseTestWrite[];
+
+export type Shared_AppStoreConnectReleaseTestFakeState = {
+  attachedBuildId: Shared_AppStoreConnectReleaseTestFakeState_AttachedBuildId;
+  attachments: Shared_AppStoreConnectReleaseTestFakeState_Attachments;
+  authorizations: Shared_AppStoreConnectReleaseTestFakeState_Authorizations;
+  builds: Shared_AppStoreConnectReleaseTestFakeState_Builds;
+  items: Shared_AppStoreConnectReleaseTestFakeState_Items;
+  localizations: Shared_AppStoreConnectReleaseTestFakeState_Localizations;
+  queries: Shared_AppStoreConnectReleaseTestFakeState_Queries;
+  requests: Shared_AppStoreConnectReleaseTestFakeState_Requests;
+  reviewDetail: Shared_AppStoreConnectReleaseTestFakeState_ReviewDetail;
+  submissions: Shared_AppStoreConnectReleaseTestFakeState_Submissions;
+  versions: Shared_AppStoreConnectReleaseTestFakeState_Versions;
+  writes: Shared_AppStoreConnectReleaseTestFakeState_Writes;
+};
+
 export type Shared_GooglePlayConsoleResource = Record<string, unknown>;
 
 export type Shared_GooglePlayConsoleRequestOptions_Body = Record<string, unknown>;
@@ -4508,6 +4948,267 @@ export type Shared_GooglePlayConsoleWorkspaceContext_Workspace = Shared_Integrat
 export type Shared_GooglePlayConsoleWorkspaceContext = {
   packageName: Shared_GooglePlayConsoleWorkspaceContext_PackageName;
   workspace: Shared_GooglePlayConsoleWorkspaceContext_Workspace;
+};
+
+export type Shared_GooglePlayConsoleBuildOptions_Aab = string;
+
+export type Shared_GooglePlayConsoleBuildOptions_BuildNumber = string;
+
+export type Shared_GooglePlayConsoleBuildOptions_DryRun = true;
+
+export type Shared_GooglePlayConsoleBuildOptions_NonInteractive = true;
+
+export type Shared_GooglePlayConsoleBuildOptions_PackageName = string;
+
+export type Shared_GooglePlayConsoleBuildOptions_Plan = true;
+
+export type Shared_GooglePlayConsoleBuildOptions_PlanCheckPlay = true;
+
+export type Shared_GooglePlayConsoleBuildOptions_Version = string;
+
+export type Shared_GooglePlayConsoleBuildOptions_Workspace = string;
+
+export type Shared_GooglePlayConsoleBuildOptions_Yes = true;
+
+export type Shared_GooglePlayConsoleBuildOptions = {
+  aab?: Shared_GooglePlayConsoleBuildOptions_Aab;
+  buildNumber?: Shared_GooglePlayConsoleBuildOptions_BuildNumber;
+  dryRun?: Shared_GooglePlayConsoleBuildOptions_DryRun;
+  nonInteractive?: Shared_GooglePlayConsoleBuildOptions_NonInteractive;
+  packageName?: Shared_GooglePlayConsoleBuildOptions_PackageName;
+  plan?: Shared_GooglePlayConsoleBuildOptions_Plan;
+  planCheckPlay?: Shared_GooglePlayConsoleBuildOptions_PlanCheckPlay;
+  version?: Shared_GooglePlayConsoleBuildOptions_Version;
+  workspace?: Shared_GooglePlayConsoleBuildOptions_Workspace;
+  yes?: Shared_GooglePlayConsoleBuildOptions_Yes;
+};
+
+export type Shared_GooglePlayConsoleUploadOptions_Aab = string;
+
+export type Shared_GooglePlayConsoleUploadOptions_BuildNumber = string;
+
+export type Shared_GooglePlayConsoleUploadOptions_DryRun = true;
+
+export type Shared_GooglePlayConsoleUploadOptions_Locales = string;
+
+export type Shared_GooglePlayConsoleUploadOptions_NonInteractive = true;
+
+export type Shared_GooglePlayConsoleUploadOptions_PackageName = string;
+
+export type Shared_GooglePlayConsoleUploadOptions_Plan = true;
+
+export type Shared_GooglePlayConsoleUploadOptions_PlanCheckPlay = true;
+
+export type Shared_GooglePlayConsoleUploadOptions_Track = string;
+
+export type Shared_GooglePlayConsoleUploadOptions_Version = string;
+
+export type Shared_GooglePlayConsoleUploadOptions_Workspace = string;
+
+export type Shared_GooglePlayConsoleUploadOptions_Yes = true;
+
+export type Shared_GooglePlayConsoleUploadOptions = {
+  aab?: Shared_GooglePlayConsoleUploadOptions_Aab;
+  buildNumber?: Shared_GooglePlayConsoleUploadOptions_BuildNumber;
+  dryRun?: Shared_GooglePlayConsoleUploadOptions_DryRun;
+  locales?: Shared_GooglePlayConsoleUploadOptions_Locales;
+  nonInteractive?: Shared_GooglePlayConsoleUploadOptions_NonInteractive;
+  packageName?: Shared_GooglePlayConsoleUploadOptions_PackageName;
+  plan?: Shared_GooglePlayConsoleUploadOptions_Plan;
+  planCheckPlay?: Shared_GooglePlayConsoleUploadOptions_PlanCheckPlay;
+  track?: Shared_GooglePlayConsoleUploadOptions_Track;
+  version?: Shared_GooglePlayConsoleUploadOptions_Version;
+  workspace?: Shared_GooglePlayConsoleUploadOptions_Workspace;
+  yes?: Shared_GooglePlayConsoleUploadOptions_Yes;
+};
+
+export type Shared_GooglePlayConsoleReleaseContext_BundlePath = string;
+
+export type Shared_GooglePlayConsoleReleaseContext_BuildNumber = number;
+
+export type Shared_GooglePlayConsoleReleaseContext_PackageName = string;
+
+export type Shared_GooglePlayConsoleReleaseContext_ReleaseName = string;
+
+export type Shared_GooglePlayConsoleReleaseContext_Version = string;
+
+export type Shared_GooglePlayConsoleReleaseContext_Workspace = Shared_IntegrationWorkspace;
+
+export type Shared_GooglePlayConsoleReleaseContext = {
+  bundlePath: Shared_GooglePlayConsoleReleaseContext_BundlePath;
+  buildNumber: Shared_GooglePlayConsoleReleaseContext_BuildNumber;
+  packageName: Shared_GooglePlayConsoleReleaseContext_PackageName;
+  releaseName: Shared_GooglePlayConsoleReleaseContext_ReleaseName;
+  version: Shared_GooglePlayConsoleReleaseContext_Version;
+  workspace: Shared_GooglePlayConsoleReleaseContext_Workspace;
+};
+
+export type Shared_GooglePlayConsoleTrackName = 'alpha' | 'beta' | 'internal' | 'production';
+
+export type Shared_GooglePlayConsoleReleaseNote_Language = string;
+
+export type Shared_GooglePlayConsoleReleaseNote_Text = string;
+
+export type Shared_GooglePlayConsoleReleaseNote = {
+  language: Shared_GooglePlayConsoleReleaseNote_Language;
+  text: Shared_GooglePlayConsoleReleaseNote_Text;
+};
+
+export type Shared_GooglePlayConsoleTrackRelease_Name = string;
+
+export type Shared_GooglePlayConsoleTrackRelease_ReleaseNotes = Shared_GooglePlayConsoleReleaseNote[];
+
+export type Shared_GooglePlayConsoleTrackRelease_Status = 'completed';
+
+export type Shared_GooglePlayConsoleTrackRelease_VersionCodes = string[];
+
+export type Shared_GooglePlayConsoleTrackRelease = {
+  name: Shared_GooglePlayConsoleTrackRelease_Name;
+  releaseNotes: Shared_GooglePlayConsoleTrackRelease_ReleaseNotes;
+  status: Shared_GooglePlayConsoleTrackRelease_Status;
+  versionCodes: Shared_GooglePlayConsoleTrackRelease_VersionCodes;
+};
+
+export type Shared_GooglePlayConsoleTestFakeOptions_FailOn = string;
+
+export type Shared_GooglePlayConsoleTestFakeOptions_Tracks = Shared_GooglePlayConsoleResource[];
+
+export type Shared_GooglePlayConsoleTestFakeOptions_UploadedVersionCode = number;
+
+export type Shared_GooglePlayConsoleTestFakeOptions = {
+  failOn?: Shared_GooglePlayConsoleTestFakeOptions_FailOn;
+  tracks?: Shared_GooglePlayConsoleTestFakeOptions_Tracks;
+  uploadedVersionCode?: Shared_GooglePlayConsoleTestFakeOptions_UploadedVersionCode;
+};
+
+export type Shared_GooglePlayConsoleTestFakeState_Bodies = Record<string, unknown>;
+
+export type Shared_GooglePlayConsoleTestFakeState_Events = string[];
+
+export type Shared_GooglePlayConsoleTestFakeState = {
+  bodies: Shared_GooglePlayConsoleTestFakeState_Bodies;
+  events: Shared_GooglePlayConsoleTestFakeState_Events;
+};
+
+export type Shared_GooglePlayConsoleTestFetchCall_Body = string;
+
+export type Shared_GooglePlayConsoleTestFetchCall_BodyBytes = Buffer | undefined;
+
+export type Shared_GooglePlayConsoleTestFetchCall_Headers = Headers;
+
+export type Shared_GooglePlayConsoleTestFetchCall_Method = string;
+
+export type Shared_GooglePlayConsoleTestFetchCall_Url = string;
+
+export type Shared_GooglePlayConsoleTestFetchCall = {
+  body: Shared_GooglePlayConsoleTestFetchCall_Body;
+  bodyBytes: Shared_GooglePlayConsoleTestFetchCall_BodyBytes;
+  headers: Shared_GooglePlayConsoleTestFetchCall_Headers;
+  method: Shared_GooglePlayConsoleTestFetchCall_Method;
+  url: Shared_GooglePlayConsoleTestFetchCall_Url;
+};
+
+export type Shared_AndroidToolsTestSandbox_GradleUserHome = string;
+
+export type Shared_AndroidToolsTestSandbox_Root = string;
+
+export type Shared_AndroidToolsTestSandbox_WorkspaceDirectory = string;
+
+export type Shared_AndroidToolsTestSandbox = {
+  gradleUserHome: Shared_AndroidToolsTestSandbox_GradleUserHome;
+  root: Shared_AndroidToolsTestSandbox_Root;
+  workspaceDirectory: Shared_AndroidToolsTestSandbox_WorkspaceDirectory;
+};
+
+export type Shared_AndroidBundleInspection_ApplicationId = string;
+
+export type Shared_AndroidBundleInspection_Signed = boolean;
+
+export type Shared_AndroidBundleInspection_VersionCode = number;
+
+export type Shared_AndroidBundleInspection_VersionName = string;
+
+export type Shared_AndroidBundleInspection = {
+  applicationId: Shared_AndroidBundleInspection_ApplicationId;
+  signed: Shared_AndroidBundleInspection_Signed;
+  versionCode: Shared_AndroidBundleInspection_VersionCode;
+  versionName: Shared_AndroidBundleInspection_VersionName;
+};
+
+export type Shared_AndroidToolsExecuteOptions_Capture = boolean;
+
+export type Shared_AndroidToolsExecuteOptions_Cwd = string;
+
+export type Shared_AndroidToolsExecuteOptions_Environment = Record<string, string>;
+
+export type Shared_AndroidToolsExecuteOptions = {
+  capture: Shared_AndroidToolsExecuteOptions_Capture;
+  cwd?: Shared_AndroidToolsExecuteOptions_Cwd;
+  environment?: Shared_AndroidToolsExecuteOptions_Environment;
+};
+
+export type Shared_AndroidUploadSigningField = 'KEY_ALIAS' | 'KEY_PASSWORD' | 'STORE_FILE' | 'STORE_PASSWORD';
+
+export type Shared_AndroidUploadSigningOrigin = 'environment' | 'gradle-environment' | 'gradle-project' | 'gradle-user-home';
+
+export type Shared_AndroidUploadSigningCandidate_Origin = Shared_AndroidUploadSigningOrigin;
+
+export type Shared_AndroidUploadSigningCandidate_Value = string | undefined;
+
+export type Shared_AndroidUploadSigningCandidate = {
+  origin: Shared_AndroidUploadSigningCandidate_Origin;
+  value: Shared_AndroidUploadSigningCandidate_Value;
+};
+
+export type Shared_AndroidUploadSigningEntry_Field = Shared_AndroidUploadSigningField;
+
+export type Shared_AndroidUploadSigningEntry_Key = string;
+
+export type Shared_AndroidUploadSigningEntry_Keys = string[];
+
+export type Shared_AndroidUploadSigningEntry_Origin = Shared_AndroidUploadSigningOrigin;
+
+export type Shared_AndroidUploadSigningEntry = {
+  field: Shared_AndroidUploadSigningEntry_Field;
+  key?: Shared_AndroidUploadSigningEntry_Key;
+  keys: Shared_AndroidUploadSigningEntry_Keys;
+  origin?: Shared_AndroidUploadSigningEntry_Origin;
+};
+
+export type Shared_AndroidUploadSigning_AppPrefix = string;
+
+export type Shared_AndroidUploadSigning_Entries = Shared_AndroidUploadSigningEntry[];
+
+export type Shared_AndroidUploadSigning_StoreFile = string | undefined;
+
+export type Shared_AndroidUploadSigning = {
+  appPrefix: Shared_AndroidUploadSigning_AppPrefix;
+  entries: Shared_AndroidUploadSigning_Entries;
+  storeFile: Shared_AndroidUploadSigning_StoreFile;
+};
+
+export type Shared_AndroidUploadSigningSources_Environment = Record<string, string | undefined>;
+
+export type Shared_AndroidUploadSigningSources_GradleUserHome = string;
+
+export type Shared_AndroidUploadSigningSources_WorkspaceDirectory = string;
+
+export type Shared_AndroidUploadSigningSources = {
+  environment: Shared_AndroidUploadSigningSources_Environment;
+  gradleUserHome: Shared_AndroidUploadSigningSources_GradleUserHome;
+  workspaceDirectory: Shared_AndroidUploadSigningSources_WorkspaceDirectory;
+};
+
+export type Shared_AndroidToolsExecution_ExitCode = number;
+
+export type Shared_AndroidToolsExecution_Stderr = string;
+
+export type Shared_AndroidToolsExecution_Stdout = string;
+
+export type Shared_AndroidToolsExecution = {
+  exitCode: Shared_AndroidToolsExecution_ExitCode;
+  stderr: Shared_AndroidToolsExecution_Stderr;
+  stdout: Shared_AndroidToolsExecution_Stdout;
 };
 
 export type Shared_DiscordDeveloperPortalOptions_Token = string;

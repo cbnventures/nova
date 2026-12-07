@@ -1,0 +1,106 @@
+---
+id: "build"
+title: "Build"
+description: "Archive, export, and validate App Store binaries for an XcodeGen Apple workspace without uploading them."
+keywords:
+  - "nova"
+  - "app store connect"
+  - "xcodebuild"
+  - "altool"
+  - "build"
+tags:
+  - "cli"
+  - "integration"
+  - "app-store-connect"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Archive, export, and validate App Store binaries for every selected platform. Nothing is uploaded, so a binary that Apple rejects never uses up its build number.
+
+## What it reads
+
+The workspace must be a folder inside the repository. Nova follows symbolic links before it checks, so a configured path such as `../other`, or a link that points outside the repository, is refused before any tool runs. The error names the configured path and says it resolves outside the repository. A link that stays inside the repository is allowed, and Nova uses the folder it points to.
+
+Nova reads the workspace's XcodeGen `project.yml`:
+
+- `name` gives the generated project, `{name}.xcodeproj`. It must be a plain name: not empty, not `.` or `..`, not an absolute path, and without `/` or `\`. The same applies to the application target's name, which names the archive. Nova regenerates it with XcodeGen on every build, so [XcodeGen](https://github.com/yonaskolb/XcodeGen) must be on your `PATH` (for example `brew install xcodegen`).
+- The first target with `type: application` is the scheme to archive.
+- `supportedDestinations` (or `platform`) on that target gives the platforms. Nova builds `iOS`, `macOS`, and `visionOS`. Pass `--platforms` to choose a subset.
+- `settings.base.MARKETING_VERSION` gives the version and `settings.base.CURRENT_PROJECT_VERSION` gives the build number. Pass `--version` or `--build-number` to override them. Both must be one to three period-separated integers, such as `1.2.3` or `7`, because they name the output folders. Anything else, such as `../1.0`, is refused before any tool runs.
+- `DEVELOPMENT_TEAM` and `CODE_SIGN_STYLE` in the application target's `settings.base` (or the project's `settings.base`) become `teamID` and `signingStyle` in the export options. Either one is left out when the project doesn't set it.
+
+## Steps
+
+Nova runs these steps in order and stops at the first failure:
+
+1. `xcodegen generate` in the workspace folder, which rebuilds `{name}.xcodeproj` from `project.yml`. It runs once, before any platform is archived. If XcodeGen isn't installed or exits with an error, the build stops before archiving, and the message says to install XcodeGen or quotes the end of its output.
+
+   `xcodegen generate` also runs the `options.preGenCommand` and `options.postGenCommand` shell commands from `project.yml`, if they are set ([XcodeGen source](https://github.com/yonaskolb/XcodeGen/blob/master/Sources/XcodeGenCLI/Commands/GenerateCommand.swift)). They run in the workspace folder with your permissions, so only build workspaces whose `project.yml` you trust. `--dry-run` and `--plan` never run them.
+
+   After XcodeGen finishes, Nova checks that `{name}.xcodeproj` is a real folder inside the workspace, not a symbolic link or a file. If it isn't, nothing is archived.
+
+Then, for each platform:
+
+1. `xcodebuild archive` in the `Release` configuration for the generic platform destination (for example `generic/platform=iOS`). It passes `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` as build settings.
+2. `xcodebuild -exportArchive` with an `ExportOptions.plist` that uses `method` `app-store-connect`, `destination` `export`, and `manageAppVersionAndBuildNumber` `false`, so Xcode never changes the version or build number. The result is an `.ipa` for iOS and visionOS, or a `.pkg` for macOS.
+3. `xcrun altool --validate-app` with the team API key and issuer ID.
+
+Both `xcodebuild` steps get `-allowProvisioningUpdates` with `-authenticationKeyPath`, `-authenticationKeyID`, and `-authenticationKeyIssuerID`, so Xcode can create or update signing assets with the selected team key. Nova passes the key file's path, never its contents. `altool` runs with `API_PRIVATE_KEYS_DIR` set to the folder of that same key file.
+
+Output is written to `{workspace}/build/app-store-connect/{version}/{buildNumber}/{platform}/`: the `{scheme}.xcarchive` folder and an `export/` folder. [`upload`](./upload.mdx) reads the exported binary from that folder. Nova checks that every output path stays inside `{workspace}/build/app-store-connect/` before it writes anything.
+
+Before running XcodeGen, Nova asks App Store Connect whether that version and build number already exist for each platform. If one does, the run stops before anything is generated or built, because Apple never accepts a build number twice.
+
+When a tool fails, Nova shows only the last 40 lines of its output. Set `LOG_LEVEL=debug` to see every line while the tools run.
+
+## Credentials
+
+Nova looks for API keys only in Apple's standard key folders, in this order:
+
+- The folder in the `API_PRIVATE_KEYS_DIR` environment variable, when it is set
+- `./private_keys`
+- `~/private_keys`
+- `~/.private_keys`
+- `~/.appstoreconnect/private_keys`
+
+Building needs an `AuthKey_{KEY_ID}.p8` **team** key and `--issuer-id`. `-allowProvisioningUpdates` uses Apple's provisioning API, and individual keys can't use it. Recent `altool` versions do accept individual keys, but the build still can't sign with one. An individual key (`ApiKey_{KEY_ID}.p8`) or a missing issuer ID is rejected before anything is archived. The error names the key ID and never shows the key's contents. Individual keys still work for [`submit`](./submit.mdx).
+
+## Usage
+
+<Tabs groupId="install-state">
+  <TabItem value="nova" label="nova (installed)" default>
+
+    ```bash
+    nova integration app-store-connect build [options]
+    nova int asc build [options]
+    ```
+
+  </TabItem>
+  <TabItem value="npx" label="npx (no install)">
+
+    ```bash
+    npx --yes @cbnventures/nova@latest integration app-store-connect build [options]
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Options
+
+| Flag                      | Description                                                                        |
+|---------------------------|------------------------------------------------------------------------------------|
+| `--build-number <number>` | Override the build number derived from `CURRENT_PROJECT_VERSION`.                  |
+| `--bundle-id <id>`        | Override the bundle identifier derived from the Apple workspace.                   |
+| `-d, --dry-run`           | Check local settings and show the plan without signing in or running Apple tools.  |
+| `--issuer-id <id>`        | App Store Connect API issuer ID. Required for building.                            |
+| `--key-id <id>`           | Select one of the API keys Nova found.                                             |
+| `-n, --non-interactive`   | Disable prompts; building also requires `-y, --yes`.                               |
+| `--plan`                  | Sign in, check whether each build number is still free, and stop without building. |
+| `--platforms <platforms>` | Comma-separated `ios`, `macos`, or `visionos` platforms to build.                  |
+| `--version <version>`     | Override the marketing version derived from `project.yml`.                         |
+| `--workspace <workspace>` | Select a configured Apple workspace by name or path.                               |
+| `-y, --yes`               | Confirm the build plan.                                                            |
+
+`--dry-run` and `--plan` list the `xcodegen generate` step, with the full paths of the project and `project.yml`, before the archive steps but never run it. They refuse the same workspaces, names, and versions that a build refuses. `--dry-run` needs no API key and makes no network requests. `--plan` signs in and reads data but never builds or uploads, and it also says when the selected key is an individual key. The two flags can't be combined.

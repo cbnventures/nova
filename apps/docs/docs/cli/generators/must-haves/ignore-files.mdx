@@ -80,7 +80,7 @@ Each `ignoreFiles` key is an exact project-relative output path beginning with `
   "ignoreFiles": {
     "./.gitignore": {
       "bundles": ["nova"],
-      "patterns": ["graphify-out/"]
+      "patterns": ["local-output/"]
     },
     "./.dockerignore": {
       "bundles": ["nova"],
@@ -109,6 +109,8 @@ Nova scaffolds create one `.gitignore` at the repository root. Nested workspaces
 ## How It Works
 
 The command loads every configured entry, joins the selected bundles in order, appends a **Project Excludes** section, and then appends the entry's custom patterns. The established `.gitignore` section layout and ordering remain unchanged. Generated files include the same Nova header as before, updated to point back to this command and documentation.
+
+Nova drops a repeated pattern only when removing it cannot change what Git ignores. Lines are compared the way Git reads them: unescaped trailing spaces are ignored, while leading spaces and an escaped trailing space (`\ `) still count. A repeat is dropped only when no line of the opposite kind sits between it and the earlier copy. In `.gitignore` the last matching line wins, so `*.tmp` listed again after `!keep.tmp` is kept, because it ignores `keep.tmp` again. This applies across the selected bundles and your custom patterns. Nova prints a warning that names every dropped custom pattern so you can remove it from `nova.config.json`. Patterns are always written exactly as you list them, and comments and blank lines are left as they are.
 
 For the root `.dockerignore`, the `nova` bundle excludes environment files, `.secrets`, dependency trees, build output, framework caches, platform state, and log files at both the repository root and within nested workspaces. It re-includes `.env.sample` and `.env.example` at both levels. Running `nova generate must-haves ignore-files --replace-file` regenerates those rules from the canonical bundle.
 

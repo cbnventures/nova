@@ -6,23 +6,30 @@ import {
 import {
   mkdir,
   mkdtemp,
+  realpath,
   rm,
+  symlink,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import prompts from 'prompts';
 import {
   afterAll,
   describe,
   it,
+  vi,
 } from 'vitest';
 
 import {
   collectAssetTargets,
   collectMetadataTargets,
   confirmPlan,
+  confirmPrompt,
+  containWorkspace,
   parseCommaSeparated,
+  promptSecret,
   readDotenvValue,
 } from '../../lib/integration.js';
 
@@ -30,17 +37,31 @@ import type {
   Tests_Lib_Integration_Integration_CollectsOnlyExplicitMetadataFields_MetadataDirectory,
   Tests_Lib_Integration_Integration_CollectsOnlyExplicitMetadataFields_MetadataFile,
   Tests_Lib_Integration_Integration_CollectsOnlyExplicitMetadataFields_Targets,
+  Tests_Lib_Integration_Integration_ConfirmPromptCountsOnlyAnExplicitYes_Prompt,
+  Tests_Lib_Integration_Integration_ConfirmPromptCountsOnlyAnExplicitYes_Results,
+  Tests_Lib_Integration_Integration_ContainsWorkspacesInsideTheRealRepositoryRoot_InsideWorkspace,
+  Tests_Lib_Integration_Integration_ContainsWorkspacesInsideTheRealRepositoryRoot_RealWorkspace,
+  Tests_Lib_Integration_Integration_ContainsWorkspacesInsideTheRealRepositoryRoot_RepositoryRoot,
   Tests_Lib_Integration_Integration_OrdersPositionedAssetsByFilenamePrefix_AssetDirectory,
   Tests_Lib_Integration_Integration_OrdersPositionedAssetsByFilenamePrefix_TargetDirectory,
   Tests_Lib_Integration_Integration_OrdersPositionedAssetsByFilenamePrefix_Targets,
+  Tests_Lib_Integration_Integration_PromptSecretReturnsUndefinedWhenEmptyOrCancelled_Prompt,
+  Tests_Lib_Integration_Integration_PromptSecretReturnsUndefinedWhenEmptyOrCancelled_Results,
   Tests_Lib_Integration_Integration_ReadsOneExactDotenvValue_DotenvFile,
   Tests_Lib_Integration_Integration_ReadsOneExactDotenvValue_Token,
+  Tests_Lib_Integration_Integration_RefusesAWorkspaceThatIsTheRepositoryRoot_RepositoryRoot,
   Tests_Lib_Integration_Integration_RejectsNonInteractiveMutationWithoutConfirmation_Confirmation,
   Tests_Lib_Integration_Integration_SandboxRoot,
   Tests_Lib_Integration_Integration_TemporaryBase,
   Tests_Lib_Integration_Integration_TemporaryDirectory,
   Tests_Lib_Integration_Integration_TrimsAndDeduplicatesCommaSeparatedValues_Result,
 } from '../../types/tests/lib/integration.test.d.ts';
+
+vi.mock('prompts', () => {
+  return {
+    default: vi.fn(),
+  };
+});
 
 /**
  * Tests - Lib - Integration - Integration.
@@ -138,6 +159,129 @@ describe.sequential('integration', async () => {
     await rejects(confirmation, {
       message: 'Non-interactive mutations require -y or --yes.',
     });
+
+    return;
+  });
+
+  it('confirm prompt counts only an explicit yes', async () => {
+    vi.mocked(prompts).mockReset();
+
+    vi.mocked(prompts)
+      .mockResolvedValueOnce({ confirmed: true })
+      .mockResolvedValueOnce({ confirmed: false })
+      .mockResolvedValueOnce({});
+
+    const results: Tests_Lib_Integration_Integration_ConfirmPromptCountsOnlyAnExplicitYes_Results = [
+      await confirmPrompt('Continue?'),
+      await confirmPrompt('Continue?'),
+      await confirmPrompt('Continue?'),
+    ];
+    const prompt: Tests_Lib_Integration_Integration_ConfirmPromptCountsOnlyAnExplicitYes_Prompt = JSON.stringify(vi.mocked(prompts).mock.calls[0]);
+
+    deepStrictEqual(results, [
+      true,
+      false,
+      false,
+    ]);
+    strictEqual(prompt.includes('"type":"confirm"'), true);
+    strictEqual(prompt.includes('"message":"Continue?"'), true);
+    strictEqual(prompt.includes('"initial":false'), true);
+
+    return;
+  });
+
+  it('contains workspaces inside the real repository root', async () => {
+    const repositoryRoot: Tests_Lib_Integration_Integration_ContainsWorkspacesInsideTheRealRepositoryRoot_RepositoryRoot = join(sandboxRoot, 'repository');
+
+    await Promise.all([
+      mkdir(join(repositoryRoot, 'apps', 'real'), { recursive: true }),
+      mkdir(join(sandboxRoot, 'other'), { recursive: true }),
+      mkdir(join(sandboxRoot, 'outside'), { recursive: true }),
+    ]);
+
+    await symlink(join(sandboxRoot, 'outside'), join(repositoryRoot, 'apps', 'linked'));
+    await symlink(join(repositoryRoot, 'apps', 'real'), join(repositoryRoot, 'apps', 'inside-link'));
+
+    await rejects(containWorkspace({
+      absolutePath: join(repositoryRoot, '..', 'other'),
+      configuredName: 'sibling',
+      name: 'other',
+      path: '../other',
+      relativePath: '../other',
+    }, repositoryRoot), (error) => (
+      error instanceof Error
+      && error.message.startsWith('Workspace "../other" resolves to ') === true
+      && error.message.includes('which is outside the repository') === true
+    ));
+
+    await rejects(containWorkspace({
+      absolutePath: join(repositoryRoot, 'apps', 'linked'),
+      configuredName: 'linked',
+      name: 'linked',
+      path: './apps/linked',
+      relativePath: 'apps/linked',
+    }, repositoryRoot), (error) => (
+      error instanceof Error
+      && error.message.startsWith('Workspace "./apps/linked" resolves to ') === true
+      && error.message.includes('which is outside the repository') === true
+    ));
+
+    const insideWorkspace: Tests_Lib_Integration_Integration_ContainsWorkspacesInsideTheRealRepositoryRoot_InsideWorkspace = await containWorkspace({
+      absolutePath: join(repositoryRoot, 'apps', 'inside-link'),
+      configuredName: 'inside',
+      name: 'inside-link',
+      path: './apps/inside-link',
+      relativePath: 'apps/inside-link',
+    }, repositoryRoot);
+    const realWorkspace: Tests_Lib_Integration_Integration_ContainsWorkspacesInsideTheRealRepositoryRoot_RealWorkspace = await realpath(join(repositoryRoot, 'apps', 'real'));
+
+    strictEqual(insideWorkspace['absolutePath'], realWorkspace);
+    strictEqual(insideWorkspace['path'], './apps/inside-link');
+
+    return;
+  });
+
+  it('refuses a workspace that is the repository root', async () => {
+    const repositoryRoot: Tests_Lib_Integration_Integration_RefusesAWorkspaceThatIsTheRepositoryRoot_RepositoryRoot = join(sandboxRoot, 'root-repository');
+
+    await mkdir(repositoryRoot, { recursive: true });
+    await symlink(repositoryRoot, join(sandboxRoot, 'root-link'));
+
+    await rejects(containWorkspace({
+      absolutePath: join(sandboxRoot, 'root-link'),
+      configuredName: 'root',
+      name: 'root-link',
+      path: './root-link',
+      relativePath: 'root-link',
+    }, repositoryRoot), {
+      message: 'Workspace "./root-link" is the repository root; point it at a workspace folder inside the repository.',
+    });
+
+    return;
+  });
+
+  it('prompt secret returns undefined when empty or cancelled', async () => {
+    vi.mocked(prompts).mockReset();
+
+    vi.mocked(prompts)
+      .mockResolvedValueOnce({ value: 'fake-secret' })
+      .mockResolvedValueOnce({ value: '' })
+      .mockResolvedValueOnce({});
+
+    const results: Tests_Lib_Integration_Integration_PromptSecretReturnsUndefinedWhenEmptyOrCancelled_Results = [
+      await promptSecret('Secret:'),
+      await promptSecret('Secret:'),
+      await promptSecret('Secret:'),
+    ];
+    const prompt: Tests_Lib_Integration_Integration_PromptSecretReturnsUndefinedWhenEmptyOrCancelled_Prompt = JSON.stringify(vi.mocked(prompts).mock.calls[0]);
+
+    deepStrictEqual(results, [
+      'fake-secret',
+      undefined,
+      undefined,
+    ]);
+    strictEqual(prompt.includes('"type":"password"'), true);
+    strictEqual(prompt.includes('"message":"Secret:"'), true);
 
     return;
   });

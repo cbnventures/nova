@@ -102,8 +102,17 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCheckSponsorGatedIssues_WorkflowId,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCheckSponsorGatedIssues_WorkflowSettings,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildExpression,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildLabel,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildNamespace,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildValues,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialExpression,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialLabel,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialNames,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialNamespace,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialPrefix,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialSubject,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Dollar,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Entry,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Env,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Environment,
@@ -118,6 +127,8 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RequiredValues,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeExpression,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeLabel,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeNamespace,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeTargetPath,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeValues,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_SeenValues,
@@ -350,6 +361,7 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_DispatchInputs,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_DockerHub,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_DockerHubContext,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_DotenvMode,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_Entry,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_Env,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_Environment,
@@ -379,6 +391,8 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_PreflightStep,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_PreReleaseRefExpression,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfileAware,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfileEnv,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfilesEnabled,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_PublishCondition,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_PublishConditionParts,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_PushesCoverageBadgeBranch,
@@ -425,6 +439,12 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPushTrigger_Paths,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPushTrigger_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildReleaseTrigger_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Namespace,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_ProductionName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Selector,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_StagingName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Subject,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildScheduleDailyTrigger_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildScheduleMonthlyTrigger_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildScheduleWeeklyTrigger_Returns,
@@ -465,11 +485,15 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildVercelNextjsTarget_WorkflowSettings,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowRunTrigger_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowRunTrigger_Workflows,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Dollar,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Env,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_HasPublishRows,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Jobs,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Lines,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_RowIndex,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_SelectionStep,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Steps,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_SummaryRow,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CheckImmutableContainerTagsRun_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackBootstrapRun_CorepackVersion,
@@ -482,6 +506,8 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackExecuteCommand_Command,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackExecuteCommand_PackageManager,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackExecuteCommand_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_DeliveryEnvName_Key,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_DeliveryEnvName_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_Dispatch_Artifacts,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_Dispatch_CoverageBadge,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_Dispatch_DockerHub,
@@ -618,6 +644,7 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveCoverageBadgeSitePath_Targets,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Namespace,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Selector,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Value,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeployJobId_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeployJobId_Type,
@@ -627,33 +654,47 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeployNeeds_Needs,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeployNeeds_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeployNeeds_Target,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_IsPrefixable,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Namespace,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_ProductionName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_StagingName,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Prefix,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_ProductionName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_ProfiledNames,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Returns,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_StagingName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Selector,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_TargetSettings,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_VariableMeta,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_VariableName,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Variables,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_WorkflowSettings,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_HasPrefix,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_IsScoped,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Prefix,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_PrefixField,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Scope,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_VariableMeta,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_VariableName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Variables,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_AppPath,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Environment,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Prefix,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_ProfileAware,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Project,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_ProjectPrefix,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Returns,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Scope,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_TargetSettings,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_VariableMeta,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_VariableName,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Variables,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_WorkflowSettings,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Workspace,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_WorkspacePrefix,
-  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Workspaces,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_AppPath,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Environment,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Project,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_ProjectPrefix,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Scope,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_VariableMeta,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_VariableName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Variables,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Workspace,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_WorkspacePrefix,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Workspaces,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveSummaryWorkspace_Context,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveSummaryWorkspace_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveSummaryWorkspace_Workspace,
@@ -688,6 +729,7 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_DefaultStepTimeoutMinutes,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_IsEnvAfterRun,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobIf,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobName,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobNeeds,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobOutputs,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobPermissions,
@@ -736,10 +778,15 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_SlugifyWorkingDir_WorkingDir,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_TagContainerArtifactRun_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_VerifyContainerArtifactRun_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Backslash,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Dollar,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_DotenvMode,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_EscapedDefault,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Lines,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_SourceName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variable,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_VariableIndex,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variables,
 } from '../../../types/cli/generate/github/workflows-blueprint.d.ts';
 
@@ -1550,6 +1597,16 @@ export class Runner {
     const targets: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_Targets = entry['deploy'] ?? [];
     const environmentSelection: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_EnvironmentSelection = entry['environmentSelection'];
     const profileAware: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfileAware = environmentSelection !== undefined;
+    const profilesEnabled: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfilesEnabled = environment['profiles'] !== undefined && environment['profiles']['enabled'] === true;
+    let dotenvMode: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_DotenvMode = 'plain';
+
+    // The bake follows the project's dotenv mode, not just environment selection: with profiles
+    // on, the workspace CLI refuses a plain ".env", so a workflow without selection bakes production.
+    if (profileAware === true) {
+      dotenvMode = 'selected';
+    } else if (profilesEnabled === true) {
+      dotenvMode = 'production';
+    }
     const hasContainerTarget: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasContainerTarget = targets.some((target) => target['to'] === 'docker-hub' || target['to'] === 'ghcr');
     const hasPfsenseTarget: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasPfsenseTarget = targets.some((target) => target['to'] === 'pfsense');
     const hasSynologyTarget: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasSynologyTarget = targets.some((target) => target['to'] === 'synology');
@@ -1900,10 +1957,13 @@ export class Runner {
       steps.push(preflightStep);
     }
 
-    // Bake each scope's reach-build environment values into that scope's .env
-    // before the shared check/build. Each value derives its GitHub name from
-    // the app prefix; a Variable reads from vars, a Secret from secrets. A
-    // scope with no reach-build values adds no step.
+    // Bake each scope's reach-build environment values into that scope's dotenv file
+    // before the shared check/build: ".env.<selected profile>" with environment selection,
+    // ".env.production" when profiles are on without it, else ".env". The workspace build
+    // runs through the Nova CLI, which loads that file (picking the profile from
+    // NOVA_ENV_PROFILE) into the build's environment. Each value enters the step under an
+    // isolated "NOVA_DELIVERY_" name so a configured key can never shadow a control variable
+    // such as DEPLOY_ENVIRONMENT. A scope with no reach-build values adds no step.
     for (const scope of scopes) {
       const buildValues: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_BuildValues = Runner.appBuildValues(environment, scope, profileAware);
 
@@ -1915,10 +1975,10 @@ export class Runner {
         name: `Write environment file (${Runner.slugifyWorkingDir(scope)})`,
         kind: 'setup',
         env: buildValues.map((buildValue) => ({
-          key: buildValue['key'],
+          key: Runner.deliveryEnvName(buildValue['key']),
           value: Runner.resolveDeliveryValueExpr(buildValue),
         })),
-        run: Runner.writeEnvRun(buildValues),
+        run: Runner.writeEnvRun(buildValues, dotenvMode),
         runBlock: true,
         workingDirectory: scope,
       };
@@ -1926,14 +1986,30 @@ export class Runner {
       steps.push(writeEnvStep);
     }
 
+    // Without environment selection a profiled project still needs a profile for the Nova CLI,
+    // and the bake above wrote ".env.production", so check and build load that profile.
+    const profileEnv: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfileEnv = (dotenvMode === 'production') ? [{
+      key: 'NOVA_ENV_PROFILE',
+      value: 'production',
+    }] : [];
+
     steps.push({
       name: 'Check project',
       kind: 'check',
-      env: [{
-        key: 'GITHUB_TOKEN',
-        value: Runner.expr('secrets.GITHUB_TOKEN'),
-      }],
-      run: checkCommand,
+      id: 'nova-check',
+      env: [
+        {
+          key: 'GITHUB_TOKEN',
+          value: Runner.expr('secrets.GITHUB_TOKEN'),
+        },
+        ...profileEnv,
+      ],
+      run: [
+        '# Nova writes the one workflow report, so Vitest\'s GitHub Actions job summary is turned',
+        '# off here. Failure annotations still print to the log because GITHUB_ACTIONS stays set.',
+        'unset GITHUB_STEP_SUMMARY',
+        checkCommand,
+      ].join('\n'),
       runBlock: true,
       workingDirectory: Runner.expr('env.ROOT_DIR'),
     });
@@ -1942,6 +2018,10 @@ export class Runner {
       steps.push({
         name: 'Build project',
         kind: 'build',
+        id: 'nova-build',
+        ...(profileEnv.length > 0) ? {
+          env: profileEnv,
+        } : {},
         run: buildCommand,
         runBlock: true,
         workingDirectory: Runner.expr('env.ROOT_DIR'),
@@ -2114,6 +2194,7 @@ export class Runner {
         destination: 'Nova checks',
         detail: '',
         publish: false,
+        stepId: 'nova-check',
       }] : [
         {
           work: 'Check project',
@@ -2121,6 +2202,7 @@ export class Runner {
           destination: 'Nova checks',
           detail: '',
           publish: false,
+          stepId: 'nova-check',
         },
         {
           work: 'Build project',
@@ -2128,6 +2210,7 @@ export class Runner {
           destination: 'Build artifacts',
           detail: '',
           publish: false,
+          stepId: 'nova-build',
         },
       ],
     };
@@ -2358,6 +2441,7 @@ export class Runner {
       '{',
       '  echo "DEPLOY_ENVIRONMENT=$deploy_environment"',
       '  echo "CLOUDFLARE_ENV=$deploy_environment"',
+      '  echo "NOVA_ENV_PROFILE=$deploy_environment"',
       '} >> "$GITHUB_ENV"',
       '',
       'echo "Selected Cloudflare deployment environment: $deploy_environment"',
@@ -2424,8 +2508,11 @@ export class Runner {
 
         seenValues.add(buildExpression);
 
+        const buildNamespace: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildNamespace = (buildValue['secret'] === true) ? 'secrets' : 'vars';
+        const buildLabel: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildLabel = Runner.buildRequiredValueLabel(`${scope}:${buildValue['key']}`, buildNamespace, buildValue['stagingName'] ?? buildValue['name'], buildValue['productionName'] ?? buildValue['name']);
+
         requiredValues.push({
-          label: `${scope}:${buildValue['key']}`,
+          label: buildLabel,
           value: buildExpression,
         });
       }
@@ -2451,8 +2538,11 @@ export class Runner {
 
         seenValues.add(runtimeExpression);
 
+        const runtimeNamespace: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeNamespace = (runtimeValue['secret'] === true) ? 'secrets' : 'vars';
+        const runtimeLabel: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeLabel = Runner.buildRequiredValueLabel(`${runtimeTargetPath}:${runtimeValue['key']}`, runtimeNamespace, runtimeValue['stagingName'] ?? runtimeValue['name'], runtimeValue['productionName'] ?? runtimeValue['name']);
+
         requiredValues.push({
-          label: `${runtimeTargetPath}:${runtimeValue['key']}`,
+          label: runtimeLabel,
           value: runtimeExpression,
         });
       }
@@ -2481,19 +2571,28 @@ export class Runner {
 
         seenValues.add(credentialExpression);
 
+        const credentialPrefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialPrefix = Runner.resolveScopedCredPrefix(variables, variableName, environment, runtimeTargetPath);
+        const credentialNames: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialNames = Runner.resolveProfiledVariableNames(variables, variableName, credentialPrefix);
+        const credentialSubject: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialSubject = `${runtimeTargetPath}:${variableName}`;
+        const credentialNamespace: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialNamespace = (variableMeta['format'] === 'secret') ? 'secrets' : 'vars';
+        const credentialName: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialName = Variables.resolve(variableName, targetSettings, workflowSettings, variableMeta);
+        const credentialLabel: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialLabel = (credentialNames === undefined) ? `${credentialSubject} (${credentialNamespace}.${credentialName})` : Runner.buildRequiredValueLabel(credentialSubject, credentialNames['namespace'], credentialNames['stagingName'], credentialNames['productionName']);
+
         requiredValues.push({
-          label: `${runtimeTargetPath}:${variableName}`,
+          label: credentialLabel,
           value: credentialExpression,
         });
       }
     }
 
+    // The required-value check runs on every run, publishing or not, so a dry run validates the
+    // selected profile on its own without deploying or syncing anything.
     const env: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Env = [];
+    const dollar: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Dollar = Runner.dollar();
     const lines: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Lines = [
       'set -euo pipefail',
       '',
-      'if [ "$PUBLISH" = "true" ]; then',
-      '  missing=0',
+      'missing=0',
     ];
     let index: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Index = 0;
 
@@ -2514,15 +2613,17 @@ export class Runner {
         value: requiredValue['label'],
       });
 
-      lines.push(`  if [ -z "\${${envKey}:-}" ]; then`);
-      lines.push(`    echo "::error::Missing selected deployment value: \$${labelKey}"`);
-      lines.push('    missing=1');
-      lines.push('  fi');
+      // A whitespace-only value counts as blank. Only the profile and the label (names) are printed.
+      lines.push(`required_value="\${${envKey}:-}"`);
+      lines.push(`if [[ -z "${dollar}required_value//[[:space:]]/}" ]]; then`);
+      lines.push(`  echo "::error::Missing or blank value for the \\"${dollar}DEPLOY_ENVIRONMENT:-}\\" profile: \$${labelKey}"`);
+      lines.push('  missing=1');
+      lines.push('fi');
     }
 
-    lines.push('  if [ "$missing" -ne 0 ]; then');
-    lines.push('    exit 1');
-    lines.push('  fi');
+    lines.push('unset required_value');
+    lines.push('if [ "$missing" -ne 0 ]; then');
+    lines.push('  exit 1');
     lines.push('fi');
     lines.push('');
     lines.push('echo "Validating Cloudflare environment: $CLOUDFLARE_ENV"');
@@ -4101,6 +4202,15 @@ export class Runner {
             value: Runner.expr(`steps.nova-summary.outputs.summary_detail_${summaryRowIndex}`),
           },
         );
+
+        // A row tied to one step reports that step's conclusion, since rows sharing a job
+        // would otherwise all inherit the job result.
+        if (summaryRows[summaryRowIndex]!['stepId'] !== undefined) {
+          outputs.push({
+            key: `summary_result_${summaryRowIndex}`,
+            value: Runner.expr(`steps.nova-summary.outputs.summary_result_${summaryRowIndex}`),
+          });
+        }
       }
 
       const summaryStep: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_SummaryStep = Runner.buildSummaryOutputStep(summaryRows);
@@ -4160,6 +4270,15 @@ export class Runner {
         `  printf ${shellQuote(`summary_detail_${rowIndex}=%s\\n`)} "$NOVA_SUMMARY_ROW_${rowIndex}_DETAIL"`,
       );
 
+      if (row['stepId'] !== undefined) {
+        env.push({
+          key: `NOVA_SUMMARY_ROW_${rowIndex}_RESULT`,
+          value: Runner.expr(`steps.${row['stepId']}.conclusion`),
+        });
+
+        lines.push(`  printf ${shellQuote(`summary_result_${rowIndex}=%s\\n`)} "$NOVA_SUMMARY_ROW_${rowIndex}_RESULT"`);
+      }
+
       return;
     });
 
@@ -4179,8 +4298,8 @@ export class Runner {
   /**
    * CLI - Generate - GitHub - Workflows Blueprint - Build Workflow Summary Job.
    *
-   * Collects every work job result and output through environment variables,
-   * preserving static row fields when a failed or skipped job has no outputs.
+   * Renders the "Nova report" job: a status overview with result counts, then one table row
+   * per work job, keeping static row fields when a failed or skipped job has no outputs.
    *
    * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Jobs} jobs - Jobs.
    *
@@ -4205,6 +4324,9 @@ export class Runner {
         value: Runner.expr('github.event.release.tag_name || inputs.tag || github.event.workflow_run.head_branch || github.ref || github.sha'),
       },
     ];
+    const dollar: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Dollar = Runner.dollar();
+    const hasPublishRows: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_HasPublishRows = jobs.some((job) => (job['summaryRows'] ?? []).some((summaryRow) => summaryRow['publish'] === true));
+    const selectionStep: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_SelectionStep = jobs.flatMap((job) => job['steps']).find((step) => step['name'] === 'Select Cloudflare deployment environment');
     const lines: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Lines = [
       'set -euo pipefail',
       '',
@@ -4231,6 +4353,34 @@ export class Runner {
       '  printf \'%s\' "$value"',
       '}',
       '',
+      'format_summary_result() {',
+      '  case "$1" in',
+      '    success) printf \'%s\' \'✅ success\' ;;',
+      '    failure) printf \'%s\' \'❌ failure\' ;;',
+      '    cancelled) printf \'%s\' \'🚫 cancelled\' ;;',
+      '    skipped) printf \'%s\' \'⏭️ skipped\' ;;',
+      '    *) printf \'❔ %s\' "$1" ;;',
+      '  esac',
+      '}',
+      '',
+      'count_summary_result() {',
+      '  case "$1" in',
+      '    success) NOVA_SUMMARY_SUCCEEDED=$((NOVA_SUMMARY_SUCCEEDED + 1)) ;;',
+      '    failure) NOVA_SUMMARY_FAILED=$((NOVA_SUMMARY_FAILED + 1)) ;;',
+      '    cancelled) NOVA_SUMMARY_CANCELLED=$((NOVA_SUMMARY_CANCELLED + 1)) ;;',
+      '    *) NOVA_SUMMARY_SKIPPED=$((NOVA_SUMMARY_SKIPPED + 1)) ;;',
+      '  esac',
+      '}',
+      '',
+      'count_job_result() {',
+      '  case "$1" in',
+      '    success) NOVA_SUMMARY_JOBS_SUCCEEDED=$((NOVA_SUMMARY_JOBS_SUCCEEDED + 1)) ;;',
+      '    failure) NOVA_SUMMARY_JOBS_FAILED=$((NOVA_SUMMARY_JOBS_FAILED + 1)) ;;',
+      '    cancelled) NOVA_SUMMARY_JOBS_CANCELLED=$((NOVA_SUMMARY_JOBS_CANCELLED + 1)) ;;',
+      '    *) NOVA_SUMMARY_JOBS_SKIPPED=$((NOVA_SUMMARY_JOBS_SKIPPED + 1)) ;;',
+      '  esac',
+      '}',
+      '',
       [
         'NOVA_SUMMARY_DISPLAY_VERSION="$',
         '{NOVA_SUMMARY_VERSION#refs/tags/}"',
@@ -4239,12 +4389,15 @@ export class Runner {
         'NOVA_SUMMARY_DISPLAY_VERSION="$',
         '{NOVA_SUMMARY_DISPLAY_VERSION#refs/heads/}"',
       ].join(''),
-      '',
-      '{',
-      `  printf ${shellQuote('## Nova · %s · %s\\n')} "$NOVA_SUMMARY_PROJECT" "$NOVA_SUMMARY_DISPLAY_VERSION"`,
-      `  printf ${shellQuote('\\n')}`,
-      `  printf ${shellQuote('| Work | Workspace | Destination | Result |\\n')}`,
-      `  printf ${shellQuote('| --- | --- | --- | --- |\\n')}`,
+      'NOVA_SUMMARY_SUCCEEDED=0',
+      'NOVA_SUMMARY_FAILED=0',
+      'NOVA_SUMMARY_SKIPPED=0',
+      'NOVA_SUMMARY_CANCELLED=0',
+      'NOVA_SUMMARY_JOBS_SUCCEEDED=0',
+      'NOVA_SUMMARY_JOBS_FAILED=0',
+      'NOVA_SUMMARY_JOBS_SKIPPED=0',
+      'NOVA_SUMMARY_JOBS_CANCELLED=0',
+      'NOVA_SUMMARY_ROWS=""',
     ];
     let rowIndex: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_RowIndex = 0;
 
@@ -4289,55 +4442,141 @@ export class Runner {
             key: `NOVA_SUMMARY_ROW_${rowIndex}_RESULT`,
             value: Runner.expr(`needs['${job['id']}'].result`),
           },
+          ...(summaryRow['stepId'] !== undefined) ? [{
+            key: `NOVA_SUMMARY_ROW_${rowIndex}_RESULT_OUTPUT`,
+            value: Runner.expr(`needs['${job['id']}'].outputs.summary_result_${summaryRowIndex} || ''`),
+          }] : [],
           {
             key: `NOVA_SUMMARY_ROW_${rowIndex}_PUBLISH`,
             value: (summaryRow['publish'] === true) ? 'true' : 'false',
           },
         );
 
+        // A row tied to one step prefers that step's conclusion; the job result covers a job
+        // that never reached the step.
         lines.push(
           '',
-          `  NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_${rowIndex}_WORK_OUTPUT"`,
-          '  if [[ -z "$NOVA_SUMMARY_WORK" ]]; then',
-          `    NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_${rowIndex}_WORK"`,
-          '  fi',
+          `NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_${rowIndex}_WORK_OUTPUT"`,
+          'if [[ -z "$NOVA_SUMMARY_WORK" ]]; then',
+          `  NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_${rowIndex}_WORK"`,
+          'fi',
           '',
-          `  NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_${rowIndex}_WORKSPACE_OUTPUT"`,
-          '  if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then',
-          `    NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_${rowIndex}_WORKSPACE"`,
-          '  fi',
+          `NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_${rowIndex}_WORKSPACE_OUTPUT"`,
+          'if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then',
+          `  NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_${rowIndex}_WORKSPACE"`,
+          'fi',
           '',
-          `  NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_${rowIndex}_DESTINATION_OUTPUT"`,
-          '  if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then',
-          `    NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_${rowIndex}_DESTINATION"`,
-          '  fi',
+          `NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_${rowIndex}_DESTINATION_OUTPUT"`,
+          'if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then',
+          `  NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_${rowIndex}_DESTINATION"`,
+          'fi',
           '',
-          `  NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_${rowIndex}_DETAIL_OUTPUT"`,
-          '  if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then',
-          '    NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"',
-          '  fi',
+          `NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_${rowIndex}_DETAIL_OUTPUT"`,
+          'if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then',
+          '  NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"',
+          'fi',
           '',
-          `  NOVA_SUMMARY_RESULT="$NOVA_SUMMARY_ROW_${rowIndex}_RESULT"`,
-          `  if [[ "$NOVA_SUMMARY_ROW_${rowIndex}_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then`,
-          '    NOVA_SUMMARY_RESULT="dry run ($NOVA_SUMMARY_RESULT)"',
-          '  fi',
+          `NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_${rowIndex}_RESULT"`,
+          ...(summaryRow['stepId'] !== undefined) ? [
+            `if [[ -n "$NOVA_SUMMARY_ROW_${rowIndex}_RESULT_OUTPUT" ]]; then`,
+            `  NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_${rowIndex}_RESULT_OUTPUT"`,
+            'fi',
+          ] : [],
+          'count_summary_result "$NOVA_SUMMARY_ROW_RESULT"',
+          'NOVA_SUMMARY_RESULT="$(format_summary_result "$NOVA_SUMMARY_ROW_RESULT")"',
+          `if [[ "$NOVA_SUMMARY_ROW_${rowIndex}_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then`,
+          '  NOVA_SUMMARY_RESULT="🧪 dry run ($NOVA_SUMMARY_RESULT)"',
+          'fi',
           '',
-          '  NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"',
-          '  NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"',
-          '  NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"',
-          '  NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"',
+          'NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"',
+          'NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"',
+          'NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"',
+          'NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"',
           '',
-          `  printf ${shellQuote('| %s | %s | %s | %s |\\n')} "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"`,
+          `printf -v NOVA_SUMMARY_ROW ${shellQuote('| %s | %s | %s | %s |\\n')} "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"`,
+          'NOVA_SUMMARY_ROWS+="$NOVA_SUMMARY_ROW"',
         );
 
         rowIndex += 1;
       }
     }
 
-    lines.push('} >> "$GITHUB_STEP_SUMMARY"');
+    // The overall status reads every job result, so a failure in a step without its own row
+    // (such as installing packages or uploading artifacts) still fails the report.
+    lines.push('');
+
+    for (let jobIndex = 0; jobIndex < jobs.length; jobIndex += 1) {
+      env.push({
+        key: `NOVA_SUMMARY_JOB_${jobIndex}_RESULT`,
+        value: Runner.expr(`needs['${jobs[jobIndex]!['id']}'].result`),
+      });
+
+      lines.push(`count_job_result "$NOVA_SUMMARY_JOB_${jobIndex}_RESULT"`);
+    }
+
+    lines.push(
+      '',
+      'if (( NOVA_SUMMARY_JOBS_FAILED > 0 )); then',
+      '  NOVA_SUMMARY_STATUS=\'❌ Failed\'',
+      'elif (( NOVA_SUMMARY_JOBS_CANCELLED > 0 )); then',
+      '  NOVA_SUMMARY_STATUS=\'🚫 Cancelled\'',
+      'elif (( NOVA_SUMMARY_JOBS_SUCCEEDED == 0 && NOVA_SUMMARY_JOBS_SKIPPED > 0 )); then',
+      '  NOVA_SUMMARY_STATUS=\'⏭️ Skipped\'',
+      'else',
+      '  NOVA_SUMMARY_STATUS=\'✅ Succeeded\'',
+      'fi',
+      '',
+      `NOVA_SUMMARY_ENVIRONMENT="$(sanitize_summary_value "${dollar}DEPLOY_ENVIRONMENT:-}")"`,
+      '',
+      '{',
+      `  printf ${shellQuote('## Nova report · %s · %s\\n')} "$NOVA_SUMMARY_PROJECT" "$NOVA_SUMMARY_DISPLAY_VERSION"`,
+      `  printf ${shellQuote('\\n')}`,
+      `  printf -- ${shellQuote('- **Status:** %s\\n')} "$NOVA_SUMMARY_STATUS"`,
+    );
+
+    // The mode line appears only when a row publishes, so a checks-only workflow never reads "Dry run".
+    if (hasPublishRows === true) {
+      lines.push(
+        '  if [[ "$NOVA_SUMMARY_PUBLISH" == "true" ]]; then',
+        `    printf -- ${shellQuote('- **Mode:** 🚀 Publish\\n')}`,
+        '  else',
+        `    printf -- ${shellQuote('- **Mode:** 🧪 Dry run\\n')}`,
+        '  fi',
+      );
+    }
+
+    lines.push(
+      '  if [[ -n "$NOVA_SUMMARY_ENVIRONMENT" ]]; then',
+      `    printf -- ${shellQuote('- **Environment:** 🌐 %s\\n')} "$NOVA_SUMMARY_ENVIRONMENT"`,
+      '  fi',
+      `  printf -- ${shellQuote('- **Work:** %s succeeded · %s failed · %s skipped · %s cancelled\\n')} "$NOVA_SUMMARY_SUCCEEDED" "$NOVA_SUMMARY_FAILED" "$NOVA_SUMMARY_SKIPPED" "$NOVA_SUMMARY_CANCELLED"`,
+      `  printf ${shellQuote('\\n')}`,
+      `  printf ${shellQuote('| Work | Workspace | Destination | Result |\\n')}`,
+      `  printf ${shellQuote('| --- | --- | --- | --- |\\n')}`,
+      '  printf \'%s\' "$NOVA_SUMMARY_ROWS"',
+      '} >> "$GITHUB_STEP_SUMMARY"',
+    );
+
+    const steps: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Steps = [];
+
+    // The deployment environment lives in each job's GITHUB_ENV, so the summary job reselects it.
+    if (selectionStep !== undefined) {
+      steps.push({
+        ...selectionStep,
+      });
+    }
+
+    steps.push({
+      name: 'Write Nova workflow summary',
+      kind: 'summary',
+      env,
+      run: lines.join('\n'),
+      runBlock: true,
+    });
 
     return {
       id: 'summary',
+      name: 'Nova report',
       needs: jobs.map((job) => job['id']),
       runsOn: jobs[0]!['runsOn'],
       timeoutMinutes: 5,
@@ -4345,13 +4584,7 @@ export class Runner {
         contents: 'read',
       },
       if: Runner.expr('always()'),
-      steps: [{
-        name: 'Write Nova workflow summary',
-        kind: 'summary',
-        env,
-        run: lines.join('\n'),
-        runBlock: true,
-      }],
+      steps,
     };
   }
 
@@ -6294,7 +6527,7 @@ export class Runner {
     const env: Cli_Generate_Github_WorkflowsBlueprint_Runner_EmitRuntimeSyncStep_Env = [
       ...extraEnv,
       ...runtimeValues.map((value) => ({
-        key: value['key'],
+        key: Runner.deliveryEnvName(value['key']),
         value: Runner.resolveDeliveryValueExpr(value),
       })),
     ];
@@ -6312,7 +6545,7 @@ export class Runner {
 
       const escapedDefault: Cli_Generate_Github_WorkflowsBlueprint_Runner_EmitRuntimeSyncStep_EscapedDefault = Runner.escapeShellDefault(variableValue['defaultValue']);
 
-      lines.push(`${variableValue['key']}="${dollar}${variableValue['key']}:-${escapedDefault}}"`);
+      lines.push(`${Runner.deliveryEnvName(variableValue['key'])}="${dollar}${Runner.deliveryEnvName(variableValue['key'])}:-${escapedDefault}}"`);
     }
 
     if (vendor === 'cloudflare') {
@@ -6323,7 +6556,7 @@ export class Runner {
       // consuming the secret names the while loop is still reading.
       if (secretValues.length > 0) {
         const secretDeclared: Cli_Generate_Github_WorkflowsBlueprint_Runner_EmitRuntimeSyncStep_SecretDeclared = secretValues.map((value) => value['key']).join(' ');
-        const jqObject: Cli_Generate_Github_WorkflowsBlueprint_Runner_EmitRuntimeSyncStep_JqObject = secretValues.map((value) => value['key']).join(', ');
+        const jqObject: Cli_Generate_Github_WorkflowsBlueprint_Runner_EmitRuntimeSyncStep_JqObject = secretValues.map((value) => `${value['key']}: env.${Runner.deliveryEnvName(value['key'])}`).join(', ');
 
         lines.push(`DECLARED="${secretDeclared}"`);
         lines.push(`${Runner.corepackExecuteCommand(packageManager, 'wrangler')} secret list | jq -r '.[].name' | while read -r name; do`);
@@ -6333,14 +6566,14 @@ export class Runner {
         lines.push('  esac');
         lines.push('done');
         lines.push('echo "Syncing declared secrets: $DECLARED"');
-        lines.push(`jq -n 'env | {${jqObject}}' | ${Runner.corepackExecuteCommand(packageManager, 'wrangler')} secret bulk /dev/stdin`);
+        lines.push(`jq -n '{${jqObject}}' | ${Runner.corepackExecuteCommand(packageManager, 'wrangler')} secret bulk /dev/stdin`);
       }
 
       // Variable channel: a plaintext runtime var rides the deploy, one redeploy
       // carrying the declared vars onto the worker's runtime env.
       if (variableValues.length > 0) {
         const varDeclared: Cli_Generate_Github_WorkflowsBlueprint_Runner_EmitRuntimeSyncStep_VarDeclared = variableValues.map((value) => value['key']).join(' ');
-        const varFlags: Cli_Generate_Github_WorkflowsBlueprint_Runner_EmitRuntimeSyncStep_VarFlags = variableValues.map((value) => `--var ${value['key']}:"$${value['key']}"`).join(' ');
+        const varFlags: Cli_Generate_Github_WorkflowsBlueprint_Runner_EmitRuntimeSyncStep_VarFlags = variableValues.map((value) => `--var ${value['key']}:"$${Runner.deliveryEnvName(value['key'])}"`).join(' ');
 
         lines.push(`echo "Syncing declared vars: ${varDeclared}"`);
         lines.push(`${Runner.corepackExecuteCommand(packageManager, 'wrangler')} deploy ${varFlags}`);
@@ -6369,7 +6602,8 @@ export class Runner {
         lines.push('for name in $SECRET_DECLARED; do');
         lines.push('  echo "Syncing env: $name"');
         lines.push('  vercel env rm "$name" production --yes --token="$VERCEL_TOKEN" 2>/dev/null || true');
-        lines.push('  printf \'%s\' "$(eval "echo \\$$name")" | vercel env add "$name" production --sensitive --token="$VERCEL_TOKEN"');
+        lines.push('  nova_source="NOVA_DELIVERY_$name"');
+        lines.push(`  printf '%s' "${dollar}!nova_source}" | vercel env add "$name" production --sensitive --token="$VERCEL_TOKEN"`);
         lines.push('done');
       }
 
@@ -6382,7 +6616,8 @@ export class Runner {
         lines.push('for name in $VAR_DECLARED; do');
         lines.push('  echo "Syncing env: $name"');
         lines.push('  vercel env rm "$name" production --yes --token="$VERCEL_TOKEN" 2>/dev/null || true');
-        lines.push('  printf \'%s\' "$(eval "echo \\$$name")" | vercel env add "$name" production --token="$VERCEL_TOKEN"');
+        lines.push('  nova_source="NOVA_DELIVERY_$name"');
+        lines.push(`  printf '%s' "${dollar}!nova_source}" | vercel env add "$name" production --token="$VERCEL_TOKEN"`);
         lines.push('done');
       }
     }
@@ -6536,11 +6771,12 @@ export class Runner {
   /**
    * CLI - Generate - GitHub - Workflows Blueprint - Write Env Run.
    *
-   * Returns the block command that appends each public dotenv variable to
-   * the scope's .env, echoing the key and its step-env value so the shared
-   * build reads the baked file.
+   * Returns the block command that bakes each build value, escaped and double-quoted,
+   * into ".env.<selected profile>", ".env.production", or ".env" for the given dotenv mode,
+   * and rejects any value with a line feed or carriage return.
    *
-   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variables} variables - Variables.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variables}  variables    - Variables.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_DotenvMode} [dotenvMode] - Dotenv mode.
    *
    * @private
    *
@@ -6548,28 +6784,84 @@ export class Runner {
    *
    * @since 0.21.0
    */
-  private static writeEnvRun(variables: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variables): Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Returns {
-    const lines: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Lines = ['{'];
+  private static writeEnvRun(variables: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variables, dotenvMode: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_DotenvMode = 'plain'): Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Returns {
     const dollar: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Dollar = Runner.dollar();
+    const backslash: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Backslash = '\\';
+    const lines: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Lines = [
+      'set -euo pipefail',
+      '',
+      '# Writes one double-quoted, backslash-escaped line per value. Bootstrap.loadEnv reverses',
+      '# the escaping, so quotes, apostrophes, spaces, and backslashes survive the round trip.',
+      'nova_escape_value() {',
+      '  case "$2" in',
+      `    *$'${backslash}n'* | *$'${backslash}r'*)`,
+      '      echo "::error::Build value $1 contains a line break; dotenv values must be one line." >&2',
+      '      return 1',
+      '      ;;',
+      '  esac',
+      '',
+      `  printf '%s' "$2" | sed -e 's/${backslash.repeat(2)}/${backslash.repeat(4)}/g' -e 's/"/${backslash.repeat(2)}"/g'`,
+      '}',
+      '',
+    ];
 
-    for (const variable of variables) {
+    if (dotenvMode === 'selected') {
+      lines.push(`nova_env_file=".env.${dollar}DEPLOY_ENVIRONMENT:?DEPLOY_ENVIRONMENT is not set}"`);
+    } else if (dotenvMode === 'production') {
+      lines.push('nova_env_file=".env.production"');
+    } else {
+      lines.push('nova_env_file=".env"');
+    }
+
+    lines.push('');
+
+    for (const variableEntry of variables.entries()) {
+      const variableIndex: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_VariableIndex = variableEntry[0];
+      const variable: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variable = variableEntry[1];
+      const sourceName: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_SourceName = Runner.deliveryEnvName(variable['key']);
+
       // A declared default becomes a shell fallback so an unset GitHub Variable bakes the
-      // default instead of an empty value (spec 5.4); otherwise a bare "$KEY" is fine. Only
-      // "${" trips the template-curly lint rule, so the opener is assembled from parts.
+      // default instead of an empty value (spec 5.4). Only "${" trips the template-curly lint
+      // rule, so the opener is assembled from parts.
       if (variable['defaultValue'] !== undefined) {
         const escapedDefault: Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_EscapedDefault = Runner.escapeShellDefault(variable['defaultValue']);
 
-        lines.push(`  echo "${variable['key']}=\\"${dollar}${variable['key']}:-${escapedDefault}}\\""`);
+        lines.push(`nova_value_${variableIndex}="$(nova_escape_value '${variable['key']}' "${dollar}${sourceName}:-${escapedDefault}}")"`);
 
         continue;
       }
 
-      lines.push(`  echo "${variable['key']}=\\"$${variable['key']}\\""`);
+      lines.push(`nova_value_${variableIndex}="$(nova_escape_value '${variable['key']}' "${dollar}${sourceName}:-}")"`);
     }
 
-    lines.push('} > .env');
+    lines.push('');
+    lines.push('{');
+
+    for (const variableEntry of variables.entries()) {
+      lines.push(`  printf '%s="%s"${backslash}n' '${variableEntry[1]['key']}' "$nova_value_${variableEntry[0]}"`);
+    }
+
+    lines.push('} > "$nova_env_file"');
 
     return lines.join('\n');
+  }
+
+  /**
+   * CLI - Generate - GitHub - Workflows Blueprint - Delivery Env Name.
+   *
+   * Returns the isolated step-env name that carries a delivered value, so a configured
+   * key such as DEPLOY_ENVIRONMENT or CLOUDFLARE_ENV can never shadow a control variable.
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_DeliveryEnvName_Key} key - Key.
+   *
+   * @private
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_DeliveryEnvName_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static deliveryEnvName(key: Cli_Generate_Github_WorkflowsBlueprint_Runner_DeliveryEnvName_Key): Cli_Generate_Github_WorkflowsBlueprint_Runner_DeliveryEnvName_Returns {
+    return `NOVA_DELIVERY_${key}`;
   }
 
   /**
@@ -6931,6 +7223,12 @@ export class Runner {
 
     for (const job of jobs) {
       lines.push(`  ${job['id']}:`);
+
+      const jobName: Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobName = job['name'];
+
+      if (jobName !== undefined) {
+        lines.push(`    name: ${Runner.quote(jobName)}`);
+      }
 
       const jobNeeds: Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobNeeds = job['needs'];
 
@@ -7299,9 +7597,9 @@ export class Runner {
   /**
    * CLI - Generate - GitHub - Workflows Blueprint - Resolve Delivery Value Expr.
    *
-   * Resolves a declared delivery value from its GitHub Variable or Secret. A
-   * profile-aware value selects the isolated staging or production name from
-   * DEPLOY_ENVIRONMENT; an original-mode value keeps its existing name.
+   * Resolves a declared delivery value from its GitHub Variable or Secret.
+   * A profile-aware value picks the staging or production name from DEPLOY_ENVIRONMENT first,
+   * then reads only that name; an original-mode value keeps its name.
    *
    * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Value} value - Value.
    *
@@ -7315,10 +7613,55 @@ export class Runner {
     const namespace: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Namespace = (value['secret'] === true) ? 'secrets' : 'vars';
 
     if (value['stagingName'] !== undefined && value['productionName'] !== undefined) {
-      return Runner.expr(`env.DEPLOY_ENVIRONMENT == 'staging' && ${namespace}.${value['stagingName']} || ${namespace}.${value['productionName']}`);
+      const selector: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Selector = Runner.resolveProfiledNameSelector(value['stagingName'], value['productionName']);
+
+      return Runner.expr(`${namespace}[${selector}]`);
     }
 
     return Runner.expr(`${namespace}.${value['name']}`);
+  }
+
+  /**
+   * CLI - Generate - GitHub - Workflows Blueprint - Resolve Profiled Name Selector.
+   *
+   * Returns the expression that picks the selected profile's GitHub name first.
+   * An empty or unknown DEPLOY_ENVIRONMENT selects no name, so the lookup reads nothing and
+   * never borrows another profile's value.
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_StagingName}    stagingName    - Staging name.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_ProductionName} productionName - Production name.
+   *
+   * @private
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static resolveProfiledNameSelector(stagingName: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_StagingName, productionName: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_ProductionName): Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_Returns {
+    return `env.DEPLOY_ENVIRONMENT == 'staging' && '${stagingName}' || env.DEPLOY_ENVIRONMENT == 'production' && '${productionName}' || ''`;
+  }
+
+  /**
+   * CLI - Generate - GitHub - Workflows Blueprint - Build Required Value Label.
+   *
+   * Labels a required preflight value with its subject and the selected profile's GitHub
+   * name, so a failure names the missing key without ever printing a value.
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Subject}        subject        - Subject.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Namespace}      namespace      - Namespace.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_StagingName}    stagingName    - Staging name.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_ProductionName} productionName - Production name.
+   *
+   * @private
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static buildRequiredValueLabel(subject: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Subject, namespace: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Namespace, stagingName: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_StagingName, productionName: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_ProductionName): Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Returns {
+    const selector: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Selector = Runner.resolveProfiledNameSelector(stagingName, productionName);
+
+    return `${subject} (${namespace}.${Runner.expr(selector)})`;
   }
 
   /**
@@ -7342,32 +7685,52 @@ export class Runner {
    * @since 0.21.0
    */
   private static resolveScopedCredExpr(variables: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Variables, variableName: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_VariableName, targetSettings: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_TargetSettings, workflowSettings: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_WorkflowSettings, environment: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Environment, appPath: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_AppPath, profileAware: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_ProfileAware = false): Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Returns {
-    const variableMeta: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_VariableMeta = variables[variableName] ?? { format: 'literal' };
-    const scope: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Scope = variableMeta['scope'];
-    let prefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Prefix = undefined;
-
-    if (scope === 'account' && environment !== undefined) {
-      const project: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Project = environment['project'];
-      const projectPrefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_ProjectPrefix = (project === undefined) ? undefined : project['prefix'];
-
-      if (projectPrefix !== undefined && projectPrefix !== '') {
-        prefix = projectPrefix;
-      }
-    } else if (scope === 'app' && environment !== undefined) {
-      const workspaces: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Workspaces = environment['workspaces'];
-      const workspace: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Workspace = (workspaces === undefined) ? undefined : workspaces[appPath];
-      const workspacePrefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_WorkspacePrefix = (workspace === undefined) ? undefined : workspace['prefix'];
-
-      if (workspacePrefix !== undefined && workspacePrefix !== '') {
-        prefix = workspacePrefix;
-      }
-    }
+    const prefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Prefix = Runner.resolveScopedCredPrefix(variables, variableName, environment, appPath);
 
     if (profileAware === true) {
       return Runner.resolveProfiledVariableExpr(variables, variableName, targetSettings, workflowSettings, prefix);
     }
 
     return Runner.resolveVariableExpr(variables, variableName, targetSettings, workflowSettings, prefix);
+  }
+
+  /**
+   * CLI - Generate - GitHub - Workflows Blueprint - Resolve Scoped Cred Prefix.
+   *
+   * Returns the namespace prefix for a deploy credential by its scope: the project
+   * prefix for an account cred, the deploying app prefix for an app cred, else none.
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Variables}    variables    - Variables.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_VariableName} variableName - Variable name.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Environment}  environment  - Environment.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_AppPath}      appPath      - App path.
+   *
+   * @private
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static resolveScopedCredPrefix(variables: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Variables, variableName: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_VariableName, environment: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Environment, appPath: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_AppPath): Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Returns {
+    const variableMeta: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_VariableMeta = variables[variableName] ?? { format: 'literal' };
+    const scope: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Scope = variableMeta['scope'];
+
+    if (scope === 'account' && environment !== undefined) {
+      const project: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Project = environment['project'];
+      const projectPrefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_ProjectPrefix = (project === undefined) ? undefined : project['prefix'];
+
+      return (projectPrefix === undefined || projectPrefix === '') ? undefined : projectPrefix;
+    }
+
+    if (scope === 'app' && environment !== undefined) {
+      const workspaces: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Workspaces = environment['workspaces'];
+      const workspace: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Workspace = (workspaces === undefined) ? undefined : workspaces[appPath];
+      const workspacePrefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_WorkspacePrefix = (workspace === undefined) ? undefined : workspace['prefix'];
+
+      return (workspacePrefix === undefined || workspacePrefix === '') ? undefined : workspacePrefix;
+    }
+
+    return undefined;
   }
 
   /**
@@ -7394,7 +7757,8 @@ export class Runner {
    * CLI - Generate - GitHub - Workflows Blueprint - Resolve Profiled Variable Expr.
    *
    * Resolves a scoped workflow credential from isolated staging or production
-   * GitHub storage while preserving automatic and literal resolver behavior.
+   * GitHub storage, selecting the profile's name before reading it, while preserving
+   * automatic and literal resolver behavior.
    *
    * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Variables}        variables        - Variables.
    * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_VariableName}     variableName     - Variable name.
@@ -7409,21 +7773,64 @@ export class Runner {
    * @since 0.36.0
    */
   private static resolveProfiledVariableExpr(variables: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Variables, variableName: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_VariableName, targetSettings: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_TargetSettings, workflowSettings: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_WorkflowSettings, prefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Prefix): Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Returns {
-    const variableMeta: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_VariableMeta = variables[variableName] ?? { format: 'literal' };
-    const isPrefixable: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_IsPrefixable = prefix !== undefined
-      && prefix !== ''
-      && variableMeta['auto'] !== true
-      && variableMeta['format'] !== 'literal';
+    const profiledNames: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_ProfiledNames = Runner.resolveProfiledVariableNames(variables, variableName, prefix);
 
-    if (isPrefixable === false || prefix === undefined) {
+    if (profiledNames === undefined) {
       return Runner.resolveVariableExpr(variables, variableName, targetSettings, workflowSettings, prefix);
     }
 
-    const stagingName: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_StagingName = libEnvNamespace.githubProfileName(prefix, 'staging', variableName);
-    const productionName: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_ProductionName = libEnvNamespace.githubProfileName(prefix, 'production', variableName);
-    const namespace: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Namespace = (variableMeta['format'] === 'secret') ? 'secrets' : 'vars';
+    const selector: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Selector = Runner.resolveProfiledNameSelector(profiledNames['stagingName'], profiledNames['productionName']);
 
-    return Runner.expr(`env.DEPLOY_ENVIRONMENT == 'staging' && ${namespace}.${stagingName} || ${namespace}.${productionName}`);
+    return Runner.expr(`${profiledNames['namespace']}[${selector}]`);
+  }
+
+  /**
+   * CLI - Generate - GitHub - Workflows Blueprint - Resolve Profiled Variable Names.
+   *
+   * Returns the GitHub namespace and staging and production names of a prefixed
+   * credential, or undefined for an automatic, literal, or unscoped credential. A scoped
+   * credential without a prefix throws, so no profile reads an unprofiled name.
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Variables}    variables    - Variables.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_VariableName} variableName - Variable name.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Prefix}       prefix       - Prefix.
+   *
+   * @private
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static resolveProfiledVariableNames(variables: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Variables, variableName: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_VariableName, prefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Prefix): Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Returns {
+    const variableMeta: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_VariableMeta = variables[variableName] ?? { format: 'literal' };
+    const scope: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Scope = variableMeta['scope'];
+
+    if (
+      variableMeta['auto'] === true
+      || variableMeta['format'] === 'literal'
+    ) {
+      return undefined;
+    }
+
+    const hasPrefix: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_HasPrefix = prefix !== undefined && prefix !== '';
+    const isScoped: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_IsScoped = scope === 'account' || scope === 'app';
+
+    // A scoped credential without a prefix would read one unprofiled name for every profile.
+    if (hasPrefix === false && isScoped === true) {
+      const prefixField: Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_PrefixField = (scope === 'account') ? 'environment.project.prefix' : 'environment.workspaces.<path>.prefix';
+
+      throw new Error(`"${variableName}" needs "${prefixField}" in "nova.config.json" when environment selection is enabled, so staging and production read isolated GitHub names.`);
+    }
+
+    if (hasPrefix === false || prefix === undefined) {
+      return undefined;
+    }
+
+    return {
+      namespace: (variableMeta['format'] === 'secret') ? 'secrets' : 'vars',
+      stagingName: libEnvNamespace.githubProfileName(prefix, 'staging', variableName),
+      productionName: libEnvNamespace.githubProfileName(prefix, 'production', variableName),
+    };
   }
 
   /**

@@ -193,6 +193,24 @@ export type Tests_Cli_Index_CliScaffoldToolServerlessJs_MockedRunner = {
 };
 
 /**
+ * Tests - CLI - Index - Command Errors.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Index_CommandErrors_OriginalArgv = string[];
+
+export type Tests_Cli_Index_CommandErrors_OriginalExitCode = typeof process.exitCode;
+
+/**
+ * Tests - CLI - Index - Command Errors - Reports A Thrown Error Without A Stack Trace.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Index_CommandErrors_ReportsAThrownErrorWithoutAStackTrace_ErrorWrites = string[];
+
+export type Tests_Cli_Index_CommandErrors_ReportsAThrownErrorWithoutAStackTrace_ErrorOutput = string;
+
+/**
  * Tests - CLI - Index - Nested Recipe Options.
  *
  * @since 0.26.0

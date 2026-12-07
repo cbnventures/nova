@@ -16,9 +16,11 @@ import type {
   Shared_BlueprintDeliveryValue,
   Shared_BlueprintDeliveryValues,
   Shared_BlueprintDispatchInputs,
+  Shared_BlueprintDotenvMode,
   Shared_BlueprintEnvMap,
   Shared_BlueprintJob,
   Shared_BlueprintJob_If,
+  Shared_BlueprintJob_Name,
   Shared_BlueprintJob_Needs,
   Shared_BlueprintJob_Outputs,
   Shared_BlueprintJob_RunnerArchitecture,
@@ -28,6 +30,7 @@ import type {
   Shared_BlueprintJobs,
   Shared_BlueprintPermission,
   Shared_BlueprintPermissions,
+  Shared_BlueprintProfiledNames,
   Shared_BlueprintPublishTargetContext,
   Shared_BlueprintStep,
   Shared_BlueprintSteps,
@@ -268,6 +271,10 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnviron
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildExpression = string;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildNamespace = 'secrets' | 'vars';
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_BuildLabel = string;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeTargetPath = string;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_IsWorkersTarget = boolean;
@@ -275,6 +282,10 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnviron
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeValues = Shared_BlueprintDeliveryValues;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeExpression = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeNamespace = 'secrets' | 'vars';
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_RuntimeLabel = string;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Metadata = Shared_WorkflowTemplateTarget | undefined;
 
@@ -288,7 +299,21 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnviron
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialExpression = string;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialPrefix = Shared_NovaConfigEnvironmentWorkspace_Prefix | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialNames = Shared_BlueprintProfiledNames | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialSubject = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialNamespace = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialName = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_CredentialLabel = string;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Env = Shared_BlueprintEnvMap;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Dollar = string;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildCloudflareEnvironmentPreflight_Lines = string[];
 
@@ -843,6 +868,10 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_Environme
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfileAware = boolean;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfilesEnabled = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_DotenvMode = Shared_BlueprintDotenvMode;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasContainerTarget = boolean;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasPfsenseTarget = boolean;
@@ -949,6 +978,8 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_BuildValu
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_WriteEnvStep = Shared_BlueprintStep;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ProfileEnv = Shared_BlueprintEnvMap;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_CoverageBadgeDocsPath = string | undefined;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_CoverageBadgeSitePath = string | undefined;
@@ -1028,6 +1059,23 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPushTrigger_Retur
  * @since 0.21.0
  */
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildReleaseTrigger_Returns = Shared_BlueprintTriggerRelease;
+
+/**
+ * CLI - Generate - GitHub - Workflows Blueprint - Build Required Value Label.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Subject = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Namespace = 'secrets' | 'vars';
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_StagingName = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_ProductionName = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Returns = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildRequiredValueLabel_Selector = string;
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint.
@@ -1165,11 +1213,19 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJo
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Env = Shared_BlueprintEnvMap;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Dollar = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_HasPublishRows = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_SelectionStep = Shared_BlueprintStep | undefined;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Lines = string[];
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_RowIndex = number;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_SummaryRow = Shared_BlueprintSummaryRow;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Steps = Shared_BlueprintSteps;
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint - Check Immutable Container Tags Run.
@@ -1212,6 +1268,15 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackExecuteCommand
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackExecuteCommand_Command = string;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackExecuteCommand_Returns = string;
+
+/**
+ * CLI - Generate - GitHub - Workflows Blueprint - Delivery Env Name.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_DeliveryEnvName_Key = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_DeliveryEnvName_Returns = string;
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint.
@@ -1626,6 +1691,8 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueEx
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Namespace = 'secrets' | 'vars';
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeliveryValueExpr_Selector = string;
+
 /**
  * CLI - Generate - GitHub - Workflows Blueprint.
  *
@@ -1653,6 +1720,17 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeployNeeds_Dep
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveDeployNeeds_Dependency = Shared_NovaConfigWorkflowTargetNeedsEntry;
 
 /**
+ * CLI - Generate - GitHub - Workflows Blueprint - Resolve Profiled Name Selector.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_StagingName = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_ProductionName = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledNameSelector_Returns = string;
+
+/**
  * CLI - Generate - GitHub - Workflows Blueprint - Resolve Profiled Variable Expr.
  *
  * @since 0.36.0
@@ -1669,15 +1747,32 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariabl
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Returns = string;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_VariableMeta = Shared_WorkflowTemplateVariable;
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_ProfiledNames = Shared_BlueprintProfiledNames | undefined;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_IsPrefixable = boolean;
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Selector = string;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_StagingName = string;
+/**
+ * CLI - Generate - GitHub - Workflows Blueprint - Resolve Profiled Variable Names.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Variables = Shared_WorkflowTemplateVariables;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_ProductionName = string;
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_VariableName = Shared_WorkflowTemplateVariableName;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableExpr_Namespace = 'secrets' | 'vars';
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Prefix = Shared_NovaConfigEnvironmentWorkflow_Prefix | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Returns = Shared_BlueprintProfiledNames | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_VariableMeta = Shared_WorkflowTemplateVariable;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_Scope = Shared_WorkflowTemplateVariable_Scope | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_HasPrefix = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_IsScoped = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveProfiledVariableNames_PrefixField = string;
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint.
@@ -1700,21 +1795,36 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Returns = string;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_VariableMeta = Shared_WorkflowTemplateVariable;
-
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Scope = Shared_WorkflowTemplateVariable_Scope | undefined;
-
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Prefix = Shared_NovaConfigEnvironmentWorkspace_Prefix | undefined;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Project = Shared_NovaConfigEnvironmentProject | undefined;
+/**
+ * CLI - Generate - GitHub - Workflows Blueprint - Resolve Scoped Cred Prefix.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Variables = Shared_WorkflowTemplateVariables;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_ProjectPrefix = Shared_NovaConfigEnvironmentProject_Prefix | undefined;
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_VariableName = Shared_WorkflowTemplateVariableName;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Workspaces = Shared_NovaConfigEnvironment_Workspaces | undefined;
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Environment = Shared_NovaConfigEnvironment | undefined;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_Workspace = Shared_NovaConfigEnvironmentWorkspace | undefined;
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_AppPath = string;
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredExpr_WorkspacePrefix = Shared_NovaConfigEnvironmentWorkspace_Prefix | undefined;
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Returns = Shared_NovaConfigEnvironmentWorkspace_Prefix | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_VariableMeta = Shared_WorkflowTemplateVariable;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Scope = Shared_WorkflowTemplateVariable_Scope | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Project = Shared_NovaConfigEnvironmentProject | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_ProjectPrefix = Shared_NovaConfigEnvironmentProject_Prefix | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Workspaces = Shared_NovaConfigEnvironment_Workspaces | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_Workspace = Shared_NovaConfigEnvironmentWorkspace | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveScopedCredPrefix_WorkspacePrefix = Shared_NovaConfigEnvironmentWorkspace_Prefix | undefined;
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint - Resolve Summary Workspace.
@@ -1841,6 +1951,8 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_Line = s
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_Returns = Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_Line[];
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_Lines = Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_Line[];
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobName = Shared_BlueprintJob_Name | undefined;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_SerializeJobs_JobNeeds = Shared_BlueprintJob_Needs | undefined;
 
@@ -1998,10 +2110,20 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_VerifyContainerArtifac
  */
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variables = Shared_BlueprintDeliveryValues;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_DotenvMode = Shared_BlueprintDotenvMode;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Returns = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Dollar = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Backslash = string;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Lines = string[];
 
-export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Dollar = string;
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_VariableIndex = number;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_Variable = Shared_BlueprintDeliveryValue;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_SourceName = string;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_WriteEnvRun_EscapedDefault = string;

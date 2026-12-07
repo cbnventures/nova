@@ -3,7 +3,12 @@ import {
   rejects,
   strictEqual,
 } from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -22,7 +27,10 @@ import type {
   Tests_Rules_Vitest_Frontmatter_FrontmatterClosed_FailsAFileWhoseOnlyLaterTripleDashIsInsideALine_Sentinel,
   Tests_Rules_Vitest_Frontmatter_FrontmatterClosed_FailsAFileWhoseOnlyLaterTripleDashIsInsideALine_UnclosedFactory,
   Tests_Rules_Vitest_Frontmatter_SplitFrontmatter_KeepsFieldsAfterAValueThatContainsATripleDash_Split,
+  Tests_Rules_Vitest_Frontmatter_TempDirs,
 } from '../../../types/tests/rules/vitest/frontmatter.test.d.ts';
+
+const tempDirs: Tests_Rules_Vitest_Frontmatter_TempDirs = [];
 
 /**
  * Tests - Rules - Vitest - Frontmatter - Fixture Root.
@@ -128,6 +136,15 @@ vitest.describe('frontmatter closed', () => {
   vitest.afterEach(() => {
     resetActiveVitest();
 
+    for (const tempDir of tempDirs) {
+      rmSync(tempDir, {
+        recursive: true,
+        force: true,
+      });
+    }
+
+    tempDirs.length = 0;
+
     return;
   });
 
@@ -144,6 +161,8 @@ vitest.describe('frontmatter closed', () => {
       },
     };
     const closedRoot: Tests_Rules_Vitest_Frontmatter_FrontmatterClosed_FailsAFileWhoseOnlyLaterTripleDashIsInsideALine_ClosedRoot = mkdtempSync(join(tmpdir(), 'nova-fm-closed-'));
+
+    tempDirs.push(closedRoot);
 
     writeFileSync(join(closedRoot, 'closed.md'), [
       '---',
@@ -195,6 +214,15 @@ vitest.describe('frontmatter closed', () => {
     }, (error) => error instanceof Error && error.message.includes('unclosed.md: unclosed frontmatter'));
 
     return;
+  });
+
+  return;
+});
+
+vitest.afterAll(() => {
+  rmSync(fixtureRoot, {
+    recursive: true,
+    force: true,
   });
 
   return;

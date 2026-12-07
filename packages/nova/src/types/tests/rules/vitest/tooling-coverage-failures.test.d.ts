@@ -1,6 +1,13 @@
 import type { Shared_ActiveVitest_Factory } from '../../../shared.d.ts';
 
 /**
+ * Tests - Rules - Vitest - Tooling Coverage Failures.
+ *
+ * @since 0.49.0
+ */
+export type Tests_Rules_Vitest_ToolingCoverageFailures_TempDirs = string[];
+
+/**
  * Tests - Rules - Vitest - Tooling Coverage Failures - Tooling Coverage Failures - Fails Every Rule On Incomplete Tooling.
  *
  * @since 0.49.0

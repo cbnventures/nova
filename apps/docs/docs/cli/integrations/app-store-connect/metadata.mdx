@@ -43,6 +43,7 @@ App Store Connect requests run through a small bounded queue instead of updating
 
 Nova discovers App Store Connect API keys only from Apple's conventional `AuthKey_{KEY_ID}.p8` locations:
 
+- The folder in the `API_PRIVATE_KEYS_DIR` environment variable, when it is set
 - `./private_keys`
 - `~/private_keys`
 - `~/.private_keys`

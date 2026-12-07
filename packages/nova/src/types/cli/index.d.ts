@@ -1,7 +1,12 @@
 import type { Command, CommandUnknownOpts } from '@commander-js/extra-typings';
 import type { ChalkInstance } from 'chalk';
 
-import type { Shared_GeneratorRunResult, Shared_RunScriptsOptions, Shared_RunWorkspacesOptions } from '../shared.d.ts';
+import type {
+  Shared_BootstrapEnvConfig,
+  Shared_GeneratorRunResult,
+  Shared_RunScriptsOptions,
+  Shared_RunWorkspacesOptions,
+} from '../shared.d.ts';
 import type { Cli_Utility_CrossEnv_Runner_Run_Options } from './utility/cross-env.d.ts';
 
 /**
@@ -22,11 +27,27 @@ export type Cli_Index_PackageJson = {
   version: Cli_Index_PackageJson_Version;
 };
 
+export type Cli_Index_EnvConfig = Shared_BootstrapEnvConfig;
+
+export type Cli_Index_EnvProfilesEnabled = boolean;
+
+export type Cli_Index_EnvConfigDirectory = string | undefined;
+
 export type Cli_Index_EnvSearchOrder = string[];
 
-export type Cli_Index_EnvProfileFileName = string;
+export type Cli_Index_EnvFileName = string;
 
 export type Cli_Index_EnvDir = string | undefined;
+
+export type Cli_Index_EnvMismatches = string[];
+
+export type Cli_Index_IsDotenvGenerator = boolean;
+
+export type Cli_Index_EnvLoadDir = string | undefined;
+
+export type Cli_Index_EnvLoadFailed = boolean;
+
+export type Cli_Index_EnvErrorMessage = string;
 
 /**
  * CLI - Program.
@@ -66,6 +87,10 @@ export type Cli_Index_CLI_ExecuteCommand_MatchedInlineSecretOptionFlag = string 
 export type Cli_Index_CLI_ExecuteCommand_Command = RegExpMatchArray | null;
 
 export type Cli_Index_CLI_ExecuteCommand_CommandLabel = string;
+
+export type Cli_Index_CLI_ExecuteCommand_CommandError = unknown;
+
+export type Cli_Index_CLI_ExecuteCommand_ErrorMessage = string;
 
 /**
  * CLI - Get Command Usage.

@@ -7,6 +7,31 @@ import type { Lib_Utility_SaveGeneratedFile_Header } from '../../../../lib/utili
 import type { Shared_GeneratorRunResult } from '../../../../shared.d.ts';
 
 /**
+ * Tests - CLI - Generate - Must Haves - Dotenv - Run - Deletes Defunct Dotenv Files After The User Confirms.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_TempDir = string;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_RootPlainFilePath = string;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_WebDirectory = string;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_WebPlainFilePath = string;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_CwdSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_IsProjectRootSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_LoadSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_SaveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_Result = Shared_GeneratorRunResult;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DeletesDefunctDotenvFilesAfterTheUserConfirms_PromptMessage = string;
+
+/**
  * Tests - CLI - Generate - Must Haves - Dotenv - Run - Drops Keys Not Declared In The Config Or Template.
  *
  * @since 0.20.0
@@ -26,6 +51,25 @@ export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_Dr
 export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DropsKeysNotDeclaredInTheConfigOrTemplate_Calls = [string, string, boolean, Lib_Utility_SaveGeneratedFile_Header | undefined][];
 
 export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_DropsKeysNotDeclaredInTheConfigOrTemplate_EnvTargetCall = [string, string, boolean, Lib_Utility_SaveGeneratedFile_Header | undefined] | undefined;
+
+/**
+ * Tests - CLI - Generate - Must Haves - Dotenv - Run - Fails And Keeps Defunct Dotenv Files When The User Refuses.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_TempDir = string;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_StagingFilePath = string;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_CwdSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_IsProjectRootSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_LoadSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_SaveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_FailsAndKeepsDefunctDotenvFilesWhenTheUserRefuses_Result = Shared_GeneratorRunResult;
 
 /**
  * Tests - CLI - Generate - Must Haves - Dotenv - Run - Keeps Managed Values In The Sample.
@@ -110,6 +154,25 @@ export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_Pr
 export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_PreservesUndeclaredKeysWithoutPrune_Calls = [string, string, boolean, Lib_Utility_SaveGeneratedFile_Header | undefined][];
 
 export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_PreservesUndeclaredKeysWithoutPrune_EnvTargetCall = [string, string, boolean, Lib_Utility_SaveGeneratedFile_Header | undefined] | undefined;
+
+/**
+ * Tests - CLI - Generate - Must Haves - Dotenv - Run - Reports Defunct Dotenv Files Without Deleting Them During A Dry Run.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_TempDir = string;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_PlainFilePath = string;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_CwdSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_IsProjectRootSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_LoadSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_SaveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Generate_MustHaves_Dotenv_CliGenerateMustHavesDotenvRun_ReportsDefunctDotenvFilesWithoutDeletingThemDuringADryRun_Result = Shared_GeneratorRunResult;
 
 /**
  * Tests - CLI - Generate - Must Haves - Dotenv - Run - Sets Exit Code When Not At Project Root.

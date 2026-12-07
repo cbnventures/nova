@@ -1,5 +1,29 @@
 # @cbnventures/nova
 
+## 0.59.0 - 2026-12-07
+
+### UPDATED
+- `.env` discovery is now bounded to the nearest `nova.config.json`.
+- Dotenv loading now ignores runner control keys (`NOVA_ENV_PROFILE`, `DEPLOY_ENVIRONMENT`, and `CLOUDFLARE_ENV`) so `.env` files can never set or override them.
+- Mismatched `.env` leftovers are now refused when environment profiles are enabled or disabled.
+- Generated GitHub Actions publish workflows now enforce staging and production environment isolation and validation.
+- Generated GitHub Actions workflow summary jobs are now named `Nova report`, report per-step check and build conclusions, and unset `GITHUB_STEP_SUMMARY` during check runs so Vitest does not duplicate the summary.
+- Ignore-file generation now deduplicates patterns while preserving `!` negation order.
+- Built-in `.gitignore` and `.dockerignore` templates now include AI-agent ignore paths (`graphify-out`, `.antigravity`, `.kilocode`, `.opencode`, `.playwright-mcp`, `.codex-artifacts`, `.graphifyignore`, and Claude Code worktree/superpowers paths).
+
+### FIXED
+- `CLI.executeCommand` now catches expected refusals and prints them as standard Nova error messages instead of stack traces (full stacks appear only at debug log level).
+- Scaffold smoke checks now disable the Gradle daemon so background daemons are not left running.
+- Scaffold smoke checks stop a local Docker engine only after confirming it was stopped before a successful launch and running afterward.
+
+### ADDED
+- App Store Connect `asc build` archives and exports Apple apps and refuses symlinked archive and export targets.
+- App Store Connect `asc upload` uploads Apple app builds, validates all selected platforms before uploading, and can export an existing archive.
+- App Store Connect `asc submit` validates all selected platforms before submitting and reports each platform’s outcome if submission stops partway.
+- Google Play Console `gpc build` builds signed Android App Bundles.
+- Google Play Console `gpc upload` validates and uploads Android App Bundles to the selected track.
+- The Android native scaffold supports upload signing.
+
 ## 0.58.0 - 2026-12-02
 
 ### UPDATED

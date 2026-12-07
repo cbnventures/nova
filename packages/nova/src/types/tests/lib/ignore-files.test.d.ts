@@ -1,3 +1,7 @@
+import type { SpawnSyncReturns } from 'node:child_process';
+
+import type { vi } from 'vitest';
+
 /**
  * Tests - Lib - Ignore Files - Ignore Files - Accepts Safe Physical Ignore File Paths.
  *
@@ -21,6 +25,55 @@ export type Tests_Lib_IgnoreFiles_IgnoreFiles_CombinesBundlesWithProjectPatterns
 export type Tests_Lib_IgnoreFiles_IgnoreFiles_CombinesBundlesWithProjectPatterns_AssetsignoreContent = string;
 
 export type Tests_Lib_IgnoreFiles_IgnoreFiles_CombinesBundlesWithProjectPatterns_ProjectMarkerCount = number;
+
+/**
+ * Tests - Lib - Ignore Files - Ignore Files - Drops Duplicate Project Patterns And Warns About Them.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_DropsDuplicateProjectPatternsAndWarnsAboutThem_WarnSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_DropsDuplicateProjectPatternsAndWarnsAboutThem_Content = string;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_DropsDuplicateProjectPatternsAndWarnsAboutThem_Lines = string[];
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_DropsDuplicateProjectPatternsAndWarnsAboutThem_MarkerIndex = number;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_DropsDuplicateProjectPatternsAndWarnsAboutThem_WarnCount = number;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_DropsDuplicateProjectPatternsAndWarnsAboutThem_WarnMessage = string;
+
+/**
+ * Tests - Lib - Ignore Files - Ignore Files - Keeps A Repeated Pattern That Follows A Negation.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatedPatternThatFollowsANegation_WarnSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatedPatternThatFollowsANegation_Content = string;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatedPatternThatFollowsANegation_WarnCount = number;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatedPatternThatFollowsANegation_Lines = string[];
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatedPatternThatFollowsANegation_RepositoryDirectory = string;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatedPatternThatFollowsANegation_GitEnvironment = NodeJS.ProcessEnv;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatedPatternThatFollowsANegation_InitResult = SpawnSyncReturns<string>;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatedPatternThatFollowsANegation_CheckResult = SpawnSyncReturns<string>;
+
+/**
+ * Tests - Lib - Ignore Files - Ignore Files - Keeps A Repeat Only When An Opposite Line Sits Between.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatOnlyWhenAnOppositeLineSitsBetween_LastOppositeCounts = Map<string, number>;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatOnlyWhenAnOppositeLineSitsBetween_KindCounts = number[];
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatOnlyWhenAnOppositeLineSitsBetween_Results = boolean[];
 
 /**
  * Tests - Lib - Ignore Files - Ignore Files - Keeps Scaffold Assetsignore Aligned With Renderer.
@@ -82,3 +135,20 @@ export type Tests_Lib_IgnoreFiles_IgnoreFiles_ReturnsFileSpecificBundleNames_Git
 export type Tests_Lib_IgnoreFiles_IgnoreFiles_ReturnsFileSpecificBundleNames_DockerignoreBundles = string[];
 
 export type Tests_Lib_IgnoreFiles_IgnoreFiles_ReturnsFileSpecificBundleNames_AssetsignoreBundles = string[];
+
+/**
+ * Tests - Lib - Ignore Files - Ignore Files - Writes Patterns Verbatim And Drops Trailing Space Repeats.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_WritesPatternsVerbatimAndDropsTrailingSpaceRepeats_WarnSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_WritesPatternsVerbatimAndDropsTrailingSpaceRepeats_Content = string;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_WritesPatternsVerbatimAndDropsTrailingSpaceRepeats_Lines = string[];
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_WritesPatternsVerbatimAndDropsTrailingSpaceRepeats_MarkerIndex = number;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_WritesPatternsVerbatimAndDropsTrailingSpaceRepeats_WarnCount = number;
+
+export type Tests_Lib_IgnoreFiles_IgnoreFiles_WritesPatternsVerbatimAndDropsTrailingSpaceRepeats_WarnMessage = string;

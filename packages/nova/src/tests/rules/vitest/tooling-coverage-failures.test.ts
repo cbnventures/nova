@@ -3,7 +3,12 @@ import {
   rejects,
   strictEqual,
 } from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -17,6 +22,7 @@ import { resetActiveVitest, setActiveVitest } from '../../../rules/vitest/intern
 import { registerToolingCoverageSuite } from '../../../rules/vitest/tooling-coverage/register.js';
 
 import type {
+  Tests_Rules_Vitest_ToolingCoverageFailures_TempDirs,
   Tests_Rules_Vitest_ToolingCoverageFailures_ToolingCoverageFailures_FailsEveryRuleOnIncompleteTooling_Describes,
   Tests_Rules_Vitest_ToolingCoverageFailures_ToolingCoverageFailures_FailsEveryRuleOnIncompleteTooling_FixtureRoot,
   Tests_Rules_Vitest_ToolingCoverageFailures_ToolingCoverageFailures_FailsEveryRuleOnIncompleteTooling_Its,
@@ -35,6 +41,8 @@ import type {
   Tests_Rules_Vitest_ToolingCoverageFailures_ToolingCoverageFailures_PassesAWorkspaceWithoutScripts_Sentinel,
 } from '../../../types/tests/rules/vitest/tooling-coverage-failures.test.d.ts';
 
+const tempDirs: Tests_Rules_Vitest_ToolingCoverageFailures_TempDirs = [];
+
 /**
  * Tests - Rules - Vitest - Tooling Coverage Failures - Tooling Coverage Failures.
  *
@@ -46,6 +54,15 @@ import type {
 describe('tooling coverage failures', () => {
   afterEach(() => {
     resetActiveVitest();
+
+    for (const tempDir of tempDirs) {
+      rmSync(tempDir, {
+        recursive: true,
+        force: true,
+      });
+    }
+
+    tempDirs.length = 0;
 
     return;
   });
@@ -66,6 +83,8 @@ describe('tooling coverage failures', () => {
       },
     };
     const fixtureRoot: Tests_Rules_Vitest_ToolingCoverageFailures_ToolingCoverageFailures_FailsEveryRuleOnIncompleteTooling_FixtureRoot = mkdtempSync(join(tmpdir(), 'nova-tooling-coverage-bad-'));
+
+    tempDirs.push(fixtureRoot);
 
     mkdirSync(join(fixtureRoot, 'scripts'), { recursive: true });
 
@@ -145,6 +164,8 @@ describe('tooling coverage failures', () => {
     };
     const fixtureRoot: Tests_Rules_Vitest_ToolingCoverageFailures_ToolingCoverageFailures_FailsWhenTheScriptsTSConfigIsMissing_FixtureRoot = mkdtempSync(join(tmpdir(), 'nova-tooling-coverage-missing-'));
 
+    tempDirs.push(fixtureRoot);
+
     mkdirSync(join(fixtureRoot, 'scripts'), { recursive: true });
 
     writeFileSync(join(fixtureRoot, 'scripts', 'build.mjs'), 'export const build = true;\n');
@@ -191,6 +212,8 @@ describe('tooling coverage failures', () => {
       },
     };
     const fixtureRoot: Tests_Rules_Vitest_ToolingCoverageFailures_ToolingCoverageFailures_PassesAWorkspaceWithoutScripts_FixtureRoot = mkdtempSync(join(tmpdir(), 'nova-tooling-coverage-empty-'));
+
+    tempDirs.push(fixtureRoot);
 
     setActiveVitest(sentinel);
 

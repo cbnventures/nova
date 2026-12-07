@@ -1,9 +1,247 @@
+import type { vi } from 'vitest';
+
 import type { Runner as ApiAppStoreConnect } from '../../../../api/app-store-connect.js';
 import type {
   Shared_AppStoreConnectIntegrationOptions,
+  Shared_AppStoreConnectReleaseTestFakeOptions,
+  Shared_AppStoreConnectReleaseTestFakeState,
+  Shared_AppStoreConnectReleaseTestSandbox,
+  Shared_AppStoreConnectReleaseTestSandboxOptions,
+  Shared_AppStoreConnectReleaseTestWrite,
   Shared_AppStoreConnectResource,
   Shared_AppStoreConnectTestFakeState,
+  Shared_XcodeToolsExportSettings,
+  Shared_XcodeToolsSigning,
 } from '../../../shared.d.ts';
+
+/**
+ * Tests - CLI - Integration - App Store Connect.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_ReleaseReadableFields = Map<string, string[]>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_IndividualOptions = Shared_AppStoreConnectIntegrationOptions;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Accepts A Symlinked Workspace Inside The Repository.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_AcceptsASymlinkedWorkspaceInsideTheRepository_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_AcceptsASymlinkedWorkspaceInsideTheRepository_StdoutChunks = string[];
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Archives Exports And Validates Every Platform Without Uploading.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_GenerateProjectSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ExportArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ValidateAppSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_UploadAppSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ReleaseRoot = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Signing = Shared_XcodeToolsSigning;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ExportSettings = Shared_XcodeToolsExportSettings;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Dry Run Makes No Auth Http Or Subprocess Calls.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_RunSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_GenerateProjectSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_StdoutChunks = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_StdoutText = string;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Never Runs Xcodegen Without A Project Yml.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_GenerateProjectSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Plan Reports Build Number Checks Without Building.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_GenerateProjectSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_StdoutChunks = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_StdoutText = string;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Refuses A Build Number App Store Connect Already Received.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesABuildNumberAppStoreConnectAlreadyReceived_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesABuildNumberAppStoreConnectAlreadyReceived_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Refuses A Path Valued Project Name Before Any Tool.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_ProjectYml = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_GenerateProjectSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Refuses A Symlinked Build Folder Escaping The Workspace.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_BuildFolder = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_EscapeFolder = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_GenerateProjectSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Refuses A Symlinked Xcodeproj Escaping The Workspace.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedXcodeprojEscapingTheWorkspace_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedXcodeprojEscapingTheWorkspace_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Refuses A Version That Is Not Dotted Numbers Before Any Tool.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_GenerateProjectSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Refuses A Workspace Outside The Repository Before Any Tool.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_ProjectYml = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_GenerateProjectSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Rejects An Individual Key Before Building Without Printing Key Contents.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_KeyBody = string;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Rejects A Team Key Without An Issuer Id Before Building.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsATeamKeyWithoutAnIssuerIdBeforeBuilding_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsATeamKeyWithoutAnIssuerIdBeforeBuilding_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Requires A Valid Build Number And A Supported Platform.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RequiresAValidBuildNumberAndASupportedPlatform_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Signs With The Team Key Found Through Api Private Keys Dir First.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_KeysDirectory = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_ValidateAppSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Stops Before Archiving When Xcodegen Is Missing Or Fails.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_RunSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Build - Stops When Xcodegen Does Not Produce The Project.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsWhenXcodegenDoesNotProduceTheProject_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsWhenXcodegenDoesNotProduceTheProject_ArchiveSpy = ReturnType<typeof vi['spyOn']>;
 
 /**
  * Tests - CLI - Integration - App Store Connect - CLI App Store Connect Screenshots.
@@ -506,6 +744,467 @@ export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_
 export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_UpdatesOnlyChangedMetadataFieldsAndVerifiesStoredValues_Fake = Shared_AppStoreConnectTestFakeState;
 
 /**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_IndividualOptions = Shared_AppStoreConnectIntegrationOptions;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InteractiveOptions = Shared_AppStoreConnectIntegrationOptions;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReleaseFiles = Record<string, string>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Asks Again When An Accepted Item Is Replaced At The Same Count.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_WarnSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_AddedItem = Shared_AppStoreConnectResource;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Asks Before Submitting A Draft That Holds Other Items.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_FakeOptions = Shared_AppStoreConnectReleaseTestFakeOptions;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_NonInteractiveFake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_InteractiveFake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Catches A Change Made Right After The Final Confirmation.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_WarnSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_AddedItem = Shared_AppStoreConnectResource;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Catches An Item Added To The Submission Before The Final Submit.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_AddedItem = Shared_AppStoreConnectResource;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Creates The Version When No Editable Version Exists.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_CreateWrite = Shared_AppStoreConnectReleaseTestWrite | undefined;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Dry Run Validates Locally Without Auth Or Http.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_StdoutChunks = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_StdoutText = string;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Initial Release Omits Whats New.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Writes = string[];
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Keeps The Old Attachments When A New Attachment Upload Fails.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_KeepsTheOldAttachmentsWhenANewAttachmentUploadFails_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_KeepsTheOldAttachmentsWhenANewAttachmentUploadFails_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Names The Submitted And Failed Platforms When A Later Platform Fails.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_OriginalSubmitReviewSubmission = ApiAppStoreConnect['submitReviewSubmission'];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_SubmitFailure = Error;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_SubmitSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Never Prints Key Contents When App Store Connect Rejects The Key.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_KeyBody = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_StdoutChunks = string[];
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Plan Lists Every Locked Platform.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_StdoutChunks = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_StdoutText = string;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Plan Reports Every Change Without Write Requests.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_StdoutChunks = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_StdoutText = string;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Plan Reports Every Platform Before Refusing A Locked Version.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_StdoutChunks = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Errors = unknown[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_StdoutText = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Thrown = unknown;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Reads Only Readable Submission Fields And Filters Builds By Version.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_SubmissionQuery = URLSearchParams;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_BuildQuery = URLSearchParams;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_RejectedResponse = Response;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Refuses A New Version Draft That Holds An In App Purchase Or Subscription Item.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_PurchaseFake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_SubscriptionFake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Refuses Every Write When One Platform Is Locked.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_StdoutChunks = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_StdoutText = string;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Refuses To Resume Without The Valid Answered And Attached Build.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases_AttachedBuildId = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases_Builds = Shared_AppStoreConnectResource[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases_Message = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases = {
+  attachedBuildId: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases_AttachedBuildId;
+  builds?: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases_Builds;
+  message: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases_Message;
+}[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Rejects A Demo Account Password Without Echoing It.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RejectsADemoAccountPasswordWithoutEchoingIt_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Resubmits An Unresolved Submission That Already Holds This Version.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Writes = string[];
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Resumes A Version Left Ready For Review Without Editing It.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResumesAVersionLeftReadyForReviewWithoutEditingIt_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResumesAVersionLeftReadyForReviewWithoutEditingIt_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Reuses A Draft Submission And Keeps Matching Attachments.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Writes = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_ReviewWrite = Shared_AppStoreConnectReleaseTestWrite | undefined;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Signs Individual Keys Without An Issuer And Team Keys With One.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_IndividualFake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_IndividualPayload = Record<string, unknown>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_TeamFake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_TeamPayload = Record<string, unknown>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Stops Before Any Change When Export Compliance Is Unanswered.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeAnyChangeWhenExportComplianceIsUnanswered_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeAnyChangeWhenExportComplianceIsUnanswered_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Stops Before Creating A Version When A Copied Locale Has No Whats New.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeCreatingAVersionWhenACopiedLocaleHasNoWhatsNew_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeCreatingAVersionWhenACopiedLocaleHasNoWhatsNew_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Stops When An Active Locale Has No Whats New.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenAnActiveLocaleHasNoWhatsNew_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenAnActiveLocaleHasNoWhatsNew_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Stops When A Submission Is Already With App Review.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenASubmissionIsAlreadyWithAppReview_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenASubmissionIsAlreadyWithAppReview_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Stops When No Valid Build Exists.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_ProcessingFake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_MissingFake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Stops Without Submitting When The Version Item Is Missing At The End.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWithoutSubmittingWhenTheVersionItemIsMissingAtTheEnd_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWithoutSubmittingWhenTheVersionItemIsMissingAtTheEnd_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Submit - Update Syncs Whats New For Every Active Locale And Submits.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Fake = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Writes = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_ReviewDetail = Shared_AppStoreConnectResource | undefined;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_Options = Shared_AppStoreConnectIntegrationOptions;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload - Dry Run Makes No Auth Http Or Subprocess Calls.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_RunSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload - Exports An Archive Passed With Archive Before Validating.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ExportPath = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ExportArchiveSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ValidateAppSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_UploadAppSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ReadBundleVersionsSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload - Rejects Missing Binaries Ambiguous Archives And Individual Keys Before Uploading.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_RejectsMissingBinariesAmbiguousArchivesAndIndividualKeysBeforeUploading_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_RejectsMissingBinariesAmbiguousArchivesAndIndividualKeysBeforeUploading_UploadAppSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload - Stops Before Any Request When The Binary Versions Do Not Match.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_ValidateAppSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_UploadAppSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload - Validates And Then Uploads The Exported Binary.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_BinaryPath = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_Events = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_KeyPath = string;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload - Validates Every Binary Before The First Upload.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_Events = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_UploadAppSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload - Validation Failure Stops Before Upload.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidationFailureStopsBeforeUpload_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidationFailureStopsBeforeUpload_UploadAppSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Cli App Store Connect Upload - Warns And Relies On Altool Validation When A Package Hides Its Versions.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_WarnSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_ValidateAppSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_UploadAppSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
  * Tests - CLI - Integration - App Store Connect - Create JPEG.
  *
  * @since 0.39.0
@@ -553,6 +1252,29 @@ export type Tests_Cli_Integration_AppStoreConnect_CreatePng_TransparencyChunk = 
 export type Tests_Cli_Integration_AppStoreConnect_CreatePng_Trailer = Buffer;
 
 /**
+ * Tests - CLI - Integration - App Store Connect - Create Release Sandbox.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Options = Shared_AppStoreConnectReleaseTestSandboxOptions;
+
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Returns = Promise<Shared_AppStoreConnectReleaseTestSandbox>;
+
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_SandboxRoot = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_ProjectRoot = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_HomeRoot = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_WorkspaceRoot = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_PrivateKey = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_ProjectLines = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+/**
  * Tests - CLI - Integration - App Store Connect - Create Screenshot Resource.
  *
  * @since 0.39.0
@@ -566,6 +1288,15 @@ export type Tests_Cli_Integration_AppStoreConnect_CreateScreenshotResource_Conte
 export type Tests_Cli_Integration_AppStoreConnect_CreateScreenshotResource_State = string;
 
 export type Tests_Cli_Integration_AppStoreConnect_CreateScreenshotResource_Returns = Shared_AppStoreConnectResource;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Dispose Release Sandbox.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_DisposeReleaseSandbox_Sandbox = Shared_AppStoreConnectReleaseTestSandbox;
+
+export type Tests_Cli_Integration_AppStoreConnect_DisposeReleaseSandbox_Returns = Promise<void>;
 
 /**
  * Tests - CLI - Integration - App Store Connect - Install App Store Connect Fake.
@@ -926,6 +1657,65 @@ export type Tests_Cli_Integration_AppStoreConnect_InstallAppStoreConnectFake_Del
 export type Tests_Cli_Integration_AppStoreConnect_InstallAppStoreConnectFake_DeletedResourceIndex = number;
 
 /**
+ * Tests - CLI - Integration - App Store Connect - Install Release Fake.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Options = Shared_AppStoreConnectReleaseTestFakeOptions;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Returns = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_State = Shared_AppStoreConnectReleaseTestFakeState;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedCount = number;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Url = URL;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Method = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Segments = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ResourceId = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Route = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Authorization = string | null;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Body = RequestInit['body'];
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Data = Record<string, unknown>;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Attributes = Record<string, unknown>;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_FieldType = string | undefined;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_AllowedFields = string[] | undefined;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedVersion = Shared_AppStoreConnectResource;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_BuildAttributes = Record<string, unknown>;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_StateFilter = string[];
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_SubmissionAttributes = Record<string, unknown>;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedReviewDetail = Shared_AppStoreConnectResource;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedAttachment = Shared_AppStoreConnectResource;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmissionCount = number;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmissionId = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmission = Shared_AppStoreConnectResource;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedItem = Shared_AppStoreConnectResource;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ExistingResource = Shared_AppStoreConnectResource | undefined;
+
+export type Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ExistingAttributes = Record<string, unknown>;
+
+/**
  * Tests - CLI - Integration - App Store Connect - JSON Response.
  *
  * @since 0.39.0
@@ -1011,3 +1801,27 @@ export type Tests_Cli_Integration_AppStoreConnect_ScreenshotChecksums_Resources 
 export type Tests_Cli_Integration_AppStoreConnect_ScreenshotChecksums_Returns = string[];
 
 export type Tests_Cli_Integration_AppStoreConnect_ScreenshotChecksums_Attributes = Record<string, unknown>;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Token Payload.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_TokenPayload_Authorization = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_TokenPayload_Returns = Record<string, unknown>;
+
+export type Tests_Cli_Integration_AppStoreConnect_TokenPayload_PayloadSegment = string | undefined;
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Write Release Files.
+ *
+ * @since 0.59.0
+ */
+export type Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Root = string;
+
+export type Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Files = Record<string, string>;
+
+export type Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Returns = Promise<void>;
+
+export type Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_FilePath = string;

@@ -3,12 +3,18 @@ import {
   rejects,
   strictEqual,
 } from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import * as vitest from 'vitest';
 import {
+  afterAll,
   afterEach,
   describe,
   it,
@@ -203,4 +209,13 @@ registerLinkSuite({
   projectRoot: fixtureRoot,
   contentDirs: { docs: 'docs' },
   enable: ['link-self-anchor-exists'],
+});
+
+afterAll(() => {
+  rmSync(fixtureRoot, {
+    recursive: true,
+    force: true,
+  });
+
+  return;
 });

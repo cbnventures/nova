@@ -1,0 +1,87 @@
+---
+id: "upload"
+title: "Upload"
+description: "Validate and upload App Store binaries exported by the build command or passed with --archive."
+keywords:
+  - "nova"
+  - "app store connect"
+  - "altool"
+  - "upload"
+tags:
+  - "cli"
+  - "integration"
+  - "app-store-connect"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Validate and upload App Store binaries. Every binary is validated again before the uploads start, and no upload starts unless every binary passes validation.
+
+## Binaries
+
+By default, Nova uploads the binary that [`build`](./build.mdx) exported for each selected platform:
+
+```text
+{workspace}/build/app-store-connect/{version}/{buildNumber}/{platform}/export/{scheme}.ipa
+{workspace}/build/app-store-connect/{version}/{buildNumber}/{platform}/export/{scheme}.pkg
+```
+
+Each export folder must hold exactly one `.ipa` or `.pkg` file. If the folder is missing, run `build` first.
+
+Pass `--archive <path>` together with exactly one platform in `--platforms` to upload something else. A relative path is resolved from the current directory. The path can be:
+
+- An `.xcarchive` folder. Nova exports it into that platform's `export/` folder first.
+- An exported `.ipa` (iOS and visionOS) or `.pkg` (macOS) file.
+
+## Steps
+
+1. Nova reads `CFBundleShortVersionString` and `CFBundleVersion` from each binary. For an `.xcarchive` it reads `Info.plist`. For an `.ipa` it extracts only `Payload/{App}.app/Info.plist`. For a `.pkg` it expands the package with `pkgutil` and reads `PackageInfo`. If either value doesn't match the version and build number of this upload, the run stops before signing in. If a `.pkg` doesn't list its app's versions, Nova shows a warning and relies on `altool` validation.
+2. Nova asks App Store Connect whether each version and build number already exists. If one does, the run stops before any upload.
+3. Nova exports any `--archive` and runs `xcrun altool --validate-app` for every binary first. A failure on any platform stops the run before the first upload, so one platform is never uploaded while another fails its checks.
+4. Nova then runs `xcrun altool --upload-package` for each binary. The upload names the app's Apple ID, bundle ID, version, and build number explicitly, so `altool` can't send the binary to the wrong app.
+
+After upload, App Store Connect processes the build. [`submit`](./submit.mdx) can only attach the build once its state is `VALID`.
+
+## Credentials
+
+Nova looks for API keys in the same folders as the other App Store Connect commands, starting with `API_PRIVATE_KEYS_DIR` when it is set. Uploading needs an `AuthKey_{KEY_ID}.p8` **team** key and `--issuer-id`, the same key that [`build`](./build.mdx) signs with. An `.xcarchive` is exported with `-allowProvisioningUpdates`, which individual keys can't use. Individual keys are rejected before any upload, and the error never shows the key's contents. Nova runs `altool` with `API_PRIVATE_KEYS_DIR` set to the folder of the selected key file, and passes only the key ID and issuer ID on the command line.
+
+## Usage
+
+<Tabs groupId="install-state">
+  <TabItem value="nova" label="nova (installed)" default>
+
+    ```bash
+    nova integration app-store-connect upload [options]
+    nova int asc upload [options]
+    ```
+
+  </TabItem>
+  <TabItem value="npx" label="npx (no install)">
+
+    ```bash
+    npx --yes @cbnventures/nova@latest integration app-store-connect upload [options]
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Options
+
+| Flag                      | Description                                                                               |
+|---------------------------|-------------------------------------------------------------------------------------------|
+| `--archive <path>`        | Upload this `.xcarchive`, `.ipa`, or `.pkg` instead of the `build` output (one platform). |
+| `--build-number <number>` | Override the build number derived from `CURRENT_PROJECT_VERSION`.                         |
+| `--bundle-id <id>`        | Override the bundle identifier derived from the Apple workspace.                          |
+| `-d, --dry-run`           | Find the binaries and show the plan without signing in or running Apple tools.            |
+| `--issuer-id <id>`        | App Store Connect API issuer ID. Required for uploading.                                  |
+| `--key-id <id>`           | Select one of the API keys Nova found.                                                    |
+| `-n, --non-interactive`   | Disable prompts; uploading also requires `-y, --yes`.                                     |
+| `--plan`                  | Sign in, check whether each build number is still free, and stop without uploading.       |
+| `--platforms <platforms>` | Comma-separated `ios`, `macos`, or `visionos` platforms to upload.                        |
+| `--version <version>`     | Override the marketing version derived from `project.yml`.                                |
+| `--workspace <workspace>` | Select a configured Apple workspace by name or path.                                      |
+| `-y, --yes`               | Confirm the upload plan.                                                                  |
+
+`--dry-run` and `--plan` can't be combined.

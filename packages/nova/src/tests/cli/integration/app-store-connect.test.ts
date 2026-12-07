@@ -7,20 +7,29 @@ import {
   createHash,
   generateKeyPairSync,
 } from 'node:crypto';
+import { rmSync } from 'node:fs';
 import {
   mkdir,
   mkdtemp,
+  readFile,
+  realpath,
   rm,
+  symlink,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import {
+  dirname,
+  join,
+} from 'node:path';
 import { setImmediate as setImmediatePromise } from 'node:timers/promises';
 import { stripVTControlCharacters } from 'node:util';
 
+import prompts from 'prompts';
 import {
   afterAll,
   afterEach,
+  beforeAll,
   describe,
   it,
   vi,
@@ -33,8 +42,76 @@ import {
   requireObject,
   requireString,
 } from '../../../lib/integration.js';
+import { Runner as LibXcodeTools } from '../../../lib/xcode-tools.js';
+import { Logger } from '../../../toolkit/index.js';
 
 import type {
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_AcceptsASymlinkedWorkspaceInsideTheRepository_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_AcceptsASymlinkedWorkspaceInsideTheRepository_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ExportArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ExportSettings,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_GenerateProjectSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ReleaseRoot,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Signing,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_UploadAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ValidateAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_FetchSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_GenerateProjectSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_RunSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_StdoutText,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_IndividualOptions,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_GenerateProjectSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_Options,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_GenerateProjectSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_StdoutText,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesABuildNumberAppStoreConnectAlreadyReceived_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesABuildNumberAppStoreConnectAlreadyReceived_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_GenerateProjectSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_ProjectYml,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_BuildFolder,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_EscapeFolder,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_GenerateProjectSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedXcodeprojEscapingTheWorkspace_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedXcodeprojEscapingTheWorkspace_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_GenerateProjectSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_FetchSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_GenerateProjectSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_ProjectYml,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_FetchSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_KeyBody,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsATeamKeyWithoutAnIssuerIdBeforeBuilding_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsATeamKeyWithoutAnIssuerIdBeforeBuilding_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RequiresAValidBuildNumberAndASupportedPlatform_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_KeysDirectory,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_ValidateAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_RunSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsWhenXcodegenDoesNotProduceTheProject_ArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsWhenXcodegenDoesNotProduceTheProject_Sandbox,
   Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_Accepts416x496ForTheAppleWatchSeries10Target_Fake,
   Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_AcceptsAStructurallyCompleteJPEG_Fake,
   Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_AcceptsAStructurallyCompleteJPEG_ValidJpeg,
@@ -175,6 +252,134 @@ import type {
   Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_TemporaryBase,
   Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_UpdatesOnlyChangedMetadataFieldsAndVerifiesStoredValues_Fake,
   Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_UpdatesOnlyChangedMetadataFieldsAndVerifiesStoredValues_MetadataDirectory,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_AddedItem,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_WarnSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_FakeOptions,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_InteractiveFake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_NonInteractiveFake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_AddedItem,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_WarnSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_AddedItem,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_CreateWrite,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_FetchSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_StdoutText,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_IndividualOptions,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Writes,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InteractiveOptions,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_KeepsTheOldAttachmentsWhenANewAttachmentUploadFails_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_KeepsTheOldAttachmentsWhenANewAttachmentUploadFails_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_OriginalSubmitReviewSubmission,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_SubmitFailure,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_SubmitSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_KeyBody,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_Options,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_StdoutText,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_StdoutText,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Errors,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_StdoutText,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Thrown,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_BuildQuery,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_RejectedResponse,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_SubmissionQuery,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_PurchaseFake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_SubscriptionFake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_StdoutChunks,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_StdoutText,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RejectsADemoAccountPasswordWithoutEchoingIt_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReleaseFiles,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Writes,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResumesAVersionLeftReadyForReviewWithoutEditingIt_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResumesAVersionLeftReadyForReviewWithoutEditingIt_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_ReviewWrite,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Writes,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_IndividualFake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_IndividualPayload,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_TeamFake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_TeamPayload,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeAnyChangeWhenExportComplianceIsUnanswered_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeAnyChangeWhenExportComplianceIsUnanswered_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeCreatingAVersionWhenACopiedLocaleHasNoWhatsNew_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeCreatingAVersionWhenACopiedLocaleHasNoWhatsNew_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenAnActiveLocaleHasNoWhatsNew_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenAnActiveLocaleHasNoWhatsNew_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenASubmissionIsAlreadyWithAppReview_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenASubmissionIsAlreadyWithAppReview_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_MissingFake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_ProcessingFake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWithoutSubmittingWhenTheVersionItemIsMissingAtTheEnd_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWithoutSubmittingWhenTheVersionItemIsMissingAtTheEnd_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Fake,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_ReviewDetail,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Writes,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_FetchSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_RunSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ExportArchiveSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ExportPath,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ReadBundleVersionsSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_UploadAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ValidateAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_Options,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_RejectsMissingBinariesAmbiguousArchivesAndIndividualKeysBeforeUploading_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_RejectsMissingBinariesAmbiguousArchivesAndIndividualKeysBeforeUploading_UploadAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_FetchSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_UploadAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_ValidateAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_BinaryPath,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_Events,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_KeyPath,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_Events,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_UploadAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidationFailureStopsBeforeUpload_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidationFailureStopsBeforeUpload_UploadAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_UploadAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_ValidateAppSpy,
+  Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_WarnSpy,
   Tests_Cli_Integration_AppStoreConnect_CreateJpeg_Frame,
   Tests_Cli_Integration_AppStoreConnect_CreateJpeg_Height,
   Tests_Cli_Integration_AppStoreConnect_CreateJpeg_Returns,
@@ -191,11 +396,22 @@ import type {
   Tests_Cli_Integration_AppStoreConnect_CreatePng_TransparencyChunk,
   Tests_Cli_Integration_AppStoreConnect_CreatePng_Variant,
   Tests_Cli_Integration_AppStoreConnect_CreatePng_Width,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_HomeRoot,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Options,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_PrivateKey,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_ProjectLines,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_ProjectRoot,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Returns,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Sandbox,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_SandboxRoot,
+  Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_WorkspaceRoot,
   Tests_Cli_Integration_AppStoreConnect_CreateScreenshotResource_Contents,
   Tests_Cli_Integration_AppStoreConnect_CreateScreenshotResource_FileName,
   Tests_Cli_Integration_AppStoreConnect_CreateScreenshotResource_Id,
   Tests_Cli_Integration_AppStoreConnect_CreateScreenshotResource_Returns,
   Tests_Cli_Integration_AppStoreConnect_CreateScreenshotResource_State,
+  Tests_Cli_Integration_AppStoreConnect_DisposeReleaseSandbox_Returns,
+  Tests_Cli_Integration_AppStoreConnect_DisposeReleaseSandbox_Sandbox,
   Tests_Cli_Integration_AppStoreConnect_InstallAppStoreConnectFake_AmbiguousPlacementCreate,
   Tests_Cli_Integration_AppStoreConnect_InstallAppStoreConnectFake_AmbiguousScreenshotCreate,
   Tests_Cli_Integration_AppStoreConnect_InstallAppStoreConnectFake_AssetFileName,
@@ -333,6 +549,33 @@ import type {
   Tests_Cli_Integration_AppStoreConnect_InstallAppStoreConnectFake_UploadId,
   Tests_Cli_Integration_AppStoreConnect_InstallAppStoreConnectFake_Url,
   Tests_Cli_Integration_AppStoreConnect_InstallAppStoreConnectFake_VersionAttributes,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_AllowedFields,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Attributes,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Authorization,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Body,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_BuildAttributes,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedAttachment,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedCount,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedItem,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedReviewDetail,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmission,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmissionCount,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmissionId,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedVersion,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Data,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ExistingAttributes,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ExistingResource,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_FieldType,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Method,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Options,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ResourceId,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Returns,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Route,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Segments,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_State,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_StateFilter,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_SubmissionAttributes,
+  Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Url,
   Tests_Cli_Integration_AppStoreConnect_JsonResponse_Data,
   Tests_Cli_Integration_AppStoreConnect_JsonResponse_Returns,
   Tests_Cli_Integration_AppStoreConnect_JsonResponse_Status,
@@ -346,6 +589,7 @@ import type {
   Tests_Cli_Integration_AppStoreConnect_PrepareScreenshotFiles_FilePath,
   Tests_Cli_Integration_AppStoreConnect_PrepareScreenshotFiles_Images,
   Tests_Cli_Integration_AppStoreConnect_PrepareScreenshotFiles_Returns,
+  Tests_Cli_Integration_AppStoreConnect_ReleaseReadableFields,
   Tests_Cli_Integration_AppStoreConnect_RequestData_Body,
   Tests_Cli_Integration_AppStoreConnect_RequestData_Options,
   Tests_Cli_Integration_AppStoreConnect_RequestData_Parsed,
@@ -359,6 +603,13 @@ import type {
   Tests_Cli_Integration_AppStoreConnect_ScreenshotChecksums_Attributes,
   Tests_Cli_Integration_AppStoreConnect_ScreenshotChecksums_Resources,
   Tests_Cli_Integration_AppStoreConnect_ScreenshotChecksums_Returns,
+  Tests_Cli_Integration_AppStoreConnect_TokenPayload_Authorization,
+  Tests_Cli_Integration_AppStoreConnect_TokenPayload_PayloadSegment,
+  Tests_Cli_Integration_AppStoreConnect_TokenPayload_Returns,
+  Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_FilePath,
+  Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Files,
+  Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Returns,
+  Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Root,
 } from '../../../types/tests/cli/integration/app-store-connect.test.d.ts';
 
 /**
@@ -1504,6 +1755,594 @@ function screenshotChecksums(resources: Tests_Cli_Integration_AppStoreConnect_Sc
 }
 
 /**
+ * Tests - CLI - Integration - App Store Connect - Create Release Sandbox.
+ *
+ * Builds a throwaway XcodeGen workspace, fake key folder, and fake HOME so release
+ * commands never read the developer's real App Store Connect keys.
+ *
+ * @param {Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Options} options - Options.
+ *
+ * @returns {Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Returns}
+ *
+ * @since 0.59.0
+ */
+async function createReleaseSandbox(options: Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Options = {}): Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Returns {
+  const sandboxRoot: Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_SandboxRoot = await realpath(await mkdtemp(join(tmpdir(), 'nova-app-store-connect-release-test-')));
+  const projectRoot: Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_ProjectRoot = join(sandboxRoot, 'project');
+  const homeRoot: Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_HomeRoot = join(sandboxRoot, 'home');
+  const workspaceRoot: Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_WorkspaceRoot = join(projectRoot, 'apps', 'apple');
+  const privateKey: Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_PrivateKey = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({
+    format: 'pem',
+    type: 'pkcs8',
+  }).toString();
+  const projectLines: Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_ProjectLines = [
+    'name: Fixture',
+    'settings:',
+    '  base:',
+    '    CURRENT_PROJECT_VERSION: 7',
+    '    MARKETING_VERSION: 1.2.3',
+    'targets:',
+    '  FixtureTests:',
+    '    type: bundle.unit-test',
+    '  Fixture:',
+    '    type: application',
+    '    supportedDestinations:',
+    '      - iOS',
+    '      - macOS',
+    '    settings:',
+    '      base:',
+    '        CODE_SIGN_STYLE: Automatic',
+    '        DEVELOPMENT_TEAM: FAKETEAM01',
+    '        PRODUCT_BUNDLE_IDENTIFIER: io.cbnventures.fixture',
+    '',
+  ];
+
+  await mkdir(workspaceRoot, { recursive: true });
+
+  await mkdir(join(projectRoot, 'private_keys'), { recursive: true });
+
+  await mkdir(homeRoot, { recursive: true });
+
+  if (options['xcodeProject'] === true) {
+    await mkdir(join(workspaceRoot, 'Fixture.xcodeproj'), { recursive: true });
+  }
+
+  await Promise.all([
+    writeFile(join(projectRoot, 'package.json'), `${JSON.stringify({
+      name: 'app-store-connect-release-fixture',
+      private: true,
+    }, null, 2)}\n`, 'utf-8'),
+    writeFile(join(projectRoot, 'nova.config.json'), `${JSON.stringify({
+      project: { name: { slug: 'app-store-connect-release-fixture' } },
+      workspaces: {
+        './apps/apple': {
+          name: 'app-store-connect-release-fixture-app-apple',
+          policy: 'trackable',
+          role: 'app',
+        },
+      },
+    }, null, 2)}\n`, 'utf-8'),
+    writeFile(join(workspaceRoot, 'project.yml'), projectLines.join('\n'), 'utf-8'),
+  ]);
+
+  if (options['keyFileName'] !== undefined) {
+    await writeFile(join(projectRoot, 'private_keys', options['keyFileName']), privateKey, 'utf-8');
+  }
+
+  const sandbox: Tests_Cli_Integration_AppStoreConnect_CreateReleaseSandbox_Sandbox = {
+    homeRoot,
+    originalCwd: process.cwd(),
+    originalHome: process.env['HOME'],
+    originalKeysDirectory: process.env['API_PRIVATE_KEYS_DIR'],
+    privateKey,
+    projectRoot,
+    sandboxRoot,
+    workspaceRoot,
+  };
+
+  Reflect.set(process.env, 'HOME', homeRoot);
+
+  Reflect.deleteProperty(process.env, 'API_PRIVATE_KEYS_DIR');
+
+  process.chdir(projectRoot);
+
+  return sandbox;
+}
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Dispose Release Sandbox.
+ *
+ * Restores the working directory and HOME captured by the sandbox and removes
+ * every temporary file the release test created.
+ *
+ * @param {Tests_Cli_Integration_AppStoreConnect_DisposeReleaseSandbox_Sandbox} sandbox - Sandbox.
+ *
+ * @returns {Tests_Cli_Integration_AppStoreConnect_DisposeReleaseSandbox_Returns}
+ *
+ * @since 0.59.0
+ */
+async function disposeReleaseSandbox(sandbox: Tests_Cli_Integration_AppStoreConnect_DisposeReleaseSandbox_Sandbox): Tests_Cli_Integration_AppStoreConnect_DisposeReleaseSandbox_Returns {
+  process.chdir(sandbox['originalCwd']);
+
+  if (sandbox['originalHome'] === undefined) {
+    Reflect.deleteProperty(process.env, 'HOME');
+  } else {
+    Reflect.set(process.env, 'HOME', sandbox['originalHome']);
+  }
+
+  if (sandbox['originalKeysDirectory'] === undefined) {
+    Reflect.deleteProperty(process.env, 'API_PRIVATE_KEYS_DIR');
+  } else {
+    Reflect.set(process.env, 'API_PRIVATE_KEYS_DIR', sandbox['originalKeysDirectory']);
+  }
+
+  await rm(sandbox['sandboxRoot'], {
+    force: true,
+    recursive: true,
+  });
+
+  return;
+}
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Release Readable Fields.
+ *
+ * Lists the readable attributes the release fake accepts in fields[...] query
+ * parameters, so a write-only or misspelled field fails like it does at Apple.
+ *
+ * @since 0.59.0
+ */
+const releaseReadableFields: Tests_Cli_Integration_AppStoreConnect_ReleaseReadableFields = new Map([
+  [
+    'appStoreReviewAttachments',
+    [
+      'appStoreReviewDetail',
+      'assetDeliveryState',
+      'fileName',
+      'fileSize',
+      'sourceFileChecksum',
+      'uploadOperations',
+    ],
+  ],
+  [
+    'appStoreVersionLocalizations',
+    [
+      'description',
+      'keywords',
+      'locale',
+      'marketingUrl',
+      'promotionalText',
+      'supportUrl',
+      'whatsNew',
+    ],
+  ],
+  [
+    'appStoreVersions',
+    [
+      'appStoreState',
+      'appVersionState',
+      'createdDate',
+      'platform',
+      'versionString',
+    ],
+  ],
+  [
+    'apps',
+    [
+      'bundleId',
+      'name',
+    ],
+  ],
+  [
+    'builds',
+    [
+      'expired',
+      'minOsVersion',
+      'processingState',
+      'uploadedDate',
+      'usesNonExemptEncryption',
+      'version',
+    ],
+  ],
+  [
+    'reviewSubmissionItems',
+    [
+      'appStoreVersion',
+      'state',
+    ],
+  ],
+  [
+    'reviewSubmissions',
+    [
+      'items',
+      'platform',
+      'state',
+      'submittedDate',
+    ],
+  ],
+]);
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Install Release Fake.
+ *
+ * Installs a stateful fetch implementation for versions, builds, release notes,
+ * App Review records, attachments, and review submissions.
+ *
+ * @param {Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Options} options - Options.
+ *
+ * @returns {Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Returns}
+ *
+ * @since 0.59.0
+ */
+function installReleaseFake(options: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Options = {}): Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Returns {
+  const state: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_State = {
+    attachedBuildId: options['attachedBuildId'],
+    attachments: [...(options['attachments'] ?? [])],
+    authorizations: [],
+    builds: [...(options['builds'] ?? [{
+      attributes: {
+        expired: false,
+        platform: 'IOS',
+        processingState: 'VALID',
+        usesNonExemptEncryption: false,
+        version: '7',
+      },
+      id: 'build-1',
+      type: 'builds',
+    }])],
+    items: [...(options['items'] ?? [])],
+    localizations: [...(options['localizations'] ?? [
+      {
+        attributes: {
+          locale: 'en-US',
+          whatsNew: 'Old notes',
+        },
+        id: 'localization-en',
+        type: 'appStoreVersionLocalizations',
+      },
+      {
+        attributes: {
+          locale: 'fr-FR',
+          whatsNew: 'Anciennes notes',
+        },
+        id: 'localization-fr',
+        type: 'appStoreVersionLocalizations',
+      },
+    ])],
+    queries: [],
+    requests: [],
+    reviewDetail: options['reviewDetail'],
+    submissions: [...(options['submissions'] ?? [])],
+    versions: [...(options['versions'] ?? [
+      {
+        attributes: {
+          appVersionState: 'READY_FOR_DISTRIBUTION',
+          platform: 'IOS',
+          versionString: '1.2.2',
+        },
+        id: 'version-live',
+        type: 'appStoreVersions',
+      },
+      {
+        attributes: {
+          appVersionState: 'PREPARE_FOR_SUBMISSION',
+          platform: 'IOS',
+          versionString: '1.2.3',
+        },
+        id: 'version-1',
+        type: 'appStoreVersions',
+      },
+    ])],
+    writes: [],
+  };
+  let createdCount: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedCount = 0;
+
+  vi.spyOn(global, 'fetch').mockImplementation(async (input, requestOptions = {}) => {
+    const url: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Url = new URL(String(input));
+    const method: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Method = requestOptions['method'] ?? 'GET';
+    const segments: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Segments = url.pathname.split('/').filter((segment) => segment !== '');
+    const resourceId: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ResourceId = segments[2] ?? '';
+    const route: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Route = `${method} ${segments.map((segment, index) => ((index === 2) ? ':id' : segment)).join('/')}`;
+    const authorization: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Authorization = new Headers(requestOptions['headers']).get('Authorization');
+    const body: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Body = requestOptions['body'];
+    const data: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Data = (typeof body === 'string') ? requireObject(requireObject(JSON.parse(body), 'Fake request body')['data'], 'Fake request data') : {};
+    const attributes: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_Attributes = (data['attributes'] === undefined) ? {} : requireObject(data['attributes'], 'Fake request attributes');
+
+    state['requests'].push(`${method} ${url.pathname}`);
+
+    state['queries'].push(`${method} ${url.pathname}?${url.searchParams.toString()}`);
+
+    if (url.hostname === 'uploads.example.test') {
+      return new Response(undefined, { status: 200 });
+    }
+
+    if (authorization !== null) {
+      state['authorizations'].push(authorization);
+    }
+
+    if (method !== 'GET') {
+      state['writes'].push({
+        data,
+        request: `${method} ${url.pathname}`,
+      });
+    }
+
+    if (options['unauthorized'] === true) {
+      return jsonResponse({ errors: [{ detail: 'Authentication credentials are missing or invalid.' }] }, 401);
+    }
+
+    for (const queryEntry of url.searchParams.entries()) {
+      const fieldType: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_FieldType = (queryEntry[0].startsWith('fields[') === true) ? queryEntry[0].slice(7, -1) : undefined;
+      const allowedFields: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_AllowedFields = (fieldType === undefined) ? undefined : releaseReadableFields.get(fieldType);
+
+      if (fieldType === undefined) {
+        continue;
+      }
+
+      if (
+        allowedFields === undefined
+        || queryEntry[1].split(',').some((field) => allowedFields.includes(field) === false) === true
+      ) {
+        return jsonResponse({ errors: [{ detail: `The parameter '${queryEntry[0]}' includes an invalid or write-only field: ${queryEntry[1]}` }] }, 400);
+      }
+    }
+
+    if (route === 'GET v1/apps') {
+      return jsonResponse({
+        data: [{
+          attributes: {
+            bundleId: 'io.cbnventures.fixture',
+            name: 'Fixture',
+          },
+          id: 'app-1',
+          type: 'apps',
+        }],
+      });
+    }
+
+    if (route === 'GET v1/apps/:id/appStoreVersions') {
+      return jsonResponse({ data: state['versions'].filter((version) => requireObject(version['attributes'], 'Fake version attributes')['platform'] === url.searchParams.get('filter[platform]')) });
+    }
+
+    if (route === 'POST v1/appStoreVersions') {
+      const createdVersion: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedVersion = {
+        attributes: {
+          ...attributes,
+          appVersionState: 'PREPARE_FOR_SUBMISSION',
+        },
+        id: 'version-created',
+        type: 'appStoreVersions',
+      };
+
+      state['versions'].push(createdVersion);
+
+      return jsonResponse({ data: createdVersion }, 201);
+    }
+
+    if (route === 'GET v1/builds') {
+      return jsonResponse({
+        data: state['builds'].filter((build) => {
+          const buildAttributes: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_BuildAttributes = requireObject(build['attributes'], 'Fake build attributes');
+
+          return (
+            buildAttributes['platform'] === url.searchParams.get('filter[preReleaseVersion.platform]')
+            && (buildAttributes['preReleaseVersion'] ?? '1.2.3') === url.searchParams.get('filter[preReleaseVersion.version]')
+            && buildAttributes['version'] === url.searchParams.get('filter[version]')
+          );
+        }),
+      });
+    }
+
+    if (route === 'GET v1/appStoreVersions/:id/relationships/build') {
+      return jsonResponse({
+        data: (state['attachedBuildId'] === undefined) ? null : {
+          id: state['attachedBuildId'],
+          type: 'builds',
+        },
+      });
+    }
+
+    if (route === 'PATCH v1/appStoreVersions/:id/relationships/build') {
+      Reflect.set(state, 'attachedBuildId', requireString(data['id'], 'Fake build id'));
+
+      return new Response(undefined, { status: 204 });
+    }
+
+    if (route === 'GET v1/appStoreVersions/:id/appStoreVersionLocalizations') {
+      return jsonResponse({ data: state['localizations'] });
+    }
+
+    if (route === 'GET v1/appStoreVersions/:id/appStoreReviewDetail') {
+      return jsonResponse({ data: state['reviewDetail'] ?? null });
+    }
+
+    if (route === 'GET v1/reviewSubmissions') {
+      const stateFilter: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_StateFilter = (url.searchParams.get('filter[state]') ?? '').split(',');
+
+      return jsonResponse({
+        data: state['submissions'].filter((submission) => {
+          const submissionAttributes: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_SubmissionAttributes = requireObject(submission['attributes'], 'Fake submission attributes');
+
+          return (
+            submissionAttributes['platform'] === url.searchParams.get('filter[platform]')
+            && stateFilter.includes(String(submissionAttributes['state'])) === true
+          );
+        }),
+      });
+    }
+
+    if (route === 'GET v1/reviewSubmissions/:id/items') {
+      return jsonResponse({ data: state['items'].filter((item) => JSON.stringify(item).includes(resourceId)) });
+    }
+
+    if (route === 'GET v1/appStoreReviewDetails/:id/appStoreReviewAttachments') {
+      return jsonResponse({ data: state['attachments'] });
+    }
+
+    if (route === 'POST v1/appStoreReviewDetails') {
+      const createdReviewDetail: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedReviewDetail = {
+        attributes,
+        id: 'review-detail-created',
+        type: 'appStoreReviewDetails',
+      };
+
+      Reflect.set(state, 'reviewDetail', createdReviewDetail);
+
+      return jsonResponse({ data: createdReviewDetail }, 201);
+    }
+
+    if (route === 'POST v1/appStoreReviewAttachments' && options['failAttachmentUpload'] === true) {
+      return jsonResponse({ errors: [{ detail: 'The attachment reservation was rejected.' }] }, 409);
+    }
+
+    if (route === 'POST v1/appStoreReviewAttachments') {
+      createdCount += 1;
+
+      const createdAttachment: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedAttachment = {
+        attributes: {
+          assetDeliveryState: { state: 'AWAITING_UPLOAD' },
+          fileName: attributes['fileName'],
+          fileSize: attributes['fileSize'],
+          uploadOperations: [{
+            length: attributes['fileSize'],
+            method: 'PUT',
+            offset: 0,
+            requestHeaders: [],
+            url: `https://uploads.example.test/attachments/attachment-created-${createdCount}`,
+          }],
+        },
+        id: `attachment-created-${createdCount}`,
+        type: 'appStoreReviewAttachments',
+      };
+
+      state['attachments'].push(createdAttachment);
+
+      return jsonResponse({ data: createdAttachment }, 201);
+    }
+
+    if (route === 'POST v1/reviewSubmissions') {
+      // Real submissions get distinct IDs, so a second platform's draft never matches the first one's items.
+      const createdSubmissionCount: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmissionCount = state['submissions'].filter((submission) => String(submission['id']).endsWith('-created') === true).length;
+      const createdSubmissionId: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmissionId = (createdSubmissionCount === 0) ? 'submission-created' : `submission-${String(createdSubmissionCount + 1)}-created`;
+      const createdSubmission: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedSubmission = {
+        attributes: {
+          platform: attributes['platform'],
+          state: 'READY_FOR_REVIEW',
+        },
+        id: createdSubmissionId,
+        type: 'reviewSubmissions',
+      };
+
+      state['submissions'].push(createdSubmission);
+
+      return jsonResponse({ data: createdSubmission }, 201);
+    }
+
+    if (route === 'POST v1/reviewSubmissionItems') {
+      createdCount += 1;
+
+      const createdItem: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_CreatedItem = {
+        id: `item-${createdCount}`,
+        relationships: data['relationships'],
+        type: 'reviewSubmissionItems',
+      };
+
+      state['items'].push(createdItem);
+
+      return jsonResponse({ data: createdItem }, 201);
+    }
+
+    if (route === 'DELETE v1/appStoreReviewAttachments/:id') {
+      Reflect.set(state, 'attachments', state['attachments'].filter((attachment) => attachment['id'] !== resourceId));
+
+      return new Response(undefined, { status: 204 });
+    }
+
+    const existingResource: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ExistingResource = [
+      ...state['versions'],
+      ...state['localizations'],
+      ...state['attachments'],
+      ...state['submissions'],
+      ...((state['reviewDetail'] === undefined) ? [] : [state['reviewDetail']]),
+    ].find((resource) => (
+      resource['id'] === resourceId
+      && resource['type'] === segments[1]
+    ));
+
+    if (existingResource !== undefined && method === 'GET') {
+      return jsonResponse({ data: existingResource });
+    }
+
+    if (existingResource !== undefined && method === 'PATCH') {
+      const existingAttributes: Tests_Cli_Integration_AppStoreConnect_InstallReleaseFake_ExistingAttributes = requireObject(existingResource['attributes'], 'Fake resource attributes');
+
+      Object.assign(existingAttributes, attributes);
+
+      if (segments[1] === 'appStoreReviewAttachments') {
+        Reflect.set(existingAttributes, 'assetDeliveryState', { state: 'COMPLETE' });
+      }
+
+      if (segments[1] === 'reviewSubmissions') {
+        Reflect.set(existingAttributes, 'state', 'WAITING_FOR_REVIEW');
+      }
+
+      return jsonResponse({ data: existingResource });
+    }
+
+    return jsonResponse({ errors: [{ detail: `Unexpected fake request ${method} ${url.pathname}` }] }, 400);
+  });
+
+  return state;
+}
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Token Payload.
+ *
+ * Decodes the JSON payload of one bearer token the fake API received so key
+ * handling tests can check the issuer and subject claims.
+ *
+ * @param {Tests_Cli_Integration_AppStoreConnect_TokenPayload_Authorization} authorization - Authorization.
+ *
+ * @returns {Tests_Cli_Integration_AppStoreConnect_TokenPayload_Returns}
+ *
+ * @since 0.59.0
+ */
+function tokenPayload(authorization: Tests_Cli_Integration_AppStoreConnect_TokenPayload_Authorization): Tests_Cli_Integration_AppStoreConnect_TokenPayload_Returns {
+  const payloadSegment: Tests_Cli_Integration_AppStoreConnect_TokenPayload_PayloadSegment = authorization.replace('Bearer ', '').split('.')[1];
+
+  if (payloadSegment === undefined) {
+    throw new Error('The fake App Store Connect request did not carry a JSON Web Token.');
+  }
+
+  return requireObject(JSON.parse(Buffer.from(payloadSegment, 'base64url').toString('utf-8')), 'Fake token payload');
+}
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Write Release Files.
+ *
+ * Writes metadata, App Review, and binary fixture files relative to the sandbox
+ * project root, creating parent folders as needed.
+ *
+ * @param {Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Root}  root  - Root.
+ * @param {Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Files} files - Files.
+ *
+ * @returns {Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Returns}
+ *
+ * @since 0.59.0
+ */
+async function writeReleaseFiles(root: Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Root, files: Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Files): Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_Returns {
+  for (const fileEntry of Object.entries(files)) {
+    const filePath: Tests_Cli_Integration_AppStoreConnect_WriteReleaseFiles_FilePath = join(root, fileEntry[0]);
+
+    await mkdir(dirname(filePath), { recursive: true });
+
+    await writeFile(filePath, fileEntry[1], 'utf-8');
+  }
+
+  return;
+}
+
+/**
  * Tests - CLI - Integration - App Store Connect - Screenshots.
  *
  * Runs the real client and CLI workflow against an Apple-like state machine.
@@ -1511,12 +2350,12 @@ function screenshotChecksums(resources: Tests_Cli_Integration_AppStoreConnect_Sc
  *
  * @since 0.39.0
  */
-describe.sequential('CliAppStoreConnect.screenshots', async () => {
+describe.sequential('CliAppStoreConnect.screenshots', () => {
   const originalCwd: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_OriginalCwd = process.cwd();
   const temporaryBase: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_TemporaryBase = join(tmpdir(), 'nova-app-store-connect-test-');
-  const sandboxRoot: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_SandboxRoot = await mkdtemp(temporaryBase);
-  const projectRoot: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_ProjectRoot = join(sandboxRoot, 'project');
-  const screenshotsRoot: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_ScreenshotsRoot = join(projectRoot, 'assets', 'app-store-connect', 'apple', 'screenshots');
+  let sandboxRoot: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_SandboxRoot = '';
+  let projectRoot: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_ProjectRoot = '';
+  let screenshotsRoot: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_ScreenshotsRoot = '';
   const privateKey: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectScreenshots_PrivateKey = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({
     format: 'pem',
     type: 'pkcs8',
@@ -1530,30 +2369,49 @@ describe.sequential('CliAppStoreConnect.screenshots', async () => {
     yes: true,
   };
 
-  await mkdir(join(projectRoot, 'apps', 'apple'), { recursive: true });
+  beforeAll(async () => {
+    sandboxRoot = await mkdtemp(temporaryBase);
+    projectRoot = join(sandboxRoot, 'project');
+    screenshotsRoot = join(projectRoot, 'assets', 'app-store-connect', 'apple', 'screenshots');
 
-  await mkdir(join(projectRoot, 'private_keys'), { recursive: true });
+    try {
+      await mkdir(join(projectRoot, 'apps', 'apple'), { recursive: true });
 
-  await Promise.all([
-    writeFile(join(projectRoot, 'package.json'), `${JSON.stringify({
-      name: 'app-store-connect-fixture',
-      private: true,
-    }, null, 2)}\n`, 'utf-8'),
-    writeFile(join(projectRoot, 'nova.config.json'), `${JSON.stringify({
-      project: { name: { slug: 'app-store-connect-fixture' } },
-      workspaces: {
-        './apps/apple': {
-          name: 'app-store-connect-fixture-app-apple',
-          policy: 'trackable',
-          role: 'app',
-        },
-      },
-    }, null, 2)}\n`, 'utf-8'),
-    writeFile(join(projectRoot, 'apps', 'apple', 'project.yml'), 'name: AppStoreConnectFixture\n', 'utf-8'),
-    writeFile(join(projectRoot, 'private_keys', 'AuthKey_TESTKEY1.p8'), privateKey, 'utf-8'),
-  ]);
+      await mkdir(join(projectRoot, 'private_keys'), { recursive: true });
 
-  process.chdir(projectRoot);
+      await Promise.all([
+        writeFile(join(projectRoot, 'package.json'), `${JSON.stringify({
+          name: 'app-store-connect-fixture',
+          private: true,
+        }, null, 2)}\n`, 'utf-8'),
+        writeFile(join(projectRoot, 'nova.config.json'), `${JSON.stringify({
+          project: { name: { slug: 'app-store-connect-fixture' } },
+          workspaces: {
+            './apps/apple': {
+              name: 'app-store-connect-fixture-app-apple',
+              policy: 'trackable',
+              role: 'app',
+            },
+          },
+        }, null, 2)}\n`, 'utf-8'),
+        writeFile(join(projectRoot, 'apps', 'apple', 'project.yml'), 'name: AppStoreConnectFixture\n', 'utf-8'),
+        writeFile(join(projectRoot, 'private_keys', 'AuthKey_TESTKEY1.p8'), privateKey, 'utf-8'),
+      ]);
+
+      process.chdir(projectRoot);
+    } catch (error) {
+      process.chdir(originalCwd);
+
+      rmSync(sandboxRoot, {
+        force: true,
+        recursive: true,
+      });
+
+      throw error;
+    }
+
+    return;
+  });
 
   afterEach(async () => {
     vi.useRealTimers();
@@ -1568,13 +2426,15 @@ describe.sequential('CliAppStoreConnect.screenshots', async () => {
     return;
   });
 
-  afterAll(async () => {
+  afterAll(() => {
     process.chdir(originalCwd);
 
-    await rm(sandboxRoot, {
-      force: true,
-      recursive: true,
-    });
+    if (sandboxRoot !== '') {
+      rmSync(sandboxRoot, {
+        force: true,
+        recursive: true,
+      });
+    }
 
     return;
   });
@@ -2727,6 +3587,2792 @@ describe.sequential('CliAppStoreConnect.screenshots', async () => {
     }), (error) => String(error).includes('--plan cannot be combined with --dry-run.'));
 
     strictEqual(fake['requestCount'], 0);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Build.
+ *
+ * @since 0.59.0
+ */
+describe.sequential('CliAppStoreConnect.build', () => {
+  const options: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_Options = {
+    issuerId: 'fake-issuer-id',
+    nonInteractive: true,
+    workspace: 'apple',
+    yes: true,
+  };
+  const individualOptions: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_IndividualOptions = {
+    nonInteractive: true,
+    workspace: 'apple',
+    yes: true,
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('dry run makes no auth, http, or subprocess calls', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_Sandbox = await createReleaseSandbox({ xcodeProject: true });
+
+    try {
+      const fetchSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_FetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Dry runs must not call App Store Connect.'));
+      const runSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_RunSpy = vi.spyOn(LibXcodeTools, 'run').mockRejectedValue(new Error('Dry runs must not start Apple tools.'));
+      const generateProjectSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_GenerateProjectSpy = vi.spyOn(LibXcodeTools, 'generateProject').mockRejectedValue(new Error('Dry runs must not run XcodeGen.'));
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_StdoutChunks = [];
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await CliAppStoreConnect.build({
+        ...options,
+        dryRun: true,
+      });
+
+      const stdoutText: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_DryRunMakesNoAuthHttpOrSubprocessCalls_StdoutText = stripVTControlCharacters(stdoutChunks.join(''));
+
+      strictEqual(fetchSpy.mock.calls.length, 0);
+      strictEqual(runSpy.mock.calls.length, 0);
+      strictEqual(stdoutText.includes('Build App Store binaries for io.cbnventures.fixture 1.2.3 (7) across 2 platform(s):'), true);
+      strictEqual(generateProjectSpy.mock.calls.length, 0);
+      strictEqual(stdoutText.includes(`xcodegen: generate ${join(sandbox['workspaceRoot'], 'Fixture.xcodeproj')} from ${join(sandbox['workspaceRoot'], 'project.yml')}`), true);
+      strictEqual(stdoutText.indexOf('xcodegen: generate') < stdoutText.indexOf('ios: archive Fixture for generic/platform=iOS'), true);
+      strictEqual(stdoutText.includes('macos: archive Fixture for generic/platform=macOS'), true);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('archives, exports, and validates every platform without uploading', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Sandbox = await createReleaseSandbox({
+      keyFileName: 'AuthKey_TESTKEY1.p8',
+      xcodeProject: true,
+    });
+
+    try {
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Fake = installReleaseFake({ builds: [] });
+      const generateProjectSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_GenerateProjectSpy = vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+      const exportArchiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ExportArchiveSpy = vi.spyOn(LibXcodeTools, 'exportArchive').mockImplementation((archivePath, exportPath) => Promise.resolve(join(exportPath, (archivePath.includes('/macos/') === true) ? 'Fixture.pkg' : 'Fixture.ipa')));
+      const validateAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ValidateAppSpy = vi.spyOn(LibXcodeTools, 'validateApp').mockResolvedValue(undefined);
+      const uploadAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_UploadAppSpy = vi.spyOn(LibXcodeTools, 'uploadApp').mockResolvedValue(undefined);
+      const releaseRoot: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ReleaseRoot = join(sandbox['workspaceRoot'], 'build', 'app-store-connect', '1.2.3', '7');
+      const signing: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_Signing = {
+        issuerId: 'fake-issuer-id',
+        keyId: 'TESTKEY1',
+        keyPath: join(sandbox['projectRoot'], 'private_keys', 'AuthKey_TESTKEY1.p8'),
+      };
+      const exportSettings: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_ArchivesExportsAndValidatesEveryPlatformWithoutUploading_ExportSettings = {
+        signingStyle: 'automatic',
+        teamId: 'FAKETEAM01',
+      };
+
+      await CliAppStoreConnect.build(options);
+
+      deepStrictEqual(generateProjectSpy.mock.calls, [[sandbox['workspaceRoot']]]);
+      strictEqual(Number(generateProjectSpy.mock.invocationCallOrder[0]) < Number(archiveSpy.mock.invocationCallOrder[0]), true);
+      deepStrictEqual(archiveSpy.mock.calls, [
+        [{
+          archivePath: join(releaseRoot, 'ios', 'Fixture.xcarchive'),
+          buildNumber: '7',
+          destination: 'generic/platform=iOS',
+          projectPath: join(sandbox['workspaceRoot'], 'Fixture.xcodeproj'),
+          scheme: 'Fixture',
+          signing,
+          version: '1.2.3',
+        }],
+        [{
+          archivePath: join(releaseRoot, 'macos', 'Fixture.xcarchive'),
+          buildNumber: '7',
+          destination: 'generic/platform=macOS',
+          projectPath: join(sandbox['workspaceRoot'], 'Fixture.xcodeproj'),
+          scheme: 'Fixture',
+          signing,
+          version: '1.2.3',
+        }],
+      ]);
+      deepStrictEqual(exportArchiveSpy.mock.calls, [
+        [
+          join(releaseRoot, 'ios', 'Fixture.xcarchive'),
+          join(releaseRoot, 'ios', 'export'),
+          signing,
+          exportSettings,
+        ],
+        [
+          join(releaseRoot, 'macos', 'Fixture.xcarchive'),
+          join(releaseRoot, 'macos', 'export'),
+          signing,
+          exportSettings,
+        ],
+      ]);
+      deepStrictEqual(validateAppSpy.mock.calls, [
+        [
+          join(releaseRoot, 'ios', 'export', 'Fixture.ipa'),
+          'ios',
+          signing,
+        ],
+        [
+          join(releaseRoot, 'macos', 'export', 'Fixture.pkg'),
+          'macos',
+          signing,
+        ],
+      ]);
+      strictEqual(uploadAppSpy.mock.calls.length, 0);
+      deepStrictEqual(fake['writes'], []);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('signs with the team key found through api private keys dir first', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_Sandbox = await createReleaseSandbox({ xcodeProject: true });
+
+    try {
+      const keysDirectory: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_KeysDirectory = join(sandbox['sandboxRoot'], 'custom-keys');
+
+      await writeReleaseFiles(sandbox['sandboxRoot'], { 'custom-keys/AuthKey_TESTKEY1.p8': sandbox['privateKey'] });
+
+      Reflect.set(process.env, 'API_PRIVATE_KEYS_DIR', keysDirectory);
+
+      installReleaseFake({ builds: [] });
+
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+
+      vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+      const validateAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_SignsWithTheTeamKeyFoundThroughApiPrivateKeysDirFirst_ValidateAppSpy = vi.spyOn(LibXcodeTools, 'validateApp').mockResolvedValue(undefined);
+
+      vi.spyOn(LibXcodeTools, 'exportArchive').mockResolvedValue(join(sandbox['workspaceRoot'], 'build', 'app-store-connect', '1.2.3', '7', 'ios', 'export', 'Fixture.ipa'));
+
+      await CliAppStoreConnect.build({
+        ...options,
+        platforms: 'ios',
+      });
+
+      deepStrictEqual(archiveSpy.mock.calls, [[{
+        archivePath: join(sandbox['workspaceRoot'], 'build', 'app-store-connect', '1.2.3', '7', 'ios', 'Fixture.xcarchive'),
+        buildNumber: '7',
+        destination: 'generic/platform=iOS',
+        projectPath: join(sandbox['workspaceRoot'], 'Fixture.xcodeproj'),
+        scheme: 'Fixture',
+        signing: {
+          issuerId: 'fake-issuer-id',
+          keyId: 'TESTKEY1',
+          keyPath: join(keysDirectory, 'AuthKey_TESTKEY1.p8'),
+        },
+        version: '1.2.3',
+      }]]);
+      strictEqual(JSON.stringify(validateAppSpy.mock.calls).includes(join(keysDirectory, 'AuthKey_TESTKEY1.p8')), true);
+      strictEqual(JSON.stringify(archiveSpy.mock.calls).includes('PRIVATE KEY'), false);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('rejects an individual key before building without printing key contents', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_Sandbox = await createReleaseSandbox({
+      keyFileName: 'ApiKey_TESTKEY1.p8',
+      xcodeProject: true,
+    });
+
+    try {
+      const fetchSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_FetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Rejected keys must not call App Store Connect.'));
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+      const keyBody: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsAnIndividualKeyBeforeBuildingWithoutPrintingKeyContents_KeyBody = sandbox['privateKey'].split('\n')[1] ?? sandbox['privateKey'];
+
+      await rejects(CliAppStoreConnect.build({
+        ...individualOptions,
+      }), (error) => (
+        error instanceof Error
+        && error.message.includes('needs the Provisioning API that individual keys cannot use') === true
+        && error.message.includes('TESTKEY1') === true
+        && error.message.includes(keyBody) === false
+        && error.message.includes('PRIVATE KEY') === false
+      ));
+
+      strictEqual(fetchSpy.mock.calls.length, 0);
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('rejects a team key without an issuer id before building', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsATeamKeyWithoutAnIssuerIdBeforeBuilding_Sandbox = await createReleaseSandbox({
+      keyFileName: 'AuthKey_TESTKEY1.p8',
+      xcodeProject: true,
+    });
+
+    try {
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RejectsATeamKeyWithoutAnIssuerIdBeforeBuilding_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+
+      vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Rejected keys must not call App Store Connect.'));
+
+      await rejects(CliAppStoreConnect.build({
+        ...individualOptions,
+      }), (error) => String(error).includes('--issuer-id'));
+
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses a build number app store connect already received', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesABuildNumberAppStoreConnectAlreadyReceived_Sandbox = await createReleaseSandbox({
+      keyFileName: 'AuthKey_TESTKEY1.p8',
+      xcodeProject: true,
+    });
+
+    try {
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesABuildNumberAppStoreConnectAlreadyReceived_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+
+      installReleaseFake();
+
+      await rejects(CliAppStoreConnect.build({
+        ...options,
+        platforms: 'ios',
+      }), (error) => String(error).includes('Build 1.2.3 (7) already exists in App Store Connect for ios.'));
+
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('plan reports build number checks without building', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_Sandbox = await createReleaseSandbox({
+      keyFileName: 'ApiKey_TESTKEY1.p8',
+      xcodeProject: true,
+    });
+
+    try {
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_Fake = installReleaseFake();
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+      const generateProjectSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_GenerateProjectSpy = vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_StdoutChunks = [];
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await CliAppStoreConnect.build({
+        ...individualOptions,
+        plan: true,
+      });
+
+      const stdoutText: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_PlanReportsBuildNumberChecksWithoutBuilding_StdoutText = stripVTControlCharacters(stdoutChunks.join(''));
+
+      strictEqual(archiveSpy.mock.calls.length, 0);
+      strictEqual(generateProjectSpy.mock.calls.length, 0);
+      strictEqual(stdoutText.includes(`xcodegen: generate ${join(sandbox['workspaceRoot'], 'Fixture.xcodeproj')} from ${join(sandbox['workspaceRoot'], 'project.yml')}`), true);
+      deepStrictEqual(fake['writes'], []);
+      strictEqual(stdoutText.includes('ios: build 1.2.3 (7) already exists (VALID); pass a new --build-number'), true);
+      strictEqual(stdoutText.includes('macos: build 1.2.3 (7) is not in App Store Connect yet'), true);
+      strictEqual(stdoutText.includes('key TESTKEY1 is an individual API key'), true);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops before archiving when xcodegen is missing or fails', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_Sandbox = await createReleaseSandbox({
+      keyFileName: 'AuthKey_TESTKEY1.p8',
+      xcodeProject: true,
+    });
+
+    try {
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+      const runSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsBeforeArchivingWhenXcodegenIsMissingOrFails_RunSpy = vi.spyOn(LibXcodeTools, 'run').mockRejectedValue(Object.assign(new Error('spawn xcodegen ENOENT'), { code: 'ENOENT' }));
+
+      installReleaseFake({ builds: [] });
+
+      await rejects(CliAppStoreConnect.build({
+        ...options,
+        platforms: 'ios',
+      }), (error) => (
+        error instanceof Error
+        && error.message.includes('XcodeGen is not installed or not on PATH') === true
+        && error.message.includes('brew install xcodegen') === true
+      ));
+
+      deepStrictEqual(runSpy.mock.calls, [[
+        'xcodegen',
+        ['generate'],
+        {
+          captureStdout: false,
+          environment: {},
+          workingDirectory: sandbox['workspaceRoot'],
+        },
+      ]]);
+      strictEqual(archiveSpy.mock.calls.length, 0);
+
+      runSpy.mockResolvedValue({
+        exitCode: 1,
+        outputTail: ['Spec validation error: target Fixture has no sources'],
+        stdout: '',
+      });
+
+      await rejects(CliAppStoreConnect.build({
+        ...options,
+        platforms: 'ios',
+      }), (error) => (
+        error instanceof Error
+        && error.message.includes('xcodegen generate failed with exit code 1.') === true
+        && error.message.includes('Spec validation error: target Fixture has no sources') === true
+      ));
+
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops when xcodegen does not produce the project', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsWhenXcodegenDoesNotProduceTheProject_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_StopsWhenXcodegenDoesNotProduceTheProject_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+
+      vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+
+      installReleaseFake({ builds: [] });
+
+      await rejects(CliAppStoreConnect.build({
+        ...options,
+        platforms: 'ios',
+      }), (error) => String(error).includes(`xcodegen generate did not produce ${join(sandbox['workspaceRoot'], 'Fixture.xcodeproj')}`));
+
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('never runs xcodegen without a project yml', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_Sandbox = await createReleaseSandbox({
+      keyFileName: 'AuthKey_TESTKEY1.p8',
+      xcodeProject: true,
+    });
+
+    try {
+      const generateProjectSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_GenerateProjectSpy = vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_NeverRunsXcodegenWithoutAProjectYml_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+
+      await rm(join(sandbox['workspaceRoot'], 'project.yml'), { force: true });
+
+      vi.spyOn(global, 'fetch').mockRejectedValue(new Error('A workspace without project.yml must not call App Store Connect.'));
+
+      await rejects(CliAppStoreConnect.build(options), (error) => error instanceof Error);
+
+      strictEqual(generateProjectSpy.mock.calls.length, 0);
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses a workspace outside the repository before any tool', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_Sandbox = await createReleaseSandbox({ xcodeProject: true });
+
+    try {
+      const projectYml: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_ProjectYml = await readFile(join(sandbox['workspaceRoot'], 'project.yml'), 'utf-8');
+      const generateProjectSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_GenerateProjectSpy = vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+      const fetchSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAWorkspaceOutsideTheRepositoryBeforeAnyTool_FetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Refused workspaces must not call App Store Connect.'));
+
+      await writeReleaseFiles(sandbox['sandboxRoot'], {
+        'other/project.yml': projectYml,
+        'outside/project.yml': projectYml,
+      });
+
+      await symlink(join(sandbox['sandboxRoot'], 'outside'), join(sandbox['projectRoot'], 'apps', 'linked'));
+
+      await writeFile(join(sandbox['projectRoot'], 'nova.config.json'), `${JSON.stringify({
+        project: { name: { slug: 'app-store-connect-release-fixture' } },
+        workspaces: {
+          './apps/apple': {
+            name: 'app-store-connect-release-fixture-app-apple',
+            policy: 'trackable',
+            role: 'app',
+          },
+          '../other': {
+            name: 'app-store-connect-release-fixture-app-sibling',
+            policy: 'trackable',
+            role: 'app',
+          },
+          './apps/linked': {
+            name: 'app-store-connect-release-fixture-app-linked',
+            policy: 'trackable',
+            role: 'app',
+          },
+        },
+      }, null, 2)}\n`, 'utf-8');
+
+      for (const workspaceCase of [
+        {
+          configuredPath: '../other',
+          workspaceName: 'app-store-connect-release-fixture-app-sibling',
+        },
+        {
+          configuredPath: './apps/linked',
+          workspaceName: 'app-store-connect-release-fixture-app-linked',
+        },
+      ]) {
+        for (const mode of [
+          'dryRun',
+          'plan',
+        ]) {
+          await rejects(CliAppStoreConnect.build((mode === 'dryRun') ? {
+            ...options,
+            dryRun: true,
+            workspace: workspaceCase['workspaceName'],
+          } : {
+            ...options,
+            plan: true,
+            workspace: workspaceCase['workspaceName'],
+          }), (error) => (
+            error instanceof Error
+            && error.message.startsWith(`Workspace "${workspaceCase['configuredPath']}" resolves to `) === true
+            && error.message.includes('which is outside the repository') === true
+          ));
+        }
+      }
+
+      strictEqual(generateProjectSpy.mock.calls.length, 0);
+      strictEqual(archiveSpy.mock.calls.length, 0);
+      strictEqual(fetchSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('accepts a symlinked workspace inside the repository', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_AcceptsASymlinkedWorkspaceInsideTheRepository_Sandbox = await createReleaseSandbox({ xcodeProject: true });
+
+    try {
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_AcceptsASymlinkedWorkspaceInsideTheRepository_StdoutChunks = [];
+
+      await symlink(sandbox['workspaceRoot'], join(sandbox['projectRoot'], 'apps', 'apple-link'));
+
+      await writeFile(join(sandbox['projectRoot'], 'nova.config.json'), `${JSON.stringify({
+        project: { name: { slug: 'app-store-connect-release-fixture' } },
+        workspaces: {
+          './apps/apple': {
+            name: 'app-store-connect-release-fixture-app-apple',
+            policy: 'trackable',
+            role: 'app',
+          },
+          './apps/apple-link': {
+            name: 'app-store-connect-release-fixture-app-link',
+            policy: 'trackable',
+            role: 'app',
+          },
+        },
+      }, null, 2)}\n`, 'utf-8');
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await CliAppStoreConnect.build({
+        ...options,
+        dryRun: true,
+        workspace: 'app-store-connect-release-fixture-app-link',
+      });
+
+      strictEqual(stripVTControlCharacters(stdoutChunks.join('')).includes(`xcodegen: generate ${join(sandbox['workspaceRoot'], 'Fixture.xcodeproj')} from ${join(sandbox['workspaceRoot'], 'project.yml')}`), true);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses a path-valued project name before any tool', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_Sandbox = await createReleaseSandbox({ xcodeProject: true });
+
+    try {
+      const projectYml: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_ProjectYml = await readFile(join(sandbox['workspaceRoot'], 'project.yml'), 'utf-8');
+      const generateProjectSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_GenerateProjectSpy = vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAPathValuedProjectNameBeforeAnyTool_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+
+      vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Refused project names must not call App Store Connect.'));
+
+      for (const projectName of [
+        '../x',
+        'a/b',
+        join(sandbox['sandboxRoot'], 'x'),
+      ]) {
+        await writeFile(join(sandbox['workspaceRoot'], 'project.yml'), projectYml.replace('name: Fixture', `name: ${projectName}`), 'utf-8');
+
+        for (const mode of [
+          'dryRun',
+          'plan',
+        ]) {
+          await rejects(CliAppStoreConnect.build((mode === 'dryRun') ? {
+            ...options,
+            dryRun: true,
+          } : {
+            ...options,
+            plan: true,
+          }), (error) => String(error).includes(`The Apple project name in project.yml "${projectName}" must be a plain name`));
+        }
+      }
+
+      strictEqual(generateProjectSpy.mock.calls.length, 0);
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses a symlinked xcodeproj escaping the workspace', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedXcodeprojEscapingTheWorkspace_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedXcodeprojEscapingTheWorkspace_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+
+      await mkdir(join(sandbox['sandboxRoot'], 'escape.xcodeproj'), { recursive: true });
+
+      vi.spyOn(LibXcodeTools, 'generateProject').mockImplementation(async () => {
+        await symlink(join(sandbox['sandboxRoot'], 'escape.xcodeproj'), join(sandbox['workspaceRoot'], 'Fixture.xcodeproj'));
+
+        return undefined;
+      });
+
+      installReleaseFake({ builds: [] });
+
+      await rejects(CliAppStoreConnect.build({
+        ...options,
+        platforms: 'ios',
+      }), (error) => String(error).includes(`${join(sandbox['workspaceRoot'], 'Fixture.xcodeproj')} is not a real project directory`));
+
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses a symlinked build folder escaping the workspace', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_Sandbox = await createReleaseSandbox({
+      keyFileName: 'AuthKey_TESTKEY1.p8',
+      xcodeProject: true,
+    });
+
+    try {
+      const buildFolder: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_BuildFolder = join(sandbox['workspaceRoot'], 'build');
+      const escapeFolder: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_EscapeFolder = join(sandbox['sandboxRoot'], 'escape-build');
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+      const generateProjectSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesASymlinkedBuildFolderEscapingTheWorkspace_GenerateProjectSpy = vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+
+      await mkdir(escapeFolder, { recursive: true });
+      await symlink(escapeFolder, buildFolder);
+
+      for (const mode of [
+        'dryRun',
+        'plan',
+      ]) {
+        await rejects(CliAppStoreConnect.build((mode === 'dryRun') ? {
+          ...options,
+          dryRun: true,
+          platforms: 'ios',
+        } : {
+          ...options,
+          plan: true,
+          platforms: 'ios',
+        }), (error) => (
+          error instanceof Error
+          && error.message.startsWith(`${buildFolder} resolves to ${escapeFolder}, outside the workspace`) === true
+        ));
+      }
+
+      strictEqual(generateProjectSpy.mock.calls.length, 0);
+
+      await rm(buildFolder);
+
+      generateProjectSpy.mockImplementation(async () => {
+        await symlink(escapeFolder, buildFolder);
+
+        return undefined;
+      });
+
+      installReleaseFake({ builds: [] });
+
+      await rejects(CliAppStoreConnect.build({
+        ...options,
+        platforms: 'ios',
+      }), (error) => String(error).includes(`${buildFolder} resolves to ${escapeFolder}, outside the workspace`));
+
+      strictEqual(generateProjectSpy.mock.calls.length, 1);
+      strictEqual(archiveSpy.mock.calls.length, 0);
+
+      await rm(buildFolder);
+      await mkdir(join(buildFolder, 'app-store-connect'), { recursive: true });
+
+      await CliAppStoreConnect.build({
+        ...options,
+        dryRun: true,
+        platforms: 'ios',
+      });
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses a version that is not dotted numbers before any tool', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_Sandbox = await createReleaseSandbox({ xcodeProject: true });
+
+    try {
+      const generateProjectSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_GenerateProjectSpy = vi.spyOn(LibXcodeTools, 'generateProject').mockResolvedValue(undefined);
+      const archiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RefusesAVersionThatIsNotDottedNumbersBeforeAnyTool_ArchiveSpy = vi.spyOn(LibXcodeTools, 'archive').mockResolvedValue(undefined);
+
+      vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Refused versions must not call App Store Connect.'));
+
+      for (const version of [
+        '../1.0',
+        '1.0/evil',
+      ]) {
+        for (const mode of [
+          'dryRun',
+          'plan',
+        ]) {
+          await rejects(CliAppStoreConnect.build((mode === 'dryRun') ? {
+            ...options,
+            dryRun: true,
+            version,
+          } : {
+            ...options,
+            plan: true,
+            version,
+          }), (error) => String(error).includes(`Version "${version}" is not one to three period-separated integers`));
+        }
+      }
+
+      strictEqual(generateProjectSpy.mock.calls.length, 0);
+      strictEqual(archiveSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('requires a valid build number and a supported platform', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectBuild_RequiresAValidBuildNumberAndASupportedPlatform_Sandbox = await createReleaseSandbox();
+
+    try {
+      vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Local validation must not call App Store Connect.'));
+
+      await rejects(CliAppStoreConnect.build({
+        ...options,
+        buildNumber: '1.2.3.4',
+        dryRun: true,
+      }), (error) => String(error).includes('valid App Store build number'));
+
+      await rejects(CliAppStoreConnect.build({
+        ...options,
+        dryRun: true,
+        platforms: 'android',
+      }), (error) => String(error).includes('Unsupported App Store platform(s): android'));
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Upload.
+ *
+ * @since 0.59.0
+ */
+describe.sequential('CliAppStoreConnect.upload', () => {
+  const options: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_Options = {
+    issuerId: 'fake-issuer-id',
+    nonInteractive: true,
+    platforms: 'ios',
+    workspace: 'apple',
+    yes: true,
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('validates and then uploads the exported binary', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      const binaryPath: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_BinaryPath = join(sandbox['workspaceRoot'], 'build', 'app-store-connect', '1.2.3', '7', 'ios', 'export', 'Fixture.ipa');
+      const events: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_Events = [];
+      const keyPath: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesAndThenUploadsTheExportedBinary_KeyPath = join(sandbox['projectRoot'], 'private_keys', 'AuthKey_TESTKEY1.p8');
+
+      await writeReleaseFiles(sandbox['workspaceRoot'], { 'build/app-store-connect/1.2.3/7/ios/export/Fixture.ipa': 'fake-ipa' });
+
+      installReleaseFake({ builds: [] });
+
+      vi.spyOn(LibXcodeTools, 'run').mockRejectedValue(new Error('Tests must not start Apple tools.'));
+
+      vi.spyOn(LibXcodeTools, 'readBundleVersions').mockImplementation((readPath) => {
+        events.push(`read ${readPath}`);
+
+        return Promise.resolve({
+          buildNumber: '7',
+          version: '1.2.3',
+        });
+      });
+
+      vi.spyOn(LibXcodeTools, 'validateApp').mockImplementation((validatedPath, platform, signing) => {
+        events.push(`validate ${validatedPath} ${platform} ${signing['keyId']} ${signing['issuerId']} ${signing['keyPath']}`);
+
+        return Promise.resolve();
+      });
+
+      vi.spyOn(LibXcodeTools, 'uploadApp').mockImplementation((uploadOptions) => {
+        events.push(`upload ${JSON.stringify(uploadOptions)}`);
+
+        return Promise.resolve();
+      });
+
+      await CliAppStoreConnect.upload(options);
+
+      deepStrictEqual(events, [
+        `read ${binaryPath}`,
+        `validate ${binaryPath} ios TESTKEY1 fake-issuer-id ${keyPath}`,
+        `upload ${JSON.stringify({
+          appId: 'app-1',
+          binaryPath,
+          buildNumber: '7',
+          bundleId: 'io.cbnventures.fixture',
+          platform: 'ios',
+          signing: {
+            issuerId: 'fake-issuer-id',
+            keyId: 'TESTKEY1',
+            keyPath,
+          },
+          version: '1.2.3',
+        })}`,
+      ]);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('validation failure stops before upload', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidationFailureStopsBeforeUpload_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['workspaceRoot'], { 'build/app-store-connect/1.2.3/7/ios/export/Fixture.ipa': 'fake-ipa' });
+
+      installReleaseFake({ builds: [] });
+
+      const uploadAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidationFailureStopsBeforeUpload_UploadAppSpy = vi.spyOn(LibXcodeTools, 'uploadApp').mockResolvedValue(undefined);
+
+      vi.spyOn(LibXcodeTools, 'readBundleVersions').mockResolvedValue({
+        buildNumber: '7',
+        version: '1.2.3',
+      });
+
+      vi.spyOn(LibXcodeTools, 'validateApp').mockRejectedValue(new Error('xcrun altool --validate-app failed with exit code 1.'));
+
+      await rejects(CliAppStoreConnect.upload(options), (error) => String(error).includes('--validate-app failed'));
+
+      strictEqual(uploadAppSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('validates every binary before the first upload', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      const events: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_Events = [];
+
+      await writeReleaseFiles(sandbox['workspaceRoot'], {
+        'build/app-store-connect/1.2.3/7/ios/export/Fixture.ipa': 'fake-ipa',
+        'build/app-store-connect/1.2.3/7/macos/export/Fixture.pkg': 'fake-pkg',
+      });
+
+      installReleaseFake({ builds: [] });
+
+      vi.spyOn(LibXcodeTools, 'readBundleVersions').mockResolvedValue({
+        buildNumber: '7',
+        version: '1.2.3',
+      });
+
+      vi.spyOn(LibXcodeTools, 'validateApp').mockImplementation((_validatedPath, platform) => {
+        events.push(`validate ${platform}`);
+
+        return (platform === 'macos') ? Promise.reject(new Error('xcrun altool --validate-app failed with exit code 1.')) : Promise.resolve();
+      });
+
+      const uploadAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ValidatesEveryBinaryBeforeTheFirstUpload_UploadAppSpy = vi.spyOn(LibXcodeTools, 'uploadApp').mockResolvedValue(undefined);
+
+      await rejects(CliAppStoreConnect.upload({
+        ...options,
+        platforms: 'ios,macos',
+      }), (error) => String(error).includes('--validate-app failed'));
+
+      deepStrictEqual(events, [
+        'validate ios',
+        'validate macos',
+      ]);
+      strictEqual(uploadAppSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('exports an archive passed with --archive before validating', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      const exportPath: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ExportPath = join(sandbox['workspaceRoot'], 'build', 'app-store-connect', '1.2.3', '7', 'ios', 'export');
+
+      await mkdir(join(sandbox['projectRoot'], 'Fixture.xcarchive'), { recursive: true });
+
+      installReleaseFake({ builds: [] });
+
+      const exportArchiveSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ExportArchiveSpy = vi.spyOn(LibXcodeTools, 'exportArchive').mockResolvedValue(join(exportPath, 'Fixture.ipa'));
+      const validateAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ValidateAppSpy = vi.spyOn(LibXcodeTools, 'validateApp').mockResolvedValue(undefined);
+      const uploadAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_UploadAppSpy = vi.spyOn(LibXcodeTools, 'uploadApp').mockResolvedValue(undefined);
+      const readBundleVersionsSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_ExportsAnArchivePassedWithArchiveBeforeValidating_ReadBundleVersionsSpy = vi.spyOn(LibXcodeTools, 'readBundleVersions').mockResolvedValue({
+        buildNumber: '7',
+        version: '1.2.3',
+      });
+
+      await CliAppStoreConnect.upload({
+        ...options,
+        archive: 'Fixture.xcarchive',
+      });
+
+      deepStrictEqual(readBundleVersionsSpy.mock.calls, [[join(sandbox['projectRoot'], 'Fixture.xcarchive')]]);
+      deepStrictEqual(exportArchiveSpy.mock.calls, [[
+        join(sandbox['projectRoot'], 'Fixture.xcarchive'),
+        exportPath,
+        {
+          issuerId: 'fake-issuer-id',
+          keyId: 'TESTKEY1',
+          keyPath: join(sandbox['projectRoot'], 'private_keys', 'AuthKey_TESTKEY1.p8'),
+        },
+        {
+          signingStyle: 'automatic',
+          teamId: 'FAKETEAM01',
+        },
+      ]]);
+      strictEqual(validateAppSpy.mock.calls.length, 1);
+      strictEqual(uploadAppSpy.mock.calls.length, 1);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops before any request when the binary versions do not match', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['workspaceRoot'], { 'build/app-store-connect/1.2.3/7/ios/export/Fixture.ipa': 'fake-ipa' });
+
+      const fetchSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_FetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Mismatched binaries must not call App Store Connect.'));
+      const validateAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_ValidateAppSpy = vi.spyOn(LibXcodeTools, 'validateApp').mockResolvedValue(undefined);
+      const uploadAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_StopsBeforeAnyRequestWhenTheBinaryVersionsDoNotMatch_UploadAppSpy = vi.spyOn(LibXcodeTools, 'uploadApp').mockResolvedValue(undefined);
+
+      vi.spyOn(LibXcodeTools, 'readBundleVersions').mockResolvedValue({
+        buildNumber: '6',
+        version: '1.2.3',
+      });
+
+      await rejects(CliAppStoreConnect.upload(options), (error) => String(error).includes('contains 1.2.3 (6), but this upload is for 1.2.3 (7)'));
+
+      strictEqual(fetchSpy.mock.calls.length, 0);
+      strictEqual(validateAppSpy.mock.calls.length, 0);
+      strictEqual(uploadAppSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('warns and relies on altool validation when a package hides its versions', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['workspaceRoot'], { 'build/app-store-connect/1.2.3/7/macos/export/Fixture.pkg': 'fake-pkg' });
+
+      installReleaseFake({ builds: [] });
+
+      const warnSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_WarnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+      const validateAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_ValidateAppSpy = vi.spyOn(LibXcodeTools, 'validateApp').mockResolvedValue(undefined);
+      const uploadAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_WarnsAndReliesOnAltoolValidationWhenAPackageHidesItsVersions_UploadAppSpy = vi.spyOn(LibXcodeTools, 'uploadApp').mockResolvedValue(undefined);
+
+      vi.spyOn(LibXcodeTools, 'readBundleVersions').mockResolvedValue(undefined);
+
+      await CliAppStoreConnect.upload({
+        ...options,
+        platforms: 'macos',
+      });
+
+      strictEqual(JSON.stringify(warnSpy.mock.calls).includes('altool validation is the remaining version check'), true);
+      strictEqual(validateAppSpy.mock.calls.length, 1);
+      strictEqual(uploadAppSpy.mock.calls.length, 1);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('dry run makes no auth, http, or subprocess calls', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_Sandbox = await createReleaseSandbox();
+
+    try {
+      await writeReleaseFiles(sandbox['workspaceRoot'], { 'build/app-store-connect/1.2.3/7/ios/export/Fixture.ipa': 'fake-ipa' });
+
+      const fetchSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_FetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Dry runs must not call App Store Connect.'));
+      const runSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_DryRunMakesNoAuthHttpOrSubprocessCalls_RunSpy = vi.spyOn(LibXcodeTools, 'run').mockRejectedValue(new Error('Dry runs must not start Apple tools.'));
+
+      await CliAppStoreConnect.upload({
+        ...options,
+        dryRun: true,
+      });
+
+      strictEqual(fetchSpy.mock.calls.length, 0);
+      strictEqual(runSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('rejects missing binaries, ambiguous archives, and individual keys before uploading', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_RejectsMissingBinariesAmbiguousArchivesAndIndividualKeysBeforeUploading_Sandbox = await createReleaseSandbox({ keyFileName: 'ApiKey_TESTKEY1.p8' });
+
+    try {
+      const uploadAppSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectUpload_RejectsMissingBinariesAmbiguousArchivesAndIndividualKeysBeforeUploading_UploadAppSpy = vi.spyOn(LibXcodeTools, 'uploadApp').mockResolvedValue(undefined);
+
+      vi.spyOn(LibXcodeTools, 'run').mockRejectedValue(new Error('Rejected uploads must not start Apple tools.'));
+
+      vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Rejected uploads must not call App Store Connect.'));
+
+      await rejects(CliAppStoreConnect.upload(options), (error) => String(error).includes('Run the build command first or pass --archive.'));
+
+      await rejects(CliAppStoreConnect.upload({
+        archive: 'Fixture.ipa',
+        issuerId: 'fake-issuer-id',
+        nonInteractive: true,
+        workspace: 'apple',
+        yes: true,
+      }), (error) => String(error).includes('Pass exactly one platform with --platforms.'));
+
+      await writeReleaseFiles(sandbox['workspaceRoot'], { 'build/app-store-connect/1.2.3/7/ios/export/Fixture.ipa': 'fake-ipa' });
+
+      await rejects(CliAppStoreConnect.upload(options), (error) => String(error).includes('needs the Provisioning API that individual keys cannot use'));
+
+      strictEqual(uploadAppSpy.mock.calls.length, 0);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - CLI - Integration - App Store Connect - Submit.
+ *
+ * @since 0.59.0
+ */
+describe.sequential('CliAppStoreConnect.submit', () => {
+  const options: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_Options = {
+    issuerId: 'fake-issuer-id',
+    keyId: 'TESTKEY1',
+    nonInteractive: true,
+    platforms: 'ios',
+    workspace: 'apple',
+    yes: true,
+  };
+  const individualOptions: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_IndividualOptions = {
+    keyId: 'TESTKEY1',
+    nonInteractive: true,
+    platforms: 'ios',
+    workspace: 'apple',
+    yes: true,
+  };
+  const interactiveOptions: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InteractiveOptions = {
+    issuerId: 'fake-issuer-id',
+    keyId: 'TESTKEY1',
+    platforms: 'ios',
+    workspace: 'apple',
+    yes: true,
+  };
+  const releaseFiles: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReleaseFiles = {
+    'assets/app-store-connect/apple/metadata/ios/app-review/attachments/walkthrough.txt': 'Fake walkthrough for App Review.',
+    'assets/app-store-connect/apple/metadata/ios/app-review/details.json': `${JSON.stringify({
+      contactEmail: 'review@example.test',
+      contactFirstName: 'Fake',
+      contactLastName: 'Reviewer',
+      contactPhone: '+1 555 0100',
+      demoAccountRequired: false,
+      notes: 'Use the fake walkthrough.',
+    }, null, 2)}\n`,
+    'assets/app-store-connect/apple/metadata/ios/en-US.json': `${JSON.stringify({ whatsNew: 'Bug fixes' }, null, 2)}\n`,
+    'assets/app-store-connect/apple/metadata/ios/fr-FR.json': `${JSON.stringify({ whatsNew: 'Corrections' }, null, 2)}\n`,
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('dry run validates locally without auth or http', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_Sandbox = await createReleaseSandbox();
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fetchSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_FetchSpy = vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Dry runs must not call App Store Connect.'));
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_StdoutChunks = [];
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await CliAppStoreConnect.submit({
+        ...options,
+        dryRun: true,
+      });
+
+      const stdoutText: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_DryRunValidatesLocallyWithoutAuthOrHttp_StdoutText = stripVTControlCharacters(stdoutChunks.join(''));
+
+      strictEqual(fetchSpy.mock.calls.length, 0);
+      strictEqual(stdoutText.includes('Submit io.cbnventures.fixture 1.2.3 (7) for App Review on 1 platform(s):'), true);
+      strictEqual(stdoutText.includes('ios: whatsNew from 2 local locale(s)'), true);
+      strictEqual(stdoutText.includes('ios: 1 review attachment(s)'), true);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('rejects a demo account password without echoing it', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RejectsADemoAccountPasswordWithoutEchoingIt_Sandbox = await createReleaseSandbox();
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], {
+        ...releaseFiles,
+        'assets/app-store-connect/apple/metadata/ios/app-review/details.json': `${JSON.stringify({
+          demoAccountName: 'reviewer@example.test',
+          demoAccountPassword: 'fake-secret-password',
+          notes: 'x'.repeat(4001),
+        }, null, 2)}\n`,
+      });
+
+      vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Local validation must not call App Store Connect.'));
+
+      await rejects(CliAppStoreConnect.submit({
+        ...options,
+        dryRun: true,
+      }), (error) => (
+        error instanceof Error
+        && error.message.includes('demoAccountPassword is never read from the repository') === true
+        && error.message.includes('notes has 4001 characters; Apple allows 4000.') === true
+        && error.message.includes('fake-secret-password') === false
+      ));
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('plan reports every change without write requests', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_Fake = installReleaseFake();
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_StdoutChunks = [];
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await CliAppStoreConnect.submit({
+        ...options,
+        plan: true,
+      });
+
+      const stdoutText: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryChangeWithoutWriteRequests_StdoutText = stripVTControlCharacters(stdoutChunks.join(''));
+
+      deepStrictEqual(fake['writes'], []);
+      strictEqual(stdoutText.includes('ios version: reuse editable 1.2.3'), true);
+      strictEqual(stdoutText.includes('ios build: attach 7 (build-1)'), true);
+      strictEqual(stdoutText.includes('ios whatsNew en-US: "Old notes" -> "Bug fixes"'), true);
+      strictEqual(stdoutText.includes('ios whatsNew fr-FR: "Anciennes notes" -> "Corrections"'), true);
+      strictEqual(stdoutText.includes('ios review contactEmail: (empty) -> "review@example.test"'), true);
+      strictEqual(stdoutText.includes('ios review attachments: keep 0, upload 1, delete 0'), true);
+      strictEqual(stdoutText.includes('ios submission: create a review submission and submit'), true);
+      strictEqual(stdoutText.includes('(nothing was changed)'), true);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('update syncs whats new for every active locale and submits', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Fake = installReleaseFake();
+
+      await CliAppStoreConnect.submit(options);
+
+      const writes: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_Writes = fake['writes'].map((write) => write['request']);
+      const reviewDetail: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_UpdateSyncsWhatsNewForEveryActiveLocaleAndSubmits_ReviewDetail = fake['reviewDetail'];
+
+      deepStrictEqual(writes, [
+        'PATCH /v1/appStoreVersions/version-1/relationships/build',
+        'PATCH /v1/appStoreVersionLocalizations/localization-en',
+        'PATCH /v1/appStoreVersionLocalizations/localization-fr',
+        'POST /v1/appStoreReviewDetails',
+        'POST /v1/appStoreReviewAttachments',
+        'PATCH /v1/appStoreReviewAttachments/attachment-created-1',
+        'POST /v1/reviewSubmissions',
+        'POST /v1/reviewSubmissionItems',
+        'PATCH /v1/reviewSubmissions/submission-created',
+      ]);
+      strictEqual(fake['attachedBuildId'], 'build-1');
+      deepStrictEqual(fake['localizations'].map((localization) => requireObject(localization['attributes'], 'Localization attributes')['whatsNew']), [
+        'Bug fixes',
+        'Corrections',
+      ]);
+
+      if (reviewDetail === undefined) {
+        throw new Error('Expected App Review details to be created.');
+      }
+
+      strictEqual(requireObject(reviewDetail['attributes'], 'Review details attributes')['contactEmail'], 'review@example.test');
+      strictEqual(requireObject(reviewDetail['attributes'], 'Review details attributes')['demoAccountRequired'], false);
+      strictEqual(requireObject(fake['submissions'][0], 'Submission')['id'], 'submission-created');
+      strictEqual(requireObject(requireObject(fake['submissions'][0], 'Submission')['attributes'], 'Submission attributes')['state'], 'WAITING_FOR_REVIEW');
+      strictEqual(fake['requests'].includes('PUT /attachments/attachment-created-1'), true);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('initial release omits whats new', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Fake = installReleaseFake({
+        localizations: [{
+          attributes: { locale: 'en-US' },
+          id: 'localization-en',
+          type: 'appStoreVersionLocalizations',
+        }],
+        versions: [{
+          attributes: {
+            appVersionState: 'PREPARE_FOR_SUBMISSION',
+            platform: 'IOS',
+            versionString: '1.0.0',
+          },
+          id: 'version-1',
+          type: 'appStoreVersions',
+        }],
+      });
+
+      await CliAppStoreConnect.submit(options);
+
+      const writes: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_InitialReleaseOmitsWhatsNew_Writes = fake['writes'].map((write) => write['request']);
+
+      strictEqual(writes.some((write) => write.includes('appStoreVersionLocalizations')), false);
+      strictEqual(writes.includes('PATCH /v1/appStoreVersions/version-1'), true);
+      strictEqual(requireObject(requireObject(fake['versions'][0], 'Version')['attributes'], 'Version attributes')['versionString'], '1.2.3');
+      strictEqual(writes.at(-1), 'PATCH /v1/reviewSubmissions/submission-created');
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('creates the version when no editable version exists', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_Fake = installReleaseFake({
+        versions: [{
+          attributes: {
+            appVersionState: 'READY_FOR_DISTRIBUTION',
+            platform: 'IOS',
+            versionString: '1.2.2',
+          },
+          id: 'version-live',
+          type: 'appStoreVersions',
+        }],
+      });
+
+      await CliAppStoreConnect.submit(options);
+
+      const createWrite: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CreatesTheVersionWhenNoEditableVersionExists_CreateWrite = fake['writes'][0];
+
+      if (createWrite === undefined) {
+        throw new Error('Expected the App Store version to be created.');
+      }
+
+      strictEqual(createWrite['request'], 'POST /v1/appStoreVersions');
+      deepStrictEqual(createWrite['data']['attributes'], {
+        platform: 'IOS',
+        versionString: '1.2.3',
+      });
+      strictEqual(fake['writes'].some((write) => write['request'] === 'PATCH /v1/appStoreVersions/version-created/relationships/build'), true);
+      strictEqual(fake['writes'].filter((write) => write['request'].startsWith('PATCH /v1/appStoreVersionLocalizations/')).length, 2);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops when an active locale has no whats new', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenAnActiveLocaleHasNoWhatsNew_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], {
+        'assets/app-store-connect/apple/metadata/ios/en-US.json': `${JSON.stringify({ whatsNew: 'Bug fixes' }, null, 2)}\n`,
+      });
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenAnActiveLocaleHasNoWhatsNew_Fake = installReleaseFake();
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('Missing whatsNew for active ios locale(s): fr-FR.'));
+
+      deepStrictEqual(fake['writes'], []);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops when no valid build exists', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const processingFake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_ProcessingFake = installReleaseFake({
+        builds: [{
+          attributes: {
+            expired: false,
+            platform: 'IOS',
+            processingState: 'PROCESSING',
+            version: '7',
+          },
+          id: 'build-1',
+          type: 'builds',
+        }],
+      });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('build 1.2.3 (7) is PROCESSING, not VALID'));
+
+      deepStrictEqual(processingFake['writes'], []);
+
+      vi.restoreAllMocks();
+
+      const missingFake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenNoValidBuildExists_MissingFake = installReleaseFake({ builds: [] });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('no build 1.2.3 (7) was uploaded for ios'));
+
+      deepStrictEqual(missingFake['writes'], []);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops when a submission is already with app review', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenASubmissionIsAlreadyWithAppReview_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWhenASubmissionIsAlreadyWithAppReview_Fake = installReleaseFake({
+        submissions: [{
+          attributes: {
+            platform: 'IOS',
+            state: 'WAITING_FOR_REVIEW',
+          },
+          id: 'submission-waiting',
+          type: 'reviewSubmissions',
+        }],
+      });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('review submission submission-waiting is WAITING_FOR_REVIEW'));
+
+      deepStrictEqual(fake['writes'], []);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('plan reports every platform before refusing a locked version', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], {
+        ...releaseFiles,
+        'assets/app-store-connect/apple/metadata/macos/en-US.json': `${JSON.stringify({ whatsNew: 'Bug fixes' }, null, 2)}\n`,
+        'assets/app-store-connect/apple/metadata/macos/fr-FR.json': `${JSON.stringify({ whatsNew: 'Corrections' }, null, 2)}\n`,
+      });
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Fake = installReleaseFake({
+        builds: [
+          {
+            attributes: {
+              expired: false,
+              platform: 'IOS',
+              processingState: 'VALID',
+              usesNonExemptEncryption: false,
+              version: '7',
+            },
+            id: 'build-1',
+            type: 'builds',
+          },
+          {
+            attributes: {
+              expired: false,
+              platform: 'MAC_OS',
+              processingState: 'VALID',
+              usesNonExemptEncryption: false,
+              version: '7',
+            },
+            id: 'build-mac',
+            type: 'builds',
+          },
+        ],
+        versions: [
+          {
+            attributes: {
+              appVersionState: 'WAITING_FOR_REVIEW',
+              platform: 'IOS',
+              versionString: '1.2.3',
+            },
+            id: 'version-ios',
+            type: 'appStoreVersions',
+          },
+          {
+            attributes: {
+              appVersionState: 'READY_FOR_DISTRIBUTION',
+              platform: 'MAC_OS',
+              versionString: '1.2.2',
+            },
+            id: 'version-mac-live',
+            type: 'appStoreVersions',
+          },
+          {
+            attributes: {
+              appVersionState: 'PREPARE_FOR_SUBMISSION',
+              platform: 'MAC_OS',
+              versionString: '1.2.3',
+            },
+            id: 'version-mac',
+            type: 'appStoreVersions',
+          },
+        ],
+      });
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_StdoutChunks = [];
+      const errors: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Errors = [];
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await CliAppStoreConnect.submit({
+        ...options,
+        plan: true,
+        platforms: 'ios,macos',
+      }).catch((error) => {
+        errors.push(error);
+
+        return;
+      });
+
+      const stdoutText: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_StdoutText = stripVTControlCharacters(stdoutChunks.join(''));
+      const thrown: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanReportsEveryPlatformBeforeRefusingALockedVersion_Thrown = errors[0];
+
+      strictEqual(errors.length, 1);
+      strictEqual(thrown instanceof Error && (thrown instanceof AggregateError) === false, true);
+      strictEqual(String(thrown).includes('1 of 2 platform(s) cannot be submitted, so nothing was changed on any platform:'), true);
+      strictEqual(String(thrown).includes('ios App Store version 1.2.3 is WAITING_FOR_REVIEW and can no longer be edited.'), true);
+      strictEqual(String(thrown).includes('macos'), false);
+      strictEqual(stdoutText.includes('ios: 1.2.3 is WAITING_FOR_REVIEW - pass a new --version'), true);
+      strictEqual(stdoutText.includes('macos version: reuse editable 1.2.3'), true);
+      strictEqual(stdoutText.includes('macos build: attach 7 (build-mac)'), true);
+      strictEqual(stdoutText.includes('macos submission: create a review submission and submit'), true);
+      deepStrictEqual(fake['writes'], []);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('plan lists every locked platform', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], {
+        ...releaseFiles,
+        'assets/app-store-connect/apple/metadata/macos/en-US.json': `${JSON.stringify({ whatsNew: 'Bug fixes' }, null, 2)}\n`,
+        'assets/app-store-connect/apple/metadata/macos/fr-FR.json': `${JSON.stringify({ whatsNew: 'Corrections' }, null, 2)}\n`,
+      });
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_Fake = installReleaseFake({
+        versions: [
+          {
+            attributes: {
+              appVersionState: 'WAITING_FOR_REVIEW',
+              platform: 'IOS',
+              versionString: '1.2.3',
+            },
+            id: 'version-ios',
+            type: 'appStoreVersions',
+          },
+          {
+            attributes: {
+              appVersionState: 'READY_FOR_SALE',
+              platform: 'MAC_OS',
+              versionString: '1.2.3',
+            },
+            id: 'version-mac',
+            type: 'appStoreVersions',
+          },
+        ],
+      });
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_StdoutChunks = [];
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await rejects(CliAppStoreConnect.submit({
+        ...options,
+        plan: true,
+        platforms: 'ios,macos',
+      }), (error) => (
+        error instanceof Error
+        && error.message.includes('2 of 2 platform(s) cannot be submitted') === true
+        && error.message.includes('ios App Store version 1.2.3 is WAITING_FOR_REVIEW') === true
+        && error.message.includes('macos App Store version 1.2.3 is READY_FOR_SALE') === true
+      ));
+
+      const stdoutText: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_PlanListsEveryLockedPlatform_StdoutText = stripVTControlCharacters(stdoutChunks.join(''));
+
+      strictEqual(stdoutText.includes('ios: 1.2.3 is WAITING_FOR_REVIEW - pass a new --version'), true);
+      strictEqual(stdoutText.includes('macos: 1.2.3 is READY_FOR_SALE - pass a new --version'), true);
+      deepStrictEqual(fake['writes'], []);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses every write when one platform is locked', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], {
+        ...releaseFiles,
+        'assets/app-store-connect/apple/metadata/macos/en-US.json': `${JSON.stringify({ whatsNew: 'Bug fixes' }, null, 2)}\n`,
+        'assets/app-store-connect/apple/metadata/macos/fr-FR.json': `${JSON.stringify({ whatsNew: 'Corrections' }, null, 2)}\n`,
+      });
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_Fake = installReleaseFake({
+        builds: [
+          {
+            attributes: {
+              expired: false,
+              platform: 'IOS',
+              processingState: 'VALID',
+              usesNonExemptEncryption: false,
+              version: '7',
+            },
+            id: 'build-1',
+            type: 'builds',
+          },
+          {
+            attributes: {
+              expired: false,
+              platform: 'MAC_OS',
+              processingState: 'VALID',
+              usesNonExemptEncryption: false,
+              version: '7',
+            },
+            id: 'build-mac',
+            type: 'builds',
+          },
+        ],
+        versions: [
+          {
+            attributes: {
+              appVersionState: 'PREPARE_FOR_SUBMISSION',
+              platform: 'IOS',
+              versionString: '1.2.3',
+            },
+            id: 'version-1',
+            type: 'appStoreVersions',
+          },
+          {
+            attributes: {
+              appVersionState: 'IN_REVIEW',
+              platform: 'MAC_OS',
+              versionString: '1.2.3',
+            },
+            id: 'version-mac',
+            type: 'appStoreVersions',
+          },
+        ],
+      });
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_StdoutChunks = [];
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await rejects(CliAppStoreConnect.submit({
+        ...options,
+        platforms: 'ios,macos',
+      }), (error) => (
+        error instanceof Error
+        && error.message.includes('1 of 2 platform(s) cannot be submitted, so nothing was changed on any platform:') === true
+        && error.message.includes('macos App Store version 1.2.3 is IN_REVIEW') === true
+      ));
+
+      const stdoutText: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesEveryWriteWhenOnePlatformIsLocked_StdoutText = stripVTControlCharacters(stdoutChunks.join(''));
+
+      deepStrictEqual(fake['writes'], []);
+      strictEqual(stdoutText.includes('ios: ready to submit'), true);
+      strictEqual(stdoutText.includes('macos: 1.2.3 is IN_REVIEW - pass a new --version'), true);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('names the submitted and failed platforms when a later platform fails', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], {
+        ...releaseFiles,
+        'assets/app-store-connect/apple/metadata/macos/en-US.json': `${JSON.stringify({ whatsNew: 'Bug fixes' }, null, 2)}\n`,
+        'assets/app-store-connect/apple/metadata/macos/fr-FR.json': `${JSON.stringify({ whatsNew: 'Corrections' }, null, 2)}\n`,
+      });
+
+      installReleaseFake({
+        builds: [
+          {
+            attributes: {
+              expired: false,
+              platform: 'IOS',
+              processingState: 'VALID',
+              usesNonExemptEncryption: false,
+              version: '7',
+            },
+            id: 'build-1',
+            type: 'builds',
+          },
+          {
+            attributes: {
+              expired: false,
+              platform: 'MAC_OS',
+              processingState: 'VALID',
+              usesNonExemptEncryption: false,
+              version: '7',
+            },
+            id: 'build-mac',
+            type: 'builds',
+          },
+        ],
+        versions: [
+          {
+            attributes: {
+              appVersionState: 'PREPARE_FOR_SUBMISSION',
+              platform: 'IOS',
+              versionString: '1.2.3',
+            },
+            id: 'version-1',
+            type: 'appStoreVersions',
+          },
+          {
+            attributes: {
+              appVersionState: 'PREPARE_FOR_SUBMISSION',
+              platform: 'MAC_OS',
+              versionString: '1.2.3',
+            },
+            id: 'version-mac',
+            type: 'appStoreVersions',
+          },
+        ],
+      });
+
+      const originalSubmitReviewSubmission: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_OriginalSubmitReviewSubmission = ApiAppStoreConnect.prototype.submitReviewSubmission;
+      const submitFailure: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_SubmitFailure = new Error('App Store Connect returned HTTP 500.');
+      const submitSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NamesTheSubmittedAndFailedPlatformsWhenALaterPlatformFails_SubmitSpy = vi.spyOn(ApiAppStoreConnect.prototype, 'submitReviewSubmission')
+        .mockImplementationOnce(originalSubmitReviewSubmission)
+        .mockRejectedValueOnce(submitFailure);
+
+      vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+      await rejects(CliAppStoreConnect.submit({
+        ...options,
+        platforms: 'ios,macos',
+      }), (error) => (
+        error instanceof Error
+        && error.message === 'Submitting stopped partway: ios: submitted; macos: failed (may have unsubmitted edits) - App Store Connect returned HTTP 500.; remaining: none'
+        && error.cause === submitFailure
+      ));
+
+      strictEqual(submitSpy.mock.calls.length, 2);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('reuses a draft submission and keeps matching attachments', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Fake = installReleaseFake({
+        attachedBuildId: 'build-1',
+        attachments: [
+          {
+            attributes: {
+              assetDeliveryState: { state: 'COMPLETE' },
+              fileName: 'walkthrough.txt',
+              sourceFileChecksum: createHash('md5').update('Fake walkthrough for App Review.').digest('hex'),
+            },
+            id: 'attachment-current',
+            type: 'appStoreReviewAttachments',
+          },
+          {
+            attributes: {
+              assetDeliveryState: { state: 'COMPLETE' },
+              fileName: 'old.txt',
+              sourceFileChecksum: createHash('md5').update('Old attachment.').digest('hex'),
+            },
+            id: 'attachment-stale',
+            type: 'appStoreReviewAttachments',
+          },
+        ],
+        localizations: [
+          {
+            attributes: {
+              locale: 'en-US',
+              whatsNew: 'Bug fixes',
+            },
+            id: 'localization-en',
+            type: 'appStoreVersionLocalizations',
+          },
+          {
+            attributes: {
+              locale: 'fr-FR',
+              whatsNew: 'Corrections',
+            },
+            id: 'localization-fr',
+            type: 'appStoreVersionLocalizations',
+          },
+        ],
+        reviewDetail: {
+          attributes: {
+            contactEmail: 'review@example.test',
+            contactFirstName: 'Fake',
+            contactLastName: 'Reviewer',
+            contactPhone: '+1 555 0100',
+            demoAccountRequired: false,
+            notes: 'Old notes for App Review.',
+          },
+          id: 'review-detail-1',
+          type: 'appStoreReviewDetails',
+        },
+        submissions: [{
+          attributes: {
+            platform: 'IOS',
+            state: 'READY_FOR_REVIEW',
+          },
+          id: 'submission-draft',
+          type: 'reviewSubmissions',
+        }],
+      });
+
+      await CliAppStoreConnect.submit(options);
+
+      const writes: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_Writes = fake['writes'].map((write) => write['request']);
+      const reviewWrite: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReusesADraftSubmissionAndKeepsMatchingAttachments_ReviewWrite = fake['writes'].find((write) => write['request'] === 'PATCH /v1/appStoreReviewDetails/review-detail-1');
+
+      deepStrictEqual(writes, [
+        'PATCH /v1/appStoreReviewDetails/review-detail-1',
+        'DELETE /v1/appStoreReviewAttachments/attachment-stale',
+        'POST /v1/reviewSubmissionItems',
+        'PATCH /v1/reviewSubmissions/submission-draft',
+      ]);
+
+      if (reviewWrite === undefined) {
+        throw new Error('Expected App Review details to be updated.');
+      }
+
+      deepStrictEqual(reviewWrite['data']['attributes'], { notes: 'Use the fake walkthrough.' });
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('reads only readable submission fields and filters builds by version', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_Fake = installReleaseFake();
+
+      await CliAppStoreConnect.submit({
+        ...options,
+        plan: true,
+      });
+
+      const submissionQuery: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_SubmissionQuery = new URLSearchParams((fake['queries'].find((query) => query.startsWith('GET /v1/reviewSubmissions?')) ?? '').split('?')[1]);
+      const buildQuery: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_BuildQuery = new URLSearchParams((fake['queries'].find((query) => query.startsWith('GET /v1/builds?')) ?? '').split('?')[1]);
+      const rejectedResponse: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ReadsOnlyReadableSubmissionFieldsAndFiltersBuildsByVersion_RejectedResponse = await fetch('https://api.appstoreconnect.apple.com/v1/reviewSubmissions?fields%5BreviewSubmissions%5D=platform%2Csubmitted');
+
+      strictEqual(submissionQuery.get('fields[reviewSubmissions]'), 'platform,state,submittedDate');
+      strictEqual(submissionQuery.get('filter[state]'), 'READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,CANCELING,COMPLETING');
+      strictEqual(buildQuery.get('fields[builds]'), 'expired,processingState,uploadedDate,usesNonExemptEncryption,version');
+      strictEqual(buildQuery.get('filter[preReleaseVersion.version]'), '1.2.3');
+      strictEqual(buildQuery.get('filter[version]'), '7');
+      strictEqual(rejectedResponse.status, 400);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('resumes a version left ready for review without editing it', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResumesAVersionLeftReadyForReviewWithoutEditingIt_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      for (const versionState of [
+        'READY_FOR_REVIEW',
+        'WAITING_FOR_EXPORT_COMPLIANCE',
+      ]) {
+        const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResumesAVersionLeftReadyForReviewWithoutEditingIt_Fake = installReleaseFake({
+          attachedBuildId: 'build-1',
+          items: [{
+            id: 'item-existing',
+            relationships: {
+              appStoreVersion: {
+                data: {
+                  id: 'version-1',
+                  type: 'appStoreVersions',
+                },
+              },
+              reviewSubmission: {
+                data: {
+                  id: 'submission-draft',
+                  type: 'reviewSubmissions',
+                },
+              },
+            },
+            type: 'reviewSubmissionItems',
+          }],
+          submissions: [{
+            attributes: {
+              platform: 'IOS',
+              state: 'READY_FOR_REVIEW',
+            },
+            id: 'submission-draft',
+            type: 'reviewSubmissions',
+          }],
+          versions: [{
+            attributes: {
+              appVersionState: versionState,
+              platform: 'IOS',
+              versionString: '1.2.3',
+            },
+            id: 'version-1',
+            type: 'appStoreVersions',
+          }],
+        });
+
+        await CliAppStoreConnect.submit(options);
+
+        deepStrictEqual(fake['writes'].map((write) => write['request']), ['PATCH /v1/reviewSubmissions/submission-draft']);
+
+        vi.restoreAllMocks();
+      }
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('resubmits an unresolved submission that already holds this version', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      for (const heldVersionId of [
+        'version-1',
+        'version-other',
+      ]) {
+        const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Fake = installReleaseFake({
+          items: [{
+            id: 'item-rejected',
+            relationships: {
+              appStoreVersion: {
+                data: {
+                  id: heldVersionId,
+                  type: 'appStoreVersions',
+                },
+              },
+              reviewSubmission: {
+                data: {
+                  id: 'submission-unresolved',
+                  type: 'reviewSubmissions',
+                },
+              },
+            },
+            type: 'reviewSubmissionItems',
+          }],
+          submissions: [{
+            attributes: {
+              platform: 'IOS',
+              state: 'UNRESOLVED_ISSUES',
+            },
+            id: 'submission-unresolved',
+            type: 'reviewSubmissions',
+          }],
+          versions: [{
+            attributes: {
+              appVersionState: 'REJECTED',
+              platform: 'IOS',
+              versionString: '1.2.3',
+            },
+            id: 'version-1',
+            type: 'appStoreVersions',
+          }],
+        });
+
+        if (heldVersionId === 'version-other') {
+          await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('review submission submission-unresolved is UNRESOLVED_ISSUES'));
+
+          deepStrictEqual(fake['writes'], []);
+
+          continue;
+        }
+
+        await CliAppStoreConnect.submit(options);
+
+        const writes: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_ResubmitsAnUnresolvedSubmissionThatAlreadyHoldsThisVersion_Writes = fake['writes'].map((write) => write['request']);
+
+        strictEqual(writes.includes('POST /v1/reviewSubmissions'), false);
+        strictEqual(writes.includes('POST /v1/reviewSubmissionItems'), false);
+        strictEqual(writes.at(-1), 'PATCH /v1/reviewSubmissions/submission-unresolved');
+        strictEqual(requireObject(requireObject(fake['submissions'][0], 'Submission')['attributes'], 'Submission attributes')['state'], 'WAITING_FOR_REVIEW');
+
+        vi.restoreAllMocks();
+      }
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops before any change when export compliance is unanswered', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeAnyChangeWhenExportComplianceIsUnanswered_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeAnyChangeWhenExportComplianceIsUnanswered_Fake = installReleaseFake({
+        builds: [{
+          attributes: {
+            expired: false,
+            platform: 'IOS',
+            processingState: 'VALID',
+            usesNonExemptEncryption: null,
+            version: '7',
+          },
+          id: 'build-1',
+          type: 'builds',
+        }],
+      });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('build 7 has no export compliance answer; set ITSAppUsesNonExemptEncryption'));
+
+      deepStrictEqual(fake['writes'], []);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('keeps the old attachments when a new attachment upload fails', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_KeepsTheOldAttachmentsWhenANewAttachmentUploadFails_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_KeepsTheOldAttachmentsWhenANewAttachmentUploadFails_Fake = installReleaseFake({
+        attachments: [{
+          attributes: {
+            assetDeliveryState: { state: 'COMPLETE' },
+            fileName: 'old.txt',
+            sourceFileChecksum: createHash('md5').update('Old attachment.').digest('hex'),
+          },
+          id: 'attachment-stale',
+          type: 'appStoreReviewAttachments',
+        }],
+        failAttachmentUpload: true,
+        reviewDetail: {
+          attributes: {},
+          id: 'review-detail-1',
+          type: 'appStoreReviewDetails',
+        },
+      });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => (
+        error instanceof AggregateError
+        && JSON.stringify(error.errors.map((innerError) => String(innerError))).includes('HTTP 409') === true
+      ));
+
+      strictEqual(fake['writes'].some((write) => write['request'].startsWith('DELETE ')), false);
+      strictEqual(fake['writes'].some((write) => write['request'].includes('reviewSubmission')), false);
+      deepStrictEqual(fake['attachments'].map((attachment) => attachment['id']), ['attachment-stale']);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops before creating a version when a copied locale has no whats new', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeCreatingAVersionWhenACopiedLocaleHasNoWhatsNew_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], {
+        'assets/app-store-connect/apple/metadata/ios/en-US.json': `${JSON.stringify({ whatsNew: 'Bug fixes' }, null, 2)}\n`,
+      });
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsBeforeCreatingAVersionWhenACopiedLocaleHasNoWhatsNew_Fake = installReleaseFake({
+        versions: [{
+          attributes: {
+            appVersionState: 'READY_FOR_DISTRIBUTION',
+            platform: 'IOS',
+            versionString: '1.2.2',
+          },
+          id: 'version-live',
+          type: 'appStoreVersions',
+        }],
+      });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('Missing whatsNew for active ios locale(s): fr-FR.'));
+
+      deepStrictEqual(fake['writes'], []);
+      strictEqual(fake['requests'].includes('GET /v1/appStoreVersions/version-live/appStoreVersionLocalizations'), true);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('asks before submitting a draft that holds other items', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fakeOptions: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_FakeOptions = {
+        items: [{
+          id: 'item-other',
+          relationships: {
+            appStoreVersion: {
+              data: {
+                id: 'version-other',
+                type: 'appStoreVersions',
+              },
+            },
+            reviewSubmission: {
+              data: {
+                id: 'submission-draft',
+                type: 'reviewSubmissions',
+              },
+            },
+          },
+          type: 'reviewSubmissionItems',
+        }],
+        submissions: [{
+          attributes: {
+            platform: 'IOS',
+            state: 'READY_FOR_REVIEW',
+          },
+          id: 'submission-draft',
+          type: 'reviewSubmissions',
+        }],
+      };
+      const nonInteractiveFake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_NonInteractiveFake = installReleaseFake(fakeOptions);
+
+      vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('holds 1 item(s) besides the ios version'));
+
+      deepStrictEqual(nonInteractiveFake['writes'], []);
+
+      vi.restoreAllMocks();
+
+      const interactiveFake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksBeforeSubmittingADraftThatHoldsOtherItems_InteractiveFake = installReleaseFake(fakeOptions);
+
+      vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+      prompts.inject([true]);
+
+      await CliAppStoreConnect.submit(interactiveOptions);
+
+      strictEqual(interactiveFake['writes'].map((write) => write['request']).at(-1), 'PATCH /v1/reviewSubmissions/submission-draft');
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses a new version draft that holds an in-app purchase or subscription item', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+      const purchaseFake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_PurchaseFake = installReleaseFake({
+        items: [{
+          id: 'item-purchase',
+          relationships: {
+            inAppPurchaseV2: {
+              data: {
+                id: 'purchase-1',
+                type: 'inAppPurchases',
+              },
+            },
+            reviewSubmission: {
+              data: {
+                id: 'submission-draft',
+                type: 'reviewSubmissions',
+              },
+            },
+          },
+          type: 'reviewSubmissionItems',
+        }],
+        submissions: [{
+          attributes: {
+            platform: 'IOS',
+            state: 'READY_FOR_REVIEW',
+          },
+          id: 'submission-draft',
+          type: 'reviewSubmissions',
+        }],
+        versions: [{
+          attributes: {
+            appVersionState: 'READY_FOR_DISTRIBUTION',
+            platform: 'IOS',
+            versionString: '1.2.2',
+          },
+          id: 'version-live',
+          type: 'appStoreVersions',
+        }],
+      });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('holds 1 item(s) besides the ios version'));
+
+      deepStrictEqual(purchaseFake['writes'], []);
+
+      vi.restoreAllMocks();
+
+      vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+      const subscriptionFake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesANewVersionDraftThatHoldsAnInAppPurchaseOrSubscriptionItem_SubscriptionFake = installReleaseFake({
+        items: [{
+          id: 'item-subscription',
+          relationships: {
+            subscription: {
+              data: {
+                id: 'subscription-1',
+                type: 'subscriptions',
+              },
+            },
+            reviewSubmission: {
+              data: {
+                id: 'submission-draft',
+                type: 'reviewSubmissions',
+              },
+            },
+          },
+          type: 'reviewSubmissionItems',
+        }],
+        submissions: [{
+          attributes: {
+            platform: 'IOS',
+            state: 'READY_FOR_REVIEW',
+          },
+          id: 'submission-draft',
+          type: 'reviewSubmissions',
+        }],
+        versions: [{
+          attributes: {
+            appVersionState: 'READY_FOR_DISTRIBUTION',
+            platform: 'IOS',
+            versionString: '1.2.2',
+          },
+          id: 'version-live',
+          type: 'appStoreVersions',
+        }],
+      });
+
+      prompts.inject([false]);
+
+      await rejects(CliAppStoreConnect.submit(interactiveOptions), (error) => String(error).includes('Submission cancelled. Nothing was changed.'));
+
+      deepStrictEqual(subscriptionFake['writes'], []);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('catches an item added to the submission before the final submit', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      for (const answer of [
+        undefined,
+        false,
+        true,
+      ]) {
+        const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_Fake = installReleaseFake({
+          submissions: [{
+            attributes: {
+              platform: 'IOS',
+              state: 'READY_FOR_REVIEW',
+            },
+            id: 'submission-draft',
+            type: 'reviewSubmissions',
+          }],
+        });
+
+        vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+        vi.spyOn(ApiAppStoreConnect.prototype, 'addReviewSubmissionItem').mockImplementation(() => {
+          const addedItem: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAnItemAddedToTheSubmissionBeforeTheFinalSubmit_AddedItem = {
+            id: 'item-version',
+            relationships: {
+              appStoreVersion: {
+                data: {
+                  id: 'version-1',
+                  type: 'appStoreVersions',
+                },
+              },
+              reviewSubmission: {
+                data: {
+                  id: 'submission-draft',
+                  type: 'reviewSubmissions',
+                },
+              },
+            },
+            type: 'reviewSubmissionItems',
+          };
+
+          fake['items'].push(addedItem, {
+            id: 'item-late',
+            relationships: {
+              inAppPurchaseV2: {
+                data: {
+                  id: 'purchase-1',
+                  type: 'inAppPurchases',
+                },
+              },
+              reviewSubmission: {
+                data: {
+                  id: 'submission-draft',
+                  type: 'reviewSubmissions',
+                },
+              },
+            },
+            type: 'reviewSubmissionItems',
+          });
+
+          return Promise.resolve(addedItem);
+        });
+
+        if (answer === undefined) {
+          await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('Nothing was submitted; the ios version stays in review submission submission-draft.'));
+        } else if (answer === false) {
+          prompts.inject([false]);
+
+          await rejects(CliAppStoreConnect.submit(interactiveOptions), (error) => String(error).includes('Submission cancelled. Nothing was submitted'));
+        } else {
+          prompts.inject([true]);
+
+          await CliAppStoreConnect.submit(interactiveOptions);
+        }
+
+        strictEqual(fake['writes'].some((write) => write['request'] === 'PATCH /v1/reviewSubmissions/submission-draft'), answer === true);
+
+        vi.restoreAllMocks();
+      }
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('asks again when an accepted item is replaced at the same count', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_Fake = installReleaseFake({
+        items: [{
+          id: 'item-other-a',
+          relationships: {
+            inAppPurchaseV2: {
+              data: {
+                id: 'purchase-a',
+                type: 'inAppPurchases',
+              },
+            },
+            reviewSubmission: {
+              data: {
+                id: 'submission-draft',
+                type: 'reviewSubmissions',
+              },
+            },
+          },
+          type: 'reviewSubmissionItems',
+        }],
+        submissions: [{
+          attributes: {
+            platform: 'IOS',
+            state: 'READY_FOR_REVIEW',
+          },
+          id: 'submission-draft',
+          type: 'reviewSubmissions',
+        }],
+      });
+      const warnSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_WarnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => undefined);
+
+      vi.spyOn(ApiAppStoreConnect.prototype, 'addReviewSubmissionItem').mockImplementation(() => {
+        const addedItem: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_AsksAgainWhenAnAcceptedItemIsReplacedAtTheSameCount_AddedItem = {
+          id: 'item-version',
+          relationships: {
+            appStoreVersion: {
+              data: {
+                id: 'version-1',
+                type: 'appStoreVersions',
+              },
+            },
+            reviewSubmission: {
+              data: {
+                id: 'submission-draft',
+                type: 'reviewSubmissions',
+              },
+            },
+          },
+          type: 'reviewSubmissionItems',
+        };
+
+        fake['items'].splice(0, fake['items'].length, addedItem, {
+          id: 'item-other-b',
+          relationships: {
+            inAppPurchaseV2: {
+              data: {
+                id: 'purchase-b',
+                type: 'inAppPurchases',
+              },
+            },
+            reviewSubmission: {
+              data: {
+                id: 'submission-draft',
+                type: 'reviewSubmissions',
+              },
+            },
+          },
+          type: 'reviewSubmissionItems',
+        });
+
+        return Promise.resolve(addedItem);
+      });
+
+      prompts.inject([
+        true,
+        false,
+      ]);
+
+      await rejects(CliAppStoreConnect.submit(interactiveOptions), (error) => String(error).includes('Submission cancelled. Nothing was submitted'));
+
+      strictEqual(JSON.stringify(warnSpy.mock.calls).includes('(item-other-b)'), true);
+      strictEqual(fake['writes'].some((write) => write['request'] === 'PATCH /v1/reviewSubmissions/submission-draft'), false);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('stops without submitting when the version item is missing at the end', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWithoutSubmittingWhenTheVersionItemIsMissingAtTheEnd_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_StopsWithoutSubmittingWhenTheVersionItemIsMissingAtTheEnd_Fake = installReleaseFake({
+        submissions: [{
+          attributes: {
+            platform: 'IOS',
+            state: 'READY_FOR_REVIEW',
+          },
+          id: 'submission-draft',
+          type: 'reviewSubmissions',
+        }],
+      });
+
+      vi.spyOn(ApiAppStoreConnect.prototype, 'addReviewSubmissionItem').mockResolvedValue({
+        id: 'item-version',
+        relationships: {
+          appStoreVersion: {
+            data: {
+              id: 'version-1',
+              type: 'appStoreVersions',
+            },
+          },
+          reviewSubmission: {
+            data: {
+              id: 'submission-draft',
+              type: 'reviewSubmissions',
+            },
+          },
+        },
+        type: 'reviewSubmissionItems',
+      });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => String(error).includes('Review submission submission-draft no longer holds the ios version version-1. Nothing was submitted'));
+
+      strictEqual(fake['writes'].some((write) => write['request'] === 'PATCH /v1/reviewSubmissions/submission-draft'), false);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('catches a change made right after the final confirmation', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_Fake = installReleaseFake({
+        submissions: [{
+          attributes: {
+            platform: 'IOS',
+            state: 'READY_FOR_REVIEW',
+          },
+          id: 'submission-draft',
+          type: 'reviewSubmissions',
+        }],
+      });
+      const warnSpy: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_WarnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => {
+        if (warnSpy.mock.calls.length === 1) {
+          fake['items'].push({
+            id: 'item-after-confirmation',
+            relationships: {
+              subscription: {
+                data: {
+                  id: 'subscription-1',
+                  type: 'subscriptions',
+                },
+              },
+              reviewSubmission: {
+                data: {
+                  id: 'submission-draft',
+                  type: 'reviewSubmissions',
+                },
+              },
+            },
+            type: 'reviewSubmissionItems',
+          });
+        }
+
+        return undefined;
+      });
+
+      vi.spyOn(ApiAppStoreConnect.prototype, 'addReviewSubmissionItem').mockImplementation(() => {
+        const addedItem: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_CatchesAChangeMadeRightAfterTheFinalConfirmation_AddedItem = {
+          id: 'item-version',
+          relationships: {
+            appStoreVersion: {
+              data: {
+                id: 'version-1',
+                type: 'appStoreVersions',
+              },
+            },
+            reviewSubmission: {
+              data: {
+                id: 'submission-draft',
+                type: 'reviewSubmissions',
+              },
+            },
+          },
+          type: 'reviewSubmissionItems',
+        };
+
+        fake['items'].push(addedItem, {
+          id: 'item-late',
+          relationships: {
+            inAppPurchaseV2: {
+              data: {
+                id: 'purchase-1',
+                type: 'inAppPurchases',
+              },
+            },
+            reviewSubmission: {
+              data: {
+                id: 'submission-draft',
+                type: 'reviewSubmissions',
+              },
+            },
+          },
+          type: 'reviewSubmissionItems',
+        });
+
+        return Promise.resolve(addedItem);
+      });
+
+      prompts.inject([
+        true,
+        false,
+      ]);
+
+      await rejects(CliAppStoreConnect.submit(interactiveOptions), (error) => String(error).includes('Submission cancelled. Nothing was submitted'));
+
+      strictEqual(warnSpy.mock.calls.length, 2);
+      strictEqual(JSON.stringify(warnSpy.mock.calls[1]).includes('(item-after-confirmation)'), true);
+      strictEqual(fake['writes'].some((write) => write['request'] === 'PATCH /v1/reviewSubmissions/submission-draft'), false);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('refuses to resume without the valid, answered, and attached build', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const cases: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Cases = [
+        {
+          attachedBuildId: 'build-1',
+          builds: [],
+          message: 'no build 1.2.3 (7) was uploaded for ios',
+        },
+        {
+          attachedBuildId: 'build-1',
+          builds: [{
+            attributes: {
+              expired: false,
+              platform: 'IOS',
+              processingState: 'INVALID',
+              usesNonExemptEncryption: false,
+              version: '7',
+            },
+            id: 'build-1',
+            type: 'builds',
+          }],
+          message: 'build 1.2.3 (7) is INVALID, not VALID',
+        },
+        {
+          attachedBuildId: 'build-1',
+          builds: [{
+            attributes: {
+              expired: true,
+              platform: 'IOS',
+              processingState: 'VALID',
+              usesNonExemptEncryption: false,
+              version: '7',
+            },
+            id: 'build-1',
+            type: 'builds',
+          }],
+          message: 'build 1.2.3 (7) is EXPIRED, not VALID',
+        },
+        {
+          attachedBuildId: 'build-1',
+          builds: [{
+            attributes: {
+              expired: false,
+              platform: 'IOS',
+              processingState: 'VALID',
+              usesNonExemptEncryption: null,
+              version: '7',
+            },
+            id: 'build-1',
+            type: 'builds',
+          }],
+          message: 'build 7 has no export compliance answer',
+        },
+        {
+          attachedBuildId: 'build-other',
+          message: 'ios version 1.2.3 has build build-other attached, not build 7 (build-1)',
+        },
+      ];
+
+      for (const resumeCase of cases) {
+        const fake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_RefusesToResumeWithoutTheValidAnsweredAndAttachedBuild_Fake = installReleaseFake({
+          attachedBuildId: resumeCase['attachedBuildId'],
+          ...((resumeCase['builds'] === undefined) ? {} : { builds: resumeCase['builds'] }),
+          items: [{
+            id: 'item-existing',
+            relationships: {
+              appStoreVersion: {
+                data: {
+                  id: 'version-1',
+                  type: 'appStoreVersions',
+                },
+              },
+              reviewSubmission: {
+                data: {
+                  id: 'submission-draft',
+                  type: 'reviewSubmissions',
+                },
+              },
+            },
+            type: 'reviewSubmissionItems',
+          }],
+          submissions: [{
+            attributes: {
+              platform: 'IOS',
+              state: 'READY_FOR_REVIEW',
+            },
+            id: 'submission-draft',
+            type: 'reviewSubmissions',
+          }],
+          versions: [{
+            attributes: {
+              appVersionState: 'READY_FOR_REVIEW',
+              platform: 'IOS',
+              versionString: '1.2.3',
+            },
+            id: 'version-1',
+            type: 'appStoreVersions',
+          }],
+        });
+
+        await rejects(CliAppStoreConnect.submit(options), (error) => (
+          error instanceof Error
+          && error.message.startsWith('Cannot resume the ios submission: ') === true
+          && error.message.includes(resumeCase['message']) === true
+          && error.message.endsWith('Nothing was changed.') === true
+        ));
+
+        deepStrictEqual(fake['writes'], []);
+
+        vi.restoreAllMocks();
+      }
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('signs individual keys without an issuer and team keys with one', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_Sandbox = await createReleaseSandbox({ keyFileName: 'ApiKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const individualFake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_IndividualFake = installReleaseFake();
+
+      await CliAppStoreConnect.submit({
+        ...individualOptions,
+        plan: true,
+      });
+
+      const individualPayload: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_IndividualPayload = tokenPayload(individualFake['authorizations'][0] ?? '');
+
+      strictEqual(individualPayload['sub'], 'user');
+      strictEqual(individualPayload['iss'], undefined);
+
+      vi.restoreAllMocks();
+
+      const teamFake: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_TeamFake = installReleaseFake();
+
+      await CliAppStoreConnect.submit({
+        ...options,
+        plan: true,
+      });
+
+      const teamPayload: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_SignsIndividualKeysWithoutAnIssuerAndTeamKeysWithOne_TeamPayload = tokenPayload(teamFake['authorizations'][0] ?? '');
+
+      strictEqual(teamPayload['iss'], 'fake-issuer-id');
+      strictEqual(teamPayload['sub'], undefined);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
+
+    return;
+  });
+
+  it('never prints key contents when app store connect rejects the key', async () => {
+    const sandbox: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_Sandbox = await createReleaseSandbox({ keyFileName: 'AuthKey_TESTKEY1.p8' });
+
+    try {
+      await writeReleaseFiles(sandbox['projectRoot'], releaseFiles);
+
+      const keyBody: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_KeyBody = sandbox['privateKey'].split('\n')[1] ?? sandbox['privateKey'];
+      const stdoutChunks: Tests_Cli_Integration_AppStoreConnect_CliAppStoreConnectSubmit_NeverPrintsKeyContentsWhenAppStoreConnectRejectsTheKey_StdoutChunks = [];
+
+      installReleaseFake({ unauthorized: true });
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+        stdoutChunks.push(String(chunk));
+
+        return true;
+      });
+
+      await rejects(CliAppStoreConnect.submit(options), (error) => (
+        error instanceof Error
+        && error.message.includes('401') === true
+        && error.message.includes(keyBody) === false
+        && error.message.includes('PRIVATE KEY') === false
+      ));
+
+      strictEqual(stdoutChunks.join('').includes(keyBody), false);
+    } finally {
+      await disposeReleaseSandbox(sandbox);
+    }
 
     return;
   });

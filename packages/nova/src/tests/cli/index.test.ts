@@ -21,6 +21,10 @@ import type {
   Tests_Cli_Index_CliScaffoldDocsDocusaurusJs_MockedRunner,
   Tests_Cli_Index_CliScaffoldStarterBaseJs_MockedRunner,
   Tests_Cli_Index_CliScaffoldToolServerlessJs_MockedRunner,
+  Tests_Cli_Index_CommandErrors_OriginalArgv,
+  Tests_Cli_Index_CommandErrors_OriginalExitCode,
+  Tests_Cli_Index_CommandErrors_ReportsAThrownErrorWithoutAStackTrace_ErrorOutput,
+  Tests_Cli_Index_CommandErrors_ReportsAThrownErrorWithoutAStackTrace_ErrorWrites,
   Tests_Cli_Index_NestedRecipeOptions_OriginalArgv,
   Tests_Cli_Index_NestedRecipeOptions_PassesDryRunAndReplaceFileToADirectLicenseRecipe_ExpectedOptions,
   Tests_Cli_Index_NestedRecipeOptions_PassesDryRunAndReplaceFileToADirectREADMERecipe_ExpectedOptions,
@@ -632,6 +636,68 @@ describe('scaffold options', () => {
 
       return;
     });
+
+    return;
+  });
+
+  return;
+});
+
+describe('command errors', () => {
+  const originalArgv: Tests_Cli_Index_CommandErrors_OriginalArgv = process.argv;
+  const originalExitCode: Tests_Cli_Index_CommandErrors_OriginalExitCode = process.exitCode;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    vi.resetModules();
+
+    return;
+  });
+
+  afterEach(() => {
+    process.argv = originalArgv;
+    process.exitCode = originalExitCode;
+
+    vi.restoreAllMocks();
+
+    return;
+  });
+
+  it('reports a thrown error without a stack trace', async () => {
+    const errorWrites: Tests_Cli_Index_CommandErrors_ReportsAThrownErrorWithoutAStackTrace_ErrorWrites = [];
+
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+    vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+      errorWrites.push(String(chunk));
+
+      return true;
+    });
+
+    runnerMocks['githubSyncPoliciesRun'].mockRejectedValueOnce(new Error('ios App Store version 2.2.3 is WAITING_FOR_REVIEW and can no longer be edited.'));
+
+    process.argv = [
+      'node',
+      'nova',
+      'recipe',
+      'github',
+      'sync-policies',
+    ];
+
+    await import('../../cli/index.js');
+
+    await vi.waitFor(() => {
+      expect(process.exitCode).toBe(1);
+
+      return;
+    });
+
+    const errorOutput: Tests_Cli_Index_CommandErrors_ReportsAThrownErrorWithoutAStackTrace_ErrorOutput = errorWrites.join('');
+
+    expect(errorOutput).toContain('ios App Store version 2.2.3 is WAITING_FOR_REVIEW and can no longer be edited.');
+
+    expect(errorOutput).not.toContain('    at ');
 
     return;
   });

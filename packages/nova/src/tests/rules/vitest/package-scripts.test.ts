@@ -1,4 +1,8 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -40,4 +44,13 @@ registerPackageScriptsSuite({
   rootDir: fixtureRoot,
   requireRootScripts: true,
   enable: 'all',
+});
+
+vitest.afterAll(() => {
+  rmSync(fixtureRoot, {
+    recursive: true,
+    force: true,
+  });
+
+  return;
 });

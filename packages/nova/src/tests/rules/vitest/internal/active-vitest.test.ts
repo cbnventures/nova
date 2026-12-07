@@ -2,12 +2,17 @@ import {
   strictEqual,
   throws,
 } from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import * as vitest from 'vitest';
 import {
+  afterEach,
   beforeEach,
   describe,
   it,
@@ -29,7 +34,10 @@ import type {
   Tests_Rules_Vitest_Internal_ActiveVitest_ActiveVitest_ReturnsTheSameNamespaceThatWasSet_IsSame,
   Tests_Rules_Vitest_Internal_ActiveVitest_ActiveVitest_ThrowsWhenADifferentVitestNamespaceIsSet_Other,
   Tests_Rules_Vitest_Internal_ActiveVitest_ActiveVitest_ThrowsWhenNoVitestNamespaceHasBeenSet_Getter,
+  Tests_Rules_Vitest_Internal_ActiveVitest_TempDirs,
 } from '../../../../types/tests/rules/vitest/internal/active-vitest.test.d.ts';
+
+const tempDirs: Tests_Rules_Vitest_Internal_ActiveVitest_TempDirs = [];
 
 /**
  * Tests - Rules - Vitest - Internal - Active Vitest - Active Vitest.
@@ -38,6 +46,19 @@ import type {
  */
 describe('activeVitest', () => {
   beforeEach(resetActiveVitest);
+
+  afterEach(() => {
+    for (const tempDir of tempDirs) {
+      rmSync(tempDir, {
+        recursive: true,
+        force: true,
+      });
+    }
+
+    tempDirs.length = 0;
+
+    return;
+  });
 
   it('throws when no vitest namespace has been set', () => {
     const getter: Tests_Rules_Vitest_Internal_ActiveVitest_ActiveVitest_ThrowsWhenNoVitestNamespaceHasBeenSet_Getter = getActiveVitest;
@@ -92,6 +113,8 @@ describe('activeVitest', () => {
       },
     };
     const fixtureRoot: Tests_Rules_Vitest_Internal_ActiveVitest_ActiveVitest_DrivesDescribeAndItThroughTheInjectedNamespace_FixtureRoot = mkdtempSync(join(tmpdir(), 'nova-active-vitest-'));
+
+    tempDirs.push(fixtureRoot);
 
     writeFileSync(join(fixtureRoot, '.env'), 'FOO="bar"\n');
 

@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { GoogleAuth } from 'google-auth-library';
 
 import {
+  requireArray,
+  requireNonNegativeInteger,
   requireObject,
   requireString,
 } from '../lib/integration.js';
@@ -24,6 +26,14 @@ import type {
   Api_GooglePlayConsole_Runner_EditPath_Returns,
   Api_GooglePlayConsole_Runner_GetAccessToken_Returns,
   Api_GooglePlayConsole_Runner_GetAccessToken_Token,
+  Api_GooglePlayConsole_Runner_GetTrack_EditId,
+  Api_GooglePlayConsole_Runner_GetTrack_Response,
+  Api_GooglePlayConsole_Runner_GetTrack_Returns,
+  Api_GooglePlayConsole_Runner_GetTrack_Track,
+  Api_GooglePlayConsole_Runner_ListTracks_EditId,
+  Api_GooglePlayConsole_Runner_ListTracks_Response,
+  Api_GooglePlayConsole_Runner_ListTracks_Returns,
+  Api_GooglePlayConsole_Runner_ListTracks_Tracks,
   Api_GooglePlayConsole_Runner_PackageName,
   Api_GooglePlayConsole_Runner_Request_Data,
   Api_GooglePlayConsole_Runner_Request_ExpectedStatuses,
@@ -39,6 +49,18 @@ import type {
   Api_GooglePlayConsole_Runner_UpdateListing_EditId,
   Api_GooglePlayConsole_Runner_UpdateListing_Locale,
   Api_GooglePlayConsole_Runner_UpdateListing_Returns,
+  Api_GooglePlayConsole_Runner_UpdateTrack_EditId,
+  Api_GooglePlayConsole_Runner_UpdateTrack_Release,
+  Api_GooglePlayConsole_Runner_UpdateTrack_Returns,
+  Api_GooglePlayConsole_Runner_UpdateTrack_Track,
+  Api_GooglePlayConsole_Runner_UploadBundle_Bundle,
+  Api_GooglePlayConsole_Runner_UploadBundle_Data,
+  Api_GooglePlayConsole_Runner_UploadBundle_EditId,
+  Api_GooglePlayConsole_Runner_UploadBundle_File,
+  Api_GooglePlayConsole_Runner_UploadBundle_Response,
+  Api_GooglePlayConsole_Runner_UploadBundle_ResponseText,
+  Api_GooglePlayConsole_Runner_UploadBundle_Returns,
+  Api_GooglePlayConsole_Runner_UploadBundle_Token,
   Api_GooglePlayConsole_Runner_UploadImage_Body,
   Api_GooglePlayConsole_Runner_UploadImage_Boundary,
   Api_GooglePlayConsole_Runner_UploadImage_EditId,
@@ -53,6 +75,8 @@ import type {
   Api_GooglePlayConsole_Runner_UploadImage_Returns,
   Api_GooglePlayConsole_Runner_UploadImage_Suffix,
   Api_GooglePlayConsole_Runner_UploadImage_Token,
+  Api_GooglePlayConsole_Runner_ValidateEdit_EditId,
+  Api_GooglePlayConsole_Runner_ValidateEdit_Returns,
 } from '../types/api/google-play-console.d.ts';
 
 /**
@@ -282,6 +306,140 @@ export class Runner {
 
       throw new Error(`Google Play image upload failed (${response.status}): ${responseText}`);
     }
+
+    return;
+  }
+
+  /**
+   * API - Google Play Console - Upload Bundle.
+   *
+   * Sends one signed Android App Bundle through the official media upload endpoint.
+   * Google's processed versionCode is returned so callers can verify the upload.
+   *
+   * @param {Api_GooglePlayConsole_Runner_UploadBundle_EditId} editId - Edit id.
+   * @param {Api_GooglePlayConsole_Runner_UploadBundle_File}   file   - File.
+   *
+   * @returns {Api_GooglePlayConsole_Runner_UploadBundle_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async uploadBundle(editId: Api_GooglePlayConsole_Runner_UploadBundle_EditId, file: Api_GooglePlayConsole_Runner_UploadBundle_File): Api_GooglePlayConsole_Runner_UploadBundle_Returns {
+    const token: Api_GooglePlayConsole_Runner_UploadBundle_Token = await this.getAccessToken();
+    const response: Api_GooglePlayConsole_Runner_UploadBundle_Response = await fetch(`https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${encodeURIComponent(this.#packageName)}/edits/${encodeURIComponent(editId)}/bundles?uploadType=media`, {
+      body: file,
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/json',
+        'Content-Length': String(file.length),
+        'Content-Type': 'application/octet-stream',
+      },
+      method: 'POST',
+    });
+
+    if (response.status !== 200) {
+      const responseText: Api_GooglePlayConsole_Runner_UploadBundle_ResponseText = await response.text();
+
+      throw new Error(`Google Play bundle upload failed (${response.status}): ${responseText}`);
+    }
+
+    const data: Api_GooglePlayConsole_Runner_UploadBundle_Data = await response.json();
+    const bundle: Api_GooglePlayConsole_Runner_UploadBundle_Bundle = requireObject(data, 'Google Play bundle response');
+
+    return requireNonNegativeInteger(bundle['versionCode'], 'Google Play bundle versionCode');
+  }
+
+  /**
+   * API - Google Play Console - List Tracks.
+   *
+   * Reads every track and release inside the active edit so callers can compare
+   * local version codes against everything already uploaded to Google Play.
+   *
+   * @param {Api_GooglePlayConsole_Runner_ListTracks_EditId} editId - Edit id.
+   *
+   * @returns {Api_GooglePlayConsole_Runner_ListTracks_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async listTracks(editId: Api_GooglePlayConsole_Runner_ListTracks_EditId): Api_GooglePlayConsole_Runner_ListTracks_Returns {
+    const response: Api_GooglePlayConsole_Runner_ListTracks_Response = await this.request(`${this.editPath(editId)}/tracks`);
+
+    if (response === undefined || response['tracks'] === undefined) {
+      return [];
+    }
+
+    const tracks: Api_GooglePlayConsole_Runner_ListTracks_Tracks = requireArray(response['tracks'], 'Google Play tracks');
+
+    return tracks.map((track) => requireObject(track, 'Google Play track'));
+  }
+
+  /**
+   * API - Google Play Console - Get Track.
+   *
+   * Reads one named track inside the active edit, including its current releases.
+   * The track name is encoded before it becomes part of the request path.
+   *
+   * @param {Api_GooglePlayConsole_Runner_GetTrack_EditId} editId - Edit id.
+   * @param {Api_GooglePlayConsole_Runner_GetTrack_Track}  track  - Track.
+   *
+   * @returns {Api_GooglePlayConsole_Runner_GetTrack_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async getTrack(editId: Api_GooglePlayConsole_Runner_GetTrack_EditId, track: Api_GooglePlayConsole_Runner_GetTrack_Track): Api_GooglePlayConsole_Runner_GetTrack_Returns {
+    const response: Api_GooglePlayConsole_Runner_GetTrack_Response = await this.request(`${this.editPath(editId)}/tracks/${encodeURIComponent(track)}`);
+
+    if (response === undefined) {
+      throw new Error(`Google Play returned an empty ${track} track response.`);
+    }
+
+    return response;
+  }
+
+  /**
+   * API - Google Play Console - Update Track.
+   *
+   * Replaces the releases of one track inside the active edit with a single release.
+   * Nothing becomes visible to testers or users until the edit is committed.
+   *
+   * @param {Api_GooglePlayConsole_Runner_UpdateTrack_EditId}  editId  - Edit id.
+   * @param {Api_GooglePlayConsole_Runner_UpdateTrack_Track}   track   - Track.
+   * @param {Api_GooglePlayConsole_Runner_UpdateTrack_Release} release - Release.
+   *
+   * @returns {Api_GooglePlayConsole_Runner_UpdateTrack_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async updateTrack(editId: Api_GooglePlayConsole_Runner_UpdateTrack_EditId, track: Api_GooglePlayConsole_Runner_UpdateTrack_Track, release: Api_GooglePlayConsole_Runner_UpdateTrack_Release): Api_GooglePlayConsole_Runner_UpdateTrack_Returns {
+    await this.request(`${this.editPath(editId)}/tracks/${encodeURIComponent(track)}`, {
+      body: {
+        releases: [release],
+        track,
+      },
+      expectedStatuses: [200],
+      method: 'PUT',
+    });
+
+    return;
+  }
+
+  /**
+   * API - Google Play Console - Validate Edit.
+   *
+   * Asks Google to check the complete edit without committing it.
+   * Problems surface here before any release becomes visible.
+   *
+   * @param {Api_GooglePlayConsole_Runner_ValidateEdit_EditId} editId - Edit id.
+   *
+   * @returns {Api_GooglePlayConsole_Runner_ValidateEdit_Returns}
+   *
+   * @since 0.59.0
+   */
+  public async validateEdit(editId: Api_GooglePlayConsole_Runner_ValidateEdit_EditId): Api_GooglePlayConsole_Runner_ValidateEdit_Returns {
+    await this.request(`${this.editPath(editId)}:validate`, {
+      body: {},
+      expectedStatuses: [200],
+      method: 'POST',
+    });
 
     return;
   }

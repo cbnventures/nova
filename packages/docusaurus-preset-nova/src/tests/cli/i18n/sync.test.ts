@@ -6,6 +6,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  rm,
   stat,
   writeFile,
 } from 'node:fs/promises';
@@ -13,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  afterEach,
   beforeEach,
   describe,
   it,
@@ -35,7 +37,28 @@ import type {
   Tests_Cli_I18n_Sync_SyncRun_WritesTheReconciledTreeAndExitsZero_Dir,
   Tests_Cli_I18n_Sync_SyncRun_WritesTheReconciledTreeAndExitsZero_Parsed,
   Tests_Cli_I18n_Sync_SyncRun_WritesTheReconciledTreeAndExitsZero_Raw,
+  Tests_Cli_I18n_Sync_TempDirs,
 } from '../../../types/tests/cli/i18n/sync.test.d.ts';
+
+const tempDirs: Tests_Cli_I18n_Sync_TempDirs = [];
+
+/**
+ * Tests - CLI - I18n - Sync.
+ *
+ * @since 0.21.0
+ */
+afterEach(async () => {
+  for (const tempDir of tempDirs) {
+    await rm(tempDir, {
+      recursive: true,
+      force: true,
+    });
+  }
+
+  tempDirs.length = 0;
+
+  return;
+});
 
 vi.mock('../../../lib/i18n/site-context.js', () => {
   return {
@@ -59,6 +82,8 @@ describe('Sync.run', () => {
 
   it('writes the reconciled tree and exits zero', async () => {
     const dir: Tests_Cli_I18n_Sync_SyncRun_WritesTheReconciledTreeAndExitsZero_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
+
+    tempDirs.push(dir);
 
     vi.mocked(SiteContext['gather']).mockResolvedValue({
       siteDir: dir,
@@ -102,6 +127,8 @@ describe('Sync.run', () => {
   it('writes nothing during a dry run', async () => {
     const dir: Tests_Cli_I18n_Sync_SyncRun_WritesNothingDuringADryRun_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
 
+    tempDirs.push(dir);
+
     await mkdir(join(dir, 'en'), { recursive: true });
 
     await writeFile(join(dir, 'en', 'code.json'), 'original');
@@ -139,6 +166,8 @@ describe('Sync.run', () => {
   it('exits non-zero and writes nothing when orphans block a non-interactive run', async () => {
     const dir: Tests_Cli_I18n_Sync_SyncRun_ExitsNonZeroAndWritesNothingWhenOrphansBlockANonInteractiveRun_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const codePath: Tests_Cli_I18n_Sync_SyncRun_ExitsNonZeroAndWritesNothingWhenOrphansBlockANonInteractiveRun_CodePath = join(dir, 'es', 'code.json');
+
+    tempDirs.push(dir);
 
     await mkdir(join(dir, 'es'), { recursive: true });
 
@@ -178,6 +207,8 @@ describe('Sync.run', () => {
   it('deletes orphans when delete-defunct is set', async () => {
     const dir: Tests_Cli_I18n_Sync_SyncRun_DeletesOrphansWhenDeleteDefunctIsSet_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const codePath: Tests_Cli_I18n_Sync_SyncRun_DeletesOrphansWhenDeleteDefunctIsSet_CodePath = join(dir, 'es', 'code.json');
+
+    tempDirs.push(dir);
 
     await mkdir(join(dir, 'es'), { recursive: true });
 

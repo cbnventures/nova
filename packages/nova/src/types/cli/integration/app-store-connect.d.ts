@@ -5,20 +5,238 @@ import type {
 
 import type { Runner as ApiAppStoreConnect } from '../../../api/app-store-connect.js';
 import type {
+  Shared_AppStoreConnectAttachmentPlan,
   Shared_AppStoreConnectContextCache,
   Shared_AppStoreConnectCredentials,
   Shared_AppStoreConnectIntegrationOptions,
   Shared_AppStoreConnectKeyCandidate,
   Shared_AppStoreConnectPlanContext,
   Shared_AppStoreConnectPlanOrderEntry,
+  Shared_AppStoreConnectPlatformInspection,
+  Shared_AppStoreConnectRelease,
+  Shared_AppStoreConnectReleaseState,
   Shared_AppStoreConnectRemoteContext,
   Shared_AppStoreConnectResource,
+  Shared_AppStoreConnectReviewAttachmentFile,
+  Shared_AppStoreConnectReviewDetailAttributes,
+  Shared_AppStoreConnectSubmitTarget,
+  Shared_AppStoreConnectToolCredentials,
+  Shared_AppStoreConnectUploadBinary,
+  Shared_AppStoreConnectWhatsNewChange,
+  Shared_AppStoreConnectWhatsNewPlan,
   Shared_AppStoreConnectWorkspaceContext,
   Shared_IntegrationAssetFile,
   Shared_IntegrationAssetTarget,
   Shared_IntegrationMetadataTarget,
   Shared_IntegrationWorkspace,
+  Shared_XcodeToolsBundleVersions,
 } from '../../shared.d.ts';
+
+/**
+ * CLI - Integration - App Store Connect - Apply Version Edits.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_State = Shared_AppStoreConnectReleaseState;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Returns = Promise<string>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ValidBuild = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Version = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_VersionId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Localizations = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_WhatsNew = Shared_AppStoreConnectWhatsNewPlan;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_BuildId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ExistingReviewDetail = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewChanges = Shared_AppStoreConnectReviewDetailAttributes;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewDetail = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewDetailId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_RemoteAttachments = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_AttachmentPlan = Shared_AppStoreConnectAttachmentPlan;
+
+/**
+ * CLI - Integration - App Store Connect - Attachment Changes.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_RemoteAttachments = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_LocalAttachments = Shared_AppStoreConnectReviewAttachmentFile[] | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Returns = Promise<Shared_AppStoreConnectAttachmentPlan>;
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_AvailableAttachments = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_UploadFiles = Shared_AppStoreConnectReviewAttachmentFile[];
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_KeepCount = number;
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Checksum = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_MatchingIndex = number;
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Attributes = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_DeliveryState = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_RemoteChecksum = unknown;
+
+/**
+ * CLI - Integration - App Store Connect - Build.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_Build_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_Lines = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_OutputDirectory = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_ToolCredentials = Shared_AppStoreConnectToolCredentials;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_App = Shared_AppStoreConnectResource;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_PlatformDirectory = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_Destination = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_ArchivePath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_Build_BinaryPath = string;
+
+/**
+ * CLI - Integration - App Store Connect - Check Binary Versions.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Binary = Shared_AppStoreConnectUploadBinary;
+
+export type Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_BundleVersions = Shared_XcodeToolsBundleVersions | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Collect Submit Targets.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Returns = Promise<Shared_AppStoreConnectSubmitTarget[]>;
+
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_MetadataDirectory = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_ReleaseNotes = Shared_IntegrationMetadataTarget[];
+
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_ReviewDirectory = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_PlatformNotes = Map<string, string>;
+
+export type Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_WhatsNew = string | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Confirm Final Items.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_SubmissionId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_VersionId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_AcceptedItemIds = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Round = number;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Outcome = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_FinalItems = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_UnconfirmedItemIds = string[];
+
+/**
+ * CLI - Integration - App Store Connect - Confirm Other Items.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_SubmissionId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_ItemIds = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Outcome = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Message = string;
+
+/**
+ * CLI - Integration - App Store Connect - Confirm Reusable Items.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Inspection = Shared_AppStoreConnectPlatformInspection;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Returns = Promise<string[]>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_State = Shared_AppStoreConnectReleaseState | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_KnownVersionId = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_ReusableSubmissionId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_ItemIds = string[];
 
 export type Cli_Integration_AppStoreConnect_Runner_CreateClient_Options = Shared_AppStoreConnectIntegrationOptions;
 
@@ -123,6 +341,44 @@ export type Cli_Integration_AppStoreConnect_Runner_DescribeAssetTotals_ByteCount
 
 export type Cli_Integration_AppStoreConnect_Runner_DescribeAssetTotals_LocaleCount = number;
 
+/**
+ * CLI - Integration - App Store Connect - Ensure Build Numbers Unused.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_BuildNumber = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_PlatformNames = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_UsedPlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_ApiPlatform = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Builds = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_ConflictingPlatforms = string[];
+
+/**
+ * CLI - Integration - App Store Connect - Export Compliance Problem.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Build = Shared_AppStoreConnectResource;
+
+export type Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Returns = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_UsesNonExemptEncryption = unknown;
+
 export type Cli_Integration_AppStoreConnect_Runner_FileBuffer_Buffers = Buffer[];
 
 export type Cli_Integration_AppStoreConnect_Runner_FileBuffer_Index = number;
@@ -161,6 +417,8 @@ export type Cli_Integration_AppStoreConnect_Runner_FormatByteCount_Units = strin
 
 export type Cli_Integration_AppStoreConnect_Runner_FormatByteCount_Value = number;
 
+export type Cli_Integration_AppStoreConnect_Runner_FormatByteCount_Unit = string;
+
 /**
  * CLI - Integration - App Store Connect - Format Plan Value.
  *
@@ -189,7 +447,68 @@ export type Cli_Integration_AppStoreConnect_Runner_FormatReplacementPlan_KeepCou
 
 export type Cli_Integration_AppStoreConnect_Runner_FormatReplacementPlan_OrderDescription = string;
 
-export type Cli_Integration_AppStoreConnect_Runner_FormatByteCount_Unit = string;
+/**
+ * CLI - Integration - App Store Connect - Inspect Release.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Versions = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Returns = Promise<Shared_AppStoreConnectReleaseState>;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_ApiPlatform = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_MatchingVersion = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_EditableVersion = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Version = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_VersionId = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_VersionAction = 'create' | 'rename' | 'resume' | 'reuse';
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_PreviousVersion = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Builds = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_ValidBuild = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildAttributes = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildStates = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_StateAttributes = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_EditsVersion = boolean;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReviewDetail = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Submissions = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_SubmissionItems = Map<string, Shared_AppStoreConnectResource[]>;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildProblem = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_Localizations = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_SubmissionState = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_UnresolvedSubmission = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReusableSubmission = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReusableItems = Shared_AppStoreConnectResource[];
 
 /**
  * CLI - Integration - App Store Connect - Inspect Screenshot Image.
@@ -289,6 +608,81 @@ export type Cli_Integration_AppStoreConnect_Runner_InspectScreenshotPng_DataOffs
 
 export type Cli_Integration_AppStoreConnect_Runner_InspectScreenshotPng_NextOffset = number;
 
+/**
+ * CLI - Integration - App Store Connect - Inspect Targets.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_Targets = Shared_AppStoreConnectSubmitTarget[];
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_Returns = Promise<Shared_AppStoreConnectPlatformInspection[]>;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_ApiPlatform = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_Versions = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_LockedState = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_InspectTargets_State = Shared_AppStoreConnectReleaseState;
+
+/**
+ * CLI - Integration - App Store Connect - Is Build Number.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Value = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Returns = boolean;
+
+export type Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Segments = string[];
+
+/**
+ * CLI - Integration - App Store Connect - Key Directories.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_KeyDirectories_Returns = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_KeyDirectories_Directories = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_KeyDirectories_CustomDirectory = string | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Latest Version.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_LatestVersion_Versions = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_LatestVersion_Returns = Shared_AppStoreConnectResource | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Locked Version State.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Versions = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_LockedVersionState_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Returns = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_LockedVersionState_MatchingVersion = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_LockedVersionState_MatchingState = string;
+
 export type Cli_Integration_AppStoreConnect_Runner_Metadata_Options = Shared_AppStoreConnectIntegrationOptions;
 
 export type Cli_Integration_AppStoreConnect_Runner_Metadata_Returns = Promise<void>;
@@ -333,6 +727,21 @@ export type Cli_Integration_AppStoreConnect_Runner_Metadata_UpdatedAttributes = 
 
 export type Cli_Integration_AppStoreConnect_Runner_Metadata_MismatchedFields = string[];
 
+/**
+ * CLI - Integration - App Store Connect - Nearest Existing Path.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_Candidate = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_StopPath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_Returns = Promise<string>;
+
+export type Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_ParentPath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_CandidateStats = Stats | undefined;
+
 export type Cli_Integration_AppStoreConnect_Runner_OrderPlacements_Client = ApiAppStoreConnect;
 
 export type Cli_Integration_AppStoreConnect_Runner_OrderPlacements_LocalizationId = string;
@@ -342,6 +751,17 @@ export type Cli_Integration_AppStoreConnect_Runner_OrderPlacements_PlacementGrou
 export type Cli_Integration_AppStoreConnect_Runner_OrderPlacements_PlacementIds = string[];
 
 export type Cli_Integration_AppStoreConnect_Runner_OrderPlacements_Returns = Promise<void>;
+
+/**
+ * CLI - Integration - App Store Connect - Other Item Ids.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_OtherItemIds_Items = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_OtherItemIds_VersionId = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_OtherItemIds_Returns = string[];
 
 /**
  * CLI - Integration - App Store Connect - Placement Image ID.
@@ -357,6 +777,37 @@ export type Cli_Integration_AppStoreConnect_Runner_PlacementImageId_Relationship
 export type Cli_Integration_AppStoreConnect_Runner_PlacementImageId_ImageRelationship = unknown;
 
 export type Cli_Integration_AppStoreConnect_Runner_PlacementImageId_ImageData = unknown;
+
+/**
+ * CLI - Integration - App Store Connect - Plan Binaries.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_BuildNumber = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_PlatformNames = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Credentials = Shared_AppStoreConnectCredentials;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_App = Shared_AppStoreConnectResource;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Lines = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_ApiPlatform = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Builds = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanBinaries_BuildStates = string[];
 
 /**
  * CLI - Integration - App Store Connect - Plan Creative Assets.
@@ -522,6 +973,132 @@ export type Cli_Integration_AppStoreConnect_Runner_PlanScreenshots_Images = (Sha
 
 export type Cli_Integration_AppStoreConnect_Runner_PlanScreenshots_ImageIds = (string | undefined)[];
 
+/**
+ * CLI - Integration - App Store Connect - Plan Submit.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Targets = Shared_AppStoreConnectSubmitTarget[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_App = Shared_AppStoreConnectResource;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Lines = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Inspections = Shared_AppStoreConnectPlatformInspection[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_State = Shared_AppStoreConnectReleaseState | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Label = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanSubmit_ResumeProblem = string | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Plan Version Edits.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_State = Shared_AppStoreConnectReleaseState;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Returns = Promise<string[]>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Label = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Lines = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_BuildId = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_WhatsNew = Shared_AppStoreConnectWhatsNewPlan;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_ReviewChanges = Shared_AppStoreConnectReviewDetailAttributes;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_RemoteReviewAttributes = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_AttachmentPlan = Shared_AppStoreConnectAttachmentPlan;
+
+/**
+ * CLI - Integration - App Store Connect - Platform Status.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Inspection = Shared_AppStoreConnectPlatformInspection;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlatformStatus_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Returns = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Platform = string;
+
+/**
+ * CLI - Integration - App Store Connect - Prepare Release.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Returns = Promise<Shared_AppStoreConnectRelease>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectFile = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Project = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectName = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Settings = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_BaseSettings = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Targets = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ApplicationEntry = [string, unknown] | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ApplicationTarget = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_RawBuildNumber = unknown;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_BuildNumber = unknown;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_DeclaredDestinations = unknown[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectPlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ReleasePlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_UnsupportedPlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectPath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TargetSettings = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TargetBaseSettings = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TeamId = unknown;
+
+export type Cli_Integration_AppStoreConnect_Runner_PrepareRelease_CodeSignStyle = unknown;
+
 export type Cli_Integration_AppStoreConnect_Runner_PrepareWorkspace_Options = Shared_AppStoreConnectIntegrationOptions;
 
 export type Cli_Integration_AppStoreConnect_Runner_PrepareWorkspace_Returns = Promise<Shared_AppStoreConnectWorkspaceContext>;
@@ -592,6 +1169,91 @@ export type Cli_Integration_AppStoreConnect_Runner_ReadKeyDirectory_Entries = Di
 export type Cli_Integration_AppStoreConnect_Runner_ReadKeyDirectory_PrefixLength = number;
 
 export type Cli_Integration_AppStoreConnect_Runner_ReadKeyDirectory_KeyId = string;
+
+/**
+ * CLI - Integration - App Store Connect - Read Release Notes.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_MetadataDirectory = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_Returns = Promise<Shared_IntegrationMetadataTarget[]>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_PlatformEntries = Dirent[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_LocaleFileCounts = number[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_FileNames = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_CollectedTargets = Shared_IntegrationMetadataTarget[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_WhatsNew = string | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Read Review Attachments.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Directory = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Returns = Promise<Shared_AppStoreConnectReviewAttachmentFile[] | undefined>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Entries = Dirent[];
+
+/**
+ * CLI - Integration - App Store Connect - Read Review Detail.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_FilePath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Returns = Promise<Shared_AppStoreConnectReviewDetailAttributes | undefined>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Raw = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Parsed = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Attributes = Shared_AppStoreConnectReviewDetailAttributes;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Failures = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Field = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Value = unknown;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_FailureLines = string[];
+
+/**
+ * CLI - Integration - App Store Connect - Refuse Blocked Platforms.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Inspections = Shared_AppStoreConnectPlatformInspection[];
+
+export type Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Returns = void;
+
+export type Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Problems = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_FirstProblem = string | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Release Directory.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_BuildNumber = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Platform = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Returns = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_OutputRoot = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Directory = string;
 
 export type Cli_Integration_AppStoreConnect_Runner_ReplacePlacement_Client = ApiAppStoreConnect;
 
@@ -791,6 +1453,17 @@ export type Cli_Integration_AppStoreConnect_Runner_ReplaceScreenshotBatch_NextFr
 
 export type Cli_Integration_AppStoreConnect_Runner_ReplaceScreenshotBatch_NextWindowSize = number;
 
+/**
+ * CLI - Integration - App Store Connect - Require Plain Name.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Value = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Label = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Returns = void;
+
 export type Cli_Integration_AppStoreConnect_Runner_ResolveCachedContext_Cache = Shared_AppStoreConnectContextCache;
 
 export type Cli_Integration_AppStoreConnect_Runner_ResolveCachedContext_Client = ApiAppStoreConnect;
@@ -877,11 +1550,81 @@ export type Cli_Integration_AppStoreConnect_Runner_ResolveDuoPlacementGroup_Keys
 
 export type Cli_Integration_AppStoreConnect_Runner_ResolveDuoPlacementGroup_Value = unknown;
 
+/**
+ * CLI - Integration - App Store Connect - Resolve Tool Credentials.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Returns = Promise<Shared_AppStoreConnectToolCredentials>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Credentials = Shared_AppStoreConnectCredentials;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_IssuerId = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_CandidateGroups = Shared_AppStoreConnectKeyCandidate[][];
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_TeamKeyFile = Shared_AppStoreConnectKeyCandidate | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Resolve Upload Binaries.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Returns = Promise<Shared_AppStoreConnectUploadBinary[]>;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_ExportPath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Platform = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_SourcePath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_ExpectedExtension = string;
+
 export type Cli_Integration_AppStoreConnect_Runner_ResourceId_Resource = Shared_AppStoreConnectResource;
 
 export type Cli_Integration_AppStoreConnect_Runner_ResourceId_Name = string;
 
 export type Cli_Integration_AppStoreConnect_Runner_ResourceId_Returns = string;
+
+/**
+ * CLI - Integration - App Store Connect - Resume Problem.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ResumeProblem_State = Shared_AppStoreConnectReleaseState;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResumeProblem_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Returns = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResumeProblem_ValidBuild = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ResumeProblem_BuildId = string;
+
+/**
+ * CLI - Integration - App Store Connect - Review Detail Changes.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_ReviewDetail = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_LocalReviewDetail = Shared_AppStoreConnectReviewDetailAttributes | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_Returns = Shared_AppStoreConnectReviewDetailAttributes;
+
+export type Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_RemoteAttributes = Record<string, unknown>;
 
 export type Cli_Integration_AppStoreConnect_Runner_Screenshots_Options = Shared_AppStoreConnectIntegrationOptions;
 
@@ -1004,6 +1747,136 @@ export type Cli_Integration_AppStoreConnect_Runner_Screenshots_Buffers = Buffer[
 export type Cli_Integration_AppStoreConnect_Runner_Screenshots_Images = Shared_AppStoreConnectResource[];
 
 export type Cli_Integration_AppStoreConnect_Runner_Screenshots_ImageIds = string[];
+
+/**
+ * CLI - Integration - App Store Connect - Submit.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_Submit_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_Targets = Shared_AppStoreConnectSubmitTarget[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_Lines = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_App = Shared_AppStoreConnectResource;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_Inspections = Shared_AppStoreConnectPlatformInspection[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_ConfirmedItemIds = Map<string, string[]>;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_SubmittedPlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_Platform = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_SubmitError = unknown;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_SubmitErrorMessage = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_RemainingPlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Submit_RemainingLabel = string;
+
+/**
+ * CLI - Integration - App Store Connect - Submit Platform.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Inspection = Shared_AppStoreConnectPlatformInspection;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_ConfirmedItemIds = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_State = Shared_AppStoreConnectReleaseState | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_VersionId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Submission = Shared_AppStoreConnectResource;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_SubmissionId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Items = Shared_AppStoreConnectResource[];
+
+/**
+ * CLI - Integration - App Store Connect - Submit Problem.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_State = Shared_AppStoreConnectReleaseState;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Returns = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_BlockingSubmission = Shared_AppStoreConnectResource | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_ResumeProblem = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_SubmitProblem_PredictedWhatsNew = Shared_AppStoreConnectWhatsNewPlan;
+
+/**
+ * CLI - Integration - App Store Connect - Upload.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_Upload_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_Release = Shared_AppStoreConnectRelease;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_Binaries = Shared_AppStoreConnectUploadBinary[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_ExportPlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_Lines = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_ToolCredentials = Shared_AppStoreConnectToolCredentials;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_Client = ApiAppStoreConnect;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_App = Shared_AppStoreConnectResource;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_AppId = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPaths = Map<string, string>;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_Upload_ValidatedPath = string;
 
 /**
  * CLI - Integration - App Store Connect - Validate Creative Images.
@@ -1214,3 +2087,83 @@ export type Cli_Integration_AppStoreConnect_Runner_ValidateTargets_Targets = Sha
 export type Cli_Integration_AppStoreConnect_Runner_ValidateTargets_Returns = void;
 
 export type Cli_Integration_AppStoreConnect_Runner_ValidateTargets_UnsupportedPlatforms = string[];
+
+/**
+ * CLI - Integration - App Store Connect - Verify Generated Project.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_ProjectPath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_WorkspacePath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_ProjectStats = Stats | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Verify Release Directories.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WorkspaceContext = Shared_AppStoreConnectWorkspaceContext;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_BuildNumber = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_ReleasePlatforms = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Scheme = string | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Returns = Promise<void>;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WorkspacePath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_RealWorkspace = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Directory = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WriteTargets = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_TargetStats = Stats | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_ExistingPath = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_RealExistingPath = string | undefined;
+
+/**
+ * CLI - Integration - App Store Connect - Version State.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_VersionState_Resource = Shared_AppStoreConnectResource;
+
+export type Cli_Integration_AppStoreConnect_Runner_VersionState_Returns = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_VersionState_Attributes = Record<string, unknown>;
+
+/**
+ * CLI - Integration - App Store Connect - Whats New Changes.
+ *
+ * @since 0.59.0
+ */
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Localizations = Shared_AppStoreConnectResource[];
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Target = Shared_AppStoreConnectSubmitTarget;
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Options = Shared_AppStoreConnectIntegrationOptions;
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_InitialRelease = boolean;
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Returns = Shared_AppStoreConnectWhatsNewPlan;
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Changes = Shared_AppStoreConnectWhatsNewChange[];
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_MissingLocales = string[];
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_SelectedLocales = string[] | undefined;
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Attributes = Record<string, unknown>;
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Locale = string;
+
+export type Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_WhatsNew = string | undefined;

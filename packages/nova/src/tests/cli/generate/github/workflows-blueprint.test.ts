@@ -1,6 +1,14 @@
 import { deepStrictEqual, ok, strictEqual } from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -60,6 +68,8 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BuildsAndUploadsOneNamedArtifactForMultipleDeployTargets_ArtifactWorkspaces,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BuildsAndUploadsOneNamedArtifactForMultipleDeployTargets_Ir,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BuildsAndUploadsOneNamedArtifactForMultipleDeployTargets_Result,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_CancelledSummaryOutput,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_CancelledSummaryPath,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ContainerEntry,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ContainerResult,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ContainerSummaryRun,
@@ -69,17 +79,33 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_DocsOnlyResult,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ImageProjectWorkspaces,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ImageWorkspaces,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_InstallFailureSummaryOutput,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_InstallFailureSummaryPath,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_NestedContainerEntry,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_NestedResult,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_PlainResult,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_PnpmResult,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_PublishSummaryOutput,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_PublishSummaryPath,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ResetJobIndex,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ResetRowIndex,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_Returns,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedJobIndex,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedRowIndex,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedSummaryOutput,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedSummaryPath,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryDirectory,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryEnvironment,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryJobIndex,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryJobResults,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryOutput,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryPath,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryResults,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryRowIndex,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadCancelledSummaryOutput,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadCancelledSummaryPath,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadFailureSummaryOutput,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadFailureSummaryPath,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_WorkspaceGraph,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DefaultsEntry,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysOnCloudflareWorkers_BothEntry,
@@ -138,6 +164,13 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsTheCurrentJobLevelDefaults_NodeVersionEntry,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsTheCurrentJobLevelDefaults_SerializedDefaults,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsTheCurrentJobLevelDefaults_SetupStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_BinDir,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_BuildJob,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_CheckStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_Ir,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_Output,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_SummaryPath,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_TempDir,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_LeavesOriginalModeEnvironmentAgnostic_Result,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_MergesReleaseAndPushTriggersInConfigOrder_DollarBrace,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_MergesReleaseAndPushTriggersInConfigOrder_Ir,
@@ -783,6 +816,7 @@ describe('WorkflowsBlueprint.dispatch', () => {
     ok(buildSection.includes('    timeout-minutes: 12'), 'the build override wins over the workflow timeout');
     ok(buildSection.includes([
       '- name: "Check project"',
+      '        id: "nova-check"',
       '        timeout-minutes: 7',
     ].join('\n')), 'the check kind uses its configured timeout');
     ok(buildSection.includes([
@@ -1165,6 +1199,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     ok(containerResult.includes([
       '      - name: "Check project"',
+      '        id: "nova-check"',
       '        timeout-minutes: 15',
       '        env:',
       [
@@ -1221,8 +1256,37 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       '$',
       '{{ needs[\'publish-ghcr-root\'].result }}"',
     ].join('')), 'publish rows use their work job result');
+    ok(containerResult.includes('        id: "nova-check"'), 'the check step has a stable id');
+    ok(containerResult.includes('        id: "nova-build"'), 'the build step has a stable id');
+    ok(containerResult.includes([
+      'NOVA_SUMMARY_ROW_0_RESULT: "',
+      '$',
+      '{{ steps.nova-check.conclusion }}"',
+    ].join('')), 'the check row exposes the check step conclusion');
+    ok(containerResult.includes([
+      'NOVA_SUMMARY_ROW_1_RESULT: "',
+      '$',
+      '{{ steps.nova-build.conclusion }}"',
+    ].join('')), 'the build row exposes the build step conclusion');
+    ok(containerSummarySection.includes([
+      'NOVA_SUMMARY_ROW_1_RESULT_OUTPUT: "',
+      '$',
+      '{{ needs[\'build\'].outputs.summary_result_1 || \'\' }}"',
+    ].join('')), 'the summary job reads the per-step result through job outputs');
+    strictEqual(containerSummarySection.includes('NOVA_SUMMARY_ROW_5_RESULT_OUTPUT'), false, 'single-row jobs keep using the job result');
+    ok(containerSummarySection.includes([
+      'NOVA_SUMMARY_JOB_5_RESULT: "',
+      '$',
+      '{{ needs[\'publish-github-pages-apps-docs\'].result }}"',
+    ].join('')), 'the overall status reads every needed job result');
+    strictEqual(containerSummarySection.includes('NOVA_SUMMARY_JOB_6_RESULT'), false, 'the overall status reads each job once');
     ok(containerSummaryRun.includes('if [[ -z "$NOVA_SUMMARY_WORK" ]]; then'), 'empty job outputs fall back to the embedded static row');
-    ok(containerSummaryRun.includes('NOVA_SUMMARY_RESULT="dry run ($NOVA_SUMMARY_RESULT)"'), 'non-publishing rows render the job result as a dry run');
+    ok(containerSummarySection.includes([
+      '  summary:',
+      '    name: "Nova report"',
+      '',
+    ].join('\n')), 'the summary job renders as "Nova report" instead of "summary"');
+    ok(containerSummaryRun.includes('NOVA_SUMMARY_RESULT="🧪 dry run ($NOVA_SUMMARY_RESULT)"'), 'non-publishing rows render the job result as a dry run');
     strictEqual(containerSummarySection.includes('secrets.'), false, 'the final summary job never references secrets');
     strictEqual(containerSummaryRun.includes([
       '$',
@@ -1230,10 +1294,8 @@ describe('WorkflowsBlueprint.buildPublish', () => {
     ].join('')), false, 'the summary script reads dynamic values only from env');
 
     const summaryDirectory: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryDirectory = mkdtempSync(join(tmpdir(), 'nova-summary-'));
-    const summaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryPath = join(summaryDirectory, 'summary.md');
     const summaryEnvironment: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryEnvironment = {
       ...process.env,
-      GITHUB_STEP_SUMMARY: summaryPath,
       NOVA_SUMMARY_PROJECT: 'owner/repository',
       NOVA_SUMMARY_PUBLISH: 'false',
       NOVA_SUMMARY_VERSION: 'refs/tags/v1.2.3',
@@ -1263,30 +1325,269 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       Reflect.set(summaryEnvironment, `NOVA_SUMMARY_ROW_${summaryRowIndex}_PUBLISH`, (summaryRowIndex === 3) ? 'true' : 'false');
     }
 
-    execFileSync('bash', [
-      '-c',
-      containerSummaryScript,
-    ], {
-      env: summaryEnvironment,
-    });
+    Reflect.deleteProperty(summaryEnvironment, 'DEPLOY_ENVIRONMENT');
 
-    const summaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryOutput = readFileSync(summaryPath, 'utf8');
+    // The overall status reads every job result: build, three container jobs, and two publish jobs.
+    const summaryJobResults: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryJobResults = [
+      'failure',
+      'skipped',
+      'success',
+      'success',
+      'success',
+      'success',
+    ];
 
-    rmSync(summaryDirectory, {
-      recursive: true,
-      force: true,
-    });
+    for (let summaryJobIndex: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryJobIndex = 0; summaryJobIndex < summaryJobResults.length; summaryJobIndex += 1) {
+      Reflect.set(summaryEnvironment, `NOVA_SUMMARY_JOB_${summaryJobIndex}_RESULT`, summaryJobResults[summaryJobIndex]);
+    }
 
-    ok(summaryOutput.includes('## Nova · owner/repository · v1.2.3'), 'the combined summary renders the project and normalized version');
-    ok(summaryOutput.includes('| Static work 0 | Static workspace 0 | Static destination 0 | success |'), 'the combined summary renders a successful static fallback row');
-    ok(summaryOutput.includes('| Static work 1 | Static workspace 1 | Static destination 1 | failure |'), 'the combined summary renders a failed static fallback row');
-    ok(summaryOutput.includes('| Static work 2 | Static workspace 2 | Static destination 2 | skipped |'), 'the combined summary renders a skipped static fallback row');
-    ok(summaryOutput.includes('| Static work 3 | Static workspace 3 | Static destination 3 | dry run (success) |'), 'the combined summary renders a dry-run result');
-    ok(summaryOutput.includes('| Static \\| work 4 | Static workspace 4 | Static destination 4 | success |'), 'the combined summary keeps multi-line and pipe values inside one table row');
+    // Rows 0 and 1 ("Check project" and "Build project") share the build job, so each row also
+    // carries its own step conclusion; the job result is only the fallback.
+    Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_0_RESULT', 'failure');
+    Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_0_RESULT_OUTPUT', 'success');
+    Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_1_RESULT_OUTPUT', 'failure');
+
+    try {
+      const summaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryPath = join(summaryDirectory, 'summary.md');
+
+      Reflect.set(summaryEnvironment, 'GITHUB_STEP_SUMMARY', summaryPath);
+
+      execFileSync('bash', [
+        '-c',
+        containerSummaryScript,
+      ], {
+        env: summaryEnvironment,
+      });
+
+      const summaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryOutput = readFileSync(summaryPath, 'utf8');
+
+      ok(summaryOutput.startsWith('## Nova report · owner/repository · v1.2.3\n'), 'the combined summary opens with the Nova report heading, project, and normalized version');
+      ok(summaryOutput.includes('- **Status:** ❌ Failed\n'), 'the overview flags a failed run');
+      ok(summaryOutput.includes('- **Mode:** 🧪 Dry run\n'), 'the overview names the dry-run mode');
+      ok(summaryOutput.includes('- **Work:** 5 succeeded · 1 failed · 1 skipped · 0 cancelled\n'), 'the overview counts every row result');
+      strictEqual(summaryOutput.includes('**Environment:**'), false, 'the overview omits the environment when none is selected');
+      ok(summaryOutput.indexOf('- **Work:**') < summaryOutput.indexOf('| Work | Workspace | Destination | Result |'), 'the overview comes before the table');
+      ok(summaryOutput.includes('| Static work 0 | Static workspace 0 | Static destination 0 | ✅ success |'), 'a passing check reports success even when the shared build job failed');
+      ok(summaryOutput.includes('| Static work 1 | Static workspace 1 | Static destination 1 | ❌ failure |'), 'a failing build step reports its own failure');
+      ok(summaryOutput.includes('| Static work 2 | Static workspace 2 | Static destination 2 | ⏭️ skipped |'), 'the combined summary renders a skipped static fallback row');
+      ok(summaryOutput.includes('| Static work 3 | Static workspace 3 | Static destination 3 | 🧪 dry run (✅ success) |'), 'the combined summary renders a dry-run result');
+      ok(summaryOutput.includes('| Static \\| work 4 | Static workspace 4 | Static destination 4 | ✅ success |'), 'the combined summary keeps multi-line and pipe values inside one table row');
+
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_PUBLISH', 'true');
+      Reflect.set(summaryEnvironment, 'DEPLOY_ENVIRONMENT', 'staging');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_0_RESULT_OUTPUT', 'failure');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_1_RESULT_OUTPUT', 'skipped');
+
+      const publishSummaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_PublishSummaryPath = join(summaryDirectory, 'publish-summary.md');
+
+      Reflect.set(summaryEnvironment, 'GITHUB_STEP_SUMMARY', publishSummaryPath);
+
+      execFileSync('bash', [
+        '-c',
+        containerSummaryScript,
+      ], {
+        env: summaryEnvironment,
+      });
+
+      const publishSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_PublishSummaryOutput = readFileSync(publishSummaryPath, 'utf8');
+
+      ok(publishSummaryOutput.includes('- **Mode:** 🚀 Publish\n'), 'the overview names the publish mode');
+      ok(publishSummaryOutput.includes('- **Environment:** 🌐 staging\n'), 'the overview names the selected deployment environment');
+      ok(publishSummaryOutput.includes('- **Work:** 4 succeeded · 1 failed · 2 skipped · 0 cancelled\n'), 'a failed check counts once and the skipped build counts as skipped');
+      ok(publishSummaryOutput.includes('| Static work 0 | Static workspace 0 | Static destination 0 | ❌ failure |'), 'a failing check reports its own failure');
+      ok(publishSummaryOutput.includes('| Static work 1 | Static workspace 1 | Static destination 1 | ⏭️ skipped |'), 'the build step skipped after a failed check reports skipped, not failure');
+      ok(publishSummaryOutput.includes('| Static work 3 | Static workspace 3 | Static destination 3 | ✅ success |'), 'a publishing run renders the plain result');
+
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_0_RESULT', 'cancelled');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_0_RESULT_OUTPUT', '');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_1_RESULT', 'cancelled');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_1_RESULT_OUTPUT', '');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_JOB_0_RESULT', 'cancelled');
+
+      const cancelledSummaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_CancelledSummaryPath = join(summaryDirectory, 'cancelled-summary.md');
+
+      Reflect.set(summaryEnvironment, 'GITHUB_STEP_SUMMARY', cancelledSummaryPath);
+
+      execFileSync('bash', [
+        '-c',
+        containerSummaryScript,
+      ], {
+        env: summaryEnvironment,
+      });
+
+      const cancelledSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_CancelledSummaryOutput = readFileSync(cancelledSummaryPath, 'utf8');
+
+      ok(cancelledSummaryOutput.includes('- **Status:** 🚫 Cancelled\n'), 'the overview flags a cancelled run');
+      ok(cancelledSummaryOutput.includes('- **Work:** 4 succeeded · 0 failed · 1 skipped · 2 cancelled\n'), 'the overview counts cancelled rows');
+      ok(cancelledSummaryOutput.includes('| Static work 1 | Static workspace 1 | Static destination 1 | 🚫 cancelled |'), 'a row without a step result falls back to the job result');
+
+      for (let skippedRowIndex: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedRowIndex = 0; skippedRowIndex < summaryResults.length; skippedRowIndex += 1) {
+        Reflect.set(summaryEnvironment, `NOVA_SUMMARY_ROW_${skippedRowIndex}_RESULT`, 'skipped');
+      }
+
+      for (let skippedJobIndex: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedJobIndex = 0; skippedJobIndex < summaryJobResults.length; skippedJobIndex += 1) {
+        Reflect.set(summaryEnvironment, `NOVA_SUMMARY_JOB_${skippedJobIndex}_RESULT`, 'skipped');
+      }
+
+      const skippedSummaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedSummaryPath = join(summaryDirectory, 'skipped-summary.md');
+
+      Reflect.set(summaryEnvironment, 'GITHUB_STEP_SUMMARY', skippedSummaryPath);
+
+      execFileSync('bash', [
+        '-c',
+        containerSummaryScript,
+      ], {
+        env: summaryEnvironment,
+      });
+
+      const skippedSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedSummaryOutput = readFileSync(skippedSummaryPath, 'utf8');
+
+      ok(skippedSummaryOutput.includes('- **Status:** ⏭️ Skipped\n'), 'a run where every row was skipped never reports success');
+      ok(skippedSummaryOutput.includes('- **Work:** 0 succeeded · 0 failed · 7 skipped · 0 cancelled\n'), 'the overview counts every skipped row');
+
+      for (let resetRowIndex: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ResetRowIndex = 0; resetRowIndex < summaryResults.length; resetRowIndex += 1) {
+        Reflect.set(summaryEnvironment, `NOVA_SUMMARY_ROW_${resetRowIndex}_RESULT`, 'success');
+      }
+
+      for (let resetJobIndex: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ResetJobIndex = 0; resetJobIndex < summaryJobResults.length; resetJobIndex += 1) {
+        Reflect.set(summaryEnvironment, `NOVA_SUMMARY_JOB_${resetJobIndex}_RESULT`, 'success');
+      }
+
+      // An install failure stops the build job before the check and build steps run.
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_JOB_0_RESULT', 'failure');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_0_RESULT_OUTPUT', 'skipped');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_1_RESULT_OUTPUT', 'skipped');
+
+      const installFailureSummaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_InstallFailureSummaryPath = join(summaryDirectory, 'install-failure-summary.md');
+
+      Reflect.set(summaryEnvironment, 'GITHUB_STEP_SUMMARY', installFailureSummaryPath);
+
+      execFileSync('bash', [
+        '-c',
+        containerSummaryScript,
+      ], {
+        env: summaryEnvironment,
+      });
+
+      const installFailureSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_InstallFailureSummaryOutput = readFileSync(installFailureSummaryPath, 'utf8');
+
+      ok(installFailureSummaryOutput.includes('- **Status:** ❌ Failed\n'), 'a failure in an unlabelled step still fails the report');
+      ok(installFailureSummaryOutput.includes('- **Work:** 5 succeeded · 0 failed · 2 skipped · 0 cancelled\n'), 'the work counts keep the per-step results');
+      ok(installFailureSummaryOutput.includes('| Static work 0 | Static workspace 0 | Static destination 0 | ⏭️ skipped |'), 'the check row still shows its own skipped step');
+
+      // An artifact upload stops after the check and build steps already succeeded.
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_JOB_0_RESULT', 'cancelled');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_0_RESULT_OUTPUT', 'success');
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_ROW_1_RESULT_OUTPUT', 'success');
+
+      const uploadCancelledSummaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadCancelledSummaryPath = join(summaryDirectory, 'upload-cancelled-summary.md');
+
+      Reflect.set(summaryEnvironment, 'GITHUB_STEP_SUMMARY', uploadCancelledSummaryPath);
+
+      execFileSync('bash', [
+        '-c',
+        containerSummaryScript,
+      ], {
+        env: summaryEnvironment,
+      });
+
+      const uploadCancelledSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadCancelledSummaryOutput = readFileSync(uploadCancelledSummaryPath, 'utf8');
+
+      ok(uploadCancelledSummaryOutput.includes('- **Status:** 🚫 Cancelled\n'), 'a cancelled job after its labelled steps cancels the report');
+      ok(uploadCancelledSummaryOutput.includes('- **Work:** 7 succeeded · 0 failed · 0 skipped · 0 cancelled\n'), 'the labelled steps still count as succeeded');
+
+      Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_JOB_0_RESULT', 'failure');
+
+      const uploadFailureSummaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadFailureSummaryPath = join(summaryDirectory, 'upload-failure-summary.md');
+
+      Reflect.set(summaryEnvironment, 'GITHUB_STEP_SUMMARY', uploadFailureSummaryPath);
+
+      execFileSync('bash', [
+        '-c',
+        containerSummaryScript,
+      ], {
+        env: summaryEnvironment,
+      });
+
+      const uploadFailureSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadFailureSummaryOutput = readFileSync(uploadFailureSummaryPath, 'utf8');
+
+      ok(uploadFailureSummaryOutput.includes('- **Status:** ❌ Failed\n'), 'a failed job after its labelled steps fails the report');
+      ok(uploadFailureSummaryOutput.includes('| Static work 1 | Static workspace 1 | Static destination 1 | ✅ success |'), 'the build row keeps its own success');
+    } finally {
+      rmSync(summaryDirectory, {
+        recursive: true,
+        force: true,
+      });
+    }
+
     ok(docsOnlyResult.includes('npm run check -- --workspace image-docs --workspace image-package-ui --workspace image-app-apple --exclude-workspace ./\n'), 'a workflow without a root image checks its shipped workspaces and dependencies but not the root');
     ok(pnpmResult.includes('pnpm run check -- --workspace image-docs --workspace image-package-ui --workspace image-app-apple --exclude-workspace ./\n'), 'the check uses the configured package manager');
     ok(nestedResult.includes('npm run check -- --workspace image-docs --workspace image-app-bot --workspace image-package-ui --workspace image-package-shared --workspace image-app-apple --exclude-workspace ./\n'), 'a container target outside the root is checked like any deployed workspace');
     ok(plainResult.includes('npm run check -- --workspace image-docs --exclude-workspace ./\n'), 'without a dependency graph only the shipped workspaces are checked');
+
+    return;
+  });
+
+  it('keeps vitest job summaries out of the check step', () => {
+    const ir: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_Ir = WorkflowsBlueprint.buildPublish(entry, workspaces, environment);
+    const buildJob: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_BuildJob = ir['jobs'].find((job) => job['id'] === 'build');
+
+    ok(buildJob !== undefined, 'the build job exists');
+
+    const checkStep: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_CheckStep = buildJob['steps'].find((step) => step['name'] === 'Check project');
+
+    ok(checkStep !== undefined && checkStep['run'] !== undefined, 'the check step exists');
+
+    ok(checkStep['run'].includes([
+      'unset GITHUB_STEP_SUMMARY',
+      'npm run check',
+    ].join('\n')), 'the check step clears the job summary path before running checks');
+
+    const tempDir: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_TempDir = mkdtempSync(join(tmpdir(), 'nova-check-summary-'));
+    const binDir: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_BinDir = join(tempDir, 'bin');
+    const summaryPath: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_SummaryPath = join(tempDir, 'summary.md');
+
+    try {
+      mkdirSync(binDir);
+
+      // A fake "npm" that behaves like Vitest's GitHub Actions reporter: it appends a report
+      // whenever GITHUB_STEP_SUMMARY is set and prints a failure annotation to stdout.
+      writeFileSync(join(binDir, 'npm'), [
+        '#!/usr/bin/env bash',
+        [
+          'if [ -n "$',
+          '{GITHUB_STEP_SUMMARY:-}" ]; then',
+        ].join(''),
+        '  echo "### Vitest Test Report" >> "$GITHUB_STEP_SUMMARY"',
+        'fi',
+        'echo "::error file=fake.test.ts,line=1::fake failure"',
+        '',
+      ].join('\n'));
+
+      chmodSync(join(binDir, 'npm'), parseInt('755', 8));
+
+      const output: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_KeepsVitestJobSummariesOutOfTheCheckStep_Output = execFileSync('bash', [
+        '-c',
+        checkStep['run'],
+      ], {
+        cwd: tempDir,
+        encoding: 'utf-8',
+        env: {
+          PATH: `${binDir}:${process.env['PATH'] ?? ''}`,
+          GITHUB_ACTIONS: 'true',
+          GITHUB_STEP_SUMMARY: summaryPath,
+        },
+      });
+
+      strictEqual(existsSync(summaryPath), false, 'the check step never writes a Vitest report to the job summary');
+
+      ok(output.includes('::error file=fake.test.ts,line=1::fake failure'), 'failure annotations still reach the log');
+    } finally {
+      rmSync(tempDir, {
+        recursive: true,
+        force: true,
+      });
+    }
 
     return;
   });
@@ -1493,11 +1794,11 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       'DEPLOY_BRANCH',
     ], 'the Pages deploy step passes the selected branch instead of the default branch');
 
-    ok(deployEnvText.includes('env.DEPLOY_ENVIRONMENT == \'staging\' && secrets.PROJECT_STAGING_CLOUDFLARE_DEPLOY_TOKEN || secrets.PROJECT_PRODUCTION_CLOUDFLARE_DEPLOY_TOKEN'), 'the deploy token follows the selected profile');
+    ok(deployEnvText.includes('secrets[env.DEPLOY_ENVIRONMENT == \'staging\' && \'PROJECT_STAGING_CLOUDFLARE_DEPLOY_TOKEN\' || env.DEPLOY_ENVIRONMENT == \'production\' && \'PROJECT_PRODUCTION_CLOUDFLARE_DEPLOY_TOKEN\' || \'\']'), 'the deploy token follows the selected profile');
 
-    ok(deployEnvText.includes('vars.PROJECT_STAGING_CLOUDFLARE_ACCOUNT_ID || vars.PROJECT_PRODUCTION_CLOUDFLARE_ACCOUNT_ID'), 'the account ID follows the selected profile');
+    ok(deployEnvText.includes('vars[env.DEPLOY_ENVIRONMENT == \'staging\' && \'PROJECT_STAGING_CLOUDFLARE_ACCOUNT_ID\' || env.DEPLOY_ENVIRONMENT == \'production\' && \'PROJECT_PRODUCTION_CLOUDFLARE_ACCOUNT_ID\' || \'\']'), 'the account ID follows the selected profile');
 
-    ok(deployEnvText.includes('vars.PUBLIC_STAGING_CLOUDFLARE_PROJECT_NAME || vars.PUBLIC_PRODUCTION_CLOUDFLARE_PROJECT_NAME'), 'the project name follows the selected profile');
+    ok(deployEnvText.includes('vars[env.DEPLOY_ENVIRONMENT == \'staging\' && \'PUBLIC_STAGING_CLOUDFLARE_PROJECT_NAME\' || env.DEPLOY_ENVIRONMENT == \'production\' && \'PUBLIC_PRODUCTION_CLOUDFLARE_PROJECT_NAME\' || \'\']'), 'the project name follows the selected profile');
 
     ok(deployEnvText.includes([
       'DEPLOY_BRANCH=',
@@ -1511,7 +1812,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       '{{ env.DEPLOY_ENVIRONMENT == \'staging\' && \'staging.\' || \'\' }}',
     ].join('')), 'the summary links the staging preview URL on staging runs');
 
-    ok(summaryDetail.endsWith('vars.PUBLIC_PRODUCTION_CLOUDFLARE_PROJECT_NAME }}.pages.dev'), 'the summary links the selected project');
+    ok(summaryDetail.endsWith('\'PUBLIC_PRODUCTION_CLOUDFLARE_PROJECT_NAME\' || \'\'] }}.pages.dev'), 'the summary links the selected project');
 
     strictEqual(result.split('wrangler types').length - 1, 1, 'only the Workers target validates a Wrangler environment');
 
@@ -1630,17 +1931,17 @@ describe('WorkflowsBlueprint.buildPublish', () => {
     ok(syncStep !== undefined, 'the deploy job syncs the runtime values');
 
     const writeEnv: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysOnCloudflareWorkers_WriteEnv = writeEnvStep['env'] ?? [];
-    const syncEnv: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysOnCloudflareWorkers_SyncEnv = (syncStep['env'] ?? []).filter((entryPair) => entryPair['key'] === 'URL' || entryPair['key'] === 'MAIL_KEY');
+    const syncEnv: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysOnCloudflareWorkers_SyncEnv = (syncStep['env'] ?? []).filter((entryPair) => entryPair['key'] === 'NOVA_DELIVERY_URL' || entryPair['key'] === 'NOVA_DELIVERY_MAIL_KEY');
 
-    strictEqual(writeEnv.map((entryPair) => entryPair['key']).join(','), 'URL,MAIL_KEY', 'both values are baked into the build env file');
+    strictEqual(writeEnv.map((entryPair) => entryPair['key']).join(','), 'NOVA_DELIVERY_URL,NOVA_DELIVERY_MAIL_KEY', 'both values are baked into the build env file under isolated step names');
 
-    strictEqual(syncEnv.map((entryPair) => entryPair['key']).join(','), 'URL,MAIL_KEY', 'both values are synced to the worker');
+    strictEqual(syncEnv.map((entryPair) => entryPair['key']).join(','), 'NOVA_DELIVERY_URL,NOVA_DELIVERY_MAIL_KEY', 'both values are synced to the worker under isolated step names');
 
     deepStrictEqual(writeEnv.map((entryPair) => String(entryPair['value'])), syncEnv.map((entryPair) => String(entryPair['value'])), 'both deliveries read the same GitHub names');
 
-    ok(writeEnv.some((entryPair) => entryPair['key'] === 'URL' && String(entryPair['value']).includes('vars.SITE_URL') === true), 'the plaintext value reads its GitHub Variable');
+    ok(writeEnv.some((entryPair) => entryPair['key'] === 'NOVA_DELIVERY_URL' && String(entryPair['value']).includes('vars.SITE_URL') === true), 'the plaintext value reads its GitHub Variable');
 
-    ok(writeEnv.some((entryPair) => entryPair['key'] === 'MAIL_KEY' && String(entryPair['value']).includes('secrets.SITE_MAIL_KEY') === true), 'the secret value reads its GitHub Secret');
+    ok(writeEnv.some((entryPair) => entryPair['key'] === 'NOVA_DELIVERY_MAIL_KEY' && String(entryPair['value']).includes('secrets.SITE_MAIL_KEY') === true), 'the secret value reads its GitHub Secret');
 
     const result: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysOnCloudflareWorkers_Result = WorkflowsBlueprint.serialize(ir);
 
@@ -1651,13 +1952,13 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       '{',
     ].join('');
 
-    ok(result.includes(`echo "URL=\\"${dollarBrace}URL:-https://example.com}\\""`), `expected the build fallback for URL; got: ${result}`);
+    ok(result.includes(`nova_escape_value 'URL' "${dollarBrace}NOVA_DELIVERY_URL:-https://example.com}"`), `expected the build fallback for URL; got: ${result}`);
 
-    ok(result.includes(`URL="${dollarBrace}URL:-https://example.com}"`), `expected the runtime fallback for URL; got: ${result}`);
+    ok(result.includes(`NOVA_DELIVERY_URL="${dollarBrace}NOVA_DELIVERY_URL:-https://example.com}"`), `expected the runtime fallback for URL; got: ${result}`);
 
-    ok(result.includes('--var URL:"$URL"'), 'the plaintext value rides the deploy var channel');
+    ok(result.includes('--var URL:"$NOVA_DELIVERY_URL"'), 'the plaintext value rides the deploy var channel');
 
-    ok(result.includes('jq -n \'env | {MAIL_KEY}\''), 'the secret value rides the encrypted channel');
+    ok(result.includes('jq -n \'{MAIL_KEY: env.NOVA_DELIVERY_MAIL_KEY}\''), 'the secret value rides the encrypted channel');
 
     return;
   });
@@ -1739,26 +2040,26 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     ok(preflightStep !== undefined, 'the build job validates the selected environment');
 
-    const writeUrl: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_WriteUrl = (writeEnvStep['env'] ?? []).find((entryPair) => entryPair['key'] === 'URL');
-    const syncUrl: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_SyncUrl = (syncStep['env'] ?? []).find((entryPair) => entryPair['key'] === 'URL');
+    const writeUrl: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_WriteUrl = (writeEnvStep['env'] ?? []).find((entryPair) => entryPair['key'] === 'NOVA_DELIVERY_URL');
+    const syncUrl: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_SyncUrl = (syncStep['env'] ?? []).find((entryPair) => entryPair['key'] === 'NOVA_DELIVERY_URL');
 
     ok(writeUrl !== undefined && syncUrl !== undefined, 'URL is delivered both ways');
 
     strictEqual(String(writeUrl['value']), String(syncUrl['value']), 'both deliveries pick the same profile name');
 
-    ok(String(writeUrl['value']).includes('vars.SITE_STAGING_URL') && String(writeUrl['value']).includes('vars.SITE_PRODUCTION_URL'), 'URL reads its staging and production profile names');
+    ok(String(writeUrl['value']).includes('vars[env.DEPLOY_ENVIRONMENT == \'staging\' && \'SITE_STAGING_URL\' || env.DEPLOY_ENVIRONMENT == \'production\' && \'SITE_PRODUCTION_URL\' || \'\']'), 'URL selects its staging or production profile name before reading it');
 
-    const preflightValues: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_PreflightValues = (preflightStep['env'] ?? []).map((entryPair) => String(entryPair['value']));
+    const preflightValues: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_PreflightValues = (preflightStep['env'] ?? []).filter((entryPair) => entryPair['key'].startsWith('NOVA_REQUIRED_LABEL_') === false).map((entryPair) => String(entryPair['value']));
 
-    strictEqual(preflightValues.filter((value) => value.includes('secrets.SITE_PRODUCTION_MAIL_KEY') === true).length, 1, 'the preflight checks the both-ways secret once');
+    strictEqual(preflightValues.filter((value) => value.includes('\'SITE_PRODUCTION_MAIL_KEY\'') === true).length, 1, 'the preflight checks the both-ways secret once');
 
     strictEqual(preflightValues.filter((value) => value.includes('SITE_PRODUCTION_URL') === true).length, 0, 'the defaulted value is not required by the preflight');
 
     const result: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_DeliversABuildAndRuntimeValueBothWaysWithEnvironmentProfiles_Result = WorkflowsBlueprint.serialize(ir);
 
-    ok(result.includes('jq -n \'env | {MAIL_KEY}\''), 'the secret value is synced to the worker');
+    ok(result.includes('jq -n \'{MAIL_KEY: env.NOVA_DELIVERY_MAIL_KEY}\''), 'the secret value is synced to the worker');
 
-    ok(result.includes('--var URL:"$URL"'), 'the plaintext value rides the deploy var channel');
+    ok(result.includes('--var URL:"$NOVA_DELIVERY_URL"'), 'the plaintext value rides the deploy var channel');
 
     return;
   });
@@ -1794,10 +2095,10 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     const stepEnv: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesOnlyPublicVariablesIntoTheScopeEnvFile_StepEnv = writeEnvStep['env'] ?? [];
 
-    strictEqual(stepEnv.map((entryPair) => entryPair['key']).join(','), 'PUBLIC_SITE_KEY,PUBLIC_GTM_ID', 'only reach-build keys appear, runtime omitted');
+    strictEqual(stepEnv.map((entryPair) => entryPair['key']).join(','), 'NOVA_DELIVERY_PUBLIC_SITE_KEY,NOVA_DELIVERY_PUBLIC_GTM_ID', 'only reach-build keys appear under isolated step names, runtime omitted');
 
-    const siteKeyEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesOnlyPublicVariablesIntoTheScopeEnvFile_SiteKeyEntry = stepEnv.find((entryPair) => entryPair['key'] === 'PUBLIC_SITE_KEY');
-    const gtmEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesOnlyPublicVariablesIntoTheScopeEnvFile_GtmEntry = stepEnv.find((entryPair) => entryPair['key'] === 'PUBLIC_GTM_ID');
+    const siteKeyEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesOnlyPublicVariablesIntoTheScopeEnvFile_SiteKeyEntry = stepEnv.find((entryPair) => entryPair['key'] === 'NOVA_DELIVERY_PUBLIC_SITE_KEY');
+    const gtmEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesOnlyPublicVariablesIntoTheScopeEnvFile_GtmEntry = stepEnv.find((entryPair) => entryPair['key'] === 'NOVA_DELIVERY_PUBLIC_GTM_ID');
 
     ok(siteKeyEntry !== undefined && gtmEntry !== undefined, 'both reach-build entries are present');
 
@@ -1807,9 +2108,9 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     const result: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesOnlyPublicVariablesIntoTheScopeEnvFile_Result = WorkflowsBlueprint.serialize(ir);
 
-    ok(result.includes('echo "PUBLIC_SITE_KEY=\\"$PUBLIC_SITE_KEY\\""'), 'echoes the plain public key');
+    ok(result.includes('\'PUBLIC_SITE_KEY\' "$nova_value_'), 'writes the plain public key under its configured name');
 
-    ok(result.includes('echo "PUBLIC_GTM_ID=\\"$PUBLIC_GTM_ID\\""'), 'echoes the override public key');
+    ok(result.includes('\'PUBLIC_GTM_ID\' "$nova_value_'), 'writes the override public key under its configured name');
 
     ok(result.includes('SECRET_TOKEN') === false, 'never echoes the private key');
 
@@ -1840,7 +2141,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
     ok(writeEnvStep !== undefined, 'the public-app scope adds a write-env step');
 
     const stepEnv: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesABuildDefaultAsAnEscapedShellFallback_StepEnv = writeEnvStep['env'] ?? [];
-    const regionEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesABuildDefaultAsAnEscapedShellFallback_RegionEntry = stepEnv.find((entryPair) => entryPair['key'] === 'PUBLIC_REGION');
+    const regionEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesABuildDefaultAsAnEscapedShellFallback_RegionEntry = stepEnv.find((entryPair) => entryPair['key'] === 'NOVA_DELIVERY_PUBLIC_REGION');
 
     ok(regionEntry !== undefined, 'the reach-build default entry is present');
 
@@ -1854,7 +2155,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       '$',
       '{',
     ].join('');
-    const expectedFallback: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesABuildDefaultAsAnEscapedShellFallback_ExpectedFallback = `echo "PUBLIC_REGION=\\"${dollarBrace}PUBLIC_REGION:-x\\"\\$y}\\""`;
+    const expectedFallback: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesABuildDefaultAsAnEscapedShellFallback_ExpectedFallback = `nova_escape_value 'PUBLIC_REGION' "${dollarBrace}NOVA_DELIVERY_PUBLIC_REGION:-x\\"\\$y}"`;
 
     ok(result.includes(expectedFallback), `expected an escaped shell default fallback; got: ${result}`);
 
@@ -1947,6 +2248,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
     ].join('\n')), 'install steps clamp to the fifteen-minute job');
     ok(serializedDefaults.includes([
       '- name: "Build project"',
+      '        id: "nova-build"',
       '        timeout-minutes: 15',
     ].join('\n')), 'build steps default to fifteen minutes');
     ok(serializedDefaults.includes([
@@ -2338,15 +2640,15 @@ describe('WorkflowsBlueprint.emitRuntimeSyncStep', () => {
 
     // The Secret enters from the encrypted store, the Variable from the plaintext store.
     deepStrictEqual((step['env'] ?? []).map((entry) => entry['key']), [
-      'SESSION_SECRET',
-      'AWS_REGION',
+      'NOVA_DELIVERY_SESSION_SECRET',
+      'NOVA_DELIVERY_AWS_REGION',
     ], 'both runtime values are on the step env');
     ok(((step['env'] ?? [])[0] ?? { value: '' })['value'].includes('secrets.API_SESSION_SECRET'), 'the secret sources from the secrets store');
     ok(((step['env'] ?? [])[1] ?? { value: '' })['value'].includes('vars.API_AWS_REGION'), 'the variable sources from the vars store');
 
     // The Secret rides the encrypted bulk channel; the Variable rides a deploy --var.
     ok((step['run'] ?? '').includes('| npx wrangler secret bulk /dev/stdin'), 'the secret rides wrangler secret bulk');
-    ok((step['run'] ?? '').includes('npx wrangler deploy --var AWS_REGION:"$AWS_REGION"'), 'the variable rides wrangler deploy --var');
+    ok((step['run'] ?? '').includes('npx wrangler deploy --var AWS_REGION:"$NOVA_DELIVERY_AWS_REGION"'), 'the variable rides wrangler deploy --var');
 
     return;
   });
@@ -2380,8 +2682,8 @@ describe('WorkflowsBlueprint.emitRuntimeSyncStep', () => {
     // Token env leads, then both runtime values, secret then variable, from their stores.
     deepStrictEqual((step['env'] ?? []).map((entry) => entry['key']), [
       'VERCEL_TOKEN',
-      'SESSION_SECRET',
-      'AWS_REGION',
+      'NOVA_DELIVERY_SESSION_SECRET',
+      'NOVA_DELIVERY_AWS_REGION',
     ], 'the token leads the runtime values on the step env');
     ok(((step['env'] ?? [])[1] ?? { value: '' })['value'].includes('secrets.API_SESSION_SECRET'), 'the secret sources from the secrets store');
     ok(((step['env'] ?? [])[2] ?? { value: '' })['value'].includes('vars.API_AWS_REGION'), 'the variable sources from the vars store');

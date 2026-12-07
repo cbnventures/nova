@@ -96,8 +96,8 @@ export async function migrateEnvironmentProfiles(options: Lib_EnvProfiles_Migrat
       }
 
       // The plain sample moves into the development pair because nothing maintains it while
-      // profiles are on. The plain ".env" stays for tools that still read it (wrangler and
-      // Nova's bootstrap fallback). Disabling profiles rebuilds it from the development sample.
+      // profiles are on. The plain ".env" is left in place, never deleted here; the Nova CLI
+      // refuses to run beside it, and "nova generate must-haves dotenv" asks before removing it.
       if (plainSampleContents !== undefined) {
         await fs.writeFile(developmentSamplePath, plainSampleContents, 'utf-8');
 
@@ -131,7 +131,7 @@ export async function migrateEnvironmentProfiles(options: Lib_EnvProfiles_Migrat
   Logger.customize({
     name: 'migrateEnvironmentProfiles',
     purpose: 'complete',
-  }).info((nextEnabled === true) ? 'Enabled environment profiles. The plain ".env.sample" moved into the development pair; the plain ".env" remains for tools that still read it while development, staging, and production pairs are active.' : 'Disabled environment profiles. The development pair was restored to the plain names; staging and production files remain untouched but inactive.');
+  }).info((nextEnabled === true) ? 'Enabled environment profiles. The plain ".env.sample" moved into the development pair and ".env" was copied to ".env.development". Run "nova generate must-haves dotenv" to delete the leftover plain ".env"; Nova refuses to run beside it.' : 'Disabled environment profiles. The development pair was restored to the plain names. Run "nova generate must-haves dotenv" to delete the leftover ".env.<profile>" files; Nova refuses to run beside them.');
 
   return;
 }

@@ -1,7 +1,13 @@
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  resolve,
+} from 'node:path';
 
 import prompts from 'prompts';
 import { parse as parseYaml } from 'yaml';
@@ -11,6 +17,8 @@ import {
   collectAssetTargets,
   collectMetadataTargets,
   confirmPlan,
+  confirmPrompt,
+  isInsideDirectory,
   parseCommaSeparated,
   reportPlan,
   requireArray,
@@ -20,9 +28,93 @@ import {
   wait,
 } from '../../lib/integration.js';
 import { pathExists } from '../../lib/utility.js';
+import { Runner as XcodeTools } from '../../lib/xcode-tools.js';
 import { Logger } from '../../toolkit/index.js';
 
 import type {
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_AppId,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_AttachmentPlan,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_BuildId,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Client,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ExistingReviewDetail,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Localizations,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Options,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_RemoteAttachments,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewChanges,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewDetail,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewDetailId,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_State,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Target,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ValidBuild,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Version,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_VersionId,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_WhatsNew,
+  Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Attributes,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_AvailableAttachments,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Checksum,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_DeliveryState,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_KeepCount,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_LocalAttachments,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_MatchingIndex,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_RemoteAttachments,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_RemoteChecksum,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Returns,
+  Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_UploadFiles,
+  Cli_Integration_AppStoreConnect_Runner_Build_App,
+  Cli_Integration_AppStoreConnect_Runner_Build_ArchivePath,
+  Cli_Integration_AppStoreConnect_Runner_Build_BinaryPath,
+  Cli_Integration_AppStoreConnect_Runner_Build_Client,
+  Cli_Integration_AppStoreConnect_Runner_Build_Destination,
+  Cli_Integration_AppStoreConnect_Runner_Build_Lines,
+  Cli_Integration_AppStoreConnect_Runner_Build_Options,
+  Cli_Integration_AppStoreConnect_Runner_Build_OutputDirectory,
+  Cli_Integration_AppStoreConnect_Runner_Build_PlatformDirectory,
+  Cli_Integration_AppStoreConnect_Runner_Build_Release,
+  Cli_Integration_AppStoreConnect_Runner_Build_Returns,
+  Cli_Integration_AppStoreConnect_Runner_Build_ToolCredentials,
+  Cli_Integration_AppStoreConnect_Runner_Build_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Binary,
+  Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_BundleVersions,
+  Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Release,
+  Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Returns,
+  Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_MetadataDirectory,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Options,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_PlatformNotes,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Release,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_ReleaseNotes,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Returns,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_ReviewDirectory,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_WhatsNew,
+  Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_AcceptedItemIds,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Client,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_FinalItems,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Options,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Outcome,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Round,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_SubmissionId,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Target,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_UnconfirmedItemIds,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_VersionId,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_ItemIds,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Message,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Options,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Outcome,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_SubmissionId,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Target,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Client,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Inspection,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_ItemIds,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_KnownVersionId,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Options,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_ReusableSubmissionId,
+  Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_State,
   Cli_Integration_AppStoreConnect_Runner_CreateClient_Credentials,
   Cli_Integration_AppStoreConnect_Runner_CreateClient_Options,
   Cli_Integration_AppStoreConnect_Runner_CreateClient_Returns,
@@ -72,6 +164,20 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_DescribeAssetTotals_LocaleCount,
   Cli_Integration_AppStoreConnect_Runner_DescribeAssetTotals_Returns,
   Cli_Integration_AppStoreConnect_Runner_DescribeAssetTotals_Targets,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_ApiPlatform,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_AppId,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_BuildNumber,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Builds,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Client,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_ConflictingPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_PlatformNames,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Returns,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_UsedPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Build,
+  Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Release,
+  Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_UsesNonExemptEncryption,
   Cli_Integration_AppStoreConnect_Runner_FileBuffer_Buffer,
   Cli_Integration_AppStoreConnect_Runner_FileBuffer_Buffers,
   Cli_Integration_AppStoreConnect_Runner_FileBuffer_FileName,
@@ -101,6 +207,35 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_FormatReplacementPlan_RelativePath,
   Cli_Integration_AppStoreConnect_Runner_FormatReplacementPlan_Returns,
   Cli_Integration_AppStoreConnect_Runner_FormatReplacementPlan_UploadCount,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_ApiPlatform,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_AppId,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildAttributes,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildProblem,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Builds,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildStates,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Client,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_EditableVersion,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_EditsVersion,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Localizations,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_MatchingVersion,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_PreviousVersion,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Release,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Returns,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReusableItems,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReusableSubmission,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReviewDetail,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_StateAttributes,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_SubmissionItems,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Submissions,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_SubmissionState,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Target,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_UnresolvedSubmission,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_ValidBuild,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Version,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_VersionAction,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_VersionId,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_Versions,
+  Cli_Integration_AppStoreConnect_Runner_InspectRelease_WorkspaceContext,
   Cli_Integration_AppStoreConnect_Runner_InspectScreenshotImage_Buffer,
   Cli_Integration_AppStoreConnect_Runner_InspectScreenshotImage_Returns,
   Cli_Integration_AppStoreConnect_Runner_InspectScreenshotJpeg_Buffer,
@@ -123,6 +258,31 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_InspectScreenshotPng_Offset,
   Cli_Integration_AppStoreConnect_Runner_InspectScreenshotPng_Returns,
   Cli_Integration_AppStoreConnect_Runner_InspectScreenshotPng_Width,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_ApiPlatform,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_AppId,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_Client,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_LockedState,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_Options,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_Release,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_Returns,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_State,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_Targets,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_Versions,
+  Cli_Integration_AppStoreConnect_Runner_InspectTargets_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Returns,
+  Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Segments,
+  Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Value,
+  Cli_Integration_AppStoreConnect_Runner_KeyDirectories_CustomDirectory,
+  Cli_Integration_AppStoreConnect_Runner_KeyDirectories_Directories,
+  Cli_Integration_AppStoreConnect_Runner_KeyDirectories_Returns,
+  Cli_Integration_AppStoreConnect_Runner_LatestVersion_Returns,
+  Cli_Integration_AppStoreConnect_Runner_LatestVersion_Versions,
+  Cli_Integration_AppStoreConnect_Runner_LockedVersionState_MatchingState,
+  Cli_Integration_AppStoreConnect_Runner_LockedVersionState_MatchingVersion,
+  Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Returns,
+  Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Target,
+  Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Versions,
+  Cli_Integration_AppStoreConnect_Runner_LockedVersionState_WorkspaceContext,
   Cli_Integration_AppStoreConnect_Runner_Metadata_App,
   Cli_Integration_AppStoreConnect_Runner_Metadata_AppId,
   Cli_Integration_AppStoreConnect_Runner_Metadata_ChangedAttributes,
@@ -145,16 +305,37 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_Metadata_UpdatedCount,
   Cli_Integration_AppStoreConnect_Runner_Metadata_UpdatedLocalization,
   Cli_Integration_AppStoreConnect_Runner_Metadata_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_Candidate,
+  Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_CandidateStats,
+  Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_ParentPath,
+  Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_Returns,
+  Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_StopPath,
   Cli_Integration_AppStoreConnect_Runner_OrderPlacements_Client,
   Cli_Integration_AppStoreConnect_Runner_OrderPlacements_LocalizationId,
   Cli_Integration_AppStoreConnect_Runner_OrderPlacements_PlacementGroup,
   Cli_Integration_AppStoreConnect_Runner_OrderPlacements_PlacementIds,
   Cli_Integration_AppStoreConnect_Runner_OrderPlacements_Returns,
+  Cli_Integration_AppStoreConnect_Runner_OtherItemIds_Items,
+  Cli_Integration_AppStoreConnect_Runner_OtherItemIds_Returns,
+  Cli_Integration_AppStoreConnect_Runner_OtherItemIds_VersionId,
   Cli_Integration_AppStoreConnect_Runner_PlacementImageId_ImageData,
   Cli_Integration_AppStoreConnect_Runner_PlacementImageId_ImageRelationship,
   Cli_Integration_AppStoreConnect_Runner_PlacementImageId_Placement,
   Cli_Integration_AppStoreConnect_Runner_PlacementImageId_Relationships,
   Cli_Integration_AppStoreConnect_Runner_PlacementImageId_Returns,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_ApiPlatform,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_App,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_AppId,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_BuildNumber,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Builds,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_BuildStates,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Client,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Credentials,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Lines,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Options,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_PlatformNames,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Returns,
+  Cli_Integration_AppStoreConnect_Runner_PlanBinaries_WorkspaceContext,
   Cli_Integration_AppStoreConnect_Runner_PlanCreativeAssets_App,
   Cli_Integration_AppStoreConnect_Runner_PlanCreativeAssets_AssetLibrary,
   Cli_Integration_AppStoreConnect_Runner_PlanCreativeAssets_AssetLibraryId,
@@ -227,6 +408,59 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_PlanScreenshots_StandardTargets,
   Cli_Integration_AppStoreConnect_Runner_PlanScreenshots_Targets,
   Cli_Integration_AppStoreConnect_Runner_PlanScreenshots_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_App,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_AppId,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Client,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Inspections,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Label,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Lines,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Options,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Release,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_ResumeProblem,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Returns,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_State,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Target,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Targets,
+  Cli_Integration_AppStoreConnect_Runner_PlanSubmit_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_AttachmentPlan,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_BuildId,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Label,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Lines,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Options,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Release,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_RemoteReviewAttributes,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Returns,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_ReviewChanges,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_State,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Target,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_WhatsNew,
+  Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Inspection,
+  Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Platform,
+  Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Returns,
+  Cli_Integration_AppStoreConnect_Runner_PlatformStatus_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ApplicationEntry,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ApplicationTarget,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_BaseSettings,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_BuildNumber,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_CodeSignStyle,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_DeclaredDestinations,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Options,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Project,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectFile,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectName,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectPath,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_RawBuildNumber,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ReleasePlatforms,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Returns,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Settings,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TargetBaseSettings,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Targets,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TargetSettings,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TeamId,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_UnsupportedPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_PrepareRelease_WorkspaceContext,
   Cli_Integration_AppStoreConnect_Runner_PrepareWorkspace_BaseSettings,
   Cli_Integration_AppStoreConnect_Runner_PrepareWorkspace_BundleIdentifier,
   Cli_Integration_AppStoreConnect_Runner_PrepareWorkspace_Options,
@@ -260,6 +494,36 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_ReadKeyDirectory_KeyId,
   Cli_Integration_AppStoreConnect_Runner_ReadKeyDirectory_PrefixLength,
   Cli_Integration_AppStoreConnect_Runner_ReadKeyDirectory_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_CollectedTargets,
+  Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_FileNames,
+  Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_LocaleFileCounts,
+  Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_MetadataDirectory,
+  Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_Options,
+  Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_PlatformEntries,
+  Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_WhatsNew,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Directory,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Entries,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Attributes,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_FailureLines,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Failures,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Field,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_FilePath,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Parsed,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Raw,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Value,
+  Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_FirstProblem,
+  Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Inspections,
+  Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Problems,
+  Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_BuildNumber,
+  Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Directory,
+  Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_OutputRoot,
+  Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Platform,
+  Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_WorkspaceContext,
   Cli_Integration_AppStoreConnect_Runner_ReplacePlacement_AvailablePlacements,
   Cli_Integration_AppStoreConnect_Runner_ReplacePlacement_Client,
   Cli_Integration_AppStoreConnect_Runner_ReplacePlacement_Context,
@@ -354,6 +618,9 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_ReplaceScreenshotBatch_UploadedScreenshotCount,
   Cli_Integration_AppStoreConnect_Runner_ReplaceScreenshotBatch_UploadedScreenshotId,
   Cli_Integration_AppStoreConnect_Runner_ReplaceScreenshotBatch_WindowSize,
+  Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Label,
+  Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Returns,
+  Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Value,
   Cli_Integration_AppStoreConnect_Runner_ResolveCachedContext_App,
   Cli_Integration_AppStoreConnect_Runner_ResolveCachedContext_Cache,
   Cli_Integration_AppStoreConnect_Runner_ResolveCachedContext_CachedContext,
@@ -397,9 +664,34 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_ResolveDuoPlacementGroup_Response,
   Cli_Integration_AppStoreConnect_Runner_ResolveDuoPlacementGroup_Returns,
   Cli_Integration_AppStoreConnect_Runner_ResolveDuoPlacementGroup_Value,
+  Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_CandidateGroups,
+  Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Credentials,
+  Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_IssuerId,
+  Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Options,
+  Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_TeamKeyFile,
+  Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_ExpectedExtension,
+  Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_ExportPath,
+  Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Options,
+  Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Platform,
+  Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Release,
+  Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_SourcePath,
+  Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_WorkspaceContext,
   Cli_Integration_AppStoreConnect_Runner_ResourceId_Name,
   Cli_Integration_AppStoreConnect_Runner_ResourceId_Resource,
   Cli_Integration_AppStoreConnect_Runner_ResourceId_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ResumeProblem_BuildId,
+  Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Release,
+  Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ResumeProblem_State,
+  Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Target,
+  Cli_Integration_AppStoreConnect_Runner_ResumeProblem_ValidBuild,
+  Cli_Integration_AppStoreConnect_Runner_ResumeProblem_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_LocalReviewDetail,
+  Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_RemoteAttributes,
+  Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_Returns,
+  Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_ReviewDetail,
   Cli_Integration_AppStoreConnect_Runner_Screenshots_ActiveSet,
   Cli_Integration_AppStoreConnect_Runner_Screenshots_App,
   Cli_Integration_AppStoreConnect_Runner_Screenshots_AppId,
@@ -461,6 +753,61 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_Screenshots_Targets,
   Cli_Integration_AppStoreConnect_Runner_Screenshots_Totals,
   Cli_Integration_AppStoreConnect_Runner_Screenshots_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_Submit_App,
+  Cli_Integration_AppStoreConnect_Runner_Submit_AppId,
+  Cli_Integration_AppStoreConnect_Runner_Submit_Client,
+  Cli_Integration_AppStoreConnect_Runner_Submit_ConfirmedItemIds,
+  Cli_Integration_AppStoreConnect_Runner_Submit_Inspections,
+  Cli_Integration_AppStoreConnect_Runner_Submit_Lines,
+  Cli_Integration_AppStoreConnect_Runner_Submit_Options,
+  Cli_Integration_AppStoreConnect_Runner_Submit_Platform,
+  Cli_Integration_AppStoreConnect_Runner_Submit_Release,
+  Cli_Integration_AppStoreConnect_Runner_Submit_RemainingLabel,
+  Cli_Integration_AppStoreConnect_Runner_Submit_RemainingPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_Submit_Returns,
+  Cli_Integration_AppStoreConnect_Runner_Submit_SubmitError,
+  Cli_Integration_AppStoreConnect_Runner_Submit_SubmitErrorMessage,
+  Cli_Integration_AppStoreConnect_Runner_Submit_SubmittedPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_Submit_Targets,
+  Cli_Integration_AppStoreConnect_Runner_Submit_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_AppId,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Client,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_ConfirmedItemIds,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Inspection,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Items,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Options,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Release,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Returns,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_State,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Submission,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_SubmissionId,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Target,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_VersionId,
+  Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_BlockingSubmission,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Options,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_PredictedWhatsNew,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Release,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_ResumeProblem,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Returns,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_State,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Target,
+  Cli_Integration_AppStoreConnect_Runner_SubmitProblem_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_Upload_App,
+  Cli_Integration_AppStoreConnect_Runner_Upload_AppId,
+  Cli_Integration_AppStoreConnect_Runner_Upload_Binaries,
+  Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPath,
+  Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPaths,
+  Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_Upload_Client,
+  Cli_Integration_AppStoreConnect_Runner_Upload_ExportPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_Upload_Lines,
+  Cli_Integration_AppStoreConnect_Runner_Upload_Options,
+  Cli_Integration_AppStoreConnect_Runner_Upload_Release,
+  Cli_Integration_AppStoreConnect_Runner_Upload_Returns,
+  Cli_Integration_AppStoreConnect_Runner_Upload_ToolCredentials,
+  Cli_Integration_AppStoreConnect_Runner_Upload_ValidatedPath,
+  Cli_Integration_AppStoreConnect_Runner_Upload_WorkspaceContext,
   Cli_Integration_AppStoreConnect_Runner_ValidateCreativeImages_AcceptedDescription,
   Cli_Integration_AppStoreConnect_Runner_ValidateCreativeImages_ActualSize,
   Cli_Integration_AppStoreConnect_Runner_ValidateCreativeImages_DisplayPath,
@@ -519,6 +866,36 @@ import type {
   Cli_Integration_AppStoreConnect_Runner_ValidateTargets_Returns,
   Cli_Integration_AppStoreConnect_Runner_ValidateTargets_Targets,
   Cli_Integration_AppStoreConnect_Runner_ValidateTargets_UnsupportedPlatforms,
+  Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_ProjectPath,
+  Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_ProjectStats,
+  Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_Returns,
+  Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_WorkspacePath,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_BuildNumber,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Directory,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_ExistingPath,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_RealExistingPath,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_RealWorkspace,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_ReleasePlatforms,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Returns,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Scheme,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_TargetStats,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WorkspaceContext,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WorkspacePath,
+  Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WriteTargets,
+  Cli_Integration_AppStoreConnect_Runner_VersionState_Attributes,
+  Cli_Integration_AppStoreConnect_Runner_VersionState_Resource,
+  Cli_Integration_AppStoreConnect_Runner_VersionState_Returns,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Attributes,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Changes,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_InitialRelease,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Locale,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Localizations,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_MissingLocales,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Options,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Returns,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_SelectedLocales,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Target,
+  Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_WhatsNew,
 } from '../../types/cli/integration/app-store-connect.d.ts';
 
 /**
@@ -829,6 +1206,95 @@ const maximumPlacementCounts = new Map([
  * @since 0.39.0
  */
 const maximumScreenshotCount = 10;
+
+/**
+ * CLI - Integration - App Store Connect - Xcode Destinations.
+ *
+ * Maps Nova's platform vocabulary to the generic xcodebuild destinations used
+ * when archiving App Store binaries without a connected device.
+ *
+ * @since 0.59.0
+ */
+const xcodeDestinations = new Map([
+  [
+    'ios',
+    'generic/platform=iOS',
+  ],
+  [
+    'macos',
+    'generic/platform=macOS',
+  ],
+  [
+    'visionos',
+    'generic/platform=visionOS',
+  ],
+]);
+
+/**
+ * CLI - Integration - App Store Connect - Review Detail Fields.
+ *
+ * Lists the App Review text fields read from app-review/details.json; the demo
+ * password stays out of the repository and is entered in App Store Connect.
+ *
+ * @since 0.59.0
+ */
+const reviewDetailFields = [
+  'contactEmail',
+  'contactFirstName',
+  'contactLastName',
+  'contactPhone',
+  'demoAccountName',
+  'notes',
+];
+
+/**
+ * CLI - Integration - App Store Connect - Review Notes Character Limit.
+ *
+ * Mirrors the App Review notes limit in App Store Connect so oversized notes
+ * fail locally before authentication.
+ *
+ * @since 0.59.0
+ */
+const reviewNotesCharacterLimit = 4000;
+
+/**
+ * CLI - Integration - App Store Connect - Blocking Review Submission States.
+ *
+ * Identifies review submissions that are already with App Review or awaiting a
+ * developer response, so Nova never opens a competing submission.
+ *
+ * @since 0.59.0
+ */
+const blockingReviewSubmissionStates = new Set([
+  'CANCELING',
+  'COMPLETING',
+  'IN_REVIEW',
+  'UNRESOLVED_ISSUES',
+  'WAITING_FOR_REVIEW',
+]);
+
+/**
+ * CLI - Integration - App Store Connect - Resumable Version States.
+ *
+ * Marks version states left behind when a review submission was prepared but
+ * the final submit request failed, so a rerun resumes instead of stopping.
+ *
+ * @since 0.59.0
+ */
+const resumableVersionStates = new Set([
+  'READY_FOR_REVIEW',
+  'WAITING_FOR_EXPORT_COMPLIANCE',
+]);
+
+/**
+ * CLI - Integration - App Store Connect - Maximum Item Confirmation Rounds.
+ *
+ * Bounds how often submit re-reads and re-confirms a review submission whose
+ * items keep changing, so a busy submission ends with an error instead.
+ *
+ * @since 0.59.0
+ */
+const maximumItemConfirmationRounds = 3;
 
 /**
  * CLI - Integration - App Store Connect.
@@ -1207,6 +1673,268 @@ export class Runner {
     });
 
     Logger.info(`Updated ${targets.length} App Store Connect creative asset target(s).`);
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Build.
+   *
+   * Archives, exports, and validates App Store binaries for every selected platform
+   * and stops before upload, so a rejected binary never burns its build number.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_Build_Options} options - Options.
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_Build_Returns}
+   *
+   * @since 0.59.0
+   */
+  public static async build(options: Cli_Integration_AppStoreConnect_Runner_Build_Options): Cli_Integration_AppStoreConnect_Runner_Build_Returns {
+    const workspaceContext: Cli_Integration_AppStoreConnect_Runner_Build_WorkspaceContext = await Runner.prepareWorkspace(options);
+    const release: Cli_Integration_AppStoreConnect_Runner_Build_Release = await Runner.prepareRelease(options, workspaceContext);
+
+    await Runner.verifyReleaseDirectories(workspaceContext, release['buildNumber'], release['platforms'], release['scheme']);
+
+    const lines: Cli_Integration_AppStoreConnect_Runner_Build_Lines = [
+      `xcodegen: generate ${release['projectPath']} from ${join(workspaceContext['workspace']['absolutePath'], 'project.yml')}`,
+      ...release['platforms'].map((platform) => {
+        const outputDirectory: Cli_Integration_AppStoreConnect_Runner_Build_OutputDirectory = Runner.releaseDirectory(workspaceContext, release['buildNumber'], platform);
+
+        return `${platform}: archive ${release['scheme']} for ${String(xcodeDestinations.get(platform))}, export to ${join(outputDirectory, 'export')}, and validate with App Store Connect`;
+      }),
+    ];
+
+    reportPlan(`Build App Store binaries for ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${release['buildNumber']}) across ${release['platforms'].length} platform(s):`, lines);
+
+    if (options['plan'] === true) {
+      await Runner.planBinaries(options, workspaceContext, release['buildNumber'], release['platforms']);
+
+      return;
+    }
+
+    if (await confirmPlan(options['dryRun'] === true, options['nonInteractive'] === true, options['yes'] === true) === false || options['dryRun'] === true) {
+      return;
+    }
+
+    const toolCredentials: Cli_Integration_AppStoreConnect_Runner_Build_ToolCredentials = await Runner.resolveToolCredentials(options);
+    const client: Cli_Integration_AppStoreConnect_Runner_Build_Client = new AppStoreConnect(toolCredentials['credentials']);
+    const app: Cli_Integration_AppStoreConnect_Runner_Build_App = await client.findApp(workspaceContext['bundleIdentifier']);
+
+    await Runner.ensureBuildNumbersUnused(client, Runner.resourceId(app, 'App'), workspaceContext, release['buildNumber'], release['platforms']);
+
+    await XcodeTools.generateProject(workspaceContext['workspace']['absolutePath']);
+
+    await Runner.verifyGeneratedProject(release['projectPath'], workspaceContext['workspace']['absolutePath']);
+
+    await Runner.verifyReleaseDirectories(workspaceContext, release['buildNumber'], release['platforms'], release['scheme']);
+
+    for (const platform of release['platforms']) {
+      const platformDirectory: Cli_Integration_AppStoreConnect_Runner_Build_PlatformDirectory = Runner.releaseDirectory(workspaceContext, release['buildNumber'], platform);
+      const destination: Cli_Integration_AppStoreConnect_Runner_Build_Destination = xcodeDestinations.get(platform);
+
+      if (destination === undefined) {
+        throw new Error(`Unsupported App Store platform: ${platform}.`);
+      }
+
+      const archivePath: Cli_Integration_AppStoreConnect_Runner_Build_ArchivePath = join(platformDirectory, `${release['scheme']}.xcarchive`);
+
+      if (isInsideDirectory(platformDirectory, archivePath) === false) {
+        throw new Error(`Archive path ${archivePath} would leave the release folder ${platformDirectory}; nothing was archived.`);
+      }
+
+      await XcodeTools.archive({
+        archivePath,
+        buildNumber: release['buildNumber'],
+        destination,
+        projectPath: release['projectPath'],
+        scheme: release['scheme'],
+        signing: toolCredentials['signing'],
+        version: workspaceContext['version'],
+      });
+
+      const binaryPath: Cli_Integration_AppStoreConnect_Runner_Build_BinaryPath = await XcodeTools.exportArchive(archivePath, join(platformDirectory, 'export'), toolCredentials['signing'], {
+        signingStyle: release['signingStyle'],
+        teamId: release['teamId'],
+      });
+
+      await XcodeTools.validateApp(binaryPath, platform, toolCredentials['signing']);
+
+      Logger.info(`Validated ${platform} binary ${binaryPath} with App Store Connect; nothing was uploaded.`);
+    }
+
+    Logger.info(`Built and validated ${release['platforms'].length} App Store binary(ies) for ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${release['buildNumber']}).`);
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Upload.
+   *
+   * Validates and uploads binaries exported by build or passed with --archive,
+   * refusing build numbers App Store Connect has already received.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_Upload_Options} options - Options.
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_Upload_Returns}
+   *
+   * @since 0.59.0
+   */
+  public static async upload(options: Cli_Integration_AppStoreConnect_Runner_Upload_Options): Cli_Integration_AppStoreConnect_Runner_Upload_Returns {
+    const workspaceContext: Cli_Integration_AppStoreConnect_Runner_Upload_WorkspaceContext = await Runner.prepareWorkspace(options);
+    const release: Cli_Integration_AppStoreConnect_Runner_Upload_Release = await Runner.prepareRelease(options, workspaceContext);
+    const binaries: Cli_Integration_AppStoreConnect_Runner_Upload_Binaries = await Runner.resolveUploadBinaries(options, workspaceContext, release);
+    const binaryPlatforms: Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPlatforms = binaries.map((binary) => binary['platform']);
+    const exportPlatforms: Cli_Integration_AppStoreConnect_Runner_Upload_ExportPlatforms = binaries.filter((binary) => binary['exportFirst'] === true).map((binary) => binary['platform']);
+
+    if (exportPlatforms.length > 0) {
+      await Runner.verifyReleaseDirectories(workspaceContext, release['buildNumber'], exportPlatforms);
+    }
+
+    const lines: Cli_Integration_AppStoreConnect_Runner_Upload_Lines = binaries.map((binary) => ((binary['exportFirst'] === true) ? `${binary['platform']}: export ${binary['sourcePath']}, validate, and upload` : `${binary['platform']}: validate and upload ${binary['sourcePath']}`));
+
+    reportPlan(`Upload App Store binaries for ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${release['buildNumber']}) across ${binaries.length} platform(s):`, lines);
+
+    if (options['plan'] === true) {
+      await Runner.planBinaries(options, workspaceContext, release['buildNumber'], binaryPlatforms);
+
+      return;
+    }
+
+    if (await confirmPlan(options['dryRun'] === true, options['nonInteractive'] === true, options['yes'] === true) === false || options['dryRun'] === true) {
+      return;
+    }
+
+    const toolCredentials: Cli_Integration_AppStoreConnect_Runner_Upload_ToolCredentials = await Runner.resolveToolCredentials(options);
+
+    for (const binary of binaries) {
+      await Runner.checkBinaryVersions(binary, workspaceContext, release);
+    }
+
+    const client: Cli_Integration_AppStoreConnect_Runner_Upload_Client = new AppStoreConnect(toolCredentials['credentials']);
+    const app: Cli_Integration_AppStoreConnect_Runner_Upload_App = await client.findApp(workspaceContext['bundleIdentifier']);
+    const appId: Cli_Integration_AppStoreConnect_Runner_Upload_AppId = Runner.resourceId(app, 'App');
+
+    await Runner.ensureBuildNumbersUnused(client, appId, workspaceContext, release['buildNumber'], binaryPlatforms);
+
+    if (exportPlatforms.length > 0) {
+      await Runner.verifyReleaseDirectories(workspaceContext, release['buildNumber'], exportPlatforms);
+    }
+
+    const binaryPaths: Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPaths = new Map();
+
+    for (const binary of binaries) {
+      const binaryPath: Cli_Integration_AppStoreConnect_Runner_Upload_BinaryPath = (binary['exportFirst'] === true) ? await XcodeTools.exportArchive(binary['sourcePath'], binary['exportPath'], toolCredentials['signing'], {
+        signingStyle: release['signingStyle'],
+        teamId: release['teamId'],
+      }) : binary['sourcePath'];
+
+      await XcodeTools.validateApp(binaryPath, binary['platform'], toolCredentials['signing']);
+
+      binaryPaths.set(binary['platform'], binaryPath);
+    }
+
+    for (const binary of binaries) {
+      const validatedPath: Cli_Integration_AppStoreConnect_Runner_Upload_ValidatedPath = binaryPaths.get(binary['platform']) ?? binary['sourcePath'];
+
+      await XcodeTools.uploadApp({
+        appId,
+        binaryPath: validatedPath,
+        buildNumber: release['buildNumber'],
+        bundleId: workspaceContext['bundleIdentifier'],
+        platform: binary['platform'],
+        signing: toolCredentials['signing'],
+        version: workspaceContext['version'],
+      });
+
+      Logger.info(`Uploaded ${binary['platform']} binary ${validatedPath}; App Store Connect processes it before submit can attach it.`);
+    }
+
+    Logger.info(`Uploaded ${binaries.length} App Store binary(ies) for ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${release['buildNumber']}).`);
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Submit.
+   *
+   * Prepares the App Store version, attaches its VALID build, syncs release notes and
+   * App Review details from the metadata folder, and submits it for review.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_Submit_Options} options - Options.
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_Submit_Returns}
+   *
+   * @since 0.59.0
+   */
+  public static async submit(options: Cli_Integration_AppStoreConnect_Runner_Submit_Options): Cli_Integration_AppStoreConnect_Runner_Submit_Returns {
+    const workspaceContext: Cli_Integration_AppStoreConnect_Runner_Submit_WorkspaceContext = await Runner.prepareWorkspace(options);
+    const release: Cli_Integration_AppStoreConnect_Runner_Submit_Release = await Runner.prepareRelease(options, workspaceContext);
+    const targets: Cli_Integration_AppStoreConnect_Runner_Submit_Targets = await Runner.collectSubmitTargets(options, workspaceContext, release);
+    const lines: Cli_Integration_AppStoreConnect_Runner_Submit_Lines = targets.flatMap((target) => [
+      `${target['platform']}: attach the VALID build ${workspaceContext['version']} (${release['buildNumber']}) to App Store version ${workspaceContext['version']}`,
+      `${target['platform']}: whatsNew from ${target['releaseNotes'].size} local locale(s) for every active locale on updates; omitted on an initial release`,
+      (target['reviewDetail'] === undefined) ? `${target['platform']}: review details not managed locally` : `${target['platform']}: review details ${Object.keys(target['reviewDetail']).join(', ')}`,
+      (target['attachments'] === undefined) ? `${target['platform']}: review attachments not managed locally` : `${target['platform']}: ${target['attachments'].length} review attachment(s)`,
+      `${target['platform']}: submit for App Review`,
+    ]);
+
+    reportPlan(`Submit ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${release['buildNumber']}) for App Review on ${targets.length} platform(s):`, lines);
+
+    if (options['plan'] === true) {
+      await Runner.planSubmit(options, workspaceContext, release, targets);
+
+      return;
+    }
+
+    if (await confirmPlan(options['dryRun'] === true, options['nonInteractive'] === true, options['yes'] === true) === false || options['dryRun'] === true) {
+      return;
+    }
+
+    const client: Cli_Integration_AppStoreConnect_Runner_Submit_Client = await Runner.createClient(options);
+    const app: Cli_Integration_AppStoreConnect_Runner_Submit_App = await client.findApp(workspaceContext['bundleIdentifier']);
+    const appId: Cli_Integration_AppStoreConnect_Runner_Submit_AppId = Runner.resourceId(app, 'App');
+    const inspections: Cli_Integration_AppStoreConnect_Runner_Submit_Inspections = await Runner.inspectTargets(client, appId, workspaceContext, release, targets, options);
+    const confirmedItemIds: Cli_Integration_AppStoreConnect_Runner_Submit_ConfirmedItemIds = new Map();
+
+    if (inspections.some((inspection) => inspection['problem'] !== undefined) === true) {
+      reportPlan(`App Store Connect status for ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${release['buildNumber']}) on ${inspections.length} platform(s) (nothing was changed):`, inspections.map((inspection) => Runner.platformStatus(inspection, workspaceContext)));
+    }
+
+    Runner.refuseBlockedPlatforms(inspections);
+
+    for (const inspection of inspections) {
+      confirmedItemIds.set(inspection['target']['platform'], await Runner.confirmReusableItems(client, inspection, options));
+    }
+
+    const submittedPlatforms: Cli_Integration_AppStoreConnect_Runner_Submit_SubmittedPlatforms = [];
+
+    // Report which platforms were already submitted when a later platform fails, because submitted platforms cannot be rolled back.
+    for (const inspection of inspections) {
+      const platform: Cli_Integration_AppStoreConnect_Runner_Submit_Platform = inspection['target']['platform'];
+
+      try {
+        await Runner.submitPlatform(client, appId, workspaceContext, release, inspection, confirmedItemIds.get(platform) ?? [], options);
+      } catch (error) {
+        if (inspections.length === 1) {
+          throw error;
+        }
+
+        const submitError: Cli_Integration_AppStoreConnect_Runner_Submit_SubmitError = error;
+        const submitErrorMessage: Cli_Integration_AppStoreConnect_Runner_Submit_SubmitErrorMessage = (submitError instanceof Error) ? submitError.message : String(submitError);
+        const remainingPlatforms: Cli_Integration_AppStoreConnect_Runner_Submit_RemainingPlatforms = inspections.slice(submittedPlatforms.length + 1).map((remaining) => remaining['target']['platform']);
+        const remainingLabel: Cli_Integration_AppStoreConnect_Runner_Submit_RemainingLabel = (remainingPlatforms.length > 0) ? remainingPlatforms.join(', ') : 'none';
+
+        throw new Error(`Submitting stopped partway: ${[
+          ...submittedPlatforms.map((submittedPlatform) => `${submittedPlatform}: submitted`),
+          `${platform}: failed (may have unsubmitted edits) - ${submitErrorMessage}`,
+          `remaining: ${remainingLabel}`,
+        ].join('; ')}`, { cause: submitError });
+      }
+
+      submittedPlatforms.push(platform);
+    }
+
+    Logger.info(`Submitted ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${release['buildNumber']}) for App Review on ${targets.length} platform(s).`);
 
     return;
   }
@@ -2495,12 +3223,7 @@ export class Runner {
    * @since 0.34.0
    */
   private static async resolveCredentials(options: Cli_Integration_AppStoreConnect_Runner_ResolveCredentials_Options): Cli_Integration_AppStoreConnect_Runner_ResolveCredentials_Returns {
-    const directories: Cli_Integration_AppStoreConnect_Runner_ResolveCredentials_Directories = [
-      join(process.cwd(), 'private_keys'),
-      join(homedir(), 'private_keys'),
-      join(homedir(), '.private_keys'),
-      join(homedir(), '.appstoreconnect', 'private_keys'),
-    ];
+    const directories: Cli_Integration_AppStoreConnect_Runner_ResolveCredentials_Directories = Runner.keyDirectories();
     const candidateGroups: Cli_Integration_AppStoreConnect_Runner_ResolveCredentials_CandidateGroups = await Promise.all(directories.map((directory) => Runner.readKeyDirectory(directory)));
     let candidates: Cli_Integration_AppStoreConnect_Runner_ResolveCredentials_Candidates = candidateGroups.flat();
 
@@ -3189,5 +3912,1683 @@ export class Runner {
    */
   private static async readFiles(target: Cli_Integration_AppStoreConnect_Runner_ReadFiles_Target): Cli_Integration_AppStoreConnect_Runner_ReadFiles_Returns {
     return Promise.all(target['files'].map((file) => fs.readFile(file['filePath'])));
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Prepare Release.
+   *
+   * Reads the XcodeGen project for its scheme, platforms, and build number so
+   * release commands share one local contract before any tool or request runs.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Options}          options          - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PrepareRelease_WorkspaceContext} workspaceContext - Workspace context.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async prepareRelease(options: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Options, workspaceContext: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_WorkspaceContext): Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Returns {
+    const projectFile: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectFile = await fs.readFile(join(workspaceContext['workspace']['absolutePath'], 'project.yml'), 'utf-8');
+    const project: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Project = requireObject(parseYaml(projectFile), 'Apple project.yml');
+    const projectName: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectName = requireString(project['name'], 'Apple project name');
+
+    Runner.requirePlainName(projectName, 'The Apple project name in project.yml');
+    const settings: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Settings = (project['settings'] === undefined) ? {} : requireObject(project['settings'], 'Apple project settings');
+    const baseSettings: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_BaseSettings = (settings['base'] === undefined) ? {} : requireObject(settings['base'], 'Apple project base settings');
+    const targets: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_Targets = requireObject(project['targets'], 'Apple project targets');
+    const applicationEntry: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ApplicationEntry = Object.entries(targets).find((entry) => requireObject(entry[1], 'Apple project target')['type'] === 'application');
+
+    if (applicationEntry === undefined) {
+      throw new Error('Apple project.yml does not define an application target.');
+    }
+
+    Runner.requirePlainName(applicationEntry[0], 'The Apple application target name in project.yml');
+
+    const applicationTarget: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ApplicationTarget = requireObject(applicationEntry[1], 'Apple application target');
+    const rawBuildNumber: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_RawBuildNumber = options['buildNumber'] ?? baseSettings['CURRENT_PROJECT_VERSION'];
+    const buildNumber: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_BuildNumber = (typeof rawBuildNumber === 'number') ? String(rawBuildNumber) : rawBuildNumber;
+
+    if (typeof buildNumber !== 'string' || Runner.isBuildNumber(buildNumber) === false) {
+      throw new Error('Unable to derive a valid App Store build number (one to three period-separated integers). Pass --build-number explicitly.');
+    }
+
+    const declaredDestinations: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_DeclaredDestinations = (applicationTarget['supportedDestinations'] === undefined) ? [applicationTarget['platform']] : requireArray(applicationTarget['supportedDestinations'], 'Apple application supported destinations');
+    const projectPlatforms: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectPlatforms = declaredDestinations.filter((destination) => typeof destination === 'string').map((destination) => destination.toLowerCase()).filter((platform) => platforms.has(platform));
+    const releasePlatforms: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ReleasePlatforms = parseCommaSeparated(options['platforms']) ?? projectPlatforms;
+    const unsupportedPlatforms: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_UnsupportedPlatforms = releasePlatforms.filter((platform) => platforms.has(platform) === false);
+
+    if (unsupportedPlatforms.length > 0) {
+      throw new Error(`Unsupported App Store platform(s): ${unsupportedPlatforms.join(', ')}. Use ios, macos, or visionos.`);
+    }
+
+    if (releasePlatforms.length === 0) {
+      throw new Error('No ios, macos, or visionos platform was found in project.yml. Pass --platforms explicitly.');
+    }
+
+    const projectPath: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_ProjectPath = join(workspaceContext['workspace']['absolutePath'], `${projectName}.xcodeproj`);
+
+    const targetSettings: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TargetSettings = (applicationTarget['settings'] === undefined) ? {} : requireObject(applicationTarget['settings'], 'Apple application target settings');
+    const targetBaseSettings: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TargetBaseSettings = (targetSettings['base'] === undefined) ? {} : requireObject(targetSettings['base'], 'Apple application base settings');
+    const teamId: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_TeamId = targetBaseSettings['DEVELOPMENT_TEAM'] ?? baseSettings['DEVELOPMENT_TEAM'];
+    const codeSignStyle: Cli_Integration_AppStoreConnect_Runner_PrepareRelease_CodeSignStyle = targetBaseSettings['CODE_SIGN_STYLE'] ?? baseSettings['CODE_SIGN_STYLE'];
+
+    return {
+      buildNumber,
+      platforms: releasePlatforms,
+      projectPath,
+      scheme: applicationEntry[0],
+      signingStyle: (typeof codeSignStyle === 'string' && codeSignStyle !== '') ? codeSignStyle.toLowerCase() : undefined,
+      teamId: (typeof teamId === 'string' && teamId !== '') ? teamId : undefined,
+    };
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Require Plain Name.
+   *
+   * Accepts only a single file-name component, so a project or scheme name from
+   * project.yml can never move generated or archived files out of their folder.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Value} value - Value.
+   * @param {Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Label} label - Label.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static requirePlainName(value: Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Value, label: Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Label): Cli_Integration_AppStoreConnect_Runner_RequirePlainName_Returns {
+    if (
+      value === ''
+      || value === '.'
+      || value === '..'
+      || value.includes('/') === true
+      || value.includes('\\') === true
+      || isAbsolute(value) === true
+    ) {
+      throw new Error(`${label} "${value}" must be a plain name without / or \\ and not "." or "..", so generated files stay inside the workspace.`);
+    }
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Verify Generated Project.
+   *
+   * Confirms xcodegen produced a real project directory inside the workspace,
+   * refusing a missing project, a file, or a symlink before anything is archived.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_ProjectPath}   projectPath   - Project path.
+   * @param {Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_WorkspacePath} workspacePath - Workspace path.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async verifyGeneratedProject(projectPath: Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_ProjectPath, workspacePath: Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_WorkspacePath): Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_Returns {
+    const projectStats: Cli_Integration_AppStoreConnect_Runner_VerifyGeneratedProject_ProjectStats = await fs.lstat(projectPath).catch(() => undefined);
+
+    if (projectStats === undefined) {
+      throw new Error(`xcodegen generate did not produce ${projectPath}. Check the name in project.yml; nothing was archived.`);
+    }
+
+    if (projectStats.isSymbolicLink() === true || projectStats.isDirectory() === false) {
+      throw new Error(`${projectPath} is not a real project directory (it is a symlink or a file). Remove it and build again; nothing was archived.`);
+    }
+
+    if (isInsideDirectory(await fs.realpath(workspacePath), await fs.realpath(projectPath)) === false) {
+      throw new Error(`${projectPath} resolves outside the workspace ${workspacePath}; nothing was archived.`);
+    }
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Verify Release Directories.
+   *
+   * Follows symlinks along each release write target and refuses any symlink
+   * or path outside the workspace, so archives and exports stay inside it.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_BuildNumber}      buildNumber      - Build number.
+   * @param {Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_ReleasePlatforms} releasePlatforms - Release platforms.
+   * @param {Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Scheme}           [scheme]         - Scheme.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async verifyReleaseDirectories(workspaceContext: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WorkspaceContext, buildNumber: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_BuildNumber, releasePlatforms: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_ReleasePlatforms, scheme?: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Scheme): Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Returns {
+    const workspacePath: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WorkspacePath = workspaceContext['workspace']['absolutePath'];
+    const realWorkspace: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_RealWorkspace = await fs.realpath(workspacePath);
+
+    await Promise.all(releasePlatforms.map(async (platform) => {
+      const directory: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_Directory = Runner.releaseDirectory(workspaceContext, buildNumber, platform);
+      const writeTargets: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_WriteTargets = [
+        directory,
+        join(directory, 'export'),
+        join(directory, 'export', 'ExportOptions.plist'),
+      ];
+
+      if (scheme !== undefined) {
+        writeTargets.push(join(directory, `${scheme}.xcarchive`));
+      }
+
+      for (const targetPath of writeTargets) {
+        const targetStats: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_TargetStats = await fs.lstat(targetPath).catch(() => undefined);
+
+        if (targetStats !== undefined && targetStats.isSymbolicLink() === true) {
+          throw new Error(`${targetPath} is a symlink, so Nova refuses to write inside ${directory}. Remove the symlink and try again; nothing was archived.`);
+        }
+
+        const existingPath: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_ExistingPath = await Runner.nearestExistingPath(targetPath, workspacePath);
+        const realExistingPath: Cli_Integration_AppStoreConnect_Runner_VerifyReleaseDirectories_RealExistingPath = await fs.realpath(existingPath).catch(() => undefined);
+
+        if (realExistingPath === undefined) {
+          throw new Error(`${existingPath} is a broken symlink, so the release folder ${directory} cannot be checked. Remove it and build again; nothing was archived.`);
+        }
+
+        if (
+          realExistingPath !== realWorkspace
+          && isInsideDirectory(realWorkspace, realExistingPath) === false
+        ) {
+          throw new Error(`${existingPath} resolves to ${realExistingPath}, outside the workspace ${realWorkspace}, so the release folder ${directory} would leave it. Remove the symlink and build again; nothing was archived.`);
+        }
+      }
+
+      return;
+    }));
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Nearest Existing Path.
+   *
+   * Walks up from a path with lstat until something exists, stopping at the
+   * workspace, so not-yet-created release folders can still be checked.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_Candidate} candidate - Candidate.
+   * @param {Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_StopPath}  stopPath  - Stop path.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async nearestExistingPath(candidate: Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_Candidate, stopPath: Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_StopPath): Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_Returns {
+    const parentPath: Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_ParentPath = dirname(candidate);
+
+    if (candidate === stopPath || parentPath === candidate) {
+      return candidate;
+    }
+
+    const candidateStats: Cli_Integration_AppStoreConnect_Runner_NearestExistingPath_CandidateStats = await fs.lstat(candidate).catch(() => undefined);
+
+    if (candidateStats !== undefined) {
+      return candidate;
+    }
+
+    return Runner.nearestExistingPath(parentPath, stopPath);
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Is Build Number.
+   *
+   * Accepts Apple's CFBundleVersion shape of one to three period-separated
+   * non-negative integers and rejects anything else before a build starts.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Value} value - Value.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static isBuildNumber(value: Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Value): Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Returns {
+    const segments: Cli_Integration_AppStoreConnect_Runner_IsBuildNumber_Segments = value.split('.');
+
+    return segments.length <= 3 && segments.every((segment) => segment !== '' && [...segment].every((character) => '0123456789'.includes(character)));
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Release Directory.
+   *
+   * Places archives and exports under the workspace build folder by version, build
+   * number, and platform so upload finds exactly what build produced.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_BuildNumber}      buildNumber      - Build number.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Platform}         platform         - Platform.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static releaseDirectory(workspaceContext: Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_WorkspaceContext, buildNumber: Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_BuildNumber, platform: Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Platform): Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Returns {
+    const outputRoot: Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_OutputRoot = join(workspaceContext['workspace']['absolutePath'], 'build', 'app-store-connect');
+
+    if (Runner.isBuildNumber(workspaceContext['version']) === false) {
+      throw new Error(`Version "${workspaceContext['version']}" is not one to three period-separated integers (for example 1.2.3), so it cannot name a release folder. Pass a valid --version.`);
+    }
+
+    if (Runner.isBuildNumber(buildNumber) === false) {
+      throw new Error(`Build number "${buildNumber}" is not one to three period-separated integers, so it cannot name a release folder. Pass a valid --build-number.`);
+    }
+
+    const directory: Cli_Integration_AppStoreConnect_Runner_ReleaseDirectory_Directory = join(outputRoot, workspaceContext['version'], buildNumber, platform);
+
+    if (isInsideDirectory(outputRoot, directory) === false) {
+      throw new Error(`Release folder ${directory} would leave ${outputRoot}; nothing was written.`);
+    }
+
+    return directory;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Resolve Upload Binaries.
+   *
+   * Uses the --archive path for one platform or the binaries exported by build,
+   * checking that each local file exists before any credential is read.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Options}          options          - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Release}          release          - Release.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async resolveUploadBinaries(options: Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Options, workspaceContext: Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Release): Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Returns {
+    if (options['archive'] === undefined) {
+      return Promise.all(release['platforms'].map(async (platform) => {
+        const exportPath: Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_ExportPath = join(Runner.releaseDirectory(workspaceContext, release['buildNumber'], platform), 'export');
+
+        if (await pathExists(exportPath) === false) {
+          throw new Error(`No exported ${platform} binary exists at ${exportPath}. Run the build command first or pass --archive.`);
+        }
+
+        return {
+          exportFirst: false,
+          exportPath,
+          platform,
+          sourcePath: await XcodeTools.findExportedBinary(exportPath),
+        };
+      }));
+    }
+
+    const platform: Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_Platform = release['platforms'][0];
+
+    if (platform === undefined || release['platforms'].length !== 1) {
+      throw new Error('--archive uploads one binary. Pass exactly one platform with --platforms.');
+    }
+
+    const sourcePath: Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_SourcePath = resolve(process.cwd(), options['archive']);
+    const expectedExtension: Cli_Integration_AppStoreConnect_Runner_ResolveUploadBinaries_ExpectedExtension = (platform === 'macos') ? '.pkg' : '.ipa';
+
+    if (await pathExists(sourcePath) === false) {
+      throw new Error(`The --archive path does not exist: ${sourcePath}`);
+    }
+
+    if (sourcePath.endsWith('.xcarchive') === true) {
+      return [{
+        exportFirst: true,
+        exportPath: join(Runner.releaseDirectory(workspaceContext, release['buildNumber'], platform), 'export'),
+        platform,
+        sourcePath,
+      }];
+    }
+
+    if (sourcePath.endsWith(expectedExtension) === false) {
+      throw new Error(`The --archive path for ${platform} must be an .xcarchive or an exported ${expectedExtension} file.`);
+    }
+
+    return [{
+      exportFirst: false,
+      exportPath: dirname(sourcePath),
+      platform,
+      sourcePath,
+    }];
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Check Binary Versions.
+   *
+   * Reads the version and build number baked into a binary and stops when they
+   * differ from the release; unreadable .pkg files fall back to altool validation.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Binary}           binary           - Binary.
+   * @param {Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Release}          release          - Release.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async checkBinaryVersions(binary: Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Binary, workspaceContext: Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Release): Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_Returns {
+    const bundleVersions: Cli_Integration_AppStoreConnect_Runner_CheckBinaryVersions_BundleVersions = await XcodeTools.readBundleVersions(binary['sourcePath']);
+
+    if (bundleVersions === undefined) {
+      Logger.warn(`Could not read CFBundleShortVersionString and CFBundleVersion from ${binary['sourcePath']}; altool validation is the remaining version check.`);
+
+      return;
+    }
+
+    if (
+      bundleVersions['version'] !== workspaceContext['version']
+      || bundleVersions['buildNumber'] !== release['buildNumber']
+    ) {
+      throw new Error(`${binary['sourcePath']} contains ${bundleVersions['version']} (${bundleVersions['buildNumber']}), but this upload is for ${workspaceContext['version']} (${release['buildNumber']}). Pass matching --version and --build-number values; nothing was uploaded.`);
+    }
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Resolve Tool Credentials.
+   *
+   * Requires a team AuthKey file with an issuer ID, because individual keys cannot
+   * use the Provisioning API that xcodebuild signing needs, before any tool runs.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Options} options - Options.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async resolveToolCredentials(options: Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Options): Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Returns {
+    const credentials: Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_Credentials = await Runner.resolveCredentials(options);
+    const issuerId: Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_IssuerId = credentials['issuerId'];
+    const candidateGroups: Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_CandidateGroups = await Promise.all(Runner.keyDirectories().map((directory) => Runner.readKeyDirectory(directory)));
+    const teamKeyFile: Cli_Integration_AppStoreConnect_Runner_ResolveToolCredentials_TeamKeyFile = candidateGroups.flat().find((candidate) => candidate['keyId'] === credentials['keyId'] && basename(candidate['path']).startsWith('AuthKey_') === true);
+
+    if (issuerId === undefined || teamKeyFile === undefined) {
+      throw new Error(`App Store Connect key ${credentials['keyId']} cannot build, validate, or upload binaries. Nova signs with xcodebuild -allowProvisioningUpdates, which needs the Provisioning API that individual keys cannot use, so use an AuthKey_<KEY_ID>.p8 team key with --issuer-id. Individual API keys still work for submit. Nothing was built or uploaded.`);
+    }
+
+    return {
+      credentials,
+      signing: {
+        issuerId,
+        keyId: credentials['keyId'],
+        keyPath: teamKeyFile['path'],
+      },
+    };
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Ensure Build Numbers Unused.
+   *
+   * Refuses to build or upload a version and build number App Store Connect has
+   * already received for any selected platform, because Apple never reuses one.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Client}           client           - Client.
+   * @param {Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_AppId}            appId            - App id.
+   * @param {Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_BuildNumber}      buildNumber      - Build number.
+   * @param {Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_PlatformNames}    platformNames    - Platform names.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async ensureBuildNumbersUnused(client: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Client, appId: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_AppId, workspaceContext: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_WorkspaceContext, buildNumber: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_BuildNumber, platformNames: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_PlatformNames): Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Returns {
+    const usedPlatforms: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_UsedPlatforms = await AppStoreConnect.runOperations(platformNames, async (platform) => {
+      const apiPlatform: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_ApiPlatform = platforms.get(platform);
+
+      if (apiPlatform === undefined) {
+        throw new Error(`Unsupported App Store platform: ${platform}.`);
+      }
+
+      const builds: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_Builds = await client.listBuilds(appId, workspaceContext['version'], buildNumber, apiPlatform);
+
+      return (builds.length === 0) ? '' : platform;
+    });
+    const conflictingPlatforms: Cli_Integration_AppStoreConnect_Runner_EnsureBuildNumbersUnused_ConflictingPlatforms = usedPlatforms.filter((platform) => platform !== '');
+
+    if (conflictingPlatforms.length > 0) {
+      throw new Error(`Build ${workspaceContext['version']} (${buildNumber}) already exists in App Store Connect for ${conflictingPlatforms.join(', ')}. Pass a new --build-number; nothing was built or uploaded.`);
+    }
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Plan Binaries.
+   *
+   * Signs in and reports whether each platform's build number is still free and
+   * whether the selected key can run altool, without building or uploading.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Options}          options          - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanBinaries_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanBinaries_BuildNumber}      buildNumber      - Build number.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanBinaries_PlatformNames}    platformNames    - Platform names.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async planBinaries(options: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Options, workspaceContext: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_WorkspaceContext, buildNumber: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_BuildNumber, platformNames: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_PlatformNames): Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Returns {
+    const credentials: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Credentials = await Runner.resolveCredentials(options);
+    const client: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Client = new AppStoreConnect(credentials);
+    const app: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_App = await client.findApp(workspaceContext['bundleIdentifier']);
+    const appId: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_AppId = Runner.resourceId(app, 'App');
+    const lines: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Lines = await AppStoreConnect.runOperations(platformNames, async (platform) => {
+      const apiPlatform: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_ApiPlatform = platforms.get(platform);
+
+      if (apiPlatform === undefined) {
+        throw new Error(`Unsupported App Store platform: ${platform}.`);
+      }
+
+      const builds: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_Builds = await client.listBuilds(appId, workspaceContext['version'], buildNumber, apiPlatform);
+      const buildStates: Cli_Integration_AppStoreConnect_Runner_PlanBinaries_BuildStates = builds.map((build) => String(requireObject(build['attributes'], 'Build attributes')['processingState'] ?? 'UNKNOWN'));
+
+      if (builds.length === 0) {
+        return `${platform}: build ${workspaceContext['version']} (${buildNumber}) is not in App Store Connect yet`;
+      }
+
+      return `${platform}: build ${workspaceContext['version']} (${buildNumber}) already exists (${buildStates.join(', ')}); pass a new --build-number`;
+    });
+
+    if (credentials['issuerId'] === undefined) {
+      lines.push(`key ${credentials['keyId']} is an individual API key; altool validation and upload need a team key with --issuer-id`);
+    }
+
+    reportPlan(`Planned App Store binary checks for ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${buildNumber}) (nothing was built or uploaded):`, lines);
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Collect Submit Targets.
+   *
+   * Reads release notes and App Review files from the metadata folder for every
+   * selected platform and validates them before authentication.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Options}          options          - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Release}          release          - Release.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async collectSubmitTargets(options: Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Options, workspaceContext: Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Release): Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_Returns {
+    const metadataDirectory: Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_MetadataDirectory = join(process.cwd(), 'assets', 'app-store-connect', workspaceContext['workspace']['name'], 'metadata');
+    const releaseNotes: Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_ReleaseNotes = await Runner.readReleaseNotes(metadataDirectory, options);
+
+    Runner.validateMetadataTargets(releaseNotes);
+
+    return Promise.all(release['platforms'].map(async (platform) => {
+      const reviewDirectory: Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_ReviewDirectory = join(metadataDirectory, platform, 'app-review');
+      const platformNotes: Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_PlatformNotes = new Map();
+
+      for (const releaseNote of releaseNotes) {
+        const whatsNew: Cli_Integration_AppStoreConnect_Runner_CollectSubmitTargets_WhatsNew = releaseNote['attributes']['whatsNew'];
+
+        if (releaseNote['platform'] === platform && whatsNew !== undefined) {
+          platformNotes.set(releaseNote['locale'], whatsNew);
+        }
+      }
+
+      return {
+        attachments: await Runner.readReviewAttachments(join(reviewDirectory, 'attachments')),
+        platform,
+        releaseNotes: platformNotes,
+        reviewDetail: await Runner.readReviewDetail(join(reviewDirectory, 'details.json')),
+      };
+    }));
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Read Release Notes.
+   *
+   * Loads whatsNew values from the existing metadata files and keeps only the
+   * selected platforms and locales, ignoring every other metadata field.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_MetadataDirectory} metadataDirectory - Metadata directory.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_Options}           options           - Options.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async readReleaseNotes(metadataDirectory: Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_MetadataDirectory, options: Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_Options): Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_Returns {
+    if (await pathExists(metadataDirectory) === false) {
+      return [];
+    }
+
+    const platformEntries: Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_PlatformEntries = await fs.readdir(metadataDirectory, { withFileTypes: true });
+    const localeFileCounts: Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_LocaleFileCounts = await Promise.all(platformEntries.filter((entry) => entry.isDirectory()).map(async (entry) => {
+      const fileNames: Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_FileNames = await fs.readdir(join(metadataDirectory, entry.name));
+
+      return fileNames.filter((fileName) => fileName.endsWith('.json')).length;
+    }));
+
+    if (localeFileCounts.every((localeFileCount) => localeFileCount === 0) === true) {
+      return [];
+    }
+
+    const collectedTargets: Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_CollectedTargets = await collectMetadataTargets(metadataDirectory, metadataFields);
+
+    return Runner.filterTargets(collectedTargets, options).flatMap((target) => {
+      const whatsNew: Cli_Integration_AppStoreConnect_Runner_ReadReleaseNotes_WhatsNew = target['attributes']['whatsNew'];
+
+      if (whatsNew === undefined) {
+        return [];
+      }
+
+      return [{
+        ...target,
+        attributes: { whatsNew },
+      }];
+    });
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Read Review Detail.
+   *
+   * Reads app-review/details.json, rejecting unknown fields and any demo password
+   * so App Review credentials never live in the repository.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_FilePath} filePath - File path.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async readReviewDetail(filePath: Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_FilePath): Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Returns {
+    if (await pathExists(filePath) === false) {
+      return undefined;
+    }
+
+    const raw: Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Raw = await fs.readFile(filePath, 'utf-8');
+    const parsed: Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Parsed = requireObject(JSON.parse(raw), `Review details file ${filePath}`);
+    const attributes: Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Attributes = {};
+    const failures: Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Failures = [];
+
+    for (const entry of Object.entries(parsed)) {
+      const field: Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Field = entry[0];
+      const value: Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_Value = entry[1];
+
+      if (field === 'demoAccountPassword') {
+        failures.push('demoAccountPassword is never read from the repository; enter the demo password in App Store Connect.');
+
+        continue;
+      }
+
+      if (value === null) {
+        continue;
+      }
+
+      if (field === 'demoAccountRequired') {
+        if (typeof value === 'boolean') {
+          Reflect.set(attributes, field, value);
+        } else {
+          failures.push('demoAccountRequired must be true, false, or null.');
+        }
+
+        continue;
+      }
+
+      if (reviewDetailFields.includes(field) === false) {
+        failures.push(`${field} is not a supported App Review field.`);
+
+        continue;
+      }
+
+      if (typeof value !== 'string') {
+        failures.push(`${field} must be a string or null.`);
+
+        continue;
+      }
+
+      if (field === 'notes' && [...value].length > reviewNotesCharacterLimit) {
+        failures.push(`notes has ${[...value].length} characters; Apple allows ${reviewNotesCharacterLimit}.`);
+      }
+
+      Reflect.set(attributes, field, value);
+    }
+
+    if (failures.length > 0) {
+      const failureLines: Cli_Integration_AppStoreConnect_Runner_ReadReviewDetail_FailureLines = [
+        `Review details preflight failed before any App Store Connect request (${filePath}):`,
+        ...failures.map((failure) => `- ${failure}`),
+      ];
+
+      throw new Error(failureLines.join('\n'));
+    }
+
+    if (Object.keys(attributes).length === 0) {
+      throw new Error(`Review details file does not supply any fields: ${filePath}`);
+    }
+
+    return attributes;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Read Review Attachments.
+   *
+   * Lists the files in app-review/attachments in filename order; a missing folder
+   * leaves remote attachments alone and an empty folder removes them.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Directory} directory - Directory.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async readReviewAttachments(directory: Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Directory): Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Returns {
+    if (await pathExists(directory) === false) {
+      return undefined;
+    }
+
+    const entries: Cli_Integration_AppStoreConnect_Runner_ReadReviewAttachments_Entries = await fs.readdir(directory, { withFileTypes: true });
+
+    return entries.filter((entry) => (
+      entry.isFile()
+      && entry.name.startsWith('.') === false
+    )).map((entry) => entry.name).sort((left, right) => left.localeCompare(right)).map((fileName) => ({
+      fileName,
+      filePath: join(directory, fileName),
+    }));
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Inspect Release.
+   *
+   * Reads the version, builds, localizations, App Review records, and submissions
+   * one platform release depends on without sending any write request.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectRelease_Client}           client           - Client.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectRelease_AppId}            appId            - App id.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectRelease_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectRelease_Release}          release          - Release.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectRelease_Target}           target           - Target.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectRelease_Versions}         versions         - Versions.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_InspectRelease_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async inspectRelease(client: Cli_Integration_AppStoreConnect_Runner_InspectRelease_Client, appId: Cli_Integration_AppStoreConnect_Runner_InspectRelease_AppId, workspaceContext: Cli_Integration_AppStoreConnect_Runner_InspectRelease_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_InspectRelease_Release, target: Cli_Integration_AppStoreConnect_Runner_InspectRelease_Target, versions: Cli_Integration_AppStoreConnect_Runner_InspectRelease_Versions): Cli_Integration_AppStoreConnect_Runner_InspectRelease_Returns {
+    const apiPlatform: Cli_Integration_AppStoreConnect_Runner_InspectRelease_ApiPlatform = platforms.get(target['platform']);
+
+    if (apiPlatform === undefined) {
+      throw new Error(`Unsupported App Store platform: ${target['platform']}.`);
+    }
+
+    const matchingVersion: Cli_Integration_AppStoreConnect_Runner_InspectRelease_MatchingVersion = versions.find((candidate) => requireObject(candidate['attributes'], `${target['platform']} version attributes`)['versionString'] === workspaceContext['version']);
+    const editableVersion: Cli_Integration_AppStoreConnect_Runner_InspectRelease_EditableVersion = versions.find((candidate) => AppStoreConnect.isEditableVersion(candidate));
+
+    const version: Cli_Integration_AppStoreConnect_Runner_InspectRelease_Version = matchingVersion ?? editableVersion;
+    const versionId: Cli_Integration_AppStoreConnect_Runner_InspectRelease_VersionId = (version === undefined) ? undefined : Runner.resourceId(version, `${target['platform']} version`);
+    let versionAction: Cli_Integration_AppStoreConnect_Runner_InspectRelease_VersionAction = 'create';
+
+    if (matchingVersion !== undefined) {
+      versionAction = (AppStoreConnect.isEditableVersion(matchingVersion) === true) ? 'reuse' : 'resume';
+    } else if (editableVersion !== undefined) {
+      versionAction = 'rename';
+    }
+
+    const previousVersion: Cli_Integration_AppStoreConnect_Runner_InspectRelease_PreviousVersion = (versionAction === 'create') ? Runner.latestVersion(versions) : undefined;
+    const builds: Cli_Integration_AppStoreConnect_Runner_InspectRelease_Builds = await client.listBuilds(appId, workspaceContext['version'], release['buildNumber'], apiPlatform);
+    const validBuild: Cli_Integration_AppStoreConnect_Runner_InspectRelease_ValidBuild = builds.find((build) => {
+      const buildAttributes: Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildAttributes = requireObject(build['attributes'], 'Build attributes');
+
+      return buildAttributes['processingState'] === 'VALID' && buildAttributes['expired'] !== true;
+    });
+    const buildStates: Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildStates = builds.map((build) => {
+      const stateAttributes: Cli_Integration_AppStoreConnect_Runner_InspectRelease_StateAttributes = requireObject(build['attributes'], 'Build attributes');
+
+      return (stateAttributes['expired'] === true) ? 'EXPIRED' : String(stateAttributes['processingState'] ?? 'UNKNOWN');
+    });
+    const editsVersion: Cli_Integration_AppStoreConnect_Runner_InspectRelease_EditsVersion = versionId !== undefined && versionAction !== 'resume';
+    const reviewDetail: Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReviewDetail = (editsVersion === true && versionId !== undefined) ? await client.findReviewDetail(versionId) : undefined;
+    const submissions: Cli_Integration_AppStoreConnect_Runner_InspectRelease_Submissions = await client.listReviewSubmissions(appId, apiPlatform);
+    const submissionItems: Cli_Integration_AppStoreConnect_Runner_InspectRelease_SubmissionItems = new Map();
+    let buildProblem: Cli_Integration_AppStoreConnect_Runner_InspectRelease_BuildProblem = undefined;
+    let localizations: Cli_Integration_AppStoreConnect_Runner_InspectRelease_Localizations = [];
+
+    for (const submission of submissions) {
+      const submissionState: Cli_Integration_AppStoreConnect_Runner_InspectRelease_SubmissionState = Runner.versionState(submission);
+
+      if (submissionState === 'READY_FOR_REVIEW' || submissionState === 'UNRESOLVED_ISSUES') {
+        submissionItems.set(Runner.resourceId(submission, 'Review submission'), await client.listReviewSubmissionItems(Runner.resourceId(submission, 'Review submission')));
+      }
+    }
+
+    const unresolvedSubmission: Cli_Integration_AppStoreConnect_Runner_InspectRelease_UnresolvedSubmission = submissions.find((submission) => (
+      Runner.versionState(submission) === 'UNRESOLVED_ISSUES'
+      && versionId !== undefined
+      && (submissionItems.get(Runner.resourceId(submission, 'Review submission')) ?? []).some((item) => AppStoreConnect.relationshipId(item, 'appStoreVersion') === versionId)
+    ));
+    const reusableSubmission: Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReusableSubmission = unresolvedSubmission ?? submissions.find((submission) => Runner.versionState(submission) === 'READY_FOR_REVIEW');
+    const reusableItems: Cli_Integration_AppStoreConnect_Runner_InspectRelease_ReusableItems = (reusableSubmission === undefined) ? [] : (submissionItems.get(Runner.resourceId(reusableSubmission, 'Review submission')) ?? []);
+
+    if (validBuild === undefined) {
+      buildProblem = (builds.length === 0) ? `no build ${workspaceContext['version']} (${release['buildNumber']}) was uploaded for ${target['platform']}` : `build ${workspaceContext['version']} (${release['buildNumber']}) is ${buildStates.join(', ')}, not VALID; wait for processing or upload a new build number`;
+    } else {
+      buildProblem = Runner.exportComplianceProblem(validBuild, release);
+    }
+
+    if (editsVersion === true && versionId !== undefined) {
+      localizations = await client.listLocalizations(versionId);
+    } else if (previousVersion !== undefined) {
+      localizations = await client.listLocalizations(Runner.resourceId(previousVersion, 'Previous version'));
+    }
+
+    return {
+      apiPlatform,
+      attachedBuildId: (versionId === undefined) ? undefined : await client.readVersionBuildId(versionId),
+      attachments: (reviewDetail === undefined) ? [] : await client.listReviewAttachments(Runner.resourceId(reviewDetail, 'Review details')),
+      blockingSubmission: submissions.find((submission) => (
+        submission !== unresolvedSubmission
+        && blockingReviewSubmissionStates.has(Runner.versionState(submission)) === true
+      )),
+      buildProblem,
+      initialRelease: versions.every((candidate) => candidate === version),
+      localizations,
+      otherItemCount: (versionId === undefined) ? reusableItems.length : reusableItems.filter((item) => AppStoreConnect.relationshipId(item, 'appStoreVersion') !== versionId).length,
+      previousVersionString: (previousVersion === undefined) ? undefined : String(requireObject(previousVersion['attributes'], 'Previous version attributes')['versionString']),
+      reusableSubmission,
+      reviewDetail,
+      submissionHasVersion: versionId !== undefined && reusableItems.some((item) => AppStoreConnect.relationshipId(item, 'appStoreVersion') === versionId),
+      validBuild,
+      version,
+      versionAction,
+    };
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Version State.
+   *
+   * Returns a version's appVersionState, falling back to appStoreState and then
+   * to a submission's state, so one helper reads every lifecycle field.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_VersionState_Resource} resource - Resource.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_VersionState_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static versionState(resource: Cli_Integration_AppStoreConnect_Runner_VersionState_Resource): Cli_Integration_AppStoreConnect_Runner_VersionState_Returns {
+    const attributes: Cli_Integration_AppStoreConnect_Runner_VersionState_Attributes = requireObject(resource['attributes'], 'Resource attributes');
+
+    return String(
+      attributes['appVersionState']
+      ?? attributes['appStoreState']
+      ?? attributes['state']
+      ?? 'UNKNOWN',
+    );
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Latest Version.
+   *
+   * Picks the most recently created App Store version, whose locales App Store
+   * Connect copies into a newly created version.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_LatestVersion_Versions} versions - Versions.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_LatestVersion_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static latestVersion(versions: Cli_Integration_AppStoreConnect_Runner_LatestVersion_Versions): Cli_Integration_AppStoreConnect_Runner_LatestVersion_Returns {
+    return [...versions].sort((left, right) => String(requireObject(right['attributes'], 'Version attributes')['createdDate'] ?? '').localeCompare(String(requireObject(left['attributes'], 'Version attributes')['createdDate'] ?? '')))[0];
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Export Compliance Problem.
+   *
+   * Explains a VALID build whose export compliance question is still open, since
+   * App Review cannot start until usesNonExemptEncryption is answered.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Build}   build   - Build.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Release} release - Release.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static exportComplianceProblem(build: Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Build, release: Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Release): Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_Returns {
+    const usesNonExemptEncryption: Cli_Integration_AppStoreConnect_Runner_ExportComplianceProblem_UsesNonExemptEncryption = requireObject(build['attributes'], 'Build attributes')['usesNonExemptEncryption'];
+
+    if (typeof usesNonExemptEncryption === 'boolean') {
+      return undefined;
+    }
+
+    return `build ${release['buildNumber']} has no export compliance answer; set ITSAppUsesNonExemptEncryption in the app's Info.plist and upload a new build, or answer export compliance for this build in App Store Connect`;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Whats New Changes.
+   *
+   * Pairs every active remote locale with its local whatsNew value, listing the
+   * locales without one; an initial release never sends whatsNew.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Localizations}  localizations  - Localizations.
+   * @param {Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Target}         target         - Target.
+   * @param {Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Options}        options        - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_InitialRelease} initialRelease - Initial release.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static whatsNewChanges(localizations: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Localizations, target: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Target, options: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Options, initialRelease: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_InitialRelease): Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Returns {
+    const changes: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Changes = [];
+    const missingLocales: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_MissingLocales = [];
+    const selectedLocales: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_SelectedLocales = parseCommaSeparated(options['locales']);
+
+    if (initialRelease === true) {
+      return {
+        changes,
+        missingLocales,
+      };
+    }
+
+    for (const localization of localizations) {
+      const attributes: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Attributes = requireObject(localization['attributes'], 'Localization attributes');
+      const locale: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_Locale = requireString(attributes['locale'], 'Localization locale');
+      const whatsNew: Cli_Integration_AppStoreConnect_Runner_WhatsNewChanges_WhatsNew = target['releaseNotes'].get(locale);
+
+      if (selectedLocales !== undefined && selectedLocales.includes(locale) === false) {
+        continue;
+      }
+
+      if (whatsNew === undefined) {
+        missingLocales.push(locale);
+
+        continue;
+      }
+
+      if (attributes['whatsNew'] !== whatsNew) {
+        changes.push({
+          locale,
+          localizationId: Runner.resourceId(localization, `${locale} localization`),
+          remoteWhatsNew: attributes['whatsNew'],
+          whatsNew,
+        });
+      }
+    }
+
+    return {
+      changes,
+      missingLocales,
+    };
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Review Detail Changes.
+   *
+   * Returns only the local App Review fields whose values differ from the record
+   * App Store Connect holds, so unchanged fields are never patched.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_ReviewDetail}      reviewDetail      - Review detail.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_LocalReviewDetail} localReviewDetail - Local review detail.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static reviewDetailChanges(reviewDetail: Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_ReviewDetail, localReviewDetail: Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_LocalReviewDetail): Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_Returns {
+    const remoteAttributes: Cli_Integration_AppStoreConnect_Runner_ReviewDetailChanges_RemoteAttributes = (reviewDetail === undefined) ? {} : requireObject(reviewDetail['attributes'], 'Review details attributes');
+
+    if (localReviewDetail === undefined) {
+      return {};
+    }
+
+    return Object.fromEntries(Object.entries(localReviewDetail).filter((entry) => remoteAttributes[entry[0]] !== entry[1]));
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Attachment Changes.
+   *
+   * Matches local attachment files to complete remote attachments by MD5 so
+   * unchanged files are kept, new ones uploaded, and the rest deleted.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_RemoteAttachments} remoteAttachments - Remote attachments.
+   * @param {Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_LocalAttachments}  localAttachments  - Local attachments.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async attachmentChanges(remoteAttachments: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_RemoteAttachments, localAttachments: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_LocalAttachments): Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Returns {
+    const availableAttachments: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_AvailableAttachments = [...remoteAttachments];
+    const uploadFiles: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_UploadFiles = [];
+    let keepCount: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_KeepCount = 0;
+
+    if (localAttachments === undefined) {
+      return {
+        deleteIds: [],
+        keepCount,
+        uploadFiles,
+      };
+    }
+
+    for (const localAttachment of localAttachments) {
+      const checksum: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Checksum = createHash('md5').update(await fs.readFile(localAttachment['filePath'])).digest('hex');
+      const matchingIndex: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_MatchingIndex = availableAttachments.findIndex((availableAttachment) => {
+        const attributes: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_Attributes = requireObject(availableAttachment['attributes'], 'Review attachment attributes');
+        const deliveryState: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_DeliveryState = requireObject(attributes['assetDeliveryState'] ?? {}, 'Review attachment delivery state');
+        const remoteChecksum: Cli_Integration_AppStoreConnect_Runner_AttachmentChanges_RemoteChecksum = attributes['sourceFileChecksum'];
+
+        return (
+          deliveryState['state'] === 'COMPLETE'
+          && typeof remoteChecksum === 'string'
+          && remoteChecksum.toLowerCase() === checksum
+        );
+      });
+
+      if (matchingIndex === -1) {
+        uploadFiles.push(localAttachment);
+
+        continue;
+      }
+
+      availableAttachments.splice(matchingIndex, 1);
+
+      keepCount += 1;
+    }
+
+    return {
+      deleteIds: availableAttachments.map((availableAttachment) => Runner.resourceId(availableAttachment, 'Stale review attachment')),
+      keepCount,
+      uploadFiles,
+    };
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Plan Submit.
+   *
+   * Signs in and reports the version, build, whatsNew, App Review, and submission
+   * changes each platform needs, without sending any write request.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Options}          options          - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanSubmit_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Release}          release          - Release.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Targets}          targets          - Targets.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async planSubmit(options: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Options, workspaceContext: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Release, targets: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Targets): Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Returns {
+    const client: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Client = await Runner.createClient(options);
+    const app: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_App = await client.findApp(workspaceContext['bundleIdentifier']);
+    const appId: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_AppId = Runner.resourceId(app, 'App');
+    const lines: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Lines = [];
+    const inspections: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Inspections = await Runner.inspectTargets(client, appId, workspaceContext, release, targets, options);
+
+    for (const inspection of inspections) {
+      const state: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_State = inspection['state'];
+      const target: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Target = inspection['target'];
+      const label: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_Label = target['platform'];
+
+      if (state === undefined) {
+        lines.push(Runner.platformStatus(inspection, workspaceContext));
+
+        continue;
+      }
+
+      if (state['versionAction'] === 'resume') {
+        const resumeProblem: Cli_Integration_AppStoreConnect_Runner_PlanSubmit_ResumeProblem = Runner.resumeProblem(state, workspaceContext, release, target);
+
+        lines.push((resumeProblem === undefined) ? `${label} version: ${workspaceContext['version']} is ${Runner.versionState(state['version'] ?? {})} with build ${release['buildNumber']} attached; resume the pending submission without editing the version` : `${label} version: stop, ${resumeProblem}`);
+      } else {
+        lines.push(...await Runner.planVersionEdits(state, target, options, workspaceContext, release));
+      }
+
+      if (state['blockingSubmission'] !== undefined) {
+        lines.push(`${label} submission: stop, ${Runner.resourceId(state['blockingSubmission'], 'Review submission')} is ${Runner.versionState(state['blockingSubmission'])}`);
+      } else if (state['reusableSubmission'] === undefined) {
+        lines.push(`${label} submission: create a review submission and submit`);
+      } else {
+        lines.push(`${label} submission: reuse ${Runner.versionState(state['reusableSubmission'])} submission ${Runner.resourceId(state['reusableSubmission'], 'Review submission')} and submit`);
+      }
+
+      if (state['otherItemCount'] > 0) {
+        lines.push(`${label} submission: warning, the reused submission already holds ${state['otherItemCount']} other item(s) that would be submitted too`);
+      }
+    }
+
+    reportPlan(`Planned App Store Connect submission for ${workspaceContext['bundleIdentifier']} ${workspaceContext['version']} (${release['buildNumber']}) on ${targets.length} platform(s) (nothing was changed):`, lines);
+
+    Runner.refuseBlockedPlatforms(inspections);
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Plan Version Edits.
+   *
+   * Describes the version, build, whatsNew, App Review detail, and attachment
+   * changes one platform needs before it can be submitted.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_State}            state            - State.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Target}           target           - Target.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Options}          options          - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Release}          release          - Release.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async planVersionEdits(state: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_State, target: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Target, options: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Options, workspaceContext: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Release): Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Returns {
+    const label: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Label = target['platform'];
+    const lines: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_Lines = [];
+    const buildId: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_BuildId = (state['validBuild'] === undefined) ? undefined : Runner.resourceId(state['validBuild'], 'Build');
+    const whatsNew: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_WhatsNew = Runner.whatsNewChanges(state['localizations'], target, options, state['initialRelease']);
+    const reviewChanges: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_ReviewChanges = Runner.reviewDetailChanges(state['reviewDetail'], target['reviewDetail']);
+    const remoteReviewAttributes: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_RemoteReviewAttributes = (state['reviewDetail'] === undefined) ? {} : requireObject(state['reviewDetail']['attributes'], 'Review details attributes');
+    const attachmentPlan: Cli_Integration_AppStoreConnect_Runner_PlanVersionEdits_AttachmentPlan = await Runner.attachmentChanges(state['attachments'], target['attachments']);
+
+    if (state['versionAction'] === 'create') {
+      lines.push(`${label} version: create ${workspaceContext['version']}`);
+    } else if (state['versionAction'] === 'rename') {
+      lines.push(`${label} version: rename editable ${String(requireObject((state['version'] ?? {})['attributes'], 'Version attributes')['versionString'])} to ${workspaceContext['version']}`);
+    } else {
+      lines.push(`${label} version: reuse editable ${workspaceContext['version']}`);
+    }
+
+    if (buildId === undefined || state['buildProblem'] !== undefined) {
+      lines.push(`${label} build: stop, ${String(state['buildProblem'])}`);
+    } else if (state['attachedBuildId'] === buildId) {
+      lines.push(`${label} build: ${release['buildNumber']} already attached`);
+    } else {
+      lines.push(`${label} build: attach ${release['buildNumber']} (${buildId})`);
+    }
+
+    if (state['initialRelease'] === true) {
+      lines.push(`${label} whatsNew: omitted for the initial release`);
+    } else if (whatsNew['missingLocales'].length > 0) {
+      lines.push(`${label} whatsNew: stop, missing for active locale(s) ${whatsNew['missingLocales'].join(', ')}`);
+    } else if (state['versionAction'] === 'create') {
+      lines.push(`${label} whatsNew: set for every locale copied from ${String(state['previousVersionString'])}`);
+    } else if (whatsNew['changes'].length === 0) {
+      lines.push(`${label} whatsNew: no changes`);
+    }
+
+    if (state['versionAction'] !== 'create') {
+      for (const change of whatsNew['changes']) {
+        lines.push(`${label} whatsNew ${change['locale']}: ${Runner.formatPlanValue(change['remoteWhatsNew'])} -> ${Runner.formatPlanValue(change['whatsNew'])}`);
+      }
+    }
+
+    if (target['reviewDetail'] === undefined) {
+      lines.push(`${label} review details: not managed locally`);
+    } else if (Object.keys(reviewChanges).length === 0) {
+      lines.push(`${label} review details: no changes`);
+    }
+
+    for (const reviewChange of Object.entries(reviewChanges)) {
+      lines.push(`${label} review ${reviewChange[0]}: ${Runner.formatPlanValue(remoteReviewAttributes[reviewChange[0]])} -> ${Runner.formatPlanValue(reviewChange[1])}`);
+    }
+
+    lines.push((target['attachments'] === undefined) ? `${label} review attachments: not managed locally` : `${label} review attachments: keep ${attachmentPlan['keepCount']}, upload ${attachmentPlan['uploadFiles'].length}, delete ${attachmentPlan['deleteIds'].length}`);
+
+    return lines;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Submit Platform.
+   *
+   * Applies one platform's version edits unless a pending submission is being
+   * resumed, then submits it; every platform was inspected and cleared first.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Client}           client           - Client.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_AppId}            appId            - App id.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Release}          release          - Release.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Inspection}       inspection       - Inspection.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_ConfirmedItemIds} confirmedItemIds - Confirmed item ids.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Options}          options          - Options.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async submitPlatform(client: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Client, appId: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_AppId, workspaceContext: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Release, inspection: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Inspection, confirmedItemIds: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_ConfirmedItemIds, options: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Options): Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Returns {
+    const state: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_State = inspection['state'];
+    const target: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Target = inspection['target'];
+
+    if (state === undefined || inspection['problem'] !== undefined) {
+      throw new Error(`Cannot submit ${target['platform']}: ${String(inspection['problem'])}`);
+    }
+
+    const versionId: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_VersionId = (state['versionAction'] === 'resume') ? Runner.resourceId(state['version'] ?? {}, `${target['platform']} version`) : await Runner.applyVersionEdits(client, appId, workspaceContext, target, options, state);
+    const submission: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Submission = state['reusableSubmission'] ?? await client.createReviewSubmission(appId, state['apiPlatform']);
+    const submissionId: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_SubmissionId = Runner.resourceId(submission, 'Review submission');
+    const items: Cli_Integration_AppStoreConnect_Runner_SubmitPlatform_Items = await client.listReviewSubmissionItems(submissionId);
+
+    if (items.some((item) => AppStoreConnect.relationshipId(item, 'appStoreVersion') === versionId) === false) {
+      await client.addReviewSubmissionItem(submissionId, versionId);
+    }
+
+    await Runner.confirmFinalItems(client, submissionId, versionId, confirmedItemIds, target, options);
+
+    await client.submitReviewSubmission(submissionId);
+
+    Logger.info(`Submitted ${target['platform']} ${workspaceContext['version']} (${release['buildNumber']}) for App Review in submission ${submissionId}.`);
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Inspect Targets.
+   *
+   * Runs the read-only inspection for every selected platform before anything
+   * is written, recording each platform's blocker instead of stopping early.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectTargets_Client}           client           - Client.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectTargets_AppId}            appId            - App id.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectTargets_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectTargets_Release}          release          - Release.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectTargets_Targets}          targets          - Targets.
+   * @param {Cli_Integration_AppStoreConnect_Runner_InspectTargets_Options}          options          - Options.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_InspectTargets_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async inspectTargets(client: Cli_Integration_AppStoreConnect_Runner_InspectTargets_Client, appId: Cli_Integration_AppStoreConnect_Runner_InspectTargets_AppId, workspaceContext: Cli_Integration_AppStoreConnect_Runner_InspectTargets_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_InspectTargets_Release, targets: Cli_Integration_AppStoreConnect_Runner_InspectTargets_Targets, options: Cli_Integration_AppStoreConnect_Runner_InspectTargets_Options): Cli_Integration_AppStoreConnect_Runner_InspectTargets_Returns {
+    return AppStoreConnect.runOperations(targets, async (target) => {
+      const apiPlatform: Cli_Integration_AppStoreConnect_Runner_InspectTargets_ApiPlatform = platforms.get(target['platform']);
+
+      if (apiPlatform === undefined) {
+        throw new Error(`Unsupported App Store platform: ${target['platform']}.`);
+      }
+
+      const versions: Cli_Integration_AppStoreConnect_Runner_InspectTargets_Versions = await client.listVersions(appId, apiPlatform);
+      const lockedState: Cli_Integration_AppStoreConnect_Runner_InspectTargets_LockedState = Runner.lockedVersionState(versions, workspaceContext, target);
+
+      if (lockedState !== undefined) {
+        return {
+          lockedState,
+          problem: `${target['platform']} App Store version ${workspaceContext['version']} is ${lockedState} and can no longer be edited. Pass a new --version before submitting.`,
+          state: undefined,
+          target,
+        };
+      }
+
+      const state: Cli_Integration_AppStoreConnect_Runner_InspectTargets_State = await Runner.inspectRelease(client, appId, workspaceContext, release, target, versions);
+
+      return {
+        lockedState: undefined,
+        problem: Runner.submitProblem(state, workspaceContext, release, target, options),
+        state,
+        target,
+      };
+    });
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Locked Version State.
+   *
+   * Returns the state of a matching version that App Store Connect no longer lets
+   * anyone edit, such as WAITING_FOR_REVIEW, unless submit can still resume it.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Versions}         versions         - Versions.
+   * @param {Cli_Integration_AppStoreConnect_Runner_LockedVersionState_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Target}           target           - Target.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static lockedVersionState(versions: Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Versions, workspaceContext: Cli_Integration_AppStoreConnect_Runner_LockedVersionState_WorkspaceContext, target: Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Target): Cli_Integration_AppStoreConnect_Runner_LockedVersionState_Returns {
+    const matchingVersion: Cli_Integration_AppStoreConnect_Runner_LockedVersionState_MatchingVersion = versions.find((candidate) => requireObject(candidate['attributes'], `${target['platform']} version attributes`)['versionString'] === workspaceContext['version']);
+
+    if (matchingVersion === undefined || AppStoreConnect.isEditableVersion(matchingVersion) === true) {
+      return undefined;
+    }
+
+    const matchingState: Cli_Integration_AppStoreConnect_Runner_LockedVersionState_MatchingState = Runner.versionState(matchingVersion);
+
+    return (resumableVersionStates.has(matchingState) === true) ? undefined : matchingState;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Submit Problem.
+   *
+   * Explains why one inspected platform cannot be submitted yet, checking the
+   * same conditions a real submit enforces, or returns undefined when it can.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitProblem_State}            state            - State.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitProblem_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Release}          release          - Release.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Target}           target           - Target.
+   * @param {Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Options}          options          - Options.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static submitProblem(state: Cli_Integration_AppStoreConnect_Runner_SubmitProblem_State, workspaceContext: Cli_Integration_AppStoreConnect_Runner_SubmitProblem_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Release, target: Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Target, options: Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Options): Cli_Integration_AppStoreConnect_Runner_SubmitProblem_Returns {
+    const blockingSubmission: Cli_Integration_AppStoreConnect_Runner_SubmitProblem_BlockingSubmission = state['blockingSubmission'];
+
+    if (blockingSubmission !== undefined) {
+      return `Cannot submit ${target['platform']}: review submission ${Runner.resourceId(blockingSubmission, 'Review submission')} is ${Runner.versionState(blockingSubmission)}. Resolve it in App Store Connect first. Nothing was changed.`;
+    }
+
+    if (state['versionAction'] === 'resume') {
+      const resumeProblem: Cli_Integration_AppStoreConnect_Runner_SubmitProblem_ResumeProblem = Runner.resumeProblem(state, workspaceContext, release, target);
+
+      return (resumeProblem === undefined) ? undefined : `Cannot resume the ${target['platform']} submission: ${resumeProblem}. Nothing was changed.`;
+    }
+
+    if (state['validBuild'] === undefined || state['buildProblem'] !== undefined) {
+      return `Cannot submit ${target['platform']}: ${String(state['buildProblem'])}. Nothing was changed.`;
+    }
+
+    const predictedWhatsNew: Cli_Integration_AppStoreConnect_Runner_SubmitProblem_PredictedWhatsNew = Runner.whatsNewChanges(state['localizations'], target, options, state['initialRelease']);
+
+    if (predictedWhatsNew['missingLocales'].length > 0) {
+      return `Missing whatsNew for active ${target['platform']} locale(s): ${predictedWhatsNew['missingLocales'].join(', ')}. Add whatsNew to metadata/${target['platform']}/{locale}.json; nothing was changed.`;
+    }
+
+    return undefined;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Platform Status.
+   *
+   * Summarizes one inspected platform in a single line, naming a locked version
+   * state with the fix, another blocker, or that the platform is ready.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Inspection}       inspection       - Inspection.
+   * @param {Cli_Integration_AppStoreConnect_Runner_PlatformStatus_WorkspaceContext} workspaceContext - Workspace context.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static platformStatus(inspection: Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Inspection, workspaceContext: Cli_Integration_AppStoreConnect_Runner_PlatformStatus_WorkspaceContext): Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Returns {
+    const platform: Cli_Integration_AppStoreConnect_Runner_PlatformStatus_Platform = inspection['target']['platform'];
+
+    if (inspection['lockedState'] !== undefined) {
+      return `${platform}: ${workspaceContext['version']} is ${inspection['lockedState']} - pass a new --version`;
+    }
+
+    if (inspection['problem'] !== undefined) {
+      return `${platform}: blocked - ${inspection['problem']}`;
+    }
+
+    return `${platform}: ready to submit`;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Refuse Blocked Platforms.
+   *
+   * Throws one error naming every blocked platform after all were inspected, so
+   * a run never submits one platform and leaves another half done.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Inspections} inspections - Inspections.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static refuseBlockedPlatforms(inspections: Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Inspections): Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Returns {
+    const problems: Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_Problems = inspections.flatMap((inspection) => ((inspection['problem'] === undefined) ? [] : [inspection['problem']]));
+    const firstProblem: Cli_Integration_AppStoreConnect_Runner_RefuseBlockedPlatforms_FirstProblem = problems[0];
+
+    if (firstProblem !== undefined && inspections.length === 1) {
+      throw new Error(firstProblem);
+    }
+
+    if (firstProblem !== undefined) {
+      throw new Error([
+        `${problems.length} of ${inspections.length} platform(s) cannot be submitted, so nothing was changed on any platform:`,
+        ...problems.map((problem) => `  - ${problem}`),
+      ].join('\n'));
+    }
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Confirm Reusable Items.
+   *
+   * Reads a reused draft submission's other items and confirms them before any
+   * platform is written, returning the item IDs the user accepted.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Client}     client     - Client.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Inspection} inspection - Inspection.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Options}    options    - Options.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async confirmReusableItems(client: Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Client, inspection: Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Inspection, options: Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Options): Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_Returns {
+    const state: Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_State = inspection['state'];
+
+    if (state === undefined || state['reusableSubmission'] === undefined) {
+      return [];
+    }
+
+    const knownVersionId: Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_KnownVersionId = (state['versionAction'] === 'create' || state['version'] === undefined) ? undefined : Runner.resourceId(state['version'], `${inspection['target']['platform']} version`);
+    const reusableSubmissionId: Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_ReusableSubmissionId = Runner.resourceId(state['reusableSubmission'], 'Review submission');
+    const itemIds: Cli_Integration_AppStoreConnect_Runner_ConfirmReusableItems_ItemIds = Runner.otherItemIds(await client.listReviewSubmissionItems(reusableSubmissionId), knownVersionId);
+
+    await Runner.confirmOtherItems(reusableSubmissionId, itemIds, inspection['target'], options, 'Nothing was changed.');
+
+    return itemIds;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Confirm Other Items.
+   *
+   * Warns when a review submission holds items besides this version, stopping
+   * in non-interactive mode and asking for confirmation, default no, otherwise.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_SubmissionId} submissionId - Submission id.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_ItemIds}      itemIds      - Item ids.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Target}       target       - Target.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Options}      options      - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Outcome}      outcome      - Outcome.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async confirmOtherItems(submissionId: Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_SubmissionId, itemIds: Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_ItemIds, target: Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Target, options: Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Options, outcome: Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Outcome): Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Returns {
+    if (itemIds.length === 0) {
+      return;
+    }
+
+    const message: Cli_Integration_AppStoreConnect_Runner_ConfirmOtherItems_Message = `Review submission ${submissionId} holds ${itemIds.length} item(s) besides the ${target['platform']} version (${itemIds.join(', ')}); submitting sends them to App Review too.`;
+
+    Logger.warn(message);
+
+    if (options['nonInteractive'] === true) {
+      throw new Error(`${message} Remove them in App Store Connect or confirm interactively. ${outcome}`);
+    }
+
+    if (await confirmPrompt('Submit those items together with this version?') === false) {
+      throw new Error(`Submission cancelled. ${outcome}`);
+    }
+
+    return;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Confirm Final Items.
+   *
+   * Re-reads the submission right before it is submitted, requires this version's
+   * item, and asks again for every item ID the user has not accepted yet.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Client}          client          - Client.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_SubmissionId}    submissionId    - Submission id.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_VersionId}       versionId       - Version id.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_AcceptedItemIds} acceptedItemIds - Accepted item ids.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Target}          target          - Target.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Options}         options         - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Round}           round           - Round.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async confirmFinalItems(client: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Client, submissionId: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_SubmissionId, versionId: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_VersionId, acceptedItemIds: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_AcceptedItemIds, target: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Target, options: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Options, round: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Round = 1): Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Returns {
+    const outcome: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_Outcome = `Nothing was submitted; the ${target['platform']} version stays in review submission ${submissionId}.`;
+    const finalItems: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_FinalItems = await client.listReviewSubmissionItems(submissionId);
+
+    if (finalItems.some((item) => AppStoreConnect.relationshipId(item, 'appStoreVersion') === versionId) === false) {
+      throw new Error(`Review submission ${submissionId} no longer holds the ${target['platform']} version ${versionId}. Nothing was submitted; check the submission in App Store Connect.`);
+    }
+
+    const unconfirmedItemIds: Cli_Integration_AppStoreConnect_Runner_ConfirmFinalItems_UnconfirmedItemIds = Runner.otherItemIds(finalItems, versionId).filter((itemId) => acceptedItemIds.includes(itemId) === false);
+
+    if (unconfirmedItemIds.length === 0) {
+      return;
+    }
+
+    if (round > maximumItemConfirmationRounds) {
+      throw new Error(`The items in review submission ${submissionId} kept changing after ${maximumItemConfirmationRounds} confirmations. ${outcome}`);
+    }
+
+    await Runner.confirmOtherItems(submissionId, unconfirmedItemIds, target, options, outcome);
+
+    return Runner.confirmFinalItems(client, submissionId, versionId, [
+      ...acceptedItemIds,
+      ...unconfirmedItemIds,
+    ], target, options, round + 1);
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Other Item Ids.
+   *
+   * Lists the review item IDs that do not belong to the requested version; with
+   * no version ID yet, every item counts, so nothing matches on undefined.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_OtherItemIds_Items}     items     - Items.
+   * @param {Cli_Integration_AppStoreConnect_Runner_OtherItemIds_VersionId} versionId - Version id.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_OtherItemIds_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static otherItemIds(items: Cli_Integration_AppStoreConnect_Runner_OtherItemIds_Items, versionId: Cli_Integration_AppStoreConnect_Runner_OtherItemIds_VersionId): Cli_Integration_AppStoreConnect_Runner_OtherItemIds_Returns {
+    return items.filter((item) => (
+      versionId === undefined
+      || AppStoreConnect.relationshipId(item, 'appStoreVersion') !== versionId
+    )).map((item) => Runner.resourceId(item, 'Review submission item'));
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Resume Problem.
+   *
+   * Explains why a version waiting to be submitted cannot be resumed: the build
+   * must be VALID, unexpired, answered for export compliance, and attached.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ResumeProblem_State}            state            - State.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ResumeProblem_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Release}          release          - Release.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Target}           target           - Target.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static resumeProblem(state: Cli_Integration_AppStoreConnect_Runner_ResumeProblem_State, workspaceContext: Cli_Integration_AppStoreConnect_Runner_ResumeProblem_WorkspaceContext, release: Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Release, target: Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Target): Cli_Integration_AppStoreConnect_Runner_ResumeProblem_Returns {
+    const validBuild: Cli_Integration_AppStoreConnect_Runner_ResumeProblem_ValidBuild = state['validBuild'];
+
+    if (validBuild === undefined || state['buildProblem'] !== undefined) {
+      return String(state['buildProblem']);
+    }
+
+    const buildId: Cli_Integration_AppStoreConnect_Runner_ResumeProblem_BuildId = Runner.resourceId(validBuild, 'Build');
+
+    if (state['attachedBuildId'] !== buildId) {
+      return `${target['platform']} version ${workspaceContext['version']} has build ${state['attachedBuildId'] ?? 'none'} attached, not build ${release['buildNumber']} (${buildId}); pass the attached build with --build-number or cancel the submission in App Store Connect`;
+    }
+
+    return undefined;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Apply Version Edits.
+   *
+   * Creates or renames the version, attaches the build, and syncs whatsNew and
+   * App Review records, uploading new attachments before deleting stale ones.
+   *
+   * @param {Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Client}           client           - Client.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_AppId}            appId            - App id.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_WorkspaceContext} workspaceContext - Workspace context.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Target}           target           - Target.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Options}          options          - Options.
+   * @param {Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_State}            state            - State.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static async applyVersionEdits(client: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Client, appId: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_AppId, workspaceContext: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_WorkspaceContext, target: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Target, options: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Options, state: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_State): Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Returns {
+    const validBuild: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ValidBuild = state['validBuild'];
+
+    if (validBuild === undefined) {
+      throw new Error(`Cannot submit ${target['platform']}: ${String(state['buildProblem'])}. Nothing was changed.`);
+    }
+
+    const version: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Version = (state['versionAction'] === 'create') ? await client.createVersion(appId, state['apiPlatform'], workspaceContext['version']) : state['version'];
+
+    if (version === undefined) {
+      throw new Error(`Unable to resolve the ${target['platform']} App Store version ${workspaceContext['version']}.`);
+    }
+
+    const versionId: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_VersionId = Runner.resourceId(version, `${target['platform']} version`);
+    const localizations: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_Localizations = (state['versionAction'] === 'create') ? await client.listLocalizations(versionId) : state['localizations'];
+    const whatsNew: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_WhatsNew = Runner.whatsNewChanges(localizations, target, options, state['initialRelease']);
+
+    if (whatsNew['missingLocales'].length > 0) {
+      throw new Error(`Missing whatsNew for active ${target['platform']} locale(s): ${whatsNew['missingLocales'].join(', ')}. Version ${workspaceContext['version']} was created; add whatsNew to metadata/${target['platform']}/{locale}.json and run submit again.`);
+    }
+
+    if (state['versionAction'] === 'rename') {
+      await client.updateVersion(versionId, { versionString: workspaceContext['version'] });
+    }
+
+    const buildId: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_BuildId = Runner.resourceId(validBuild, 'Build');
+
+    if (state['attachedBuildId'] !== buildId) {
+      await client.attachBuild(versionId, buildId);
+    }
+
+    await AppStoreConnect.runOperations(whatsNew['changes'], (change) => client.updateLocalization(change['localizationId'], { whatsNew: change['whatsNew'] }));
+
+    const existingReviewDetail: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ExistingReviewDetail = (state['versionAction'] === 'create') ? await client.findReviewDetail(versionId) : state['reviewDetail'];
+    const reviewChanges: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewChanges = Runner.reviewDetailChanges(existingReviewDetail, target['reviewDetail']);
+    let reviewDetail: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewDetail = existingReviewDetail;
+
+    if (
+      reviewDetail === undefined
+      && (
+        target['reviewDetail'] !== undefined
+        || target['attachments'] !== undefined
+      )
+    ) {
+      reviewDetail = await client.createReviewDetail(versionId, target['reviewDetail'] ?? {});
+    } else if (reviewDetail !== undefined && Object.keys(reviewChanges).length > 0) {
+      await client.updateReviewDetail(Runner.resourceId(reviewDetail, 'Review details'), reviewChanges);
+    }
+
+    if (reviewDetail !== undefined && target['attachments'] !== undefined) {
+      const reviewDetailId: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_ReviewDetailId = Runner.resourceId(reviewDetail, 'Review details');
+      const remoteAttachments: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_RemoteAttachments = (reviewDetail === state['reviewDetail']) ? state['attachments'] : await client.listReviewAttachments(reviewDetailId);
+      const attachmentPlan: Cli_Integration_AppStoreConnect_Runner_ApplyVersionEdits_AttachmentPlan = await Runner.attachmentChanges(remoteAttachments, target['attachments']);
+
+      await AppStoreConnect.runOperations(attachmentPlan['uploadFiles'], async (uploadFile) => client.uploadReviewAttachment(reviewDetailId, uploadFile['fileName'], await fs.readFile(uploadFile['filePath'])));
+
+      await AppStoreConnect.runOperations(attachmentPlan['deleteIds'], (attachmentId) => client.deleteResource('appStoreReviewAttachments', attachmentId));
+    }
+
+    return versionId;
+  }
+
+  /**
+   * CLI - Integration - App Store Connect - Key Directories.
+   *
+   * Lists API_PRIVATE_KEYS_DIR first when it is set, then Apple's standard
+   * private-key folders, matching the folders altool searches.
+   *
+   * @private
+   *
+   * @returns {Cli_Integration_AppStoreConnect_Runner_KeyDirectories_Returns}
+   *
+   * @since 0.59.0
+   */
+  private static keyDirectories(): Cli_Integration_AppStoreConnect_Runner_KeyDirectories_Returns {
+    const directories: Cli_Integration_AppStoreConnect_Runner_KeyDirectories_Directories = [
+      join(process.cwd(), 'private_keys'),
+      join(homedir(), 'private_keys'),
+      join(homedir(), '.private_keys'),
+      join(homedir(), '.appstoreconnect', 'private_keys'),
+    ];
+    const customDirectory: Cli_Integration_AppStoreConnect_Runner_KeyDirectories_CustomDirectory = process.env['API_PRIVATE_KEYS_DIR'];
+
+    if (customDirectory === undefined || customDirectory === '') {
+      return directories;
+    }
+
+    return [
+      resolve(process.cwd(), customDirectory),
+      ...directories,
+    ];
   }
 }

@@ -5,12 +5,14 @@ import {
 import {
   mkdir,
   mkdtemp,
+  rm,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  afterEach,
   describe,
   it,
 } from 'vitest';
@@ -25,7 +27,28 @@ import type {
   Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_RejectsAMalformedAreaBundle_Dir,
   Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_ReturnsAnEmptyObjectForAMissingAreaBundle_Dir,
   Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_ReturnsAnEmptyObjectForAMissingAreaBundle_Parsed,
+  Tests_Lib_I18n_SiteContext_TempDirs,
 } from '../../../types/tests/lib/i18n/site-context.test.d.ts';
+
+const tempDirs: Tests_Lib_I18n_SiteContext_TempDirs = [];
+
+/**
+ * Tests - Lib - I18n - Site Context.
+ *
+ * @since 0.21.0
+ */
+afterEach(async () => {
+  for (const tempDir of tempDirs) {
+    await rm(tempDir, {
+      recursive: true,
+      force: true,
+    });
+  }
+
+  tempDirs.length = 0;
+
+  return;
+});
 
 /**
  * Tests - Lib - I18n - Site Context - Read Area File.
@@ -36,6 +59,8 @@ describe('SiteContext.readAreaFile', () => {
   it('rejects a malformed area bundle', async () => {
     const dir: Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_RejectsAMalformedAreaBundle_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const areaDir: Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_RejectsAMalformedAreaBundle_AreaDir = join(dir, 'docusaurus-theme-nova');
+
+    tempDirs.push(dir);
 
     await mkdir(areaDir, { recursive: true });
 
@@ -54,6 +79,8 @@ describe('SiteContext.readAreaFile', () => {
   it('reads a well-formed area bundle', async () => {
     const dir: Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_ReadsAWellFormedAreaBundle_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const areaDir: Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_ReadsAWellFormedAreaBundle_AreaDir = join(dir, 'docusaurus-theme-nova');
+
+    tempDirs.push(dir);
 
     await mkdir(areaDir, { recursive: true });
 
@@ -78,6 +105,9 @@ describe('SiteContext.readAreaFile', () => {
 
   it('returns an empty object for a missing area bundle', async () => {
     const dir: Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_ReturnsAnEmptyObjectForAMissingAreaBundle_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
+
+    tempDirs.push(dir);
+
     const parsed: Tests_Lib_I18n_SiteContext_SiteContextReadAreaFile_ReturnsAnEmptyObjectForAMissingAreaBundle_Parsed = await SiteContext.readAreaFile(dir, 'navbar');
 
     deepStrictEqual(parsed, {});

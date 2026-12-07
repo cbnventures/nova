@@ -6,6 +6,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  rm,
   stat,
   writeFile,
 } from 'node:fs/promises';
@@ -13,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
+  afterEach,
   describe,
   it,
 } from 'vitest';
@@ -61,7 +63,28 @@ import type {
   Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_WritesReconciledContentWithTwoSpaceIndentAndTrailingNewline_Result,
   Tests_Lib_I18n_ApplyPlan_ApplyPlanBuild_ReconcilesCodeAndAreaFilesForALocale_Plan,
   Tests_Lib_I18n_ApplyPlan_ApplyPlanBuild_ReconcilesCodeAndAreaFilesForALocale_Scopes,
+  Tests_Lib_I18n_ApplyPlan_TempDirs,
 } from '../../../types/tests/lib/i18n/apply-plan.test.d.ts';
+
+const tempDirs: Tests_Lib_I18n_ApplyPlan_TempDirs = [];
+
+/**
+ * Tests - Lib - I18n - Apply Plan.
+ *
+ * @since 0.21.0
+ */
+afterEach(async () => {
+  for (const tempDir of tempDirs) {
+    await rm(tempDir, {
+      recursive: true,
+      force: true,
+    });
+  }
+
+  tempDirs.length = 0;
+
+  return;
+});
 
 /**
  * Tests - Lib - I18n - Apply Plan - Build.
@@ -118,6 +141,9 @@ describe('ApplyPlan.build', () => {
 describe('ApplyPlan.apply', () => {
   it('writes reconciled content with two-space indent and trailing newline', async () => {
     const dir: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_WritesReconciledContentWithTwoSpaceIndentAndTrailingNewline_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
+
+    tempDirs.push(dir);
+
     const plan: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_WritesReconciledContentWithTwoSpaceIndentAndTrailingNewline_Plan = ApplyPlan.build({
       siteDir: dir,
       defaultLocale: 'en',
@@ -159,6 +185,8 @@ describe('ApplyPlan.apply', () => {
 
   it('skips all writes on a dry run', async () => {
     const dir: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_SkipsAllWritesOnADryRun_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
+
+    tempDirs.push(dir);
 
     await mkdir(join(dir, 'en'), { recursive: true });
 
@@ -202,6 +230,8 @@ describe('ApplyPlan.apply', () => {
   it('removes a file that empties out', async () => {
     const dir: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_RemovesAFileThatEmptiesOut_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const codePath: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_RemovesAFileThatEmptiesOut_CodePath = join(dir, 'es', 'code.json');
+
+    tempDirs.push(dir);
 
     await mkdir(join(dir, 'es'), { recursive: true });
 
@@ -254,6 +284,8 @@ describe('ApplyPlan.apply', () => {
     const dir: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_BlocksANonInteractiveOrphanRunAndWritesNothing_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const codePath: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_BlocksANonInteractiveOrphanRunAndWritesNothing_CodePath = join(dir, 'es', 'code.json');
 
+    tempDirs.push(dir);
+
     await mkdir(join(dir, 'es'), { recursive: true });
 
     await writeFile(codePath, `${JSON.stringify({ 'old.key': { message: 'Translated' } }, null, 2)}\n`);
@@ -297,6 +329,8 @@ describe('ApplyPlan.apply', () => {
     const dir: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_DeletesOrphansWhenDeleteDefunctIsSet_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const codePath: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_DeletesOrphansWhenDeleteDefunctIsSet_CodePath = join(dir, 'es', 'code.json');
 
+    tempDirs.push(dir);
+
     await mkdir(join(dir, 'es'), { recursive: true });
 
     await writeFile(codePath, `${JSON.stringify({ 'old.key': { message: 'Translated' } }, null, 2)}\n`);
@@ -338,6 +372,9 @@ describe('ApplyPlan.apply', () => {
     const dir: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_KeepsOrphansOnAnInteractiveDecline_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const codePath: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_KeepsOrphansOnAnInteractiveDecline_CodePath = join(dir, 'es', 'code.json');
     const confirm: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_KeepsOrphansOnAnInteractiveDecline_Confirm = async () => 'decline';
+
+    tempDirs.push(dir);
+
     const plan: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_KeepsOrphansOnAnInteractiveDecline_Plan = ApplyPlan.build({
       siteDir: dir,
       defaultLocale: 'en',
@@ -380,6 +417,8 @@ describe('ApplyPlan.apply', () => {
     const dir: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_DeletesOrphansOnAnInteractiveConfirm_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const codePath: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_DeletesOrphansOnAnInteractiveConfirm_CodePath = join(dir, 'es', 'code.json');
     const confirm: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_DeletesOrphansOnAnInteractiveConfirm_Confirm = async () => 'confirm';
+
+    tempDirs.push(dir);
 
     await mkdir(join(dir, 'es'), { recursive: true });
 
@@ -430,6 +469,9 @@ describe('ApplyPlan.apply', () => {
     const dir: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_CancelsTheEntireRunWithoutWriting_Dir = await mkdtemp(join(tmpdir(), 'theme-nova-i18n-'));
     const codePath: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_CancelsTheEntireRunWithoutWriting_CodePath = join(dir, 'en', 'code.json');
     const confirm: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_CancelsTheEntireRunWithoutWriting_Confirm = async () => 'cancel';
+
+    tempDirs.push(dir);
+
     const plan: Tests_Lib_I18n_ApplyPlan_ApplyPlanApply_CancelsTheEntireRunWithoutWriting_Plan = ApplyPlan.build({
       siteDir: dir,
       defaultLocale: 'en',

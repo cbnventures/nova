@@ -3,6 +3,8 @@ import type { GoogleAuth } from 'google-auth-library';
 import type {
   Shared_GooglePlayConsoleRequestOptions,
   Shared_GooglePlayConsoleResource,
+  Shared_GooglePlayConsoleTrackName,
+  Shared_GooglePlayConsoleTrackRelease,
 } from '../shared.d.ts';
 
 /**
@@ -75,6 +77,32 @@ export type Api_GooglePlayConsole_Runner_GetAccessToken_Returns = Promise<string
 export type Api_GooglePlayConsole_Runner_GetAccessToken_Token = string | null | undefined;
 
 /**
+ * API - Google Play Console - Get Track.
+ *
+ * @since 0.59.0
+ */
+export type Api_GooglePlayConsole_Runner_GetTrack_EditId = string;
+
+export type Api_GooglePlayConsole_Runner_GetTrack_Track = Shared_GooglePlayConsoleTrackName;
+
+export type Api_GooglePlayConsole_Runner_GetTrack_Returns = Promise<Shared_GooglePlayConsoleResource>;
+
+export type Api_GooglePlayConsole_Runner_GetTrack_Response = Shared_GooglePlayConsoleResource | undefined;
+
+/**
+ * API - Google Play Console - List Tracks.
+ *
+ * @since 0.59.0
+ */
+export type Api_GooglePlayConsole_Runner_ListTracks_EditId = string;
+
+export type Api_GooglePlayConsole_Runner_ListTracks_Returns = Promise<Shared_GooglePlayConsoleResource[]>;
+
+export type Api_GooglePlayConsole_Runner_ListTracks_Response = Shared_GooglePlayConsoleResource | undefined;
+
+export type Api_GooglePlayConsole_Runner_ListTracks_Tracks = unknown[];
+
+/**
  * API - Google Play Console - Request.
  *
  * @since 0.34.0
@@ -113,6 +141,40 @@ export type Api_GooglePlayConsole_Runner_UpdateListing_Attributes = Record<strin
 export type Api_GooglePlayConsole_Runner_UpdateListing_Returns = Promise<void>;
 
 /**
+ * API - Google Play Console - Update Track.
+ *
+ * @since 0.59.0
+ */
+export type Api_GooglePlayConsole_Runner_UpdateTrack_EditId = string;
+
+export type Api_GooglePlayConsole_Runner_UpdateTrack_Track = Shared_GooglePlayConsoleTrackName;
+
+export type Api_GooglePlayConsole_Runner_UpdateTrack_Release = Shared_GooglePlayConsoleTrackRelease;
+
+export type Api_GooglePlayConsole_Runner_UpdateTrack_Returns = Promise<void>;
+
+/**
+ * API - Google Play Console - Upload Bundle.
+ *
+ * @since 0.59.0
+ */
+export type Api_GooglePlayConsole_Runner_UploadBundle_EditId = string;
+
+export type Api_GooglePlayConsole_Runner_UploadBundle_File = Buffer;
+
+export type Api_GooglePlayConsole_Runner_UploadBundle_Returns = Promise<number>;
+
+export type Api_GooglePlayConsole_Runner_UploadBundle_Token = string;
+
+export type Api_GooglePlayConsole_Runner_UploadBundle_Response = Response;
+
+export type Api_GooglePlayConsole_Runner_UploadBundle_ResponseText = string;
+
+export type Api_GooglePlayConsole_Runner_UploadBundle_Data = unknown;
+
+export type Api_GooglePlayConsole_Runner_UploadBundle_Bundle = Shared_GooglePlayConsoleResource;
+
+/**
  * API - Google Play Console - Upload Image.
  *
  * @since 0.34.0
@@ -144,3 +206,12 @@ export type Api_GooglePlayConsole_Runner_UploadImage_Token = string;
 export type Api_GooglePlayConsole_Runner_UploadImage_Response = Response;
 
 export type Api_GooglePlayConsole_Runner_UploadImage_ResponseText = string;
+
+/**
+ * API - Google Play Console - Validate Edit.
+ *
+ * @since 0.59.0
+ */
+export type Api_GooglePlayConsole_Runner_ValidateEdit_EditId = string;
+
+export type Api_GooglePlayConsole_Runner_ValidateEdit_Returns = Promise<void>;

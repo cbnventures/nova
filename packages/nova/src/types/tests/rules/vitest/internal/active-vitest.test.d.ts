@@ -4,6 +4,13 @@ import type {
 } from '../../../../shared.d.ts';
 
 /**
+ * Tests - Rules - Vitest - Internal - Active Vitest.
+ *
+ * @since 0.21.0
+ */
+export type Tests_Rules_Vitest_Internal_ActiveVitest_TempDirs = string[];
+
+/**
  * Tests - Rules - Vitest - Internal - Active Vitest - Active Vitest - Drives Describe And It Through The Injected Namespace.
  *
  * @since 0.21.0
