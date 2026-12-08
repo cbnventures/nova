@@ -118,7 +118,7 @@ The generated `app/build.gradle.kts` signs release builds with your Google Play 
 - `<APP>_UPLOAD_STORE_FILE`, `<APP>_UPLOAD_STORE_PASSWORD`, `<APP>_UPLOAD_KEY_ALIAS`, `<APP>_UPLOAD_KEY_PASSWORD`, where `<APP>` is the application ID in upper snake case (`com.example.mobile` becomes `COM_EXAMPLE_MOBILE`).
 - `ANDROID_UPLOAD_STORE_FILE`, `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD`.
 
-Each key is read as a Gradle property first, for example from `~/.gradle/gradle.properties`, and then as an environment variable. Without a store file, release builds stay unsigned until you add one. Keep these values out of version control. See [`nova integration google-play-console build`](/docs/cli/integrations/google-play-console/build) for the exact lookup order and password prompts.
+Each key is read as a Gradle property first, for example from `~/.gradle/gradle.properties`, and then as an environment variable. A blank value counts as missing. Release builds are signed only when all four values are set. With none of them set, release builds stay unsigned. With only some of them set, release packaging and signing stop with an error that names the missing keys, never their values. Debug builds, unit tests (release unit tests included), lint, and IDE sync keep working either way. Keep these values out of version control. See [`nova integration google-play-console build`](/docs/cli/integrations/google-play-console/build) for the exact lookup order and password prompts.
 
 ## Registration and Failure Safety
 

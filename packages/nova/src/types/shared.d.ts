@@ -231,6 +231,8 @@ export type Shared_ChangelogOptions_UncategorizedAs = string;
 
 export type Shared_ChangelogOptions_BuildBump = boolean;
 
+export type Shared_ChangelogOptions_TestBuild = true;
+
 export type Shared_ChangelogOptions = {
   record?: Shared_ChangelogOptions_Record;
   release?: Shared_ChangelogOptions_Release;
@@ -250,6 +252,7 @@ export type Shared_ChangelogOptions = {
   mergeFrom?: Shared_ChangelogOptions_MergeFrom;
   uncategorizedAs?: Shared_ChangelogOptions_UncategorizedAs;
   buildBump?: Shared_ChangelogOptions_BuildBump;
+  testBuild?: Shared_ChangelogOptions_TestBuild;
 };
 
 /**

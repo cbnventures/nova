@@ -95,11 +95,18 @@ describe.sequential('CliScaffoldAppAndroid.run', async () => {
     strictEqual(buildGradle.includes('signingConfig = signingConfigs.getByName("upload")'), true);
     strictEqual(buildGradle.includes('providers.gradleProperty(key).orNull?.takeIf { it.isNotBlank() } ?: providers.environmentVariable(key).orNull?.takeIf { it.isNotBlank() }'), true);
     strictEqual(buildGradle.includes('storeFile = file(requireNotNull(uploadStoreFile))'), true);
-    strictEqual(buildGradle.split('if (uploadStoreFile != null) {').length, 3);
-    strictEqual(buildGradle.indexOf('signingConfigs {') < buildGradle.indexOf('if (uploadStoreFile != null) {'), true);
-    strictEqual(buildGradle.indexOf('if (uploadStoreFile != null) {') < buildGradle.indexOf('create("upload") {'), true);
-    strictEqual(buildGradle.indexOf('release {') < buildGradle.lastIndexOf('if (uploadStoreFile != null) {'), true);
-    strictEqual(buildGradle.lastIndexOf('if (uploadStoreFile != null) {') < buildGradle.indexOf('signingConfig = signingConfigs.getByName("upload")'), true);
+    strictEqual(buildGradle.includes('val uploadSigningFields = listOf("STORE_FILE", "STORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")'), true);
+    strictEqual(buildGradle.includes('if (uploadStoreFile != null) {'), false);
+    strictEqual(buildGradle.split('if (uploadSigningComplete) {').length, 3);
+    strictEqual(buildGradle.indexOf('signingConfigs {') < buildGradle.indexOf('if (uploadSigningComplete) {'), true);
+    strictEqual(buildGradle.indexOf('if (uploadSigningComplete) {') < buildGradle.indexOf('create("upload") {'), true);
+    strictEqual(buildGradle.indexOf('release {') < buildGradle.lastIndexOf('if (uploadSigningComplete) {'), true);
+    strictEqual(buildGradle.lastIndexOf('if (uploadSigningComplete) {') < buildGradle.indexOf('signingConfig = signingConfigs.getByName("upload")'), true);
+    strictEqual(buildGradle.includes('storePassword = uploadSigningValues["STORE_PASSWORD"]'), true);
+    strictEqual(buildGradle.includes('if (uploadSigningPartial) {'), true);
+    strictEqual(buildGradle.includes('tasks.named { name -> name == "packageRelease" || name == "packageReleaseBundle" || name == "signReleaseBundle" }.configureEach {'), true);
+    strictEqual(buildGradle.includes('preReleaseBuild'), false);
+    strictEqual(buildGradle.includes('_UPLOAD_$field or ANDROID_UPLOAD_$field"'), true);
     strictEqual(gitAttributes, [
       'gradlew text eol=lf',
       'gradlew.bat text eol=crlf',

@@ -1,5 +1,13 @@
 # @cbnventures/nova
 
+## 0.61.0 - 2026-12-08
+
+### FIXED
+- The Android scaffold now signs release builds only when all four upload-signing values are set. When only some are set, release packaging and signing stop with an error that names the missing keys, while debug builds, unit tests, lint, and IDE sync keep working.
+
+### ADDED
+- Raise Android and Apple build numbers for a TestFlight or Google Play internal testing upload without cutting a release, using "nova utility changelog --test-build".
+
 ## 0.60.0 - 2026-12-07
 
 ### UPDATED

@@ -28,14 +28,15 @@ Record individual changes, fold corrections into existing sections, print GitHub
 
 ## Summary
 
-The `changelog` command combines four workflows:
+The `changelog` command combines five workflows:
 
 - **Recording** a change (what happened).
 - **Folding** a correction into an existing version section without cutting a new version.
 - **Releasing** accumulated changes (bump versions and write a `CHANGELOG.md`).
+- **Raising native builds** for a TestFlight or Google Play internal testing upload without releasing.
 - **Printing notes** for a GitHub release from every workspace `CHANGELOG.md`.
 
-In interactive mode, a menu lets you record, fold, or release. In non-interactive mode, the `--record`, `--fold`, `--release`, and `--notes` flags drive the workflows from scripts and <Terminology title="Every change is built, tested, and shipped automatically" to="/docs/quickstart/terminology#builds-and-tooling" color={true}>CI/CD</Terminology> pipelines.
+In interactive mode, a menu lets you record, fold, release, or raise native builds for a test build. In non-interactive mode, the `--record`, `--fold`, `--release`, `--test-build`, and `--notes` flags drive the workflows from scripts and <Terminology title="Every change is built, tested, and shipped automatically" to="/docs/quickstart/terminology#builds-and-tooling" color={true}>CI/CD</Terminology> pipelines.
 
 Recorded entries are stored as individual `.md` files in a `.changelog/` directory at the <Terminology title="The top folder of the repo, where the root package.json lives" to="/docs/quickstart/terminology#git-and-workflow" color={true}>monorepo root</Terminology>. When released, the entries are consumed, versions are bumped in each affected `package.json`, and a `CHANGELOG.md` is written (or updated) in the <Terminology title="One folder in the repo with its own package.json" to="/docs/quickstart/terminology#nova-concepts" color={true}>workspace</Terminology> directory.
 
@@ -54,6 +55,7 @@ Recorded entries are stored as individual `.md` files in a `.changelog/` directo
 - **Solo projects** — Record a change and release it in the same session without learning a separate versioning tool.
 - **Team workflows** — Each contributor records changes in their PR. A maintainer runs the release step when ready.
 - **Release corrections** — Add, edit, or remove an entry from an existing version section after a publishing mistake, without cutting another version.
+- **App test builds** — Upload another TestFlight or Google Play internal testing build of the upcoming version with `--test-build`, then release it once testing is done.
 - **Pre-release consolidation** — Merge older unreleased sections into the intended version, such as folding several work-in-progress app sections into `1.0.0`.
 - **GitHub releases** — Pipe `--notes` directly into `gh release create --notes-file -` for a selected version.
 - **<Terminology title="Every change is built, tested, and shipped automatically" to="/docs/quickstart/terminology#builds-and-tooling" color={true}>CI/CD</Terminology> automation** — Use `--record` in a pipeline step to capture changes, then `--release` in a publish step to bump versions and write changelogs.
@@ -105,11 +107,12 @@ You can run this command in two ways:
 | `--record`                      | Record a pending change. Prompts for missing values unless all flags are provided.                                                                          |
 | `--fold`                        | Change an existing version section directly without touching pending `.changelog/` entries.                                                                 |
 | `--release`                     | Release accumulated changes.                                                                                                                                |
+| `--test-build`                  | Raise native app builds to the upcoming version without releasing. Never prompts.                                                                           |
 | `--notes`                       | Print the GitHub release body to stdout without a CLI banner or status logs.                                                                                |
 | `--add`                         | Add an entry during a fold.                                                                                                                                 |
 | `--edit`                        | Edit an entry during a fold.                                                                                                                                |
 | `--remove`                      | Remove an entry during a fold.                                                                                                                              |
-| `--version <version>`           | Target version for a fold or release notes. Notes accept `1.4.3`, `v1.4.3`, `1.4.3+458`, or `v1.4.3+458` and default to the newest released version.        |
+| `--version <version>`           | Target version for a fold, test build, or release notes. Notes accept `1.4.3`, `v1.4.3`, `1.4.3+458`, or `v1.4.3+458` and default to the newest release.    |
 | `--entry <number>`              | Select an entry for edit or removal by its 1-based index within the category.                                                                               |
 | `--match <text>`                | Select an entry for edit or removal by exact text. Fails if the text is missing or ambiguous.                                                               |
 | `--merge-from <versions>`       | Merge comma-separated older sections into the target section, then remove those older sections.                                                             |
@@ -185,6 +188,26 @@ The validation and preview steps finish before Nova writes any release files. Ve
 11. **Clean up** — Deletes consumed entry files from `.changelog/` only after every workspace has completed successfully.
 
 When `.changelog/` has no entries, `--release` still stamps freezable workspaces at `0.0.0`. This includes every supported file owned by the workspace without crossing into declared child workspaces. A dry run writes nothing.
+
+A native version left by `--test-build` is accepted when it is above `package.json` and no higher than the released version. Builds keep counting up from the last test build. A native version above the released version stops the release before any write.
+
+### Test Build Flow
+
+`--test-build` prepares another TestFlight or Google Play internal testing upload of the upcoming version. It changes only Android `versionName` and `versionCode`, or Apple `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`.
+
+1. **Find native workspaces** — Uses the same Android and Apple detection as `--release`. Non-native workspaces are skipped. With `settings.lockStepVersioning` set to `true`, every native workspace takes the test build. Without it, only native workspaces with pending `.changelog/` entries do, even when `--version` is passed.
+2. **Choose the version** — Pass `--version` to set it, or let Nova compute it from pending `.changelog/` entries exactly as `--release` would. With no entries, the `--test-build` flag needs `--version`, and the interactive menu asks for the version instead.
+3. **Check versions** — The test build version must be above the workspace's `package.json` version. The current native version must be a valid version for the configured strategy and equal `package.json`, or be an earlier test build version that is no higher than the new one. A version file that sets only one of its version and build fields stops the test build.
+4. **Raise builds** — Each native workspace moves to its current build plus one. With `settings.lockStepVersioning` set to `true`, every native workspace moves to the highest current build plus one, so all of them share one build.
+5. **Show summary** — Prints one line per workspace, such as `example-app-apple: 2.2.3 (build 13) → 2.3.0 (build 14)`. `--dry-run` stops here and writes nothing.
+
+Running `--test-build` again raises the build again. Pending entries stay in place for the later release.
+
+:::info What a test build never writes
+`--test-build` never changes `package.json`, `CHANGELOG.md`, `.changelog/` entries, `Cargo.toml` or `Cargo.lock`, release dates, or `UNRELEASED` sentinels.
+:::
+
+A fold stops when the native version is ahead of `package.json` after a test build. Release that version first, or fold with `--no-build-bump` to leave native files alone.
 
 :::danger Non-Zero Exit Code
 The command exits with code **1** when validation fails (invalid flags, missing config, unknown package). <Terminology title="Every change is built, tested, and shipped automatically" to="/docs/quickstart/terminology#builds-and-tooling" color={true}>CI</Terminology> pipelines that use this command will fail the step on errors.
@@ -468,6 +491,50 @@ These examples are fully non-interactive. Add `--dry-run` to any command to prev
   </TabItem>
 </Tabs>
 
+### Test Build Examples
+
+Two test builds of the upcoming version, then the release. In this example, `example-app-apple` is at `2.2.3` (build 13) with pending entries that make a minor bump.
+
+<Tabs groupId="install-state">
+  <TabItem value="nova" label="nova (installed)" default>
+
+    ```bash title="Test build twice, then release"
+    # 2.2.3 (build 13) → 2.3.0 (build 14)
+    nova utility changelog --test-build
+
+    # 2.3.0 (build 14) → 2.3.0 (build 15)
+    nova utility changelog --test-build
+
+    # package.json 2.2.3 → 2.3.0, build 15 → 16 or higher
+    nova utility changelog --release
+    ```
+
+    ```bash title="Preview a test build of a chosen version"
+    nova utility changelog --test-build --version 2.3.0 --dry-run
+    ```
+
+  </TabItem>
+  <TabItem value="npx" label="npx (no install)">
+
+    ```bash title="Test build twice, then release"
+    # 2.2.3 (build 13) → 2.3.0 (build 14)
+    npx --yes @cbnventures/nova@latest utility changelog --test-build
+
+    # 2.3.0 (build 14) → 2.3.0 (build 15)
+    npx --yes @cbnventures/nova@latest utility changelog --test-build
+
+    # package.json 2.2.3 → 2.3.0, build 15 → 16 or higher
+    npx --yes @cbnventures/nova@latest utility changelog --release
+    ```
+
+    ```bash title="Preview a test build of a chosen version"
+    npx --yes @cbnventures/nova@latest utility changelog \
+      --test-build --version 2.3.0 --dry-run
+    ```
+
+  </TabItem>
+</Tabs>
+
 ### Notes Examples
 
 <Tabs groupId="install-state">
@@ -517,7 +584,7 @@ Then run `npm run changelog:record`, `npm run changelog:fold`, `npm run changelo
 ## Troubleshooting
 
 - **"No eligible (non-freezable) workspaces found"** — Confirm that <Terminology title="The one file that tells Nova how your repo is laid out" to="/docs/quickstart/terminology#nova-concepts" color={true}>`nova.config.json`</Terminology> has at least one <Terminology title="One folder in the repo with its own package.json" to="/docs/quickstart/terminology#nova-concepts" color={true}>workspace</Terminology> with a <Terminology title="Gets real version bumps but stays off the registry" to="/docs/quickstart/terminology#nova-concepts" color={true}>trackable</Terminology> or <Terminology title="Versioned and ready to publish to a package registry" to="/docs/quickstart/terminology#nova-concepts" color={true}>distributable</Terminology> <Terminology title="Decides if Nova freezes, tracks, or publishes a workspace" to="/docs/quickstart/terminology#nova-concepts" color={true}>workspace policy</Terminology>.
-- **"Choose only one changelog mode"** — `--record`, `--fold`, `--release`, and `--notes` are mutually exclusive. Run them as separate commands.
+- **"Cannot use --record, --release, --fold, --notes, and --test-build together"** — These modes are mutually exclusive. Run them as separate commands.
 - **"settings.changelog.workspaceOrder ... unknown workspace name"** — Every listed name must exactly match a workspace `name` in `nova.config.json`.
 - **"Non-interactive record requires --package, --category, --bump, and --message"** — In semver mode, all four flags are required when using `--record`. In CalVer mode, only `--package`, `--category`, and `--message` are required (no `--bump`). Omit `--record` for interactive mode.
 - **"Entry text ... is ambiguous"** — The same bullet appears more than once in the selected category. Repeat the fold with `--entry` and its 1-based position instead of `--match`.
@@ -527,6 +594,13 @@ Then run `npm run changelog:record`, `npm run changelog:fold`, `npm run changelo
 - **"Package not found in nova.config.json"** — The `--package` value must match the `name` field of a non-<Terminology title="Version stays 0.0.0 and it never gets published" to="/docs/quickstart/terminology#nova-concepts" color={true}>freezable</Terminology> <Terminology title="One folder in the repo with its own package.json" to="/docs/quickstart/terminology#nova-concepts" color={true}>workspace</Terminology> in <Terminology title="The one file that tells Nova how your repo is laid out" to="/docs/quickstart/terminology#nova-concepts" color={true}>`nova.config.json`</Terminology>.
 - **"Configured version strategy ... conflicts with existing ... release history"** — Keep `settings.versionStrategy` aligned with the format already recorded in the root or a non-freezable workspace changelog. Do not rewrite published history merely to switch strategies.
 - **"Lock-step versioning requires every non-freezable workspace to start at the same version"** — Align the listed workspace versions, then run the release again. Nova has not written any release files when this check fails.
-- **"Cargo version ...", "Android versionName values ...", or "Apple marketing versions ... must match package.json version"** — A version file drifted from its workspace `package.json`. Run [`nova recipe miscellaneous sync-versions`](/docs/cli/recipes/miscellaneous/sync-versions) to align it, then run the release again. The recipe changes only versions, never `versionCode` or `CURRENT_PROJECT_VERSION`.
+- **"Cargo version ... must match package.json version", or "Android versionName values ..." or "Apple marketing versions ... must all use one version"** — A version file drifted from its workspace `package.json`. Run [`nova recipe miscellaneous sync-versions`](/docs/cli/recipes/miscellaneous/sync-versions) to align it, then run the release again. The recipe changes only versions, never `versionCode` or `CURRENT_PROJECT_VERSION`.
+- **"... is ahead of package.json version ..., likely from a test build"** — A native version raised by `--test-build` is above the version being released, folded, or test-built. Release that version or later with `--release`, choose a higher `--version` for a test build, or fold with `--no-build-bump`.
+- **"... must be package.json version ... or a test build version after it"** — The native version is below `package.json`. Set it back to the `package.json` version with [`nova recipe miscellaneous sync-versions`](/docs/cli/recipes/miscellaneous/sync-versions), then run the command again.
+- **"No changelog entries found in ".changelog/". Record an entry, or pass --version"** — `--test-build` needs a version to aim for. Record an entry for the app, or pass `--version`, such as `--test-build --version 2.3.0`.
+- **"No native app workspace has pending ".changelog/" entries"** — Without `settings.lockStepVersioning`, `--test-build` raises only native apps with pending entries. Record a changelog entry for the app you want to test, or enable lock-step versioning to raise every native app together.
+- **"Invalid version ... in ..."** — A native version file holds a value Nova could not have written, such as `2.3`, `2.3.0-beta.1`, or `2.2.3.9`. Set it back to the `package.json` version, then run the command again.
+- **"Android version file ... must define both versionName and versionCode"**, or the Apple `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` equivalent — The release, fold, and test build all need both fields. Add the missing one.
+- **"No native app workspace can take a test build"** — `--test-build` found no Android or Apple workspace with pending entries or `--version`. Check that the workspace has `versionName` and `versionCode`, or `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`.
 - **"Lock-step versioning requires every native app workspace to start at the same build number"** — Set each listed Android `versionCode` and Apple `CURRENT_PROJECT_VERSION` to the same build, then run the release or fold again. Nova has not written any files when this check fails.
 - **"UNRELEASED sentinel survived stamping"** — The release step found a supported `@since UNRELEASED` or `@deprecated UNRELEASED` tag directly inside a workspace root or one of Nova's supported source trees that was not replaced. Check the file paths in the error, correct the source problem, and re-run the release; pending entry files remain available.

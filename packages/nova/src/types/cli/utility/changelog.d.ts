@@ -675,6 +675,29 @@ export type Cli_Utility_Changelog_Runner_PromptWithCancel_Cancelled = boolean;
 export type Cli_Utility_Changelog_Runner_PromptWithCancel_Result<Keys extends string, Result> = Record<Keys, Result>;
 
 /**
+ * CLI - Utility - Changelog - Read Native Version.
+ *
+ * @since 0.61.0
+ */
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_PackageDirectory = string;
+
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_Returns = Promise<string | undefined>;
+
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_AndroidFiles = Shared_NativeVersionFiles;
+
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_AppleFiles = Shared_NativeVersionFiles;
+
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_HasVersionName = boolean;
+
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_HasVersionCode = boolean;
+
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_HasMarketingVersion = boolean;
+
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_HasBuildVersion = boolean;
+
+export type Cli_Utility_Changelog_Runner_ReadNativeVersion_ReadFileVersion = string | undefined;
+
+/**
  * CLI - Utility - Changelog - Read Notes Workspace.
  *
  * @since 0.50.0
@@ -807,6 +830,8 @@ export type Cli_Utility_Changelog_Runner_Record_ReadmeContent = string;
  */
 export type Cli_Utility_Changelog_Runner_Release_Options = Shared_ChangelogOptions;
 
+export type Cli_Utility_Changelog_Runner_Release_Mode = 'release' | 'test-build';
+
 export type Cli_Utility_Changelog_Runner_Release_Returns = Promise<void>;
 
 export type Cli_Utility_Changelog_Runner_Release_IsDryRun = boolean;
@@ -847,6 +872,20 @@ export type Cli_Utility_Changelog_Runner_Release_EmptyWorkspaceCurrentVersion = 
 
 export type Cli_Utility_Changelog_Runner_Release_EmptyWorkspaceStampSucceeded = boolean;
 
+export type Cli_Utility_Changelog_Runner_Release_LockStepVersioning = boolean;
+
+export type Cli_Utility_Changelog_Runner_Release_TestBuildVersion = string | undefined;
+
+export type Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputKey = 'version';
+
+export type Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputValue = string;
+
+export type Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutput = Shared_PromptWithCancelResolved<Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputKey, Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputValue> | Shared_PromptWithCancelReject;
+
+export type Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputResult = Record<Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputKey, Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputValue>;
+
+export type Cli_Utility_Changelog_Runner_Release_TestBuildOptions = Shared_ChangelogOptions;
+
 export type Cli_Utility_Changelog_Runner_Release_EmptyFreezableWorkspacePath = string;
 
 export type Cli_Utility_Changelog_Runner_Release_EmptyFreezableWorkspaceDirectory = string;
@@ -858,8 +897,6 @@ export type Cli_Utility_Changelog_Runner_Release_Groups = Map<Shared_ChangelogEn
 export type Cli_Utility_Changelog_Runner_Release_Existing = Shared_ChangelogEntry[];
 
 export type Cli_Utility_Changelog_Runner_Release_NovaConfig = LibNovaConfig;
-
-export type Cli_Utility_Changelog_Runner_Release_LockStepVersioning = boolean;
 
 export type Cli_Utility_Changelog_Runner_Release_LockStepPackage_PackageName = string;
 
@@ -1118,7 +1155,7 @@ export type Cli_Utility_Changelog_Runner_Run_SelectedModeCount = number;
 
 export type Cli_Utility_Changelog_Runner_Run_ModeOutputKey = 'action';
 
-export type Cli_Utility_Changelog_Runner_Run_ModeOutputValue = 'record' | 'release' | 'fold';
+export type Cli_Utility_Changelog_Runner_Run_ModeOutputValue = 'record' | 'release' | 'fold' | 'test-build';
 
 export type Cli_Utility_Changelog_Runner_Run_ModeOutput = Shared_PromptWithCancelResolved<Cli_Utility_Changelog_Runner_Run_ModeOutputKey, Cli_Utility_Changelog_Runner_Run_ModeOutputValue> | Shared_PromptWithCancelReject;
 
@@ -1248,6 +1285,8 @@ export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_EntryCount = number;
 
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_ShouldWrite = boolean;
 
+export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionStrategy = Shared_NovaConfigSettings_VersionStrategy;
+
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_Returns = Promise<number | undefined>;
 
 export type Cli_Utility_Changelog_Runner_SyncAndroidVersion_ReadFiles = Shared_NativeVersionFiles;
@@ -1286,6 +1325,8 @@ export type Cli_Utility_Changelog_Runner_SyncAppleVersion_NewVersion = string;
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_EntryCount = number;
 
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_ShouldWrite = boolean;
+
+export type Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionStrategy = Shared_NovaConfigSettings_VersionStrategy;
 
 export type Cli_Utility_Changelog_Runner_SyncAppleVersion_Returns = Promise<number | undefined>;
 
@@ -1351,6 +1392,129 @@ export type Cli_Utility_Changelog_Runner_SyncPackageReferences_DependencyNewVers
 export type Cli_Utility_Changelog_Runner_SyncPackageReferences_DependencyValue = unknown;
 
 /**
+ * CLI - Utility - Changelog - Test Build.
+ *
+ * @since 0.61.0
+ */
+export type Cli_Utility_Changelog_Runner_TestBuild_Options = Shared_ChangelogOptions;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease_PackageName = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease_PackageDirectory = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease_CurrentVersion = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease_NewVersion = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease = {
+  packageName: Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease_PackageName;
+  packageDirectory: Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease_PackageDirectory;
+  currentVersion: Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease_CurrentVersion;
+  newVersion: Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease_NewVersion;
+};
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PlannedReleases = Cli_Utility_Changelog_Runner_TestBuild_PlannedRelease[];
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Workspaces = Shared_NovaConfig_Workspaces;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_VersionStrategy = Shared_NovaConfigSettings_VersionStrategy;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_LockStepVersioning = boolean;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_IsNonInteractive = boolean;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Returns = Promise<void>;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_IsDryRun = boolean;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_RequestedVersion = string | undefined;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Candidate_PackageName = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Candidate_PackageDirectory = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Candidate_CurrentVersion = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Candidate_NewVersion = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Candidate = {
+  packageName: Cli_Utility_Changelog_Runner_TestBuild_Candidate_PackageName;
+  packageDirectory: Cli_Utility_Changelog_Runner_TestBuild_Candidate_PackageDirectory;
+  currentVersion: Cli_Utility_Changelog_Runner_TestBuild_Candidate_CurrentVersion;
+  newVersion: Cli_Utility_Changelog_Runner_TestBuild_Candidate_NewVersion;
+};
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Candidates = Cli_Utility_Changelog_Runner_TestBuild_Candidate[];
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plan_PackageName = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plan_PackageDirectory = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plan_CurrentVersion = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plan_NewVersion = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plan_NativeVersion = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plan_CurrentBuild = number;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plan_NewBuild = number;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plan = {
+  packageName: Cli_Utility_Changelog_Runner_TestBuild_Plan_PackageName;
+  packageDirectory: Cli_Utility_Changelog_Runner_TestBuild_Plan_PackageDirectory;
+  currentVersion: Cli_Utility_Changelog_Runner_TestBuild_Plan_CurrentVersion;
+  newVersion: Cli_Utility_Changelog_Runner_TestBuild_Plan_NewVersion;
+  nativeVersion: Cli_Utility_Changelog_Runner_TestBuild_Plan_NativeVersion;
+  currentBuild: Cli_Utility_Changelog_Runner_TestBuild_Plan_CurrentBuild;
+  newBuild: Cli_Utility_Changelog_Runner_TestBuild_Plan_NewBuild;
+};
+
+export type Cli_Utility_Changelog_Runner_TestBuild_Plans = Cli_Utility_Changelog_Runner_TestBuild_Plan[];
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PendingPackageNames = Set<string>;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_SkippedWithoutEntries = number;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_WorkspacePath = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_WorkspaceConfig = Shared_NovaConfigWorkspace;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PackageDirectory = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PackageJsonPath = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PackageJson = Record<string, unknown> | null;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_PackageVersion = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_NativeVersion = string | undefined;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_AndroidBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_AppleBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_CurrentBuild = number | undefined;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_SharedBuild = number;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_ValidationIncrement = number;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_SummaryFrom = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_SummaryTo = string;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputKey = 'confirm';
+
+export type Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputValue = boolean;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutput = Shared_PromptWithCancelResolved<Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputKey, Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputValue> | Shared_PromptWithCancelReject;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputResult = Record<Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputKey, Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputValue>;
+
+export type Cli_Utility_Changelog_Runner_TestBuild_ApplyIncrement = number;
+
+/**
  * CLI - Utility - Changelog - Validate Message.
  *
  * @since 0.13.0
@@ -1364,6 +1528,33 @@ export type Cli_Utility_Changelog_Runner_ValidateMessage_Returns = string | true
 export type Cli_Utility_Changelog_Runner_ValidateMessage_FirstWordMatch = RegExpMatchArray | null;
 
 export type Cli_Utility_Changelog_Runner_ValidateMessage_FirstWord = string;
+
+/**
+ * CLI - Utility - Changelog - Validate Native Version.
+ *
+ * @since 0.61.0
+ */
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_Label = string;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_NativeVersion = string;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFilePaths = string[];
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_CurrentVersion = string;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_NewVersion = string;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionStrategy = Shared_NovaConfigSettings_VersionStrategy;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_Returns = void;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFileList = string;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_FirstVersionFilePath = string;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsAheadOfPackage = boolean;
+
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsWithinTestBuild = boolean;
 
 /**
  * CLI - Utility - Changelog - Validate Version.

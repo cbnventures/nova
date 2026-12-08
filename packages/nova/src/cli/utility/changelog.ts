@@ -328,6 +328,15 @@ import type {
   Cli_Utility_Changelog_Runner_PromptWithCancel_Questions,
   Cli_Utility_Changelog_Runner_PromptWithCancel_Result,
   Cli_Utility_Changelog_Runner_PromptWithCancel_Returns,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_AndroidFiles,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_AppleFiles,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_HasBuildVersion,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_HasMarketingVersion,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_HasVersionCode,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_HasVersionName,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_PackageDirectory,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_ReadFileVersion,
+  Cli_Utility_Changelog_Runner_ReadNativeVersion_Returns,
   Cli_Utility_Changelog_Runner_ReadNotesWorkspace_ChangelogPath,
   Cli_Utility_Changelog_Runner_ReadNotesWorkspace_Content,
   Cli_Utility_Changelog_Runner_ReadNotesWorkspace_CurrentDirectory,
@@ -448,6 +457,7 @@ import type {
   Cli_Utility_Changelog_Runner_Release_LockStepWorkspaceName,
   Cli_Utility_Changelog_Runner_Release_LockStepWorkspacePath,
   Cli_Utility_Changelog_Runner_Release_LockStepWorkspaces,
+  Cli_Utility_Changelog_Runner_Release_Mode,
   Cli_Utility_Changelog_Runner_Release_NativeBuild,
   Cli_Utility_Changelog_Runner_Release_NativeBuildErrorLines,
   Cli_Utility_Changelog_Runner_Release_NativeBuildIncrements,
@@ -479,6 +489,12 @@ import type {
   Cli_Utility_Changelog_Runner_Release_SummaryReleaseHighestBump,
   Cli_Utility_Changelog_Runner_Release_SummaryReleaseNewVersion,
   Cli_Utility_Changelog_Runner_Release_SummaryReleasePackageName,
+  Cli_Utility_Changelog_Runner_Release_TestBuildOptions,
+  Cli_Utility_Changelog_Runner_Release_TestBuildVersion,
+  Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutput,
+  Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputKey,
+  Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputResult,
+  Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputValue,
   Cli_Utility_Changelog_Runner_Release_ValidationAndroidBuild,
   Cli_Utility_Changelog_Runner_Release_ValidationAppleBuild,
   Cli_Utility_Changelog_Runner_Release_ValidationCargoPlan,
@@ -570,6 +586,7 @@ import type {
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionCodes,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFiles,
   Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNames,
+  Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionStrategy,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildVersions,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentBuild,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentMarketingVersion,
@@ -587,6 +604,7 @@ import type {
   Cli_Utility_Changelog_Runner_SyncAppleVersion_ShouldWrite,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_UpdatedContent,
   Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionFiles,
+  Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionStrategy,
   Cli_Utility_Changelog_Runner_SyncPackageReferences_ActionVerb,
   Cli_Utility_Changelog_Runner_SyncPackageReferences_CandidateChanged,
   Cli_Utility_Changelog_Runner_SyncPackageReferences_CandidateParsed,
@@ -604,11 +622,54 @@ import type {
   Cli_Utility_Changelog_Runner_SyncPackageReferences_TemplatesDirectory,
   Cli_Utility_Changelog_Runner_SyncPackageReferences_WorkspaceDirectory,
   Cli_Utility_Changelog_Runner_SyncPackageReferences_Workspaces,
+  Cli_Utility_Changelog_Runner_TestBuild_AndroidBuild,
+  Cli_Utility_Changelog_Runner_TestBuild_AppleBuild,
+  Cli_Utility_Changelog_Runner_TestBuild_ApplyIncrement,
+  Cli_Utility_Changelog_Runner_TestBuild_Candidates,
+  Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutput,
+  Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputKey,
+  Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputResult,
+  Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputValue,
+  Cli_Utility_Changelog_Runner_TestBuild_CurrentBuild,
+  Cli_Utility_Changelog_Runner_TestBuild_IsDryRun,
+  Cli_Utility_Changelog_Runner_TestBuild_IsNonInteractive,
+  Cli_Utility_Changelog_Runner_TestBuild_LockStepVersioning,
+  Cli_Utility_Changelog_Runner_TestBuild_NativeVersion,
+  Cli_Utility_Changelog_Runner_TestBuild_Options,
+  Cli_Utility_Changelog_Runner_TestBuild_PackageDirectory,
+  Cli_Utility_Changelog_Runner_TestBuild_PackageJson,
+  Cli_Utility_Changelog_Runner_TestBuild_PackageJsonPath,
+  Cli_Utility_Changelog_Runner_TestBuild_PackageVersion,
+  Cli_Utility_Changelog_Runner_TestBuild_PendingPackageNames,
+  Cli_Utility_Changelog_Runner_TestBuild_PlannedReleases,
+  Cli_Utility_Changelog_Runner_TestBuild_Plans,
+  Cli_Utility_Changelog_Runner_TestBuild_RequestedVersion,
+  Cli_Utility_Changelog_Runner_TestBuild_Returns,
+  Cli_Utility_Changelog_Runner_TestBuild_SharedBuild,
+  Cli_Utility_Changelog_Runner_TestBuild_SkippedWithoutEntries,
+  Cli_Utility_Changelog_Runner_TestBuild_SummaryFrom,
+  Cli_Utility_Changelog_Runner_TestBuild_SummaryTo,
+  Cli_Utility_Changelog_Runner_TestBuild_ValidationIncrement,
+  Cli_Utility_Changelog_Runner_TestBuild_VersionStrategy,
+  Cli_Utility_Changelog_Runner_TestBuild_WorkspaceConfig,
+  Cli_Utility_Changelog_Runner_TestBuild_WorkspacePath,
+  Cli_Utility_Changelog_Runner_TestBuild_Workspaces,
   Cli_Utility_Changelog_Runner_ValidateMessage_Category,
   Cli_Utility_Changelog_Runner_ValidateMessage_FirstWord,
   Cli_Utility_Changelog_Runner_ValidateMessage_FirstWordMatch,
   Cli_Utility_Changelog_Runner_ValidateMessage_MessageValue,
   Cli_Utility_Changelog_Runner_ValidateMessage_Returns,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_CurrentVersion,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_FirstVersionFilePath,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsAheadOfPackage,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsWithinTestBuild,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_Label,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_NativeVersion,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_NewVersion,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_Returns,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFileList,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFilePaths,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionStrategy,
   Cli_Utility_Changelog_Runner_ValidateVersion_CurrentVersion,
   Cli_Utility_Changelog_Runner_ValidateVersion_PackageJsonPath,
   Cli_Utility_Changelog_Runner_ValidateVersion_Returns,
@@ -651,8 +712,8 @@ export class Runner {
   /**
    * CLI - Utility - Changelog - Run.
    *
-   * Entry point invoked by the CLI. Routes to record, fold, release, or notes mode based on
-   * flags, falling back to an interactive prompt when no mode flag is provided.
+   * Entry point invoked by the CLI. Routes to record, fold, release, test build, or notes mode
+   * based on flags, falling back to an interactive prompt when no mode flag is provided.
    *
    * @param {Cli_Utility_Changelog_Runner_Run_Options} options - Options.
    *
@@ -675,6 +736,7 @@ export class Runner {
       Number(options['release'] === true),
       Number(options['fold'] === true),
       Number(options['notes'] === true),
+      Number(options['testBuild'] === true),
     ];
     const selectedModeCount: Cli_Utility_Changelog_Runner_Run_SelectedModeCount = selectedModes.reduce((count, selectedMode) => count + selectedMode, 0);
 
@@ -683,7 +745,7 @@ export class Runner {
       Logger.customize({
         name: 'Runner.run',
         purpose: 'validate',
-      }).error('Cannot use --record, --release, --fold, and --notes together.');
+      }).error('Cannot use --record, --release, --fold, --notes, and --test-build together.');
 
       process.exitCode = 1;
 
@@ -703,6 +765,7 @@ export class Runner {
         || (
           options['version'] !== undefined
           && options['notes'] !== true
+          && options['testBuild'] !== true
         )
         || options['buildBump'] === false
       )
@@ -756,7 +819,14 @@ export class Runner {
 
     // Release mode (interactive or non-interactive).
     if (options['release'] === true) {
-      await Runner.release(options);
+      await Runner.release(options, 'release');
+
+      return;
+    }
+
+    // Test build mode: native versions and builds only, no release.
+    if (options['testBuild'] === true) {
+      await Runner.release(options, 'test-build');
 
       return;
     }
@@ -786,6 +856,10 @@ export class Runner {
           title: 'Release',
           value: 'release' as const,
         },
+        {
+          title: 'Raise native builds for a test build',
+          value: 'test-build' as const,
+        },
       ],
     });
 
@@ -802,7 +876,9 @@ export class Runner {
     if (modeOutputResult.action === 'record') {
       await Runner.record(options);
     } else if (modeOutputResult.action === 'release') {
-      await Runner.release(options);
+      await Runner.release(options, 'release');
+    } else if (modeOutputResult.action === 'test-build') {
+      await Runner.release(options, 'test-build');
     } else {
       await Runner.fold(options);
     }
@@ -1643,8 +1719,8 @@ export class Runner {
     if (action !== 'merge' && options['buildBump'] !== false) {
       try {
         const nativeBuilds: Cli_Utility_Changelog_Runner_Fold_NativeBuilds = await Promise.all([
-          Runner.syncAndroidVersion(packageDirectory, currentVersion, currentVersion, 1, false),
-          Runner.syncAppleVersion(packageDirectory, currentVersion, currentVersion, 1, false),
+          Runner.syncAndroidVersion(packageDirectory, currentVersion, currentVersion, 1, false, versionStrategy),
+          Runner.syncAppleVersion(packageDirectory, currentVersion, currentVersion, 1, false, versionStrategy),
         ]);
 
         androidBuild = nativeBuilds[0];
@@ -1706,8 +1782,8 @@ export class Runner {
             }
 
             const lockStepNativeBuilds: Cli_Utility_Changelog_Runner_Fold_LockStepNativeBuilds = await Promise.all([
-              Runner.syncAndroidVersion(lockStepPackageDirectory, lockStepCurrentVersion, lockStepCurrentVersion, 1, false),
-              Runner.syncAppleVersion(lockStepPackageDirectory, lockStepCurrentVersion, lockStepCurrentVersion, 1, false),
+              Runner.syncAndroidVersion(lockStepPackageDirectory, lockStepCurrentVersion, lockStepCurrentVersion, 1, false, versionStrategy),
+              Runner.syncAppleVersion(lockStepPackageDirectory, lockStepCurrentVersion, lockStepCurrentVersion, 1, false, versionStrategy),
             ]);
             const lockStepAndroidBuild: Cli_Utility_Changelog_Runner_Fold_LockStepAndroidBuild = lockStepNativeBuilds[0];
             const lockStepAppleBuild: Cli_Utility_Changelog_Runner_Fold_LockStepAppleBuild = lockStepNativeBuilds[1];
@@ -1822,11 +1898,11 @@ export class Runner {
 
     try {
       if (androidBuild !== undefined) {
-        await Runner.syncAndroidVersion(packageDirectory, currentVersion, currentVersion, 1, true);
+        await Runner.syncAndroidVersion(packageDirectory, currentVersion, currentVersion, 1, true, versionStrategy);
       }
 
       if (appleBuild !== undefined) {
-        await Runner.syncAppleVersion(packageDirectory, currentVersion, currentVersion, 1, true);
+        await Runner.syncAppleVersion(packageDirectory, currentVersion, currentVersion, 1, true, versionStrategy);
       }
 
       await Promise.all(lockStepNativeWorkspaces.map(async (lockStepNativeWorkspace) => {
@@ -1835,11 +1911,11 @@ export class Runner {
         const writeNextContent: Cli_Utility_Changelog_Runner_Fold_WriteNextContent = Runner.renderChangelog(lockStepNativeWorkspace['document']);
 
         if (lockStepNativeWorkspace['androidBuild'] !== undefined) {
-          await Runner.syncAndroidVersion(writePackageDirectory, writeCurrentVersion, writeCurrentVersion, 1, true);
+          await Runner.syncAndroidVersion(writePackageDirectory, writeCurrentVersion, writeCurrentVersion, 1, true, versionStrategy);
         }
 
         if (lockStepNativeWorkspace['appleBuild'] !== undefined) {
-          await Runner.syncAppleVersion(writePackageDirectory, writeCurrentVersion, writeCurrentVersion, 1, true);
+          await Runner.syncAppleVersion(writePackageDirectory, writeCurrentVersion, writeCurrentVersion, 1, true, versionStrategy);
         }
 
         await fs.writeFile(lockStepNativeWorkspace['changelogPath'], writeNextContent, 'utf-8');
@@ -2274,9 +2350,11 @@ export class Runner {
    * CLI - Utility - Changelog - Release.
    *
    * Parses all .changelog/ entries, computes the highest semver bump per package, updates
-   * package.json, writes CHANGELOG.md, then deletes consumed entry files.
+   * package.json, writes CHANGELOG.md, then deletes consumed entry files. The test-build mode
+   * reuses the same version plan but hands off before anything except native files changes.
    *
    * @param {Cli_Utility_Changelog_Runner_Release_Options} options - Options.
+   * @param {Cli_Utility_Changelog_Runner_Release_Mode}    mode    - Mode.
    *
    * @private
    *
@@ -2284,9 +2362,9 @@ export class Runner {
    *
    * @since 0.13.0
    */
-  private static async release(options: Cli_Utility_Changelog_Runner_Release_Options): Cli_Utility_Changelog_Runner_Release_Returns {
+  private static async release(options: Cli_Utility_Changelog_Runner_Release_Options, mode: Cli_Utility_Changelog_Runner_Release_Mode): Cli_Utility_Changelog_Runner_Release_Returns {
     const isDryRun: Cli_Utility_Changelog_Runner_Release_IsDryRun = options['dryRun'] === true;
-    const isNonInteractive: Cli_Utility_Changelog_Runner_Release_IsNonInteractive = options['release'] === true;
+    const isNonInteractive: Cli_Utility_Changelog_Runner_Release_IsNonInteractive = options['release'] === true || options['testBuild'] === true;
 
     // Parse all entries.
     const entries: Cli_Utility_Changelog_Runner_Release_Entries = await Runner.parseEntries();
@@ -2316,6 +2394,54 @@ export class Runner {
 
       return filterFreezableWorkspacePolicy === 'freezable';
     });
+    const lockStepVersioning: Cli_Utility_Changelog_Runner_Release_LockStepVersioning = config['settings'] !== undefined && config['settings']['lockStepVersioning'] === true;
+
+    if (entries.length === 0 && mode === 'test-build') {
+      let testBuildVersion: Cli_Utility_Changelog_Runner_Release_TestBuildVersion = options['version'];
+
+      if (testBuildVersion === undefined && isNonInteractive !== true) {
+        const testBuildVersionOutput: Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutput = await Runner.promptWithCancel<Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputKey, Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputValue>({
+          type: 'text',
+          name: 'version',
+          message: 'No changelog entries found. Which version is this test build for?',
+          validate: (versionValue) => {
+            if (typeof versionValue === 'string' && versionValue.trim() !== '') {
+              return true;
+            }
+
+            return 'Enter a version, for example 2.3.0.';
+          },
+        });
+
+        if (testBuildVersionOutput['cancelled'] === true) {
+          return;
+        }
+
+        const testBuildVersionOutputResult: Cli_Utility_Changelog_Runner_Release_TestBuildVersionOutputResult = testBuildVersionOutput['result'];
+
+        testBuildVersion = (testBuildVersionOutputResult.version === undefined) ? undefined : testBuildVersionOutputResult.version.trim();
+      }
+
+      if (testBuildVersion === undefined) {
+        Logger.customize({
+          name: 'Runner.release',
+          purpose: 'entries',
+        }).error('No changelog entries found in ".changelog/". Record an entry, or pass --version to choose the test build version.');
+
+        process.exitCode = 1;
+
+        return;
+      }
+
+      const testBuildOptions: Cli_Utility_Changelog_Runner_Release_TestBuildOptions = {
+        ...options,
+        version: testBuildVersion,
+      };
+
+      await Runner.testBuild(testBuildOptions, [], workspaces, versionStrategy, lockStepVersioning, isNonInteractive);
+
+      return;
+    }
 
     if (entries.length === 0) {
       if (isDryRun !== true) {
@@ -2379,7 +2505,6 @@ export class Runner {
       }
     }
 
-    const lockStepVersioning: Cli_Utility_Changelog_Runner_Release_LockStepVersioning = config['settings'] !== undefined && config['settings']['lockStepVersioning'] === true;
     let lockStepPackages: Cli_Utility_Changelog_Runner_Release_LockStepPackages = [];
 
     if (lockStepVersioning === true) {
@@ -2633,6 +2758,13 @@ export class Runner {
       }
     }
 
+    // A test build reuses this version plan and only touches native version files.
+    if (mode === 'test-build') {
+      await Runner.testBuild(options, releases, workspaces, versionStrategy, lockStepVersioning, isNonInteractive);
+
+      return;
+    }
+
     // Validate native manifests before confirmation or any project file changes.
     const nativeCurrentBuilds: Cli_Utility_Changelog_Runner_Release_NativeCurrentBuilds = new Map();
     const nativeBuildIncrements: Cli_Utility_Changelog_Runner_Release_NativeBuildIncrements = new Map();
@@ -2664,6 +2796,7 @@ export class Runner {
           release['newVersion'],
           release['entries'].length,
           false,
+          versionStrategy,
         );
 
         const validationAppleBuild: Cli_Utility_Changelog_Runner_Release_ValidationAppleBuild = await Runner.syncAppleVersion(
@@ -2672,6 +2805,7 @@ export class Runner {
           release['newVersion'],
           release['entries'].length,
           false,
+          versionStrategy,
         );
 
         if (validationAndroidBuild !== undefined && validationAppleBuild !== undefined) {
@@ -2742,6 +2876,7 @@ export class Runner {
             release['newVersion'],
             sharedBuildIncrement,
             false,
+            versionStrategy,
           );
 
           await Runner.syncAppleVersion(
@@ -2750,6 +2885,7 @@ export class Runner {
             release['newVersion'],
             sharedBuildIncrement,
             false,
+            versionStrategy,
           );
         }
       } catch (error) {
@@ -2933,6 +3069,7 @@ export class Runner {
         applyReleaseNewVersion,
         applyNativeBuildIncrement,
         true,
+        versionStrategy,
       );
 
       const appleBuild: Cli_Utility_Changelog_Runner_Release_AppleBuild = await Runner.syncAppleVersion(
@@ -2941,6 +3078,7 @@ export class Runner {
         applyReleaseNewVersion,
         applyNativeBuildIncrement,
         true,
+        versionStrategy,
       );
 
       if (androidBuild !== undefined && appleBuild !== undefined) {
@@ -3027,6 +3165,332 @@ export class Runner {
     }).info('Release complete.');
 
     return;
+  }
+
+  /**
+   * CLI - Utility - Changelog - Test Build.
+   *
+   * Moves native app workspaces to the upcoming marketing version and a higher build
+   * number for TestFlight or internal-testing uploads, leaving the release files alone.
+   *
+   * @param {Cli_Utility_Changelog_Runner_TestBuild_Options}            options            - Options.
+   * @param {Cli_Utility_Changelog_Runner_TestBuild_PlannedReleases}    plannedReleases    - Planned releases.
+   * @param {Cli_Utility_Changelog_Runner_TestBuild_Workspaces}         workspaces         - Workspaces.
+   * @param {Cli_Utility_Changelog_Runner_TestBuild_VersionStrategy}    versionStrategy    - Version strategy.
+   * @param {Cli_Utility_Changelog_Runner_TestBuild_LockStepVersioning} lockStepVersioning - Lock step versioning.
+   * @param {Cli_Utility_Changelog_Runner_TestBuild_IsNonInteractive}   isNonInteractive   - Is non interactive.
+   *
+   * @private
+   *
+   * @returns {Cli_Utility_Changelog_Runner_TestBuild_Returns}
+   *
+   * @since 0.61.0
+   */
+  private static async testBuild(
+    options: Cli_Utility_Changelog_Runner_TestBuild_Options,
+    plannedReleases: Cli_Utility_Changelog_Runner_TestBuild_PlannedReleases,
+    workspaces: Cli_Utility_Changelog_Runner_TestBuild_Workspaces,
+    versionStrategy: Cli_Utility_Changelog_Runner_TestBuild_VersionStrategy,
+    lockStepVersioning: Cli_Utility_Changelog_Runner_TestBuild_LockStepVersioning,
+    isNonInteractive: Cli_Utility_Changelog_Runner_TestBuild_IsNonInteractive,
+  ): Cli_Utility_Changelog_Runner_TestBuild_Returns {
+    const isDryRun: Cli_Utility_Changelog_Runner_TestBuild_IsDryRun = options['dryRun'] === true;
+    const requestedVersion: Cli_Utility_Changelog_Runner_TestBuild_RequestedVersion = options['version'];
+    const candidates: Cli_Utility_Changelog_Runner_TestBuild_Candidates = [];
+    const plans: Cli_Utility_Changelog_Runner_TestBuild_Plans = [];
+
+    // Without lock step, only native apps with pending entries take a test build.
+    const pendingPackageNames: Cli_Utility_Changelog_Runner_TestBuild_PendingPackageNames = new Set(plannedReleases.map((plannedRelease) => plannedRelease['packageName']));
+
+    let skippedWithoutEntries: Cli_Utility_Changelog_Runner_TestBuild_SkippedWithoutEntries = 0;
+
+    try {
+      if (requestedVersion === undefined) {
+        for (const plannedRelease of plannedReleases) {
+          candidates.push({
+            packageName: plannedRelease['packageName'],
+            packageDirectory: plannedRelease['packageDirectory'],
+            currentVersion: plannedRelease['currentVersion'],
+            newVersion: plannedRelease['newVersion'],
+          });
+        }
+      } else {
+        Runner.validateVersion(requestedVersion, versionStrategy, '--version');
+
+        for (const workspace of Object.entries(workspaces)) {
+          const workspacePath: Cli_Utility_Changelog_Runner_TestBuild_WorkspacePath = workspace[0];
+          const workspaceConfig: Cli_Utility_Changelog_Runner_TestBuild_WorkspaceConfig = workspace[1];
+
+          if (workspaceConfig['policy'] === 'freezable') {
+            continue;
+          }
+
+          const packageDirectory: Cli_Utility_Changelog_Runner_TestBuild_PackageDirectory = resolve(process.cwd(), workspacePath);
+          const packageJsonPath: Cli_Utility_Changelog_Runner_TestBuild_PackageJsonPath = join(packageDirectory, 'package.json');
+          const packageJson: Cli_Utility_Changelog_Runner_TestBuild_PackageJson = JSON.parse(await fs.readFile(packageJsonPath, 'utf-8'));
+
+          if (
+            packageJson === null
+            || typeof packageJson !== 'object'
+            || typeof packageJson['version'] !== 'string'
+          ) {
+            throw new Error(`No "version" field found in "${packageJsonPath}".`);
+          }
+
+          const packageVersion: Cli_Utility_Changelog_Runner_TestBuild_PackageVersion = packageJson['version'];
+
+          Runner.validateVersion(packageVersion, versionStrategy, packageJsonPath);
+
+          candidates.push({
+            packageName: workspaceConfig['name'],
+            packageDirectory,
+            currentVersion: packageVersion,
+            newVersion: requestedVersion,
+          });
+        }
+      }
+
+      for (const candidate of candidates) {
+        const nativeVersion: Cli_Utility_Changelog_Runner_TestBuild_NativeVersion = await Runner.readNativeVersion(candidate['packageDirectory']);
+
+        if (nativeVersion === undefined) {
+          continue;
+        }
+
+        if (lockStepVersioning !== true && pendingPackageNames.has(candidate['packageName']) === false) {
+          skippedWithoutEntries += 1;
+
+          continue;
+        }
+
+        if (Runner.compareNotesVersions(candidate['newVersion'], candidate['currentVersion']) <= 0) {
+          throw new Error(`Test build version "${candidate['newVersion']}" for "${candidate['packageName']}" must be greater than its package.json version "${candidate['currentVersion']}".`);
+        }
+
+        const androidBuild: Cli_Utility_Changelog_Runner_TestBuild_AndroidBuild = await Runner.syncAndroidVersion(candidate['packageDirectory'], candidate['currentVersion'], candidate['newVersion'], 0, false, versionStrategy);
+        const appleBuild: Cli_Utility_Changelog_Runner_TestBuild_AppleBuild = await Runner.syncAppleVersion(candidate['packageDirectory'], candidate['currentVersion'], candidate['newVersion'], 0, false, versionStrategy);
+
+        if (androidBuild !== undefined && appleBuild !== undefined) {
+          throw new Error(`Native workspace "${candidate['packageDirectory']}" cannot define both Android and Apple version manifests.`);
+        }
+
+        const currentBuild: Cli_Utility_Changelog_Runner_TestBuild_CurrentBuild = androidBuild ?? appleBuild;
+
+        if (currentBuild === undefined) {
+          continue;
+        }
+
+        plans.push({
+          packageName: candidate['packageName'],
+          packageDirectory: candidate['packageDirectory'],
+          currentVersion: candidate['currentVersion'],
+          newVersion: candidate['newVersion'],
+          nativeVersion,
+          currentBuild,
+          newBuild: currentBuild + 1,
+        });
+      }
+    } catch (error) {
+      Logger.customize({
+        name: 'Runner.testBuild',
+        purpose: 'nativeVersion',
+      }).error((error instanceof Error) ? error.message : 'Unable to validate native version manifests.');
+
+      process.exitCode = 1;
+
+      return;
+    }
+
+    if (plans.length === 0 && skippedWithoutEntries > 0) {
+      Logger.customize({
+        name: 'Runner.testBuild',
+        purpose: 'workspaces',
+      }).error('No native app workspace has pending ".changelog/" entries. Record a changelog entry for the app you want to test, or enable lockStepVersioning to raise every native app together.');
+
+      process.exitCode = 1;
+
+      return;
+    }
+
+    if (plans.length === 0) {
+      Logger.customize({
+        name: 'Runner.testBuild',
+        purpose: 'workspaces',
+      }).error('No native app workspace can take a test build. A test build needs an Android (versionName and versionCode) or Apple (MARKETING_VERSION and CURRENT_PROJECT_VERSION) workspace with pending ".changelog/" entries, or --version.');
+
+      process.exitCode = 1;
+
+      return;
+    }
+
+    // Lock-step versioning: every native app moves to one shared build above the highest current build.
+    if (lockStepVersioning === true) {
+      let sharedBuild: Cli_Utility_Changelog_Runner_TestBuild_SharedBuild = 0;
+
+      for (const plan of plans) {
+        if (plan['currentBuild'] > sharedBuild) {
+          sharedBuild = plan['currentBuild'];
+        }
+      }
+
+      sharedBuild += 1;
+
+      for (const plan of plans) {
+        Reflect.set(plan, 'newBuild', sharedBuild);
+      }
+    }
+
+    // Check the new builds against each platform's limits before confirmation.
+    try {
+      for (const plan of plans) {
+        const validationIncrement: Cli_Utility_Changelog_Runner_TestBuild_ValidationIncrement = plan['newBuild'] - plan['currentBuild'];
+
+        await Runner.syncAndroidVersion(plan['packageDirectory'], plan['currentVersion'], plan['newVersion'], validationIncrement, false, versionStrategy);
+
+        await Runner.syncAppleVersion(plan['packageDirectory'], plan['currentVersion'], plan['newVersion'], validationIncrement, false, versionStrategy);
+      }
+    } catch (error) {
+      Logger.customize({
+        name: 'Runner.testBuild',
+        purpose: 'nativeVersion',
+      }).error((error instanceof Error) ? error.message : 'Unable to validate native version manifests.');
+
+      process.exitCode = 1;
+
+      return;
+    }
+
+    // Show summary.
+    Logger.customize({
+      name: 'Runner.testBuild',
+      purpose: 'summary',
+    }).info('Test build summary:');
+
+    for (const plan of plans) {
+      const summaryFrom: Cli_Utility_Changelog_Runner_TestBuild_SummaryFrom = `${plan['nativeVersion']} (build ${plan['currentBuild']})`;
+      const summaryTo: Cli_Utility_Changelog_Runner_TestBuild_SummaryTo = `${plan['newVersion']} (build ${plan['newBuild']})`;
+
+      process.stdout.write(`\n  ${chalk.bold(plan['packageName'])}: ${summaryFrom} → ${chalk.green(summaryTo)}\n`);
+    }
+
+    process.stdout.write('\n');
+
+    // Confirm (interactive only).
+    if (isNonInteractive !== true) {
+      const confirmOutput: Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutput = await Runner.promptWithCancel<Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputKey, Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputValue>({
+        type: 'confirm',
+        name: 'confirm',
+        message: 'Proceed with test build?',
+        initial: false,
+      });
+
+      if (confirmOutput['cancelled'] === true) {
+        Logger.customize({
+          name: 'Runner.testBuild',
+          purpose: 'cancelled',
+        }).info('Test build cancelled.');
+
+        return;
+      }
+
+      const confirmOutputResult: Cli_Utility_Changelog_Runner_TestBuild_ConfirmOutputResult = confirmOutput['result'];
+
+      if (confirmOutputResult.confirm !== true) {
+        Logger.customize({
+          name: 'Runner.testBuild',
+          purpose: 'cancelled',
+        }).info('Test build cancelled.');
+
+        return;
+      }
+    }
+
+    if (isDryRun === true) {
+      Logger.customize({
+        name: 'Runner.testBuild',
+        purpose: 'dryRun',
+      }).info('Dry run complete. No files were modified.');
+
+      return;
+    }
+
+    // Apply native version files only.
+    try {
+      for (const plan of plans) {
+        const applyIncrement: Cli_Utility_Changelog_Runner_TestBuild_ApplyIncrement = plan['newBuild'] - plan['currentBuild'];
+
+        await Runner.syncAndroidVersion(plan['packageDirectory'], plan['currentVersion'], plan['newVersion'], applyIncrement, true, versionStrategy);
+
+        await Runner.syncAppleVersion(plan['packageDirectory'], plan['currentVersion'], plan['newVersion'], applyIncrement, true, versionStrategy);
+      }
+    } catch (error) {
+      Logger.customize({
+        name: 'Runner.testBuild',
+        purpose: 'nativeVersion',
+      }).error((error instanceof Error) ? error.message : 'Unable to update native version manifests.');
+
+      process.exitCode = 1;
+
+      return;
+    }
+
+    Logger.customize({
+      name: 'Runner.testBuild',
+      purpose: 'complete',
+    }).info('Test build ready. package.json, CHANGELOG.md, and ".changelog/" entries were not changed.');
+
+    return;
+  }
+
+  /**
+   * CLI - Utility - Changelog - Read Native Version.
+   *
+   * Returns the marketing version from a workspace's Android or Apple version files, or
+   * undefined when the workspace has no native app version files. A version file that sets
+   * only one of the version and build fields stops with the same error a release gives.
+   *
+   * @param {Cli_Utility_Changelog_Runner_ReadNativeVersion_PackageDirectory} packageDirectory - Package directory.
+   *
+   * @private
+   *
+   * @returns {Cli_Utility_Changelog_Runner_ReadNativeVersion_Returns}
+   *
+   * @since 0.61.0
+   */
+  private static async readNativeVersion(packageDirectory: Cli_Utility_Changelog_Runner_ReadNativeVersion_PackageDirectory): Cli_Utility_Changelog_Runner_ReadNativeVersion_Returns {
+    const androidFiles: Cli_Utility_Changelog_Runner_ReadNativeVersion_AndroidFiles = await LibNativeVersion.readAndroid(packageDirectory, 'release');
+    const appleFiles: Cli_Utility_Changelog_Runner_ReadNativeVersion_AppleFiles = await LibNativeVersion.readApple(packageDirectory, 'release');
+
+    for (const androidFile of androidFiles) {
+      const hasVersionName: Cli_Utility_Changelog_Runner_ReadNativeVersion_HasVersionName = androidFile['versions'].length > 0;
+      const hasVersionCode: Cli_Utility_Changelog_Runner_ReadNativeVersion_HasVersionCode = androidFile['builds'].length > 0;
+
+      if (hasVersionName !== hasVersionCode) {
+        throw new Error(`Android version file "${androidFile['path']}" must define both versionName and versionCode.`);
+      }
+    }
+
+    for (const appleFile of appleFiles) {
+      const hasMarketingVersion: Cli_Utility_Changelog_Runner_ReadNativeVersion_HasMarketingVersion = appleFile['versions'].length > 0;
+      const hasBuildVersion: Cli_Utility_Changelog_Runner_ReadNativeVersion_HasBuildVersion = appleFile['builds'].length > 0;
+
+      if (hasMarketingVersion !== hasBuildVersion) {
+        throw new Error(`Apple version file "${appleFile['path']}" must define both MARKETING_VERSION and CURRENT_PROJECT_VERSION.`);
+      }
+    }
+
+    for (const readFile of [
+      ...androidFiles,
+      ...appleFiles,
+    ]) {
+      const readFileVersion: Cli_Utility_Changelog_Runner_ReadNativeVersion_ReadFileVersion = readFile['versions'][0];
+
+      if (readFileVersion !== undefined) {
+        return readFileVersion;
+      }
+    }
+
+    return undefined;
   }
 
   /**
@@ -3555,8 +4019,8 @@ export class Runner {
   /**
    * CLI - Utility - Changelog - Sync Android Version.
    *
-   * Validates native Android version fields.
-   * Before project files change, versionName and versionCode must match package.json.
+   * Validates native Android version fields before project files change.
+   * versionName must match package.json, or a test build version up to the new version.
    * Writing then synchronizes both fields in the root application module.
    *
    * @param {Cli_Utility_Changelog_Runner_SyncAndroidVersion_PackageDirectory} packageDirectory - Package directory.
@@ -3564,6 +4028,7 @@ export class Runner {
    * @param {Cli_Utility_Changelog_Runner_SyncAndroidVersion_NewVersion}       newVersion       - New version.
    * @param {Cli_Utility_Changelog_Runner_SyncAndroidVersion_EntryCount}       entryCount       - Entry count.
    * @param {Cli_Utility_Changelog_Runner_SyncAndroidVersion_ShouldWrite}      shouldWrite      - Should write.
+   * @param {Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionStrategy}  versionStrategy  - Version strategy.
    *
    * @private
    *
@@ -3571,7 +4036,7 @@ export class Runner {
    *
    * @since 0.34.0
    */
-  private static async syncAndroidVersion(packageDirectory: Cli_Utility_Changelog_Runner_SyncAndroidVersion_PackageDirectory, currentVersion: Cli_Utility_Changelog_Runner_SyncAndroidVersion_CurrentVersion, newVersion: Cli_Utility_Changelog_Runner_SyncAndroidVersion_NewVersion, entryCount: Cli_Utility_Changelog_Runner_SyncAndroidVersion_EntryCount, shouldWrite: Cli_Utility_Changelog_Runner_SyncAndroidVersion_ShouldWrite): Cli_Utility_Changelog_Runner_SyncAndroidVersion_Returns {
+  private static async syncAndroidVersion(packageDirectory: Cli_Utility_Changelog_Runner_SyncAndroidVersion_PackageDirectory, currentVersion: Cli_Utility_Changelog_Runner_SyncAndroidVersion_CurrentVersion, newVersion: Cli_Utility_Changelog_Runner_SyncAndroidVersion_NewVersion, entryCount: Cli_Utility_Changelog_Runner_SyncAndroidVersion_EntryCount, shouldWrite: Cli_Utility_Changelog_Runner_SyncAndroidVersion_ShouldWrite, versionStrategy: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionStrategy): Cli_Utility_Changelog_Runner_SyncAndroidVersion_Returns {
     const readFiles: Cli_Utility_Changelog_Runner_SyncAndroidVersion_ReadFiles = await LibNativeVersion.readAndroid(packageDirectory, 'release');
     const versionFiles: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionFiles = [];
     const versionNames: Cli_Utility_Changelog_Runner_SyncAndroidVersion_VersionNames = new Set();
@@ -3615,9 +4080,11 @@ export class Runner {
     const currentVersionName: Cli_Utility_Changelog_Runner_SyncAndroidVersion_CurrentVersionName = [...versionNames][0];
     const currentVersionCode: Cli_Utility_Changelog_Runner_SyncAndroidVersion_CurrentVersionCode = [...versionCodes][0];
 
-    if (versionNames.size !== 1 || currentVersionName !== currentVersion) {
-      throw new Error(`Android versionName values in "${packageDirectory}" must all match package.json version "${currentVersion}" before release.`);
+    if (versionNames.size !== 1 || currentVersionName === undefined) {
+      throw new Error(`Android versionName values in "${packageDirectory}" must all use one version before release.`);
     }
+
+    Runner.validateNativeVersion('Android versionName', currentVersionName, versionFiles.map((versionFile) => versionFile['path']), currentVersion, newVersion, versionStrategy);
 
     if (versionCodes.size !== 1 || currentVersionCode === undefined) {
       throw new Error(`Android versionCode values in "${packageDirectory}" must all use one valid whole number before release.`);
@@ -3659,6 +4126,7 @@ export class Runner {
    * @param {Cli_Utility_Changelog_Runner_SyncAppleVersion_NewVersion}       newVersion       - New version.
    * @param {Cli_Utility_Changelog_Runner_SyncAppleVersion_EntryCount}       entryCount       - Entry count.
    * @param {Cli_Utility_Changelog_Runner_SyncAppleVersion_ShouldWrite}      shouldWrite      - Should write.
+   * @param {Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionStrategy}  versionStrategy  - Version strategy.
    *
    * @private
    *
@@ -3666,7 +4134,7 @@ export class Runner {
    *
    * @since 0.34.0
    */
-  private static async syncAppleVersion(packageDirectory: Cli_Utility_Changelog_Runner_SyncAppleVersion_PackageDirectory, currentVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentVersion, newVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_NewVersion, entryCount: Cli_Utility_Changelog_Runner_SyncAppleVersion_EntryCount, shouldWrite: Cli_Utility_Changelog_Runner_SyncAppleVersion_ShouldWrite): Cli_Utility_Changelog_Runner_SyncAppleVersion_Returns {
+  private static async syncAppleVersion(packageDirectory: Cli_Utility_Changelog_Runner_SyncAppleVersion_PackageDirectory, currentVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentVersion, newVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_NewVersion, entryCount: Cli_Utility_Changelog_Runner_SyncAppleVersion_EntryCount, shouldWrite: Cli_Utility_Changelog_Runner_SyncAppleVersion_ShouldWrite, versionStrategy: Cli_Utility_Changelog_Runner_SyncAppleVersion_VersionStrategy): Cli_Utility_Changelog_Runner_SyncAppleVersion_Returns {
     const readFiles: Cli_Utility_Changelog_Runner_SyncAppleVersion_ReadFiles = await LibNativeVersion.readApple(packageDirectory, 'release');
     const marketingVersions: Cli_Utility_Changelog_Runner_SyncAppleVersion_MarketingVersions = new Set();
     const buildVersions: Cli_Utility_Changelog_Runner_SyncAppleVersion_BuildVersions = new Set();
@@ -3706,9 +4174,11 @@ export class Runner {
     const currentMarketingVersion: Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentMarketingVersion = [...marketingVersions][0];
     const currentBuild: Cli_Utility_Changelog_Runner_SyncAppleVersion_CurrentBuild = [...buildVersions][0];
 
-    if (marketingVersions.size !== 1 || currentMarketingVersion !== currentVersion) {
-      throw new Error(`Apple marketing versions in "${packageDirectory}" must all match package.json version "${currentVersion}" before release.`);
+    if (marketingVersions.size !== 1 || currentMarketingVersion === undefined) {
+      throw new Error(`Apple marketing versions in "${packageDirectory}" must all use one version before release.`);
     }
+
+    Runner.validateNativeVersion('Apple marketing version', currentMarketingVersion, versionFiles.map((versionFile) => versionFile['path']), currentVersion, newVersion, versionStrategy);
 
     if (buildVersions.size !== 1 || currentBuild === undefined) {
       throw new Error(`Apple build numbers in "${packageDirectory}" must all use one safe integer before release.`);
@@ -4571,6 +5041,48 @@ export class Runner {
     }
 
     return true;
+  }
+
+  /**
+   * CLI - Utility - Changelog - Validate Native Version.
+   *
+   * Accepts a native marketing version that matches package.json, or one that a test
+   * build moved ahead of it, up to the planned version. Anything else stops with details.
+   *
+   * @param {Cli_Utility_Changelog_Runner_ValidateNativeVersion_Label}            label            - Label.
+   * @param {Cli_Utility_Changelog_Runner_ValidateNativeVersion_NativeVersion}    nativeVersion    - Native version.
+   * @param {Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFilePaths} versionFilePaths - Version file paths.
+   * @param {Cli_Utility_Changelog_Runner_ValidateNativeVersion_CurrentVersion}   currentVersion   - Current version.
+   * @param {Cli_Utility_Changelog_Runner_ValidateNativeVersion_NewVersion}       newVersion       - New version.
+   * @param {Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionStrategy}  versionStrategy  - Version strategy.
+   *
+   * @private
+   *
+   * @returns {Cli_Utility_Changelog_Runner_ValidateNativeVersion_Returns}
+   *
+   * @since 0.61.0
+   */
+  private static validateNativeVersion(label: Cli_Utility_Changelog_Runner_ValidateNativeVersion_Label, nativeVersion: Cli_Utility_Changelog_Runner_ValidateNativeVersion_NativeVersion, versionFilePaths: Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFilePaths, currentVersion: Cli_Utility_Changelog_Runner_ValidateNativeVersion_CurrentVersion, newVersion: Cli_Utility_Changelog_Runner_ValidateNativeVersion_NewVersion, versionStrategy: Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionStrategy): Cli_Utility_Changelog_Runner_ValidateNativeVersion_Returns {
+    const versionFileList: Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFileList = versionFilePaths.map((versionFilePath) => `"${versionFilePath}"`).join(', ');
+    const firstVersionFilePath: Cli_Utility_Changelog_Runner_ValidateNativeVersion_FirstVersionFilePath = versionFilePaths[0] ?? label;
+
+    // A native version that differs from package.json must still be a version Nova could have written.
+    if (nativeVersion !== currentVersion) {
+      LibVersionContract.validate(nativeVersion, 'trackable', versionStrategy, firstVersionFilePath);
+    }
+
+    const isAheadOfPackage: Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsAheadOfPackage = Runner.compareNotesVersions(nativeVersion, currentVersion) > 0;
+    const isWithinTestBuild: Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsWithinTestBuild = isAheadOfPackage === true && Runner.compareNotesVersions(nativeVersion, newVersion) <= 0;
+
+    if (nativeVersion !== currentVersion && isWithinTestBuild === false) {
+      if (isAheadOfPackage === true) {
+        throw new Error(`${label} "${nativeVersion}" in ${versionFileList} is ahead of package.json version "${currentVersion}", likely from a test build, and cannot move back to "${newVersion}". Release version "${nativeVersion}" or later with --release. When folding, use --no-build-bump to leave native files alone.`);
+      }
+
+      throw new Error(`${label} "${nativeVersion}" in ${versionFileList} must be package.json version "${currentVersion}" or a test build version after it, up to "${newVersion}".`);
+    }
+
+    return;
   }
 
   /**
