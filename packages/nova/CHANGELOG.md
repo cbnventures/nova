@@ -1,5 +1,11 @@
 # @cbnventures/nova
 
+## 0.61.1 - 2026-12-09
+
+### UPDATED
+- The conventions/docker.md non-root rule now matches Nova's s6 packaging: s6 images start as root, then run every service as the PUID/PGID user (default 1000), while other images still switch to a non-root USER.
+- The agent-conventions VISION.md and PROJECT_RULES.md templates and conventions/nova.md now spell out how to keep both files current: describe the present only, list folders instead of individual files, write no counts, do not restate Nova conventions, label user-approved exceptions, keep guide comments instead of filler, and list only repository-specific release steps.
+
 ## 0.61.0 - 2026-12-08
 
 ### FIXED

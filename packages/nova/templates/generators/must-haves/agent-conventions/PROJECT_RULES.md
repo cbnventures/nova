@@ -9,6 +9,10 @@ Keep the top-level sections below in this order. If an enforceable repository ru
 canonical section, add a descriptive third-level heading under "Additional Project Rules" rather
 than creating another second-level section. Do not hard-code tool, dependency, platform, or
 release versions; point to the authoritative manifest or configuration instead.
+
+Follow the "Vision and Project Rules" section of conventions/nova.md: describe the present only,
+write no counts, do not restate rules owned by CLAUDE.md, AGENTS.md, or conventions/*.md, and
+keep this guide comment under any section that has no content yet instead of writing filler.
 -->
 
 ## Project Identity
@@ -47,7 +51,7 @@ repository/
 
 ### Source Structure
 
-<!-- Describe each source root deeply enough that a contributor can find the correct ownership boundary without searching the entire repository. -->
+<!-- Describe the folders under each source root deeply enough that a contributor can find the correct ownership boundary without searching the entire repository. Describe folders and what each owns; do not list individual files (use Key Files for those). -->
 
 ### Key Files
 
@@ -108,7 +112,7 @@ it is required. State "None" when the repository reads no environment variables.
 
 ### Naming Conventions
 
-<!-- Record repository-specific naming rules that are not already owned by conventions/*.md. -->
+<!-- Record repository-specific naming rules that are not already owned by conventions/*.md. Write a user-approved departure as "Exception to conventions/<file>.md:" followed by the rule and the reason. -->
 
 ### Do / Don't
 
@@ -174,7 +178,7 @@ Record enforceable repository-wide guardrails with their rationale.
 
 ### Release Process
 
-<!-- Describe the current release sequence without embedding a release number or a mutable tool version. -->
+<!-- Describe only the release steps unique to this repository, without embedding a release number or a mutable tool version. The general release flow lives in conventions/nova.md; commit, tag, push, publish, and deployment remain user decisions. -->
 
 ### CI/CD Workflows
 
@@ -197,5 +201,5 @@ Record enforceable repository-wide guardrails with their rationale.
 <!--
 Place genuinely repository-specific enforceable rules here under descriptive third-level headings.
 Do not create additional second-level sections. Prefer a canonical section above whenever one fits,
-and move historical context or future intentions to VISION.md instead of placing them here.
+move future intentions to VISION.md, and leave historical context to git and the changelog.
 -->

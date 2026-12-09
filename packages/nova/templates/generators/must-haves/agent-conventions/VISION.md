@@ -9,6 +9,10 @@ Keep the top-level sections below in this order. If important vision material do
 canonical section, add a descriptive third-level heading under "Additional Vision Notes" rather
 than creating another second-level section. Do not hard-code tool, dependency, platform, or
 release versions; point to their authoritative manifests or configuration when relevant.
+
+Follow the "Vision and Project Rules" section of conventions/nova.md: write no counts, leave
+history and shipped roadmap items to git and the changelog, and keep this guide comment under any
+section that has no content yet instead of writing filler.
 -->
 
 ## Purpose
@@ -84,7 +88,7 @@ Who should benefit from this project, and who is intentionally outside its audie
 
 ### Roadmap
 
-<!-- Describe the sequence of outcomes the project should pursue without hard-coding release numbers or dates. -->
+<!-- Describe the sequence of outcomes the project should pursue without hard-coding release numbers or dates. Remove an outcome once it ships and describe it in the canonical section that now owns it. -->
 
 ### Success Criteria
 
