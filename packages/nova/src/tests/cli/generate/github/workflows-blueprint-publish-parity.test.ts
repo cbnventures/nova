@@ -837,6 +837,7 @@ describe('WorkflowsBlueprintPublishParity.containers', () => {
     strictEqual(generated.includes('context: "./"'), true);
     strictEqual(generated.includes('uses: "oras-project/setup-oras@v2.0.1"'), true);
     strictEqual(generated.includes('oras cp --from-oci-layout'), true);
+    strictEqual(generated.includes('prepare-github-pages-apps-docs:'), true);
     strictEqual(generated.includes('publish-github-pages-apps-docs:'), true);
     strictEqual(generated.includes('publish-cloudflare-pages-apps-docs:'), true);
     strictEqual(generated.includes('branch-$(normalize_channel "$REF_NAME")'), true);
@@ -854,7 +855,7 @@ describe('WorkflowsBlueprintPublishParity.containers', () => {
     strictEqual(generated.includes('oras resolve "$IMAGE:$tag" 2>/dev/null'), false);
     strictEqual(generated.split('name: "Verify immutable image tags"').length - 1, 2);
     strictEqual(generated.includes('oras tag \\"$IMAGE@$IMAGE_DIGEST\\" latest'), true);
-    strictEqual(generated.split('\n    timeout-minutes: 45\n').length - 1, 7, 'the per-platform build and merge jobs share the build timeout');
+    strictEqual(generated.split('\n    timeout-minutes: 45\n').length - 1, 8, 'the per-platform build, merge, and deploy jobs share the configured timeout');
 
     return;
   });
@@ -1040,7 +1041,7 @@ describe('WorkflowsBlueprintPublishParity.action', () => {
       ],
     };
     const generated: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityAction_PinsOtherCheckoutsToTheTriggeringCommit_Generated = WorkflowsBlueprint.dispatch(pinnedEntry, pinnedWorkspaces);
-    const pagesJob: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityAction_PinsOtherCheckoutsToTheTriggeringCommit_PagesJob = generated.slice(generated.indexOf('  publish-github-pages-apps-docs:'), generated.indexOf('  publish-github-action-packages-action:'));
+    const pagesJob: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityAction_PinsOtherCheckoutsToTheTriggeringCommit_PagesJob = generated.slice(generated.indexOf('  prepare-github-pages-apps-docs:'), generated.indexOf('  publish-github-action-packages-action:'));
     const actionJob: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityAction_PinsOtherCheckoutsToTheTriggeringCommit_ActionJob = generated.slice(generated.indexOf('  publish-github-action-packages-action:'));
 
     // The action job force-moves the release tag, so the Pages job must not check out that tag.

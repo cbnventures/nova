@@ -1,5 +1,13 @@
 # @cbnventures/nova
 
+## 0.61.2 - 2026-12-09
+
+### UPDATED
+- The agent-conventions `conventions/documentation.md` template now adds anti-slop writing quality rules and clarifies that audience tiers are chosen per page rather than per repository.
+
+### FIXED
+- GitHub Pages publish workflows now split artifact preparation (`prepare-github-pages-<slug>`) and deployment (`publish-github-pages-<slug>`) into separate jobs so `actions/deploy-pages@v5` no longer races GitHub's artifact metadata index right after `actions/upload-pages-artifact@v5`, and failed deploy reruns no longer collide with an existing `github-pages` artifact.
+
 ## 0.61.1 - 2026-12-09
 
 ### UPDATED

@@ -113,17 +113,21 @@ async function pathExists(filePath) {
  * @since 0.0.0
  */
 function runNova(currentDirectory, commandArguments, environment = {}) {
+  const childEnvironment = {
+    ...process.env,
+    ...environment,
+    NO_COLOR: '1',
+  };
+
+  Reflect.deleteProperty(childEnvironment, 'FORCE_COLOR');
+
   return spawnSync(process.execPath, [
     novaCliPath,
     ...commandArguments,
   ], {
     cwd: currentDirectory,
     encoding: 'utf-8',
-    env: {
-      ...process.env,
-      ...environment,
-      NO_COLOR: '1',
-    },
+    env: childEnvironment,
   });
 }
 

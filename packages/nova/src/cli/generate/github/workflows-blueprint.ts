@@ -261,10 +261,12 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_DeployDirectory,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_Metadata,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_PagesStatusRun,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_PrepareJobId,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_TargetSettings,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_Variables,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_WorkflowSettings,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_WorkingDirSlug,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildIssueCommentTrigger_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildIssuesTrigger_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildLockInactiveIssues_DispatchInput,
@@ -2276,7 +2278,7 @@ export class Runner {
       } else if (deployTarget['to'] === 'ghcr') {
         jobs.push(Runner.buildGhcrTarget(context));
       } else if (deployTarget['to'] === 'github-pages') {
-        jobs.push(Runner.buildGithubPagesTarget(context));
+        jobs.push(...Runner.buildGithubPagesTarget(context));
       } else if (deployTarget['to'] === 'github-action') {
         jobs.push(Runner.buildGithubActionTarget(context));
       } else if (deployTarget['to'] === 'pfsense') {
@@ -3894,8 +3896,9 @@ export class Runner {
   /**
    * CLI - Generate - GitHub - Workflows Blueprint - Build GitHub Pages Target.
    *
-   * Returns the GitHub Pages deploy job that downloads the target artifact,
-   * checks that Pages is enabled, then deploys the built static site.
+   * Returns separate prepare and deploy jobs for GitHub Pages so artifact
+   * upload finishes before deploy-pages queries metadata, preventing lookup
+   * races and rerun artifact-name collisions.
    *
    * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_Context} context - Context.
    *
@@ -3909,92 +3912,120 @@ export class Runner {
     const metadata: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_Metadata = Variables.getTargetMetadata('publish', 'github-pages');
     const variables: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_Variables = (metadata === undefined) ? {} : metadata['variables'];
     const deployDirectory: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_DeployDirectory = context['artifactDirectory'] ?? `${context['workingDir']}/build`;
+    const workingDirSlug: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_WorkingDirSlug = Runner.slugifyWorkingDir(context['workingDir']);
+    const prepareJobId: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_PrepareJobId = `prepare-github-pages-${workingDirSlug}`;
 
-    // Probe the repository's Pages status so every deploy step can skip
-    // cleanly when GitHub Pages has not been enabled for the repository.
+    // Probe the repository's Pages status so both the upload steps in this job
+    // and the downstream deploy job can skip cleanly when Pages is disabled.
     const pagesStatusRun: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildGithubPagesTarget_PagesStatusRun = [
       `if gh api "repos/${Runner.expr('github.repository')}/pages" > /dev/null 2>&1; then`,
       '  echo "[Pages] GitHub Pages is enabled."',
       '  echo "PAGES_ENABLED=true" >> "$GITHUB_ENV"',
+      '  echo "pages_enabled=true" >> "$GITHUB_OUTPUT"',
       'else',
       '  echo "[Pages] GitHub Pages is not enabled. Skipping deployment."',
       '  echo "PAGES_ENABLED=false" >> "$GITHUB_ENV"',
+      '  echo "pages_enabled=false" >> "$GITHUB_OUTPUT"',
       'fi',
     ].join('\n');
 
-    return {
-      id: `publish-github-pages-${Runner.slugifyWorkingDir(context['workingDir'])}`,
-      needs: context['needs'],
-      runsOn: 'ubuntu-latest',
-      timeoutMinutes: context['timeoutMinutes'],
-      permissions: {
-        'contents': 'read',
-        'pages': 'write',
-        'id-token': 'write',
-      },
-      steps: [
-        {
-          name: 'Checkout repository',
-          kind: 'checkout',
-          uses: getScaffoldVersion('workflowActionCheckout'),
+    return [
+      {
+        id: prepareJobId,
+        needs: context['needs'],
+        runsOn: 'ubuntu-latest',
+        timeoutMinutes: context['timeoutMinutes'],
+        permissions: {
+          contents: 'read',
+          pages: 'write',
         },
-        {
-          name: 'Download build artifacts',
-          kind: 'artifact',
-          uses: getScaffoldVersion('workflowActionDownloadArtifact'),
-          with: [
-            {
-              key: 'name',
-              value: context['artifactName'],
-            },
-            {
+        outputs: [{
+          key: 'pages_enabled',
+          value: Runner.expr('steps.pages-status.outputs.pages_enabled'),
+        }],
+        steps: [
+          {
+            name: 'Checkout repository',
+            kind: 'checkout',
+            uses: getScaffoldVersion('workflowActionCheckout'),
+          },
+          {
+            name: 'Download build artifacts',
+            kind: 'artifact',
+            uses: getScaffoldVersion('workflowActionDownloadArtifact'),
+            with: [
+              {
+                key: 'name',
+                value: context['artifactName'],
+              },
+              {
+                key: 'path',
+                value: deployDirectory,
+              },
+            ],
+          },
+          {
+            name: 'Check GitHub Pages status',
+            id: 'pages-status',
+            kind: 'check',
+            env: [{
+              key: 'GITHUB_TOKEN',
+              value: Runner.resolveVariableExpr(variables, 'GITHUB_TOKEN', targetSettings, workflowSettings),
+            }],
+            envAfterRun: true,
+            run: pagesStatusRun,
+          },
+          {
+            name: 'Setup GitHub Pages',
+            kind: 'setup',
+            if: Runner.expr('env.PUBLISH == \'true\' && env.PAGES_ENABLED == \'true\''),
+            uses: getScaffoldVersion('workflowActionConfigurePages'),
+          },
+          {
+            name: 'Upload artifact to GitHub Pages',
+            kind: 'artifact',
+            if: Runner.expr('env.PUBLISH == \'true\' && env.PAGES_ENABLED == \'true\''),
+            uses: getScaffoldVersion('workflowActionUploadPagesArtifact'),
+            with: [{
               key: 'path',
               value: deployDirectory,
-            },
-          ],
+            }],
+          },
+        ],
+        summaryRows: [{
+          work: 'Prepare site',
+          workspace: Runner.resolveSummaryWorkspace(context),
+          destination: 'GitHub Pages artifact',
+          detail: '',
+          publish: false,
+        }],
+      },
+      {
+        id: `publish-github-pages-${workingDirSlug}`,
+        needs: [prepareJobId],
+        runsOn: 'ubuntu-latest',
+        timeoutMinutes: context['timeoutMinutes'],
+        permissions: {
+          'contents': 'read',
+          'pages': 'write',
+          'id-token': 'write',
         },
-        {
-          name: 'Check GitHub Pages status',
-          kind: 'check',
-          env: [{
-            key: 'GITHUB_TOKEN',
-            value: Runner.resolveVariableExpr(variables, 'GITHUB_TOKEN', targetSettings, workflowSettings),
-          }],
-          envAfterRun: true,
-          run: pagesStatusRun,
-        },
-        {
-          name: 'Setup GitHub Pages',
-          kind: 'setup',
-          if: Runner.expr('env.PUBLISH == \'true\' && env.PAGES_ENABLED == \'true\''),
-          uses: getScaffoldVersion('workflowActionConfigurePages'),
-        },
-        {
-          name: 'Upload artifact to GitHub Pages',
-          kind: 'artifact',
-          if: Runner.expr('env.PUBLISH == \'true\' && env.PAGES_ENABLED == \'true\''),
-          uses: getScaffoldVersion('workflowActionUploadPagesArtifact'),
-          with: [{
-            key: 'path',
-            value: deployDirectory,
-          }],
-        },
-        {
+        steps: [{
           name: 'Deploy to GitHub Pages',
           kind: 'deploy',
           id: 'deploy-pages',
-          if: Runner.expr('env.PUBLISH == \'true\' && env.PAGES_ENABLED == \'true\''),
+          if: Runner.expr(`env.PUBLISH == 'true' && needs['${prepareJobId}'].outputs.pages_enabled == 'true'`),
           uses: getScaffoldVersion('workflowActionDeployPages'),
-        },
-      ],
-      summaryRows: [{
-        work: 'Deploy site',
-        workspace: Runner.resolveSummaryWorkspace(context),
-        destination: 'GitHub Pages',
-        detail: Runner.expr('steps.deploy-pages.outputs.page_url || \'\''),
-        publish: true,
-      }],
-    };
+        }],
+        summaryRows: [{
+          work: 'Deploy site',
+          workspace: Runner.resolveSummaryWorkspace(context),
+          destination: 'GitHub Pages',
+          detail: Runner.expr('steps.deploy-pages.outputs.page_url || \'\''),
+          publish: true,
+        }],
+      },
+    ];
   }
 
   /**
@@ -4177,7 +4208,7 @@ export class Runner {
 
     for (const workJob of workJobs) {
       const summaryRows: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_SummaryRows = workJob['summaryRows'] ?? [];
-      const outputs: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_Outputs = [];
+      const outputs: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_Outputs = [...(workJob['outputs'] ?? [])];
 
       if (summaryRows.length === 0) {
         continue;

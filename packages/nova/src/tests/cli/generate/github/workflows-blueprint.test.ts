@@ -1233,13 +1233,13 @@ describe('WorkflowsBlueprint.buildPublish', () => {
     ok(containerResult.includes('DOCKER_BUILD_SUMMARY: "false"'), 'the Docker build summary is disabled');
     ok(containerResult.includes('show-summary: false'), 'the attestation summary is disabled');
     strictEqual(containerResult.includes('Write Nova job summary'), false, 'per-job Nova summary steps are absent');
-    strictEqual(containerResult.split('      - name: "Expose Nova summary rows"').length - 1, 6, 'every work job exposes its row data once');
+    strictEqual(containerResult.split('      - name: "Expose Nova summary rows"').length - 1, 7, 'every work job exposes its row data once');
     ok(containerResult.includes([
       '      summary_work_0: "',
       '$',
       '{{ steps.nova-summary.outputs.summary_work_0 }}"',
     ].join('')), 'work jobs expose summary values through job outputs');
-    ok(containerSummarySection.includes('    needs: ["build", "build-container-linux-amd64", "build-container-linux-arm64", "build-container", "publish-ghcr-root", "publish-github-pages-apps-docs"]'), 'the summary job needs every work job in job order');
+    ok(containerSummarySection.includes('    needs: ["build", "build-container-linux-amd64", "build-container-linux-arm64", "build-container", "publish-ghcr-root", "prepare-github-pages-apps-docs", "publish-github-pages-apps-docs"]'), 'the summary job needs every work job in job order');
     ok(containerSummarySection.includes([
       '    if: "',
       '$',
@@ -1275,11 +1275,11 @@ describe('WorkflowsBlueprint.buildPublish', () => {
     ].join('')), 'the summary job reads the per-step result through job outputs');
     strictEqual(containerSummarySection.includes('NOVA_SUMMARY_ROW_5_RESULT_OUTPUT'), false, 'single-row jobs keep using the job result');
     ok(containerSummarySection.includes([
-      'NOVA_SUMMARY_JOB_5_RESULT: "',
+      'NOVA_SUMMARY_JOB_6_RESULT: "',
       '$',
       '{{ needs[\'publish-github-pages-apps-docs\'].result }}"',
     ].join('')), 'the overall status reads every needed job result');
-    strictEqual(containerSummarySection.includes('NOVA_SUMMARY_JOB_6_RESULT'), false, 'the overall status reads each job once');
+    strictEqual(containerSummarySection.includes('NOVA_SUMMARY_JOB_7_RESULT'), false, 'the overall status reads each job once');
     ok(containerSummaryRun.includes('if [[ -z "$NOVA_SUMMARY_WORK" ]]; then'), 'empty job outputs fall back to the embedded static row');
     ok(containerSummarySection.includes([
       '  summary:',
@@ -1308,6 +1308,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       'success',
       'success',
       'success',
+      'success',
     ];
 
     for (let summaryRowIndex: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryRowIndex = 0; summaryRowIndex < summaryResults.length; summaryRowIndex += 1) {
@@ -1327,10 +1328,11 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     Reflect.deleteProperty(summaryEnvironment, 'DEPLOY_ENVIRONMENT');
 
-    // The overall status reads every job result: build, three container jobs, and two publish jobs.
+    // The overall status reads every job result: build, three container jobs, prepare pages, and two publish jobs.
     const summaryJobResults: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SummaryJobResults = [
       'failure',
       'skipped',
+      'success',
       'success',
       'success',
       'success',
@@ -1364,7 +1366,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       ok(summaryOutput.startsWith('## Nova report · owner/repository · v1.2.3\n'), 'the combined summary opens with the Nova report heading, project, and normalized version');
       ok(summaryOutput.includes('- **Status:** ❌ Failed\n'), 'the overview flags a failed run');
       ok(summaryOutput.includes('- **Mode:** 🧪 Dry run\n'), 'the overview names the dry-run mode');
-      ok(summaryOutput.includes('- **Work:** 5 succeeded · 1 failed · 1 skipped · 0 cancelled\n'), 'the overview counts every row result');
+      ok(summaryOutput.includes('- **Work:** 6 succeeded · 1 failed · 1 skipped · 0 cancelled\n'), 'the overview counts every row result');
       strictEqual(summaryOutput.includes('**Environment:**'), false, 'the overview omits the environment when none is selected');
       ok(summaryOutput.indexOf('- **Work:**') < summaryOutput.indexOf('| Work | Workspace | Destination | Result |'), 'the overview comes before the table');
       ok(summaryOutput.includes('| Static work 0 | Static workspace 0 | Static destination 0 | ✅ success |'), 'a passing check reports success even when the shared build job failed');
@@ -1393,7 +1395,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
       ok(publishSummaryOutput.includes('- **Mode:** 🚀 Publish\n'), 'the overview names the publish mode');
       ok(publishSummaryOutput.includes('- **Environment:** 🌐 staging\n'), 'the overview names the selected deployment environment');
-      ok(publishSummaryOutput.includes('- **Work:** 4 succeeded · 1 failed · 2 skipped · 0 cancelled\n'), 'a failed check counts once and the skipped build counts as skipped');
+      ok(publishSummaryOutput.includes('- **Work:** 5 succeeded · 1 failed · 2 skipped · 0 cancelled\n'), 'a failed check counts once and the skipped build counts as skipped');
       ok(publishSummaryOutput.includes('| Static work 0 | Static workspace 0 | Static destination 0 | ❌ failure |'), 'a failing check reports its own failure');
       ok(publishSummaryOutput.includes('| Static work 1 | Static workspace 1 | Static destination 1 | ⏭️ skipped |'), 'the build step skipped after a failed check reports skipped, not failure');
       ok(publishSummaryOutput.includes('| Static work 3 | Static workspace 3 | Static destination 3 | ✅ success |'), 'a publishing run renders the plain result');
@@ -1418,7 +1420,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       const cancelledSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_CancelledSummaryOutput = readFileSync(cancelledSummaryPath, 'utf8');
 
       ok(cancelledSummaryOutput.includes('- **Status:** 🚫 Cancelled\n'), 'the overview flags a cancelled run');
-      ok(cancelledSummaryOutput.includes('- **Work:** 4 succeeded · 0 failed · 1 skipped · 2 cancelled\n'), 'the overview counts cancelled rows');
+      ok(cancelledSummaryOutput.includes('- **Work:** 5 succeeded · 0 failed · 1 skipped · 2 cancelled\n'), 'the overview counts cancelled rows');
       ok(cancelledSummaryOutput.includes('| Static work 1 | Static workspace 1 | Static destination 1 | 🚫 cancelled |'), 'a row without a step result falls back to the job result');
 
       for (let skippedRowIndex: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedRowIndex = 0; skippedRowIndex < summaryResults.length; skippedRowIndex += 1) {
@@ -1443,7 +1445,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       const skippedSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_SkippedSummaryOutput = readFileSync(skippedSummaryPath, 'utf8');
 
       ok(skippedSummaryOutput.includes('- **Status:** ⏭️ Skipped\n'), 'a run where every row was skipped never reports success');
-      ok(skippedSummaryOutput.includes('- **Work:** 0 succeeded · 0 failed · 7 skipped · 0 cancelled\n'), 'the overview counts every skipped row');
+      ok(skippedSummaryOutput.includes('- **Work:** 0 succeeded · 0 failed · 8 skipped · 0 cancelled\n'), 'the overview counts every skipped row');
 
       for (let resetRowIndex: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_ResetRowIndex = 0; resetRowIndex < summaryResults.length; resetRowIndex += 1) {
         Reflect.set(summaryEnvironment, `NOVA_SUMMARY_ROW_${resetRowIndex}_RESULT`, 'success');
@@ -1472,7 +1474,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       const installFailureSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_InstallFailureSummaryOutput = readFileSync(installFailureSummaryPath, 'utf8');
 
       ok(installFailureSummaryOutput.includes('- **Status:** ❌ Failed\n'), 'a failure in an unlabelled step still fails the report');
-      ok(installFailureSummaryOutput.includes('- **Work:** 5 succeeded · 0 failed · 2 skipped · 0 cancelled\n'), 'the work counts keep the per-step results');
+      ok(installFailureSummaryOutput.includes('- **Work:** 6 succeeded · 0 failed · 2 skipped · 0 cancelled\n'), 'the work counts keep the per-step results');
       ok(installFailureSummaryOutput.includes('| Static work 0 | Static workspace 0 | Static destination 0 | ⏭️ skipped |'), 'the check row still shows its own skipped step');
 
       // An artifact upload stops after the check and build steps already succeeded.
@@ -1494,7 +1496,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       const uploadCancelledSummaryOutput: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ChecksOnlyTheWorkspacesAPublishWorkflowShips_UploadCancelledSummaryOutput = readFileSync(uploadCancelledSummaryPath, 'utf8');
 
       ok(uploadCancelledSummaryOutput.includes('- **Status:** 🚫 Cancelled\n'), 'a cancelled job after its labelled steps cancels the report');
-      ok(uploadCancelledSummaryOutput.includes('- **Work:** 7 succeeded · 0 failed · 0 skipped · 0 cancelled\n'), 'the labelled steps still count as succeeded');
+      ok(uploadCancelledSummaryOutput.includes('- **Work:** 8 succeeded · 0 failed · 0 skipped · 0 cancelled\n'), 'the labelled steps still count as succeeded');
 
       Reflect.set(summaryEnvironment, 'NOVA_SUMMARY_JOB_0_RESULT', 'failure');
 

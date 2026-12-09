@@ -112,9 +112,17 @@ function findTarball(directory, packageStem) {
  * @since 0.0.0
  */
 function readCommandOutput(command, args, cwd) {
+  const childEnvironment = {
+    ...process.env,
+    NO_COLOR: '1',
+  };
+
+  Reflect.deleteProperty(childEnvironment, 'FORCE_COLOR');
+
   return execFileSync(command, args, {
     cwd,
     encoding: 'utf-8',
+    env: childEnvironment,
   });
 }
 
@@ -133,9 +141,17 @@ function readCommandOutput(command, args, cwd) {
  * @since 0.0.0
  */
 function readCombinedCommandOutput(command, args, cwd) {
+  const childEnvironment = {
+    ...process.env,
+    NO_COLOR: '1',
+  };
+
+  Reflect.deleteProperty(childEnvironment, 'FORCE_COLOR');
+
   const result = spawnSync(command, args, {
     cwd,
     encoding: 'utf-8',
+    env: childEnvironment,
   });
 
   if (result.error !== undefined) {
@@ -214,9 +230,17 @@ function resolveCorepackInvocation(args) {
  * @since 0.0.0
  */
 function expectCommandFailure(command, args, cwd, expectedMessage) {
+  const childEnvironment = {
+    ...process.env,
+    NO_COLOR: '1',
+  };
+
+  Reflect.deleteProperty(childEnvironment, 'FORCE_COLOR');
+
   const result = spawnSync(command, args, {
     cwd,
     encoding: 'utf-8',
+    env: childEnvironment,
   });
   const output = [
     result.stdout,
