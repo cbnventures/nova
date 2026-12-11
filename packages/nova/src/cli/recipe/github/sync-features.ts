@@ -1,5 +1,5 @@
 import { Runner as ApiGithub } from '../../../api/github.js';
-import { executeShell } from '../../../lib/utility.js';
+import { executeCommand } from '../../../lib/utility.js';
 import { Logger } from '../../../toolkit/index.js';
 import { ghPrecheck } from './gh-precheck.js';
 import { handleGhFailure } from './handle-gh-failure.js';
@@ -80,14 +80,14 @@ export class Runner {
       Logger.customize({
         name: 'Runner.run',
         purpose: 'command',
-      }).info(`Command: ${repoEditCommand}`);
+      }).info(`Command: gh ${repoEditCommand.join(' ')}`);
     }
 
     let sponsorshipsCommand: Cli_Recipe_Github_SyncFeatures_Runner_Run_SponsorshipsCommand = undefined;
 
     if (sponsorships !== undefined) {
       const repositoryIdCommand: Cli_Recipe_Github_SyncFeatures_Runner_Run_RepositoryIdCommand = ApiGithub.buildRepositoryIdCommand(owner, repo);
-      const repositoryIdResult: Cli_Recipe_Github_SyncFeatures_Runner_Run_RepositoryIdResult = await executeShell(repositoryIdCommand);
+      const repositoryIdResult: Cli_Recipe_Github_SyncFeatures_Runner_Run_RepositoryIdResult = await executeCommand('gh', repositoryIdCommand);
 
       if (repositoryIdResult['code'] !== 0) {
         handleGhFailure(repositoryIdResult, 'sync-features');
@@ -110,7 +110,7 @@ export class Runner {
       Logger.customize({
         name: 'Runner.run',
         purpose: 'command',
-      }).info(`Command: ${sponsorshipsCommand}`);
+      }).info(`Command: gh ${sponsorshipsCommand.join(' ')}`);
     }
 
     if (isDryRun === true) {
@@ -118,7 +118,7 @@ export class Runner {
     }
 
     if (repoEditCommand !== undefined) {
-      const repoEditResult: Cli_Recipe_Github_SyncFeatures_Runner_Run_RepoEditResult = await executeShell(repoEditCommand);
+      const repoEditResult: Cli_Recipe_Github_SyncFeatures_Runner_Run_RepoEditResult = await executeCommand('gh', repoEditCommand);
 
       if (repoEditResult['code'] !== 0) {
         handleGhFailure(repoEditResult, 'sync-features');
@@ -128,7 +128,7 @@ export class Runner {
     }
 
     if (sponsorshipsCommand !== undefined) {
-      const sponsorshipsResult: Cli_Recipe_Github_SyncFeatures_Runner_Run_SponsorshipsResult = await executeShell(sponsorshipsCommand);
+      const sponsorshipsResult: Cli_Recipe_Github_SyncFeatures_Runner_Run_SponsorshipsResult = await executeCommand('gh', sponsorshipsCommand);
 
       if (sponsorshipsResult['code'] !== 0) {
         handleGhFailure(sponsorshipsResult, 'sync-features');

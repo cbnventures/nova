@@ -1,4 +1,5 @@
 import type {
+  Shared_CommandArguments,
   Shared_NovaConfig_Github,
   Shared_NovaConfig_Github_Actions,
   Shared_NovaConfig_Github_Actions_SelectedActions,
@@ -32,12 +33,12 @@ export type Cli_Recipe_Github_SyncActions_Runner_Run_Actions = Shared_NovaConfig
 
 export type Cli_Recipe_Github_SyncActions_Runner_Run_SelectedActions = Shared_NovaConfig_Github_Actions_SelectedActions | undefined;
 
-export type Cli_Recipe_Github_SyncActions_Runner_Run_Commands = string[];
+export type Cli_Recipe_Github_SyncActions_Runner_Run_Commands = Shared_CommandArguments[];
 
-export type Cli_Recipe_Github_SyncActions_Runner_Run_PermissionsCommand = string | undefined;
+export type Cli_Recipe_Github_SyncActions_Runner_Run_PermissionsCommand = Shared_CommandArguments | undefined;
 
-export type Cli_Recipe_Github_SyncActions_Runner_Run_SelectedActionsCommand = string | undefined;
+export type Cli_Recipe_Github_SyncActions_Runner_Run_SelectedActionsCommand = Shared_CommandArguments | undefined;
 
-export type Cli_Recipe_Github_SyncActions_Runner_Run_WorkflowCommand = string | undefined;
+export type Cli_Recipe_Github_SyncActions_Runner_Run_WorkflowCommand = Shared_CommandArguments | undefined;
 
 export type Cli_Recipe_Github_SyncActions_Runner_Run_DidSucceed = boolean;

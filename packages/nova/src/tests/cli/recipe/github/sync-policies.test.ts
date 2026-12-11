@@ -209,7 +209,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
       },
     });
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RecipeDisabledReturnsSilentlyWithoutExecuteShellMutationCalls_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RecipeDisabledReturnsSilentlyWithoutExecuteShellMutationCalls_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: '',
       textError: '',
       code: 0,
@@ -237,7 +237,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const loadSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GithubBlockMissingLogsWarnAndReturnsWithoutExitCode_LoadSpy = vi.spyOn(LibNovaConfig.prototype, 'load').mockResolvedValue({});
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GithubBlockMissingLogsWarnAndReturnsWithoutExitCode_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GithubBlockMissingLogsWarnAndReturnsWithoutExitCode_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: '',
       textError: '',
       code: 0,
@@ -287,7 +287,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
       },
     });
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OwnerOrRepoMissingLogsWarnAndReturnsWithoutExitCode_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OwnerOrRepoMissingLogsWarnAndReturnsWithoutExitCode_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: '',
       textError: '',
       code: 0,
@@ -340,7 +340,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhNotOnPATHLogsErrorAndSetsExitCode1_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(false);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhNotOnPATHLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhNotOnPATHLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: '',
       textError: '',
       code: 0,
@@ -393,7 +393,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhVersionBelowMinimumLogsErrorAndSetsExitCode1_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhVersionBelowMinimumLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhVersionBelowMinimumLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: 'gh version 2.30.0 (2023-10-01)',
       textError: '',
       code: 0,
@@ -444,8 +444,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhVersionOutputUnparseableLogsErrorAndSetsExitCode1_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhVersionOutputUnparseableLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhVersionOutputUnparseableLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'garbage',
           textError: '',
@@ -478,10 +478,11 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhVersionOutputUnparseableLogsErrorAndSetsExitCode1_Calls = executeShellSpy['mock']['calls'];
 
     const mutationCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhVersionOutputUnparseableLogsErrorAndSetsExitCode1_MutationCall = calls.find((call) => (
-      typeof call[0] === 'string'
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
       && (
-        call[0].includes('gh repo edit') === true
-        || call[0].includes('gh api') === true
+        call[1].join(' ').includes('repo edit') === true
+        || call[1].join(' ').includes('api') === true
       )
     ));
 
@@ -517,8 +518,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhNotAuthenticatedLogsErrorAndSetsExitCode1_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhNotAuthenticatedLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhNotAuthenticatedLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -526,7 +527,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: 'not logged in',
@@ -589,8 +590,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RepoViewReturnsREADPermissionLogsErrorAndSetsExitCode1_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RepoViewReturnsREADPermissionLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RepoViewReturnsREADPermissionLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -598,7 +599,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -606,10 +607,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'READ' }),
           textError: '',
@@ -672,8 +670,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RepoViewNonZeroExitLogsErrorAndSetsExitCode1_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RepoViewNonZeroExitLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RepoViewNonZeroExitLogsErrorAndSetsExitCode1_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -681,7 +679,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -689,10 +687,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: '',
           textError: 'Could not resolve to a Repository',
@@ -725,10 +720,11 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RepoViewNonZeroExitLogsErrorAndSetsExitCode1_Calls = executeShellSpy['mock']['calls'];
 
     const mutationCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_RepoViewNonZeroExitLogsErrorAndSetsExitCode1_MutationCall = calls.find((call) => (
-      typeof call[0] === 'string'
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
       && (
-        call[0].includes('gh repo edit') === true
-        || call[0].includes('gh api') === true
+        call[1].join(' ').includes('repo edit') === true
+        || call[1].join(' ').includes('api') === true
       )
     ));
 
@@ -774,8 +770,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_AllFieldsDefinedCallsGhRepoEditWithAllSixFlags_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_AllFieldsDefinedCallsGhRepoEditWithAllSixFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_AllFieldsDefinedCallsGhRepoEditWithAllSixFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -783,7 +779,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -791,10 +787,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -803,9 +796,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
       }
 
       if (
-        typeof cmd === 'string'
-        && cmd.includes('gh api repos/') === true
-        && cmd.includes('/branches/') === true
+        args.join(' ').includes('api repos/') === true
+        && args.join(' ').includes('/branches/') === true
       ) {
         return Promise.resolve({
           textOut: JSON.stringify({ name: 'main' }),
@@ -826,44 +818,45 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_AllFieldsDefinedCallsGhRepoEditWithAllSixFlags_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_AllFieldsDefinedCallsGhRepoEditWithAllSixFlags_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--visibility=public') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--visibility=public') === true,
       'Expected --visibility=public flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--accept-visibility-change-consequences') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--accept-visibility-change-consequences') === true,
       'Expected --accept-visibility-change-consequences consent flag alongside --visibility',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--default-branch=') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--default-branch=') === true,
       'Expected --default-branch= flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-merge-commit=false') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-merge-commit=false') === true,
       'Expected --enable-merge-commit=false flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-squash-merge=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-squash-merge=true') === true,
       'Expected --enable-squash-merge=true flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-rebase-merge=false') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-rebase-merge=false') === true,
       'Expected --enable-rebase-merge=false flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--delete-branch-on-merge=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--delete-branch-on-merge=true') === true,
       'Expected --delete-branch-on-merge=true flag',
     );
 
@@ -902,8 +895,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DefaultBranchSetButBranchDoesNotExistSkipsDefaultBranchFlagAndLogsWarn_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DefaultBranchSetButBranchDoesNotExistSkipsDefaultBranchFlagAndLogsWarn_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DefaultBranchSetButBranchDoesNotExistSkipsDefaultBranchFlagAndLogsWarn_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -911,7 +904,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -919,10 +912,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -931,9 +921,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
       }
 
       if (
-        typeof cmd === 'string'
-        && cmd.includes('gh api repos/') === true
-        && cmd.includes('/branches/') === true
+        args.join(' ').includes('api repos/') === true
+        && args.join(' ').includes('/branches/') === true
       ) {
         return Promise.resolve({
           textOut: '',
@@ -956,25 +945,26 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DefaultBranchSetButBranchDoesNotExistSkipsDefaultBranchFlagAndLogsWarn_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DefaultBranchSetButBranchDoesNotExistSkipsDefaultBranchFlagAndLogsWarn_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--default-branch') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--default-branch') === true,
       false,
       'Expected no --default-branch flag when the branch does not exist',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-merge-commit=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-merge-commit=true') === true,
       'Expected --enable-merge-commit=true flag to still be present',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--delete-branch-on-merge=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--delete-branch-on-merge=true') === true,
       'Expected --delete-branch-on-merge=true flag to still be present',
     );
 
@@ -1020,8 +1010,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyVisibilitySetCallsGhRepoEditWithOnlyVisibilityFlag_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyVisibilitySetCallsGhRepoEditWithOnlyVisibilityFlag_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyVisibilitySetCallsGhRepoEditWithOnlyVisibilityFlag_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1029,7 +1019,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1037,10 +1027,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'WRITE' }),
           textError: '',
@@ -1060,48 +1047,49 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyVisibilitySetCallsGhRepoEditWithOnlyVisibilityFlag_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyVisibilitySetCallsGhRepoEditWithOnlyVisibilityFlag_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--visibility=private') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--visibility=private') === true,
       'Expected --visibility=private flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--accept-visibility-change-consequences') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--accept-visibility-change-consequences') === true,
       'Expected --accept-visibility-change-consequences consent flag alongside --visibility',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--default-branch') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--default-branch') === true,
       false,
       'Expected no --default-branch flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-merge-commit') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-merge-commit') === true,
       false,
       'Expected no --enable-merge-commit flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-squash-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-squash-merge') === true,
       false,
       'Expected no --enable-squash-merge flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-rebase-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-rebase-merge') === true,
       false,
       'Expected no --enable-rebase-merge flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--delete-branch-on-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--delete-branch-on-merge') === true,
       false,
       'Expected no --delete-branch-on-merge flag',
     );
@@ -1139,8 +1127,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyMergeMethodsSquashSetCallsGhRepoEditWithOnlyEnableSquashMergeFlag_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyMergeMethodsSquashSetCallsGhRepoEditWithOnlyEnableSquashMergeFlag_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyMergeMethodsSquashSetCallsGhRepoEditWithOnlyEnableSquashMergeFlag_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1148,7 +1136,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1156,10 +1144,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'MAINTAIN' }),
           textError: '',
@@ -1179,43 +1164,44 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyMergeMethodsSquashSetCallsGhRepoEditWithOnlyEnableSquashMergeFlag_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_OnlyMergeMethodsSquashSetCallsGhRepoEditWithOnlyEnableSquashMergeFlag_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-squash-merge=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-squash-merge=true') === true,
       'Expected --enable-squash-merge=true flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--visibility') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--visibility') === true,
       false,
       'Expected no --visibility flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--default-branch') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--default-branch') === true,
       false,
       'Expected no --default-branch flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-merge-commit') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-merge-commit') === true,
       false,
       'Expected no --enable-merge-commit flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-rebase-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-rebase-merge') === true,
       false,
       'Expected no --enable-rebase-merge flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--delete-branch-on-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--delete-branch-on-merge') === true,
       false,
       'Expected no --delete-branch-on-merge flag',
     );
@@ -1252,8 +1238,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockExistsButAllThreeFieldsUndefinedEmitsNoEnableMergeFlags_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockExistsButAllThreeFieldsUndefinedEmitsNoEnableMergeFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockExistsButAllThreeFieldsUndefinedEmitsNoEnableMergeFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1261,7 +1247,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1269,10 +1255,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -1292,31 +1275,32 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockExistsButAllThreeFieldsUndefinedEmitsNoEnableMergeFlags_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockExistsButAllThreeFieldsUndefinedEmitsNoEnableMergeFlags_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--visibility=public') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--visibility=public') === true,
       'Expected --visibility=public flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-merge-commit') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-merge-commit') === true,
       false,
       'Expected no --enable-merge-commit flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-squash-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-squash-merge') === true,
       false,
       'Expected no --enable-squash-merge flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-rebase-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-rebase-merge') === true,
       false,
       'Expected no --enable-rebase-merge flag',
     );
@@ -1352,8 +1336,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockMissingEntirelyEmitsNoEnableMergeFlags_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockMissingEntirelyEmitsNoEnableMergeFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockMissingEntirelyEmitsNoEnableMergeFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1361,7 +1345,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1369,10 +1353,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -1392,31 +1373,32 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockMissingEntirelyEmitsNoEnableMergeFlags_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_MergeMethodsBlockMissingEntirelyEmitsNoEnableMergeFlags_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--delete-branch-on-merge=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--delete-branch-on-merge=true') === true,
       'Expected --delete-branch-on-merge=true flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-merge-commit') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-merge-commit') === true,
       false,
       'Expected no --enable-merge-commit flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-squash-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-squash-merge') === true,
       false,
       'Expected no --enable-squash-merge flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-rebase-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-rebase-merge') === true,
       false,
       'Expected no --enable-rebase-merge flag',
     );
@@ -1453,8 +1435,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_TopLevelPlusNestedMixEmitsOnlyMatchingFlags_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_TopLevelPlusNestedMixEmitsOnlyMatchingFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_TopLevelPlusNestedMixEmitsOnlyMatchingFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1462,7 +1444,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1470,10 +1452,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -1493,42 +1472,43 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_TopLevelPlusNestedMixEmitsOnlyMatchingFlags_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_TopLevelPlusNestedMixEmitsOnlyMatchingFlags_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--visibility=public') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--visibility=public') === true,
       'Expected --visibility=public flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--delete-branch-on-merge=false') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--delete-branch-on-merge=false') === true,
       'Expected --delete-branch-on-merge=false flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--default-branch') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--default-branch') === true,
       false,
       'Expected no --default-branch flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-merge-commit') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-merge-commit') === true,
       false,
       'Expected no --enable-merge-commit flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-squash-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-squash-merge') === true,
       false,
       'Expected no --enable-squash-merge flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-rebase-merge') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-rebase-merge') === true,
       false,
       'Expected no --enable-rebase-merge flag',
     );
@@ -1562,8 +1542,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1571,7 +1551,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1579,10 +1559,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -1608,8 +1585,9 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     strictEqual(editCall, undefined, 'Expected no gh repo edit call');
@@ -1653,8 +1631,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1662,7 +1640,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1670,10 +1648,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -1699,8 +1674,9 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_PoliciesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     strictEqual(editCall, undefined, 'Expected no gh repo edit call');
@@ -1748,8 +1724,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1757,7 +1733,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1765,10 +1741,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -1788,15 +1761,21 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
-    const authCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_AuthCall = calls.find((call) => call[0] === 'gh auth status');
+    const authCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_AuthCall = calls.find((call) => (
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ') === 'auth status'
+    ));
 
     const viewCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_ViewCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo view') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo view') === true
     ));
 
     ok(authCall !== undefined, 'Expected gh auth status to be called during dry run precheck');
@@ -1836,8 +1815,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhRepoEditReturnsCode1SetsExitCode1AndLogsError_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhRepoEditReturnsCode1SetsExitCode1AndLogsError_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhRepoEditReturnsCode1SetsExitCode1AndLogsError_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1845,7 +1824,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1853,10 +1832,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -1864,10 +1840,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo edit') === true
-      ) {
+      if (args.join(' ').includes('repo edit') === true) {
         return Promise.resolve({
           textOut: '',
           textError: 'something went wrong',
@@ -1917,8 +1890,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhRepoEditWithRateLimitInStderrLogsRateLimitSpecificError_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhRepoEditWithRateLimitInStderrLogsRateLimitSpecificError_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_GhRepoEditWithRateLimitInStderrLogsRateLimitSpecificError_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -1926,7 +1899,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -1934,10 +1907,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -1945,10 +1915,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo edit') === true
-      ) {
+      if (args.join(' ').includes('repo edit') === true) {
         return Promise.resolve({
           textOut: '',
           textError: [
@@ -2022,8 +1989,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_SetsExitCode1WhenGhRepoViewReturnsMalformedJSON_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_SetsExitCode1WhenGhRepoViewReturnsMalformedJSON_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_SetsExitCode1WhenGhRepoViewReturnsMalformedJSON_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -2031,7 +1998,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -2039,10 +2006,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: '{not-json',
           textError: '',
@@ -2113,8 +2077,8 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_SetsExitCode1WhenGhRepoViewReturnsValidJSONWithoutViewerPermission_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_SetsExitCode1WhenGhRepoViewReturnsValidJSONWithoutViewerPermission_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_SetsExitCode1WhenGhRepoViewReturnsValidJSONWithoutViewerPermission_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -2122,7 +2086,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -2130,10 +2094,7 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: '{}',
           textError: '',
@@ -2174,8 +2135,9 @@ describe('CliRecipeGithubSyncPolicies.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_SetsExitCode1WhenGhRepoViewReturnsValidJSONWithoutViewerPermission_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncPolicies_CliRecipeGithubSyncPoliciesRun_SetsExitCode1WhenGhRepoViewReturnsValidJSONWithoutViewerPermission_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     strictEqual(editCall, undefined, 'Expected no gh repo edit call');

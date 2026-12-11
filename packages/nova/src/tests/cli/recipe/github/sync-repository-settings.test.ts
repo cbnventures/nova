@@ -80,10 +80,52 @@ describe('sync repository settings', () => {
     await CliRecipeGithubSyncActions.run({});
 
     expect(executeGhCommands).toHaveBeenCalledWith([
-      'gh api --method PUT repos/acme/widget/actions/permissions -F enabled=true -f allowed_actions=selected -F sha_pinning_required=true --silent',
-      'gh api --method PUT repos/acme/widget/actions/permissions/selected-actions -F github_owned_allowed=true -F verified_allowed=false -f "patterns_allowed[]=actions/*" --silent',
-      'gh api --method PUT repos/acme/widget/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false --silent',
-      'gh api --method PUT repos/acme/widget/actions/permissions/artifact-and-log-retention -F days=30 --silent',
+      [
+        'api',
+        '--method',
+        'PUT',
+        'repos/acme/widget/actions/permissions',
+        '-F',
+        'enabled=true',
+        '-f',
+        'allowed_actions=selected',
+        '-F',
+        'sha_pinning_required=true',
+        '--silent',
+      ],
+      [
+        'api',
+        '--method',
+        'PUT',
+        'repos/acme/widget/actions/permissions/selected-actions',
+        '-F',
+        'github_owned_allowed=true',
+        '-F',
+        'verified_allowed=false',
+        '-f',
+        'patterns_allowed[]=actions/*',
+        '--silent',
+      ],
+      [
+        'api',
+        '--method',
+        'PUT',
+        'repos/acme/widget/actions/permissions/workflow',
+        '-f',
+        'default_workflow_permissions=read',
+        '-F',
+        'can_approve_pull_request_reviews=false',
+        '--silent',
+      ],
+      [
+        'api',
+        '--method',
+        'PUT',
+        'repos/acme/widget/actions/permissions/artifact-and-log-retention',
+        '-F',
+        'days=30',
+        '--silent',
+      ],
     ], 'sync-actions', false);
 
     return;
@@ -108,13 +150,24 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncLabels.run({ dryRun: true });
 
-    expect(executeGhCommands).toHaveBeenCalledWith(['gh label create "needs triage" --repo acme/widget --color "D73A4A" --description "Needs review" --force'], 'sync-labels', true);
+    expect(executeGhCommands).toHaveBeenCalledWith([[
+      'label',
+      'create',
+      'needs triage',
+      '--repo',
+      'acme/widget',
+      '--color',
+      'D73A4A',
+      '--description',
+      'Needs review',
+      '--force',
+    ]], 'sync-labels', true);
 
     return;
   });
 
   it('syncs sponsorships through GitHub GraphQL after resolving the repository ID', async () => {
-    vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: 'R_example',
       textError: '',
       code: 0,
@@ -136,17 +189,29 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncFeatures.run({});
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(1, 'gh repo view acme/widget --json id --jq .id');
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(1, 'gh', [
+      'repo',
+      'view',
+      'acme/widget',
+      '--json',
+      'id',
+      '--jq',
+      '.id',
+    ]);
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(2, expect.stringContaining('hasSponsorshipsEnabled'));
-
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(2, expect.stringContaining('-F enabled=true'));
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(2, 'gh', expect.arrayContaining([
+      'api',
+      'graphql',
+      '-F',
+      'enabled=true',
+      expect.stringContaining('hasSponsorshipsEnabled'),
+    ]));
 
     return;
   });
 
   it('previews sponsorships without sending its GraphQL mutation during dry run', async () => {
-    vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: 'R_example',
       textError: '',
       code: 0,
@@ -168,15 +233,23 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncFeatures.run({ dryRun: true });
 
-    expect(utility['executeShell']).toHaveBeenCalledTimes(1);
+    expect(utility['executeCommand']).toHaveBeenCalledTimes(1);
 
-    expect(utility['executeShell']).toHaveBeenCalledWith('gh repo view acme/widget --json id --jq .id');
+    expect(utility['executeCommand']).toHaveBeenCalledWith('gh', [
+      'repo',
+      'view',
+      'acme/widget',
+      '--json',
+      'id',
+      '--jq',
+      '.id',
+    ]);
 
     return;
   });
 
   it('maps merge presentation and collaboration policies to GitHub settings', async () => {
-    vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: '',
       textError: '',
       code: 0,
@@ -208,9 +281,30 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncPolicies.run({});
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(1, 'gh repo edit acme/widget --enable-auto-merge=true --allow-update-branch=true');
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(1, 'gh', [
+      'repo',
+      'edit',
+      'acme/widget',
+      '--enable-auto-merge=true',
+      '--allow-update-branch=true',
+    ]);
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(2, 'gh api --method PATCH repos/acme/widget -f merge_commit_title=PR_TITLE -f merge_commit_message=PR_BODY -f squash_merge_commit_title=COMMIT_OR_PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES -F web_commit_signoff_required=true');
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(2, 'gh', [
+      'api',
+      '--method',
+      'PATCH',
+      'repos/acme/widget',
+      '-f',
+      'merge_commit_title=PR_TITLE',
+      '-f',
+      'merge_commit_message=PR_BODY',
+      '-f',
+      'squash_merge_commit_title=COMMIT_OR_PR_TITLE',
+      '-f',
+      'squash_merge_commit_message=COMMIT_MESSAGES',
+      '-F',
+      'web_commit_signoff_required=true',
+    ]);
 
     return;
   });
@@ -236,17 +330,39 @@ describe('sync repository settings', () => {
     await CliRecipeGithubSyncSecurity.run({});
 
     expect(executeGhCommands).toHaveBeenCalledWith([
-      'gh api --method PUT repos/acme/widget/vulnerability-alerts --silent',
-      'gh api --method PUT repos/acme/widget/automated-security-fixes --silent',
-      'gh repo edit acme/widget --enable-secret-scanning=true',
-      'gh repo edit acme/widget --enable-secret-scanning-push-protection=true',
+      [
+        'api',
+        '--method',
+        'PUT',
+        'repos/acme/widget/vulnerability-alerts',
+        '--silent',
+      ],
+      [
+        'api',
+        '--method',
+        'PUT',
+        'repos/acme/widget/automated-security-fixes',
+        '--silent',
+      ],
+      [
+        'repo',
+        'edit',
+        'acme/widget',
+        '--enable-secret-scanning=true',
+      ],
+      [
+        'repo',
+        'edit',
+        'acme/widget',
+        '--enable-secret-scanning-push-protection=true',
+      ],
     ], 'sync-security', false);
 
     return;
   });
 
   it('updates Nova\'s named default-branch ruleset and preserves other rulesets', async () => {
-    vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: '42',
       textError: '',
       code: 0,
@@ -278,23 +394,31 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncRulesets.run({});
 
-    expect(utility['executeShell']).toHaveBeenCalledWith(expect.stringContaining('.[] | select(.name == \\"Nova default branch\\"'));
+    expect(utility['executeCommand']).toHaveBeenCalledWith('gh', expect.arrayContaining([expect.stringContaining('.[] | select(.name == "Nova default branch"')]));
 
-    expect(utility['executeShell']).toHaveBeenCalledWith(expect.not.stringContaining('--slurp'));
+    expect(utility['executeCommand']).toHaveBeenCalledWith('gh', expect.not.arrayContaining(['--slurp']));
 
-    expect(executeGhCommands).toHaveBeenCalledWith([expect.stringContaining('gh api --method PUT repos/acme/widget/rulesets/42 ')], 'sync-rulesets', false);
-
-    expect(executeGhCommands).toHaveBeenCalledWith([expect.stringContaining('rules[][parameters][required_status_checks][][context]=check')], 'sync-rulesets', false);
+    expect(executeGhCommands).toHaveBeenCalledWith([expect.arrayContaining([
+      'api',
+      '--method',
+      'PUT',
+      'repos/acme/widget/rulesets/42',
+      'rules[][parameters][required_status_checks][][context]=check',
+    ])], 'sync-rulesets', false);
 
     return;
   });
 
   it('skips a private repository on a free organization plan without failing', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async (command) => ({
-      textOut: (command.startsWith('gh api repos/acme/widget --jq') === true) ? [
-        'true',
-        'Organization',
-      ].join('\n') : 'free',
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async (_command, args) => ({
+      textOut: (
+        args[0] === 'api'
+        && args[1] === 'repos/acme/widget'
+        && args[2] === '--jq'
+      ) ? [
+            'true',
+            'Organization',
+          ].join('\n') : 'free',
       textError: '',
       code: 0,
     }));
@@ -319,11 +443,21 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncRulesets.run({});
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(1, 'gh api repos/acme/widget --jq ".private, .owner.type"');
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(1, 'gh', [
+      'api',
+      'repos/acme/widget',
+      '--jq',
+      '.private, .owner.type',
+    ]);
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(2, 'gh api orgs/acme --jq ".plan.name // \\"\\""');
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(2, 'gh', [
+      'api',
+      'orgs/acme',
+      '--jq',
+      '.plan.name // ""',
+    ]);
 
-    expect(utility['executeShell']).toHaveBeenCalledTimes(2);
+    expect(utility['executeCommand']).toHaveBeenCalledTimes(2);
 
     expect(executeGhCommands).not.toHaveBeenCalled();
 
@@ -335,8 +469,12 @@ describe('sync repository settings', () => {
   });
 
   it('skips a private repository when GitHub rejects the ruleset lookup for its plan', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async (command) => {
-      if (command.startsWith('gh api repos/acme/widget --jq') === true) {
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async (_command, args) => {
+      if (
+        args[0] === 'api'
+        && args[1] === 'repos/acme/widget'
+        && args[2] === '--jq'
+      ) {
         return {
           textOut: [
             'true',
@@ -347,7 +485,7 @@ describe('sync repository settings', () => {
         };
       }
 
-      if (command.startsWith('gh api user') === true) {
+      if (args[0] === 'api' && args[1] === 'user') {
         return {
           textOut: '',
           textError: '',
@@ -382,9 +520,18 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncRulesets.run({ dryRun: true });
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(2, 'gh api user --jq "if .login == \\"acme\\" then .plan.name // \\"\\" else \\"\\" end"');
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(2, 'gh', [
+      'api',
+      'user',
+      '--jq',
+      'if .login == "acme" then .plan.name // "" else "" end',
+    ]);
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(3, expect.stringContaining('gh api repos/acme/widget/rulesets --paginate'));
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(3, 'gh', expect.arrayContaining([
+      'api',
+      'repos/acme/widget/rulesets',
+      '--paginate',
+    ]));
 
     expect(executeGhCommands).not.toHaveBeenCalled();
 
@@ -394,8 +541,12 @@ describe('sync repository settings', () => {
   });
 
   it('syncs a private repository whose plan supports rulesets', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async (command) => {
-      if (command.startsWith('gh api repos/acme/widget --jq') === true) {
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async (_command, args) => {
+      if (
+        args[0] === 'api'
+        && args[1] === 'repos/acme/widget'
+        && args[2] === '--jq'
+      ) {
         return {
           textOut: [
             'true',
@@ -407,7 +558,7 @@ describe('sync repository settings', () => {
       }
 
       return {
-        textOut: (command.startsWith('gh api orgs/acme') === true) ? 'team' : '',
+        textOut: (args[0] === 'api' && args[1] === 'orgs/acme') ? 'team' : '',
         textError: '',
         code: 0,
       };
@@ -431,7 +582,25 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncRulesets.run({});
 
-    expect(executeGhCommands).toHaveBeenCalledWith(['gh api --method POST repos/acme/widget/rulesets -f "name=Nova default branch" -f target=branch -f enforcement=active -f "conditions[ref_name][include][]=~DEFAULT_BRANCH" -F "conditions[ref_name][exclude][]" -f "rules[][type]=deletion" --silent'], 'sync-rulesets', false);
+    expect(executeGhCommands).toHaveBeenCalledWith([[
+      'api',
+      '--method',
+      'POST',
+      'repos/acme/widget/rulesets',
+      '-f',
+      'name=Nova default branch',
+      '-f',
+      'target=branch',
+      '-f',
+      'enforcement=active',
+      '-f',
+      'conditions[ref_name][include][]=~DEFAULT_BRANCH',
+      '-F',
+      'conditions[ref_name][exclude][]',
+      '-f',
+      'rules[][type]=deletion',
+      '--silent',
+    ]], 'sync-rulesets', false);
 
     expect(process.exitCode).toBeUndefined();
 
@@ -439,13 +608,17 @@ describe('sync repository settings', () => {
   });
 
   it('skips the plan lookup for a public repository and still fails on other lookup errors', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async (command) => ({
-      textOut: (command.startsWith('gh api repos/acme/widget --jq') === true) ? [
-        'false',
-        'Organization',
-      ].join('\n') : '',
-      textError: (command.includes('/rulesets') === true) ? 'gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)' : '',
-      code: (command.includes('/rulesets') === true) ? 1 : 0,
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async (_command, args) => ({
+      textOut: (
+        args[0] === 'api'
+        && args[1] === 'repos/acme/widget'
+        && args[2] === '--jq'
+      ) ? [
+            'false',
+            'Organization',
+          ].join('\n') : '',
+      textError: (args.join(' ').includes('/rulesets') === true) ? 'gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)' : '',
+      code: (args.join(' ').includes('/rulesets') === true) ? 1 : 0,
     }));
 
     vi.mocked(ghPrecheck).mockResolvedValue({
@@ -468,9 +641,9 @@ describe('sync repository settings', () => {
 
     await CliRecipeGithubSyncRulesets.run({});
 
-    expect(utility['executeShell']).toHaveBeenCalledTimes(2);
+    expect(utility['executeCommand']).toHaveBeenCalledTimes(2);
 
-    expect(utility['executeShell']).not.toHaveBeenCalledWith(expect.stringContaining('orgs/acme'));
+    expect(utility['executeCommand']).not.toHaveBeenCalledWith('gh', expect.arrayContaining(['orgs/acme']));
 
     expect(executeGhCommands).not.toHaveBeenCalled();
 

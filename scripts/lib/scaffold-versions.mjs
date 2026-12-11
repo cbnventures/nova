@@ -70,7 +70,7 @@ import {
  *   json: () => Promise<unknown>,
  *   text: () => Promise<string>,
  * }} ScaffoldVersionFetchResponse
- * @typedef {(url: string, init?: {headers: Record<string, string>}) => Promise<ScaffoldVersionFetchResponse>} ScaffoldVersionFetch
+ * @typedef {(url: string, init?: {headers: Record<string, string>, signal?: AbortSignal}) => Promise<ScaffoldVersionFetchResponse>} ScaffoldVersionFetch
  *
  * @since 0.0.0
  */
@@ -172,6 +172,7 @@ async function fetchJson(url, fetchImpl) {
 
   const response = await fetchImpl(url, {
     headers,
+    signal: AbortSignal.timeout(30000),
   });
 
   if (response['ok'] !== true) {
@@ -199,6 +200,7 @@ async function fetchText(url, fetchImpl) {
     headers: {
       accept: 'application/xml, text/xml, text/plain',
     },
+    signal: AbortSignal.timeout(30000),
   });
 
   if (response['ok'] !== true) {

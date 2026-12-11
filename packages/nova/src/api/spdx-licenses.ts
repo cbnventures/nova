@@ -63,7 +63,9 @@ export class Runner {
     }
 
     try {
-      const response: Api_SpdxLicenses_Runner_FetchLicenses_Response = await fetch('https://spdx.org/licenses/licenses.json');
+      const response: Api_SpdxLicenses_Runner_FetchLicenses_Response = await fetch('https://spdx.org/licenses/licenses.json', {
+        signal: AbortSignal.timeout(30000),
+      });
 
       if (response.ok === false) {
         Logger.customize({

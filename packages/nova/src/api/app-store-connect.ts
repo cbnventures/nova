@@ -217,10 +217,12 @@ import type {
   Api_AppStoreConnect_Runner_RequestError_Returns,
   Api_AppStoreConnect_Runner_RequestWithAttempt_Body,
   Api_AppStoreConnect_Runner_RequestWithAttempt_ErrorBodyRetryDecision,
+  Api_AppStoreConnect_Runner_RequestWithAttempt_ExpectedOrigin,
   Api_AppStoreConnect_Runner_RequestWithAttempt_ExpectedStatuses,
   Api_AppStoreConnect_Runner_RequestWithAttempt_Method,
   Api_AppStoreConnect_Runner_RequestWithAttempt_NetworkRetryDecision,
   Api_AppStoreConnect_Runner_RequestWithAttempt_Options,
+  Api_AppStoreConnect_Runner_RequestWithAttempt_ParsedUrl,
   Api_AppStoreConnect_Runner_RequestWithAttempt_Path,
   Api_AppStoreConnect_Runner_RequestWithAttempt_RateLimitAttempt,
   Api_AppStoreConnect_Runner_RequestWithAttempt_RateLimitRetryDecision,
@@ -824,7 +826,13 @@ export class Runner {
   private async requestWithAttempt(path: Api_AppStoreConnect_Runner_RequestWithAttempt_Path, options: Api_AppStoreConnect_Runner_RequestWithAttempt_Options, rateLimitAttempt: Api_AppStoreConnect_Runner_RequestWithAttempt_RateLimitAttempt, transientAttempt: Api_AppStoreConnect_Runner_RequestWithAttempt_TransientAttempt): Api_AppStoreConnect_Runner_RequestWithAttempt_Returns {
     const method: Api_AppStoreConnect_Runner_RequestWithAttempt_Method = options['method'] ?? 'GET';
     const body: Api_AppStoreConnect_Runner_RequestWithAttempt_Body = options['body'];
-    const url: Api_AppStoreConnect_Runner_RequestWithAttempt_Url = (path.startsWith('https://') === true) ? path : `${apiBaseUrl}${path}`;
+    const url: Api_AppStoreConnect_Runner_RequestWithAttempt_Url = (path.startsWith('http://') === true || path.startsWith('https://') === true) ? path : `${apiBaseUrl}${path}`;
+    const expectedOrigin: Api_AppStoreConnect_Runner_RequestWithAttempt_ExpectedOrigin = new URL(apiBaseUrl).origin;
+    const parsedUrl: Api_AppStoreConnect_Runner_RequestWithAttempt_ParsedUrl = new URL(url);
+
+    if (parsedUrl.origin !== expectedOrigin) {
+      throw new Error(`Refusing to send authenticated App Store Connect request to unexpected origin "${parsedUrl.origin}".`);
+    }
     let response: Api_AppStoreConnect_Runner_RequestWithAttempt_Response = undefined;
     const serializedBody: Api_AppStoreConnect_Runner_RequestWithAttempt_SerializedBody = (body === undefined) ? undefined : JSON.stringify(body);
 

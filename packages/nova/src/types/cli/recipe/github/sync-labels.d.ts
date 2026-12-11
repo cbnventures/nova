@@ -1,4 +1,5 @@
 import type {
+  Shared_CommandArguments,
   Shared_NovaConfig_Github,
   Shared_NovaConfig_Github_Labels,
 } from '../../../shared.d.ts';
@@ -29,6 +30,6 @@ export type Cli_Recipe_Github_SyncLabels_Runner_Run_IsDryRun = boolean;
 
 export type Cli_Recipe_Github_SyncLabels_Runner_Run_Labels = Shared_NovaConfig_Github_Labels | undefined;
 
-export type Cli_Recipe_Github_SyncLabels_Runner_Run_Commands = string[];
+export type Cli_Recipe_Github_SyncLabels_Runner_Run_Commands = Shared_CommandArguments[];
 
 export type Cli_Recipe_Github_SyncLabels_Runner_Run_DidSucceed = boolean;

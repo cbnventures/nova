@@ -1,4 +1,5 @@
 import type {
+  Shared_CommandArguments,
   Shared_GithubRepositoryVisibility,
   Shared_NovaConfig_Github,
   Shared_NovaConfig_Github_Rulesets,
@@ -44,17 +45,17 @@ export type Cli_Recipe_Github_SyncRulesets_Runner_Run_RulesetName = string;
 
 export type Cli_Recipe_Github_SyncRulesets_Runner_Run_RuleCount = number;
 
-export type Cli_Recipe_Github_SyncRulesets_Runner_Run_VisibilityCommand = string;
+export type Cli_Recipe_Github_SyncRulesets_Runner_Run_VisibilityCommand = Shared_CommandArguments;
 
 export type Cli_Recipe_Github_SyncRulesets_Runner_Run_VisibilityResult = Shared_ShellOutput;
 
 export type Cli_Recipe_Github_SyncRulesets_Runner_Run_Visibility = Shared_GithubRepositoryVisibility;
 
-export type Cli_Recipe_Github_SyncRulesets_Runner_Run_PlanCommand = string;
+export type Cli_Recipe_Github_SyncRulesets_Runner_Run_PlanCommand = Shared_CommandArguments;
 
 export type Cli_Recipe_Github_SyncRulesets_Runner_Run_PlanResult = Shared_ShellOutput;
 
-export type Cli_Recipe_Github_SyncRulesets_Runner_Run_LookupCommand = string;
+export type Cli_Recipe_Github_SyncRulesets_Runner_Run_LookupCommand = Shared_CommandArguments;
 
 export type Cli_Recipe_Github_SyncRulesets_Runner_Run_LookupResult = Shared_ShellOutput;
 
@@ -64,9 +65,9 @@ export type Cli_Recipe_Github_SyncRulesets_Runner_Run_RulesetIdNumber = number;
 
 export type Cli_Recipe_Github_SyncRulesets_Runner_Run_RulesetId = string | undefined;
 
-export type Cli_Recipe_Github_SyncRulesets_Runner_Run_Command = string;
+export type Cli_Recipe_Github_SyncRulesets_Runner_Run_Command = Shared_CommandArguments;
 
-export type Cli_Recipe_Github_SyncRulesets_Runner_Run_Commands = string[];
+export type Cli_Recipe_Github_SyncRulesets_Runner_Run_Commands = Shared_CommandArguments[];
 
 export type Cli_Recipe_Github_SyncRulesets_Runner_Run_DidSucceed = boolean;
 

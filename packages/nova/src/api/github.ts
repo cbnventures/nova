@@ -1,5 +1,3 @@
-import { shellQuote } from '../lib/utility.js';
-
 import type {
   Api_Github_Runner_BuildActionsPermissionsCommand_Actions,
   Api_Github_Runner_BuildActionsPermissionsCommand_Flags,
@@ -152,30 +150,37 @@ export class Runner {
     const flags: Api_Github_Runner_BuildActionsPermissionsCommand_Flags = [];
 
     if (actions['enabled'] !== undefined) {
-      flags.push(`-F enabled=${actions['enabled']}`);
+      flags.push('-F', `enabled=${actions['enabled']}`);
     }
 
     if (actions['allowedActions'] === 'all') {
-      flags.push('-f allowed_actions=all');
+      flags.push('-f', 'allowed_actions=all');
     }
 
     if (actions['allowedActions'] === 'local-only') {
-      flags.push('-f allowed_actions=local_only');
+      flags.push('-f', 'allowed_actions=local_only');
     }
 
     if (actions['allowedActions'] === 'selected') {
-      flags.push('-f allowed_actions=selected');
+      flags.push('-f', 'allowed_actions=selected');
     }
 
     if (actions['shaPinningRequired'] !== undefined) {
-      flags.push(`-F sha_pinning_required=${actions['shaPinningRequired']}`);
+      flags.push('-F', `sha_pinning_required=${actions['shaPinningRequired']}`);
     }
 
     if (flags.length === 0) {
       return undefined;
     }
 
-    return `gh api --method PUT repos/${owner}/${repo}/actions/permissions ${flags.join(' ')} --silent`;
+    return [
+      'api',
+      '--method',
+      'PUT',
+      `repos/${owner}/${repo}/actions/permissions`,
+      ...flags,
+      '--silent',
+    ];
   }
 
   /**
@@ -193,7 +198,15 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildArtifactRetentionCommand(owner: Api_Github_Runner_BuildArtifactRetentionCommand_Owner, repo: Api_Github_Runner_BuildArtifactRetentionCommand_Repo, days: Api_Github_Runner_BuildArtifactRetentionCommand_Days): Api_Github_Runner_BuildArtifactRetentionCommand_Returns {
-    return `gh api --method PUT repos/${owner}/${repo}/actions/permissions/artifact-and-log-retention -F days=${days} --silent`;
+    return [
+      'api',
+      '--method',
+      'PUT',
+      `repos/${owner}/${repo}/actions/permissions/artifact-and-log-retention`,
+      '-F',
+      `days=${days}`,
+      '--silent',
+    ];
   }
 
   /**
@@ -213,7 +226,13 @@ export class Runner {
   public static buildAutomatedSecurityFixesCommand(owner: Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Owner, repo: Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Repo, enabled: Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Enabled): Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Returns {
     const method: Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Method = (enabled === true) ? 'PUT' : 'DELETE';
 
-    return `gh api --method ${method} repos/${owner}/${repo}/automated-security-fixes --silent`;
+    return [
+      'api',
+      '--method',
+      method,
+      `repos/${owner}/${repo}/automated-security-fixes`,
+      '--silent',
+    ];
   }
 
   /**
@@ -231,7 +250,10 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildBranchLookupCommand(owner: Api_Github_Runner_BuildBranchLookupCommand_Owner, repo: Api_Github_Runner_BuildBranchLookupCommand_Repo, branch: Api_Github_Runner_BuildBranchLookupCommand_Branch): Api_Github_Runner_BuildBranchLookupCommand_Returns {
-    return `gh api repos/${owner}/${repo}/branches/${shellQuote(branch)}`;
+    return [
+      'api',
+      `repos/${owner}/${repo}/branches/${branch}`,
+    ];
   }
 
   /**
@@ -271,7 +293,12 @@ export class Runner {
       return undefined;
     }
 
-    return `gh repo edit ${owner}/${repo} ${flags.join(' ')}`;
+    return [
+      'repo',
+      'edit',
+      `${owner}/${repo}`,
+      ...flags,
+    ];
   }
 
   /**
@@ -293,18 +320,23 @@ export class Runner {
     const flags: Api_Github_Runner_BuildIdentityEditCommand_Flags = [];
 
     if (description !== undefined) {
-      flags.push(`--description ${shellQuote(description)}`);
+      flags.push('--description', description);
     }
 
     if (homepage !== undefined) {
-      flags.push(`--homepage ${shellQuote(homepage)}`);
+      flags.push('--homepage', homepage);
     }
 
     if (flags.length === 0) {
       return undefined;
     }
 
-    return `gh repo edit ${owner}/${repo} ${flags.join(' ')}`;
+    return [
+      'repo',
+      'edit',
+      `${owner}/${repo}`,
+      ...flags,
+    ];
   }
 
   /**
@@ -324,7 +356,18 @@ export class Runner {
   public static buildLabelCreateCommand(owner: Api_Github_Runner_BuildLabelCreateCommand_Owner, repo: Api_Github_Runner_BuildLabelCreateCommand_Repo, label: Api_Github_Runner_BuildLabelCreateCommand_Label): Api_Github_Runner_BuildLabelCreateCommand_Returns {
     const description: Api_Github_Runner_BuildLabelCreateCommand_Description = label['description'] ?? '';
 
-    return `gh label create ${shellQuote(label['name'])} --repo ${owner}/${repo} --color ${shellQuote(label['color'])} --description ${shellQuote(description)} --force`;
+    return [
+      'label',
+      'create',
+      label['name'],
+      '--repo',
+      `${owner}/${repo}`,
+      '--color',
+      label['color'],
+      '--description',
+      description,
+      '--force',
+    ];
   }
 
   /**
@@ -368,7 +411,7 @@ export class Runner {
     }
 
     if (defaultBranch !== undefined) {
-      flags.push(`--default-branch=${shellQuote(defaultBranch)}`);
+      flags.push(`--default-branch=${defaultBranch}`);
     }
 
     const mergeMethods: Api_Github_Runner_BuildPoliciesEditCommand_MergeMethods = policies['mergeMethods'];
@@ -403,7 +446,12 @@ export class Runner {
       return undefined;
     }
 
-    return `gh repo edit ${owner}/${repo} ${flags.join(' ')}`;
+    return [
+      'repo',
+      'edit',
+      `${owner}/${repo}`,
+      ...flags,
+    ];
   }
 
   /**
@@ -426,23 +474,23 @@ export class Runner {
 
     if (mergeCommit !== undefined) {
       if (mergeCommit['title'] === 'pull-request-title') {
-        flags.push('-f merge_commit_title=PR_TITLE');
+        flags.push('-f', 'merge_commit_title=PR_TITLE');
       }
 
       if (mergeCommit['title'] === 'merge-message') {
-        flags.push('-f merge_commit_title=MERGE_MESSAGE');
+        flags.push('-f', 'merge_commit_title=MERGE_MESSAGE');
       }
 
       if (mergeCommit['message'] === 'pull-request-body') {
-        flags.push('-f merge_commit_message=PR_BODY');
+        flags.push('-f', 'merge_commit_message=PR_BODY');
       }
 
       if (mergeCommit['message'] === 'pull-request-title') {
-        flags.push('-f merge_commit_message=PR_TITLE');
+        flags.push('-f', 'merge_commit_message=PR_TITLE');
       }
 
       if (mergeCommit['message'] === 'blank') {
-        flags.push('-f merge_commit_message=BLANK');
+        flags.push('-f', 'merge_commit_message=BLANK');
       }
     }
 
@@ -450,35 +498,41 @@ export class Runner {
 
     if (squashMerge !== undefined) {
       if (squashMerge['title'] === 'pull-request-title') {
-        flags.push('-f squash_merge_commit_title=PR_TITLE');
+        flags.push('-f', 'squash_merge_commit_title=PR_TITLE');
       }
 
       if (squashMerge['title'] === 'commit-or-pull-request-title') {
-        flags.push('-f squash_merge_commit_title=COMMIT_OR_PR_TITLE');
+        flags.push('-f', 'squash_merge_commit_title=COMMIT_OR_PR_TITLE');
       }
 
       if (squashMerge['message'] === 'pull-request-body') {
-        flags.push('-f squash_merge_commit_message=PR_BODY');
+        flags.push('-f', 'squash_merge_commit_message=PR_BODY');
       }
 
       if (squashMerge['message'] === 'commit-messages') {
-        flags.push('-f squash_merge_commit_message=COMMIT_MESSAGES');
+        flags.push('-f', 'squash_merge_commit_message=COMMIT_MESSAGES');
       }
 
       if (squashMerge['message'] === 'blank') {
-        flags.push('-f squash_merge_commit_message=BLANK');
+        flags.push('-f', 'squash_merge_commit_message=BLANK');
       }
     }
 
     if (policies['webCommitSignoffRequired'] !== undefined) {
-      flags.push(`-F web_commit_signoff_required=${policies['webCommitSignoffRequired']}`);
+      flags.push('-F', `web_commit_signoff_required=${policies['webCommitSignoffRequired']}`);
     }
 
     if (flags.length === 0) {
       return undefined;
     }
 
-    return `gh api --method PATCH repos/${owner}/${repo} ${flags.join(' ')}`;
+    return [
+      'api',
+      '--method',
+      'PATCH',
+      `repos/${owner}/${repo}`,
+      ...flags,
+    ];
   }
 
   /**
@@ -496,10 +550,20 @@ export class Runner {
    */
   public static buildOwnerPlanCommand(owner: Api_Github_Runner_BuildOwnerPlanCommand_Owner, ownerType: Api_Github_Runner_BuildOwnerPlanCommand_OwnerType): Api_Github_Runner_BuildOwnerPlanCommand_Returns {
     if (ownerType === 'Organization') {
-      return `gh api orgs/${owner} --jq ${shellQuote('.plan.name // ""')}`;
+      return [
+        'api',
+        `orgs/${owner}`,
+        '--jq',
+        '.plan.name // ""',
+      ];
     }
 
-    return `gh api user --jq ${shellQuote(`if .login == "${owner}" then .plan.name // "" else "" end`)}`;
+    return [
+      'api',
+      'user',
+      '--jq',
+      `if .login == ${JSON.stringify(owner)} then .plan.name // "" else "" end`,
+    ];
   }
 
   /**
@@ -517,7 +581,12 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildPushProtectionCommand(owner: Api_Github_Runner_BuildPushProtectionCommand_Owner, repo: Api_Github_Runner_BuildPushProtectionCommand_Repo, enabled: Api_Github_Runner_BuildPushProtectionCommand_Enabled): Api_Github_Runner_BuildPushProtectionCommand_Returns {
-    return `gh repo edit ${owner}/${repo} --enable-secret-scanning-push-protection=${enabled}`;
+    return [
+      'repo',
+      'edit',
+      `${owner}/${repo}`,
+      `--enable-secret-scanning-push-protection=${enabled}`,
+    ];
   }
 
   /**
@@ -551,7 +620,15 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildRepositoryIdCommand(owner: Api_Github_Runner_BuildRepositoryIdCommand_Owner, repo: Api_Github_Runner_BuildRepositoryIdCommand_Repo): Api_Github_Runner_BuildRepositoryIdCommand_Returns {
-    return `gh repo view ${owner}/${repo} --json id --jq .id`;
+    return [
+      'repo',
+      'view',
+      `${owner}/${repo}`,
+      '--json',
+      'id',
+      '--jq',
+      '.id',
+    ];
   }
 
   /**
@@ -568,7 +645,13 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildRepositoryPermissionCommand(owner: Api_Github_Runner_BuildRepositoryPermissionCommand_Owner, repo: Api_Github_Runner_BuildRepositoryPermissionCommand_Repo): Api_Github_Runner_BuildRepositoryPermissionCommand_Returns {
-    return `gh repo view ${owner}/${repo} --json viewerPermission`;
+    return [
+      'repo',
+      'view',
+      `${owner}/${repo}`,
+      '--json',
+      'viewerPermission',
+    ];
   }
 
   /**
@@ -585,7 +668,12 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildRepositoryVisibilityCommand(owner: Api_Github_Runner_BuildRepositoryVisibilityCommand_Owner, repo: Api_Github_Runner_BuildRepositoryVisibilityCommand_Repo): Api_Github_Runner_BuildRepositoryVisibilityCommand_Returns {
-    return `gh api repos/${owner}/${repo} --jq ${shellQuote('.private, .owner.type')}`;
+    return [
+      'api',
+      `repos/${owner}/${repo}`,
+      '--jq',
+      '.private, .owner.type',
+    ];
   }
 
   /**
@@ -603,9 +691,15 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildRulesetLookupCommand(owner: Api_Github_Runner_BuildRulesetLookupCommand_Owner, repo: Api_Github_Runner_BuildRulesetLookupCommand_Repo, rulesetName: Api_Github_Runner_BuildRulesetLookupCommand_RulesetName): Api_Github_Runner_BuildRulesetLookupCommand_Returns {
-    const query: Api_Github_Runner_BuildRulesetLookupCommand_Query = `.[] | select(.name == "${rulesetName}" and .source_type == "Repository") | .id`;
+    const query: Api_Github_Runner_BuildRulesetLookupCommand_Query = `.[] | select(.name == ${JSON.stringify(rulesetName)} and .source_type == "Repository") | .id`;
 
-    return `gh api repos/${owner}/${repo}/rulesets --paginate --jq ${shellQuote(query)}`;
+    return [
+      'api',
+      `repos/${owner}/${repo}/rulesets`,
+      '--paginate',
+      '--jq',
+      query,
+    ];
   }
 
   /**
@@ -627,27 +721,32 @@ export class Runner {
   public static buildRulesetSaveCommand(owner: Api_Github_Runner_BuildRulesetSaveCommand_Owner, repo: Api_Github_Runner_BuildRulesetSaveCommand_Repo, rulesetId: Api_Github_Runner_BuildRulesetSaveCommand_RulesetId, rulesetName: Api_Github_Runner_BuildRulesetSaveCommand_RulesetName, defaultBranch: Api_Github_Runner_BuildRulesetSaveCommand_DefaultBranch): Api_Github_Runner_BuildRulesetSaveCommand_Returns {
     const enforcement: Api_Github_Runner_BuildRulesetSaveCommand_Enforcement = defaultBranch['enforcement'] ?? 'active';
     const flags: Api_Github_Runner_BuildRulesetSaveCommand_Flags = [
-      `-f ${shellQuote(`name=${rulesetName}`)}`,
-      '-f target=branch',
-      `-f enforcement=${enforcement}`,
-      `-f ${shellQuote('conditions[ref_name][include][]=~DEFAULT_BRANCH')}`,
-      `-F ${shellQuote('conditions[ref_name][exclude][]')}`,
+      '-f',
+      `name=${rulesetName}`,
+      '-f',
+      'target=branch',
+      '-f',
+      `enforcement=${enforcement}`,
+      '-f',
+      'conditions[ref_name][include][]=~DEFAULT_BRANCH',
+      '-F',
+      'conditions[ref_name][exclude][]',
     ];
 
     if (defaultBranch['blockDeletions'] === true) {
-      flags.push(`-f ${shellQuote('rules[][type]=deletion')}`);
+      flags.push('-f', 'rules[][type]=deletion');
     }
 
     if (defaultBranch['blockForcePushes'] === true) {
-      flags.push(`-f ${shellQuote('rules[][type]=non_fast_forward')}`);
+      flags.push('-f', 'rules[][type]=non_fast_forward');
     }
 
     if (defaultBranch['requireLinearHistory'] === true) {
-      flags.push(`-f ${shellQuote('rules[][type]=required_linear_history')}`);
+      flags.push('-f', 'rules[][type]=required_linear_history');
     }
 
     if (defaultBranch['requireSignedCommits'] === true) {
-      flags.push(`-f ${shellQuote('rules[][type]=required_signatures')}`);
+      flags.push('-f', 'rules[][type]=required_signatures');
     }
 
     const allowedMergeMethods: Api_Github_Runner_BuildRulesetSaveCommand_AllowedMergeMethods = defaultBranch['allowedMergeMethods'];
@@ -656,36 +755,43 @@ export class Runner {
       defaultBranch['requirePullRequest'] === true
       && allowedMergeMethods !== undefined
     ) {
-      flags.push(`-f ${shellQuote('rules[][type]=pull_request')}`);
+      flags.push('-f', 'rules[][type]=pull_request');
 
       for (const allowedMergeMethod of allowedMergeMethods) {
-        flags.push(`-f ${shellQuote(`rules[][parameters][allowed_merge_methods][]=${allowedMergeMethod}`)}`);
+        flags.push('-f', `rules[][parameters][allowed_merge_methods][]=${allowedMergeMethod}`);
       }
 
-      flags.push(`-F ${shellQuote(`rules[][parameters][dismiss_stale_reviews_on_push]=${defaultBranch['dismissStaleReviews'] ?? false}`)}`);
-      flags.push(`-F ${shellQuote(`rules[][parameters][require_code_owner_review]=${defaultBranch['requireCodeOwnerReview'] ?? false}`)}`);
-      flags.push(`-F ${shellQuote(`rules[][parameters][require_last_push_approval]=${defaultBranch['requireLastPushApproval'] ?? false}`)}`);
-      flags.push(`-F ${shellQuote(`rules[][parameters][required_approving_review_count]=${defaultBranch['requiredApprovals'] ?? 0}`)}`);
-      flags.push(`-F ${shellQuote(`rules[][parameters][required_review_thread_resolution]=${defaultBranch['requireConversationResolution'] ?? false}`)}`);
+      flags.push('-F', `rules[][parameters][dismiss_stale_reviews_on_push]=${defaultBranch['dismissStaleReviews'] ?? false}`);
+      flags.push('-F', `rules[][parameters][require_code_owner_review]=${defaultBranch['requireCodeOwnerReview'] ?? false}`);
+      flags.push('-F', `rules[][parameters][require_last_push_approval]=${defaultBranch['requireLastPushApproval'] ?? false}`);
+      flags.push('-F', `rules[][parameters][required_approving_review_count]=${defaultBranch['requiredApprovals'] ?? 0}`);
+      flags.push('-F', `rules[][parameters][required_review_thread_resolution]=${defaultBranch['requireConversationResolution'] ?? false}`);
     }
 
     const requiredStatusChecks: Api_Github_Runner_BuildRulesetSaveCommand_RequiredStatusChecks = defaultBranch['requiredStatusChecks'];
 
     if (requiredStatusChecks !== undefined && requiredStatusChecks.length > 0) {
-      flags.push(`-f ${shellQuote('rules[][type]=required_status_checks')}`);
+      flags.push('-f', 'rules[][type]=required_status_checks');
 
       for (const requiredStatusCheck of requiredStatusChecks) {
-        flags.push(`-f ${shellQuote(`rules[][parameters][required_status_checks][][context]=${requiredStatusCheck}`)}`);
+        flags.push('-f', `rules[][parameters][required_status_checks][][context]=${requiredStatusCheck}`);
       }
 
-      flags.push(`-F ${shellQuote('rules[][parameters][do_not_enforce_on_create]=false')}`);
-      flags.push(`-F ${shellQuote(`rules[][parameters][strict_required_status_checks_policy]=${defaultBranch['requireBranchesToBeUpToDate'] ?? false}`)}`);
+      flags.push('-F', 'rules[][parameters][do_not_enforce_on_create]=false');
+      flags.push('-F', `rules[][parameters][strict_required_status_checks_policy]=${defaultBranch['requireBranchesToBeUpToDate'] ?? false}`);
     }
 
     const method: Api_Github_Runner_BuildRulesetSaveCommand_Method = (rulesetId === undefined) ? 'POST' : 'PUT';
     const endpoint: Api_Github_Runner_BuildRulesetSaveCommand_Endpoint = (rulesetId === undefined) ? `repos/${owner}/${repo}/rulesets` : `repos/${owner}/${repo}/rulesets/${rulesetId}`;
 
-    return `gh api --method ${method} ${endpoint} ${flags.join(' ')} --silent`;
+    return [
+      'api',
+      '--method',
+      method,
+      endpoint,
+      ...flags,
+      '--silent',
+    ];
   }
 
   /**
@@ -703,7 +809,12 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildSecretScanningCommand(owner: Api_Github_Runner_BuildSecretScanningCommand_Owner, repo: Api_Github_Runner_BuildSecretScanningCommand_Repo, enabled: Api_Github_Runner_BuildSecretScanningCommand_Enabled): Api_Github_Runner_BuildSecretScanningCommand_Returns {
-    return `gh repo edit ${owner}/${repo} --enable-secret-scanning=${enabled}`;
+    return [
+      'repo',
+      'edit',
+      `${owner}/${repo}`,
+      `--enable-secret-scanning=${enabled}`,
+    ];
   }
 
   /**
@@ -724,20 +835,20 @@ export class Runner {
     const flags: Api_Github_Runner_BuildSelectedActionsCommand_Flags = [];
 
     if (selectedActions['githubOwned'] !== undefined) {
-      flags.push(`-F github_owned_allowed=${selectedActions['githubOwned']}`);
+      flags.push('-F', `github_owned_allowed=${selectedActions['githubOwned']}`);
     }
 
     if (selectedActions['verified'] !== undefined) {
-      flags.push(`-F verified_allowed=${selectedActions['verified']}`);
+      flags.push('-F', `verified_allowed=${selectedActions['verified']}`);
     }
 
     if (selectedActions['patterns'] !== undefined) {
       if (selectedActions['patterns'].length === 0) {
-        flags.push(`-F ${shellQuote('patterns_allowed[]')}`);
+        flags.push('-F', 'patterns_allowed[]');
       }
 
       for (const pattern of selectedActions['patterns']) {
-        flags.push(`-f ${shellQuote(`patterns_allowed[]=${pattern}`)}`);
+        flags.push('-f', `patterns_allowed[]=${pattern}`);
       }
     }
 
@@ -745,7 +856,14 @@ export class Runner {
       return undefined;
     }
 
-    return `gh api --method PUT repos/${owner}/${repo}/actions/permissions/selected-actions ${flags.join(' ')} --silent`;
+    return [
+      'api',
+      '--method',
+      'PUT',
+      `repos/${owner}/${repo}/actions/permissions/selected-actions`,
+      ...flags,
+      '--silent',
+    ];
   }
 
   /**
@@ -764,7 +882,16 @@ export class Runner {
   public static buildSponsorshipsCommand(repositoryId: Api_Github_Runner_BuildSponsorshipsCommand_RepositoryId, enabled: Api_Github_Runner_BuildSponsorshipsCommand_Enabled): Api_Github_Runner_BuildSponsorshipsCommand_Returns {
     const mutation: Api_Github_Runner_BuildSponsorshipsCommand_Mutation = 'mutation($repositoryId: ID!, $enabled: Boolean!) { updateRepository(input: { repositoryId: $repositoryId, hasSponsorshipsEnabled: $enabled }) { repository { id } } }';
 
-    return `gh api graphql -f query=${shellQuote(mutation)} -F repositoryId=${shellQuote(repositoryId)} -F enabled=${enabled}`;
+    return [
+      'api',
+      'graphql',
+      '-f',
+      `query=${mutation}`,
+      '-F',
+      `repositoryId=${repositoryId}`,
+      '-F',
+      `enabled=${enabled}`,
+    ];
   }
 
   /**
@@ -782,9 +909,21 @@ export class Runner {
    * @since 0.49.0
    */
   public static buildTopicsReplaceCommand(owner: Api_Github_Runner_BuildTopicsReplaceCommand_Owner, repo: Api_Github_Runner_BuildTopicsReplaceCommand_Repo, topics: Api_Github_Runner_BuildTopicsReplaceCommand_Topics): Api_Github_Runner_BuildTopicsReplaceCommand_Returns {
-    const topicFlags: Api_Github_Runner_BuildTopicsReplaceCommand_TopicFlags = (topics.length === 0) ? `-f ${shellQuote('names[]')}` : topics.map((topic) => `-f ${shellQuote(`names[]=${topic}`)}`).join(' ');
+    const topicFlags: Api_Github_Runner_BuildTopicsReplaceCommand_TopicFlags = (topics.length === 0) ? [
+      '-f',
+      'names[]',
+    ] : topics.flatMap((topic) => [
+      '-f',
+      `names[]=${topic}`,
+    ]);
 
-    return `gh api -X PUT /repos/${owner}/${repo}/topics ${topicFlags}`.trim();
+    return [
+      'api',
+      '-X',
+      'PUT',
+      `/repos/${owner}/${repo}/topics`,
+      ...topicFlags,
+    ];
   }
 
   /**
@@ -804,7 +943,13 @@ export class Runner {
   public static buildVulnerabilityAlertsCommand(owner: Api_Github_Runner_BuildVulnerabilityAlertsCommand_Owner, repo: Api_Github_Runner_BuildVulnerabilityAlertsCommand_Repo, enabled: Api_Github_Runner_BuildVulnerabilityAlertsCommand_Enabled): Api_Github_Runner_BuildVulnerabilityAlertsCommand_Returns {
     const method: Api_Github_Runner_BuildVulnerabilityAlertsCommand_Method = (enabled === true) ? 'PUT' : 'DELETE';
 
-    return `gh api --method ${method} repos/${owner}/${repo}/vulnerability-alerts --silent`;
+    return [
+      'api',
+      '--method',
+      method,
+      `repos/${owner}/${repo}/vulnerability-alerts`,
+      '--silent',
+    ];
   }
 
   /**
@@ -825,18 +970,25 @@ export class Runner {
     const flags: Api_Github_Runner_BuildWorkflowPermissionsCommand_Flags = [];
 
     if (actions['defaultWorkflowPermissions'] !== undefined) {
-      flags.push(`-f default_workflow_permissions=${actions['defaultWorkflowPermissions']}`);
+      flags.push('-f', `default_workflow_permissions=${actions['defaultWorkflowPermissions']}`);
     }
 
     if (actions['canApprovePullRequestReviews'] !== undefined) {
-      flags.push(`-F can_approve_pull_request_reviews=${actions['canApprovePullRequestReviews']}`);
+      flags.push('-F', `can_approve_pull_request_reviews=${actions['canApprovePullRequestReviews']}`);
     }
 
     if (flags.length === 0) {
       return undefined;
     }
 
-    return `gh api --method PUT repos/${owner}/${repo}/actions/permissions/workflow ${flags.join(' ')} --silent`;
+    return [
+      'api',
+      '--method',
+      'PUT',
+      `repos/${owner}/${repo}/actions/permissions/workflow`,
+      ...flags,
+      '--silent',
+    ];
   }
 
   /**

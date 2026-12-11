@@ -201,19 +201,16 @@ describe('ApiDockerHub.login', () => {
     });
 
     strictEqual(token, 'jwt-token');
-    deepStrictEqual(fetchSpy.mock.calls[0], [
-      'https://hub.docker.com/v2/auth/token',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          identifier: 'jacky',
-          secret: 'personal-access-token',
-        }),
-      },
-    ]);
+    strictEqual(fetchSpy.mock.calls[0]![0], 'https://hub.docker.com/v2/auth/token');
+    strictEqual(fetchSpy.mock.calls[0]![1]!['method'], 'POST');
+    deepStrictEqual(fetchSpy.mock.calls[0]![1]!['headers'], {
+      'Content-Type': 'application/json',
+    });
+    strictEqual(fetchSpy.mock.calls[0]![1]!['body'], JSON.stringify({
+      identifier: 'jacky',
+      secret: 'personal-access-token',
+    }));
+    strictEqual(fetchSpy.mock.calls[0]![1]!['signal'] instanceof AbortSignal, true);
 
     return;
   });
@@ -275,17 +272,16 @@ describe('ApiDockerHub.repositoryRequests', () => {
       body: repositoryFixture,
     });
     strictEqual(fetchSpy.mock.calls[0]![0], 'https://hub.docker.com/v2/namespaces/mrjackyliang/repositories/transmission-vpn');
-    deepStrictEqual(fetchSpy.mock.calls[1]![1], {
-      method: 'PATCH',
-      headers: {
-        'Authorization': 'Bearer jwt-token',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        description: 'Description',
-        full_description: '# Readme',
-      }),
+    strictEqual(fetchSpy.mock.calls[1]![1]!['method'], 'PATCH');
+    deepStrictEqual(fetchSpy.mock.calls[1]![1]!['headers'], {
+      'Authorization': 'Bearer jwt-token',
+      'Content-Type': 'application/json',
     });
+    strictEqual(fetchSpy.mock.calls[1]![1]!['body'], JSON.stringify({
+      description: 'Description',
+      full_description: '# Readme',
+    }));
+    strictEqual(fetchSpy.mock.calls[1]![1]!['signal'] instanceof AbortSignal, true);
     strictEqual(fetchSpy.mock.calls[2]![0], 'https://hub.docker.com/v2/namespaces/mrjackyliang/repositories/transmission-vpn/categories');
     strictEqual(fetchSpy.mock.calls[2]![1]!['method'], 'PATCH');
     strictEqual(fetchSpy.mock.calls[2]![1]!['body'], JSON.stringify([{

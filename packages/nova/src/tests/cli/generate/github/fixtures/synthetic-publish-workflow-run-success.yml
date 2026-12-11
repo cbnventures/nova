@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PUBLISH: "${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && !inputs.dry-run) }}"
+  PUBLISH: "${{ (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request') || (github.event_name == 'workflow_dispatch' && !inputs.dry-run) }}"
   ROOT_DIR: "./"
 
 jobs:
@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: "read"
-    if: "${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}"
+    if: "${{ github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion == 'success') }}"
     outputs:
       summary_work_0: "${{ steps.nova-summary.outputs.summary_work_0 }}"
       summary_workspace_0: "${{ steps.nova-summary.outputs.summary_workspace_0 }}"
@@ -229,7 +229,7 @@ jobs:
     permissions:
       contents: "read"
       id-token: "write"
-    if: "${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}"
+    if: "${{ github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion == 'success') }}"
     outputs:
       summary_work_0: "${{ steps.nova-summary.outputs.summary_work_0 }}"
       summary_workspace_0: "${{ steps.nova-summary.outputs.summary_workspace_0 }}"

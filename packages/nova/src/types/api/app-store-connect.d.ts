@@ -692,6 +692,10 @@ export type Api_AppStoreConnect_Runner_RequestWithAttempt_Body = Record<string, 
 
 export type Api_AppStoreConnect_Runner_RequestWithAttempt_Url = string;
 
+export type Api_AppStoreConnect_Runner_RequestWithAttempt_ExpectedOrigin = string;
+
+export type Api_AppStoreConnect_Runner_RequestWithAttempt_ParsedUrl = URL;
+
 export type Api_AppStoreConnect_Runner_RequestWithAttempt_Response = Response | undefined;
 
 export type Api_AppStoreConnect_Runner_RequestWithAttempt_SerializedBody = string | undefined;

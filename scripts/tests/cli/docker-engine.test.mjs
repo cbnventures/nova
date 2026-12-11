@@ -72,6 +72,7 @@ function spawnResult(status, error, stdout = '', stderr = '') {
  *
  * @param {object}  options                           - Options.
  * @param {boolean} [options.colimaInstalled]         - Colima installed.
+ * @param {string}  [options.colimaStoppedStderr]     - Colima stopped stderr.
  * @param {string}  options.context                   - Context.
  * @param {boolean} [options.dockerDesktopInstalled]  - Docker desktop installed.
  * @param {boolean} options.dockerInstalled           - Docker installed.
@@ -164,7 +165,7 @@ function configureCommands(options) {
       }
 
       if (commandLine === 'colima status') {
-        return spawnResult(1, undefined, '', 'FATA[0000] colima is not running\n');
+        return spawnResult(1, undefined, '', options['colimaStoppedStderr'] ?? 'FATA[0000] colima is not running\n');
       }
 
       return spawnResult(1, undefined, '', 'Error: connection refused');
@@ -532,6 +533,36 @@ describe('Docker engine startup', () => {
     stopDockerEngine(state['startedEngine']);
 
     expect(stopCommands).toStrictEqual([]);
+
+    return;
+  });
+
+  it.each([
+    'time="2026-12-11T14:01:51-05:00" level=fatal msg="colima is not running"\n',
+    'time="2026-12-11T14:01:51-05:00" level=fatal msg="colima (default) is not running"\n',
+  ])('detects non-TTY logfmt stopped status from Colima and stops it on teardown (%s)', (colimaStoppedStderr) => {
+    configureCommands({
+      colimaInstalled: true,
+      colimaStoppedStderr,
+      context: 'colima',
+      dockerInstalled: true,
+      running: false,
+    });
+
+    const state = ensureDockerEngine();
+
+    expect(state).toStrictEqual({
+      available: true,
+      startedEngine: {
+        label: 'Colima',
+        stopArgs: ['stop'],
+        stopCommand: 'colima',
+      },
+    });
+
+    stopDockerEngine(state['startedEngine']);
+
+    expect(stopCommands).toStrictEqual(['colima stop']);
 
     return;
   });

@@ -243,6 +243,57 @@ export type Tests_Lib_Utility_DiscoverPathsWithFile_SkipsOnlyExplicitlyExcludedR
 export type Tests_Lib_Utility_DiscoverPathsWithFile_SkipsOnlyExplicitlyExcludedRoots_RelativePaths = string[];
 
 /**
+ * Tests - Lib - Utility - ExecuteCommand - Passes Custom Environment Variables Directly To The Child Process.
+ *
+ * @since 0.62.0
+ */
+export type Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result_TextOut = string;
+
+export type Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result_TextError = string;
+
+export type Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result_Code = number;
+
+export type Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result = Readonly<{
+  textOut: Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result_TextOut;
+  textError: Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result_TextError;
+  code: Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result_Code;
+}>;
+
+/**
+ * Tests - Lib - Utility - ExecuteCommand - Passes Special Characters Literally Without Shell Interpretation.
+ *
+ * @since 0.62.0
+ */
+export type Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result_TextOut = string;
+
+export type Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result_TextError = string;
+
+export type Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result_Code = number;
+
+export type Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result = Readonly<{
+  textOut: Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result_TextOut;
+  textError: Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result_TextError;
+  code: Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result_Code;
+}>;
+
+/**
+ * Tests - Lib - Utility - ExecuteCommand - Returns A Non Zero Exit Code Without Throwing When The Command Fails.
+ *
+ * @since 0.62.0
+ */
+export type Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result_TextOut = string;
+
+export type Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result_TextError = string;
+
+export type Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result_Code = number;
+
+export type Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result = Readonly<{
+  textOut: Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result_TextOut;
+  textError: Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result_TextError;
+  code: Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result_Code;
+}>;
+
+/**
  * Tests - Lib - Utility - ExecuteShell - Preserves Quoted Commands From Directories With Shell Metacharacters.
  *
  * @since 0.34.0
@@ -797,329 +848,6 @@ export type Tests_Lib_Utility_NormalizeRouteSegment_Case = Readonly<{
 export type Tests_Lib_Utility_NormalizeRouteSegment_Cases = ReadonlyArray<Tests_Lib_Utility_NormalizeRouteSegment_Case>;
 
 export type Tests_Lib_Utility_NormalizeRouteSegment_Result = string;
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - HandlesCRLFLineEndings.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_Result = Record<string, string>;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_ResultKeys = string[];
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - HandlesValuesContainingEqualsSign.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesValuesContainingEqualsSign_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesValuesContainingEqualsSign_Result = Record<string, string>;
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - ParsesAlpineOsReleaseText.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesAlpineOsReleaseText_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesAlpineOsReleaseText_Result = Record<string, string>;
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - ParsesDebianOsReleaseText.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesDebianOsReleaseText_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesDebianOsReleaseText_Result = Record<string, string>;
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - ParsesUbuntuOsReleaseText.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesUbuntuOsReleaseText_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesUbuntuOsReleaseText_Result = Record<string, string>;
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - PreservesUnquotedValues.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_PreservesUnquotedValues_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_PreservesUnquotedValues_Result = Record<string, string>;
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - ReturnsEmptyObjectForEmptyString.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_ReturnsEmptyObjectForEmptyString_Result = Record<string, string>;
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - SkipsCommentLines.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_Result = Record<string, string>;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_ResultKeys = string[];
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - SkipsEmptyLines.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_Result = Record<string, string>;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_ResultKeys = string[];
-
-/**
- * Tests - Lib - Utility - ParseLinuxOsReleaseText - StripsDoubleQuotedValues.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_StripsDoubleQuotedValues_Text = string;
-
-export type Tests_Lib_Utility_ParseLinuxOsReleaseText_StripsDoubleQuotedValues_Result = Record<string, string>;
-
-/**
- * Tests - Lib - Utility - ParseWindowsRegistryText - HandlesLFLineEndings.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Text = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result = Record<string, Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result_Entry>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ResultKeys = string[];
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName = Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName_Entry | undefined;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild = Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild_Entry | undefined;
-
-/**
- * Tests - Lib - Utility - ParseWindowsRegistryText - ParsesMixedRegistryTypes.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Text = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result = Record<string, Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result_Entry>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ResultKeys = string[];
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName = Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName_Entry | undefined;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild = Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild_Entry | undefined;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber = Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber_Entry | undefined;
-
-/**
- * Tests - Lib - Utility - ParseWindowsRegistryText - ParsesREGDWORDValues.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Text = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result = Record<string, Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result_Entry>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber = Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber_Entry | undefined;
-
-/**
- * Tests - Lib - Utility - ParseWindowsRegistryText - ParsesREGSZValues.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Text = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result = Record<string, Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result_Entry>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName = Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName_Entry | undefined;
-
-/**
- * Tests - Lib - Utility - ParseWindowsRegistryText - ReturnsEmptyObjectForEmptyString.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result = Record<string, Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result_Entry>;
-
-/**
- * Tests - Lib - Utility - ParseWindowsRegistryText - SkipsNonMatchingLines.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Text = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result = Record<string, Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result_Entry>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ResultKeys = string[];
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName = Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName_Entry | undefined;
-
-/**
- * Tests - Lib - Utility - ParseWindowsRegistryText - TrimsTrailingWhitespaceFromData.
- *
- * @since 0.12.0
- */
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Text = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result = Record<string, Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result_Entry>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName_Entry_Type = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName_Entry_Data = string;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName_Entry = Readonly<{
-  type: Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName_Entry_Type;
-  data: Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName_Entry_Data;
-}>;
-
-export type Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName = Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName_Entry | undefined;
 
 /**
  * Tests - Lib - Utility - PathExists - ReturnsFalseForNonExistentPath.

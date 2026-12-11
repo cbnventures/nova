@@ -1,4 +1,5 @@
 import type {
+  Shared_CommandArguments,
   Shared_NovaConfig_Github,
   Shared_NovaConfig_RecipeEntry,
   Shared_NovaConfig_Recipes,
@@ -73,7 +74,7 @@ export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_GhVersion = string;
 
 export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_AuthStatus = Shared_ShellOutput;
 
-export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_ViewCommand = string;
+export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_ViewCommand = Shared_CommandArguments;
 
 export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_ViewResult = Shared_ShellOutput;
 

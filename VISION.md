@@ -69,7 +69,7 @@ The trade-off is intentional: Nova is strict by default. Teams that want guardra
 - **Recipes** (`nova recipe`) — Scripted maintenance that keeps manifests, TSConfig references, READMEs, licenses, GitHub and Docker Hub settings, and platform metadata in line with `nova.config.json`.
 - **Scaffolds** (`nova scaffold`) — Create a Nova monorepo or add app, docs, package, and tool workspaces from maintained templates.
 - **Integrations** (`nova integration`) — Guided setup for third-party developer platforms such as App Store Connect, Google Play Console, and the Discord Developer Portal.
-- **Utilities** (`nova utility`) — Configuration, changelog and release, workspace orchestration, transpile, type-check, version, and cross-platform environment helpers.
+- **Utilities** (`nova utility`) — Configuration, changelog and release, workspace orchestration, transpile, type-check, and cross-platform environment helpers.
 - **Toolkit batteries** — Importable utilities such as the Logger, CLI header, Markdown table, bootstrap, and Vitest helpers.
 - **Docusaurus preset** (`@cbnventures/docusaurus-preset-nova`) — A Docusaurus preset and theme with visual identity presets, content blocks, and local search.
 

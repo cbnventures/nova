@@ -4,7 +4,7 @@ import {
   resolveDestinationKeywords,
   resolveGithubTopicsDestination,
 } from '../../../lib/keyword-limits.js';
-import { executeShell } from '../../../lib/utility.js';
+import { executeCommand } from '../../../lib/utility.js';
 import { Logger } from '../../../toolkit/index.js';
 import { ghPrecheck } from './gh-precheck.js';
 import { handleGhFailure } from './handle-gh-failure.js';
@@ -110,10 +110,10 @@ export class Runner {
       Logger.customize({
         name: 'Runner.run',
         purpose: 'edit',
-      }).info(`Command: ${editCommand}`);
+      }).info(`Command: gh ${editCommand.join(' ')}`);
 
       if (isDryRun !== true) {
-        const editResult: Cli_Recipe_Github_SyncIdentity_Runner_Run_EditResult = await executeShell(editCommand);
+        const editResult: Cli_Recipe_Github_SyncIdentity_Runner_Run_EditResult = await executeCommand('gh', editCommand);
 
         if (editResult['code'] !== 0) {
           handleGhFailure(editResult, 'sync-identity');
@@ -130,10 +130,10 @@ export class Runner {
       Logger.customize({
         name: 'Runner.run',
         purpose: 'topics',
-      }).info(`Command: ${topicsCommand}`);
+      }).info(`Command: gh ${topicsCommand.join(' ')}`);
 
       if (isDryRun !== true) {
-        const topicsResult: Cli_Recipe_Github_SyncIdentity_Runner_Run_TopicsResult = await executeShell(topicsCommand);
+        const topicsResult: Cli_Recipe_Github_SyncIdentity_Runner_Run_TopicsResult = await executeCommand('gh', topicsCommand);
 
         if (topicsResult['code'] !== 0) {
           handleGhFailure(topicsResult, 'sync-identity');

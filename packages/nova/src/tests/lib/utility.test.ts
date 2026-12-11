@@ -1,6 +1,5 @@
 import {
   deepStrictEqual,
-  fail,
   match,
   notStrictEqual,
   ok,
@@ -38,6 +37,7 @@ import {
   currentTimestamp,
   detectShell,
   discoverPathsWithFile,
+  executeCommand,
   executeShell,
   isCommandExists,
   isExecuteShellError,
@@ -46,8 +46,6 @@ import {
   isProjectRoot,
   loadWorkspaceManifests,
   normalizeRouteSegment,
-  parseLinuxOsReleaseText,
-  parseWindowsRegistryText,
   pathExists,
   renameFileWithDate,
   saveGeneratedFile,
@@ -118,6 +116,9 @@ import type {
   Tests_Lib_Utility_DiscoverPathsWithFile_SkipsOnlyExplicitlyExcludedRoots_RealProjectRoot,
   Tests_Lib_Utility_DiscoverPathsWithFile_SkipsOnlyExplicitlyExcludedRoots_RelativePaths,
   Tests_Lib_Utility_DiscoverPathsWithFile_TemporaryDirectory,
+  Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result,
+  Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result,
+  Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result,
   Tests_Lib_Utility_ExecuteShell_PreservesQuotedCommandsFromDirectoriesWithShellMetacharacters_OriginalCwd,
   Tests_Lib_Utility_ExecuteShell_PreservesQuotedCommandsFromDirectoriesWithShellMetacharacters_Result,
   Tests_Lib_Utility_ExecuteShell_PreservesQuotedCommandsFromDirectoriesWithShellMetacharacters_SandboxDirectory,
@@ -219,53 +220,6 @@ import type {
   Tests_Lib_Utility_LoadWorkspaceManifests_TemporaryDirectory,
   Tests_Lib_Utility_NormalizeRouteSegment_Cases,
   Tests_Lib_Utility_NormalizeRouteSegment_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_ResultKeys,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_Text,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesValuesContainingEqualsSign_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesValuesContainingEqualsSign_Text,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesAlpineOsReleaseText_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesAlpineOsReleaseText_Text,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesDebianOsReleaseText_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesDebianOsReleaseText_Text,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesUbuntuOsReleaseText_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesUbuntuOsReleaseText_Text,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_PreservesUnquotedValues_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_PreservesUnquotedValues_Text,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_ReturnsEmptyObjectForEmptyString_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_ResultKeys,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_Text,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_ResultKeys,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_Text,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_StripsDoubleQuotedValues_Result,
-  Tests_Lib_Utility_ParseLinuxOsReleaseText_StripsDoubleQuotedValues_Text,
-  Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild,
-  Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName,
-  Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result,
-  Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ResultKeys,
-  Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Text,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ResultKeys,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Text,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Text,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Text,
-  Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result,
-  Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName,
-  Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result,
-  Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ResultKeys,
-  Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Text,
-  Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName,
-  Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result,
-  Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Text,
   Tests_Lib_Utility_PathExists_ReturnsFalseForNonExistentPath_NonExistentPath,
   Tests_Lib_Utility_PathExists_ReturnsFalseForNonExistentPath_Result,
   Tests_Lib_Utility_PathExists_ReturnsFalseForNonExistentPath_TemporaryDirectory,
@@ -1755,314 +1709,6 @@ describe('saveWorkspaceManifest', async () => {
 });
 
 /**
- * Tests - Lib - Utility - Parse Linux OS Release Text.
- *
- * @since 0.12.0
- */
-describe('parseLinuxOsReleaseText', async () => {
-  it('parses Ubuntu os-release text', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesUbuntuOsReleaseText_Text = [
-      'NAME="Ubuntu"',
-      'VERSION="22.04.3 LTS (Jammy Jellyfish)"',
-      'ID=ubuntu',
-      'ID_LIKE=debian',
-      'PRETTY_NAME="Ubuntu 22.04.3 LTS"',
-      'VERSION_ID="22.04"',
-    ].join('\n');
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesUbuntuOsReleaseText_Result = parseLinuxOsReleaseText(text);
-
-    strictEqual(result['NAME'], 'Ubuntu');
-    strictEqual(result['VERSION'], '22.04.3 LTS (Jammy Jellyfish)');
-    strictEqual(result['ID'], 'ubuntu');
-    strictEqual(result['ID_LIKE'], 'debian');
-    strictEqual(result['VERSION_ID'], '22.04');
-
-    return;
-  });
-
-  it('parses Alpine os-release text', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesAlpineOsReleaseText_Text = [
-      'NAME="Alpine Linux"',
-      'ID=alpine',
-      'VERSION_ID=3.19.0',
-      'PRETTY_NAME="Alpine Linux v3.19"',
-    ].join('\n');
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesAlpineOsReleaseText_Result = parseLinuxOsReleaseText(text);
-
-    strictEqual(result['NAME'], 'Alpine Linux');
-    strictEqual(result['ID'], 'alpine');
-    strictEqual(result['VERSION_ID'], '3.19.0');
-
-    return;
-  });
-
-  it('parses Debian os-release text', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesDebianOsReleaseText_Text = [
-      'PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"',
-      'NAME="Debian GNU/Linux"',
-      'VERSION_ID="12"',
-      'ID=debian',
-    ].join('\n');
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_ParsesDebianOsReleaseText_Result = parseLinuxOsReleaseText(text);
-
-    strictEqual(result['NAME'], 'Debian GNU/Linux');
-    strictEqual(result['ID'], 'debian');
-    strictEqual(result['VERSION_ID'], '12');
-
-    return;
-  });
-
-  it('skips comment lines', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_Text = [
-      '# This is a comment',
-      'NAME="Test"',
-      '# Another comment',
-      'ID=test',
-    ].join('\n');
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_Result = parseLinuxOsReleaseText(text);
-
-    const resultKeys: Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsCommentLines_ResultKeys = Object.keys(result);
-
-    strictEqual(resultKeys.length, 2);
-    strictEqual(result['NAME'], 'Test');
-    strictEqual(result['ID'], 'test');
-
-    return;
-  });
-
-  it('skips empty lines', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_Text = [
-      '',
-      'NAME="Test"',
-      '',
-      '',
-      'ID=test',
-      '',
-    ].join('\n');
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_Result = parseLinuxOsReleaseText(text);
-
-    const resultKeys: Tests_Lib_Utility_ParseLinuxOsReleaseText_SkipsEmptyLines_ResultKeys = Object.keys(result);
-
-    strictEqual(resultKeys.length, 2);
-
-    return;
-  });
-
-  it('strips double-quoted values', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_StripsDoubleQuotedValues_Text = 'NAME="Ubuntu"';
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_StripsDoubleQuotedValues_Result = parseLinuxOsReleaseText(text);
-
-    strictEqual(result['NAME'], 'Ubuntu');
-
-    return;
-  });
-
-  it('preserves unquoted values', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_PreservesUnquotedValues_Text = 'ID=ubuntu';
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_PreservesUnquotedValues_Result = parseLinuxOsReleaseText(text);
-
-    strictEqual(result['ID'], 'ubuntu');
-
-    return;
-  });
-
-  it('handles values containing equals sign', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesValuesContainingEqualsSign_Text = 'BUG_REPORT_URL="https://example.com?a=1&b=2"';
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesValuesContainingEqualsSign_Result = parseLinuxOsReleaseText(text);
-
-    strictEqual(result['BUG_REPORT_URL'], 'https://example.com?a=1&b=2');
-
-    return;
-  });
-
-  it('returns empty object for empty string', () => {
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_ReturnsEmptyObjectForEmptyString_Result = parseLinuxOsReleaseText('');
-
-    deepStrictEqual(result, {});
-
-    return;
-  });
-
-  it('handles CRLF line endings', () => {
-    const text: Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_Text = 'NAME="Test"\r\nID=test\r\nVERSION_ID="1.0"';
-
-    const result: Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_Result = parseLinuxOsReleaseText(text);
-
-    const resultKeys: Tests_Lib_Utility_ParseLinuxOsReleaseText_HandlesCRLFLineEndings_ResultKeys = Object.keys(result);
-
-    strictEqual(resultKeys.length, 3);
-    strictEqual(result['NAME'], 'Test');
-    strictEqual(result['ID'], 'test');
-    strictEqual(result['VERSION_ID'], '1.0');
-
-    return;
-  });
-
-  return;
-});
-
-/**
- * Tests - Lib - Utility - Parse Windows Registry Text.
- *
- * @since 0.12.0
- */
-describe('parseWindowsRegistryText', async () => {
-  it('parses REG_SZ values', () => {
-    const text: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Text = '    ProductName    REG_SZ    Windows 11 Pro';
-
-    const result: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_Result = parseWindowsRegistryText(text);
-
-    const productName: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGSZValues_ProductName = result['ProductName'];
-
-    if (productName === undefined) {
-      fail('Expected ProductName to be defined');
-    }
-
-    strictEqual(productName['type'], 'REG_SZ');
-    strictEqual(productName['data'], 'Windows 11 Pro');
-
-    return;
-  });
-
-  it('parses REG_DWORD values', () => {
-    const text: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Text = '    CurrentMajorVersionNumber    REG_DWORD    0xa';
-
-    const result: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_Result = parseWindowsRegistryText(text);
-    const currentMajorVersionNumber: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesREGDWORDValues_CurrentMajorVersionNumber = result['CurrentMajorVersionNumber'];
-
-    if (currentMajorVersionNumber === undefined) {
-      fail('Expected CurrentMajorVersionNumber to be defined');
-    }
-
-    strictEqual(currentMajorVersionNumber['type'], 'REG_DWORD');
-    strictEqual(currentMajorVersionNumber['data'], '0xa');
-
-    return;
-  });
-
-  it('parses mixed registry types', () => {
-    const text: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Text = [
-      'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion',
-      '    ProductName    REG_SZ    Windows 11 Pro',
-      '    CurrentBuild    REG_SZ    22631',
-      '    CurrentMajorVersionNumber    REG_DWORD    0xa',
-    ].join('\n');
-
-    const result: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_Result = parseWindowsRegistryText(text);
-
-    const resultKeys: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ResultKeys = Object.keys(result);
-
-    strictEqual(resultKeys.length, 3);
-
-    const productName: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_ProductName = result['ProductName'];
-    const currentBuild: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentBuild = result['CurrentBuild'];
-    const currentMajorVersionNumber: Tests_Lib_Utility_ParseWindowsRegistryText_ParsesMixedRegistryTypes_CurrentMajorVersionNumber = result['CurrentMajorVersionNumber'];
-
-    if (productName === undefined) {
-      fail('Expected ProductName to be defined');
-    }
-
-    if (currentBuild === undefined) {
-      fail('Expected CurrentBuild to be defined');
-    }
-
-    if (currentMajorVersionNumber === undefined) {
-      fail('Expected CurrentMajorVersionNumber to be defined');
-    }
-
-    strictEqual(productName['type'], 'REG_SZ');
-    strictEqual(currentBuild['type'], 'REG_SZ');
-    strictEqual(currentMajorVersionNumber['type'], 'REG_DWORD');
-
-    return;
-  });
-
-  it('returns empty object for empty string', () => {
-    const result: Tests_Lib_Utility_ParseWindowsRegistryText_ReturnsEmptyObjectForEmptyString_Result = parseWindowsRegistryText('');
-
-    deepStrictEqual(result, {});
-
-    return;
-  });
-
-  it('skips non-matching lines', () => {
-    const text: Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Text = [
-      'HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion',
-      '',
-      '    ProductName    REG_SZ    Windows 11 Pro',
-    ].join('\n');
-
-    const result: Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_Result = parseWindowsRegistryText(text);
-
-    const resultKeys: Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ResultKeys = Object.keys(result);
-
-    strictEqual(resultKeys.length, 1);
-
-    const productName: Tests_Lib_Utility_ParseWindowsRegistryText_SkipsNonMatchingLines_ProductName = result['ProductName'];
-
-    if (productName === undefined) {
-      fail('Expected ProductName to be defined');
-    }
-
-    strictEqual(productName['data'], 'Windows 11 Pro');
-
-    return;
-  });
-
-  it('trims trailing whitespace from data', () => {
-    const text: Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Text = '    ProductName    REG_SZ    Windows 11 Pro   ';
-
-    const result: Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_Result = parseWindowsRegistryText(text);
-
-    const productName: Tests_Lib_Utility_ParseWindowsRegistryText_TrimsTrailingWhitespaceFromData_ProductName = result['ProductName'];
-
-    if (productName === undefined) {
-      fail('Expected ProductName to be defined');
-    }
-
-    strictEqual(productName['data'], 'Windows 11 Pro');
-
-    return;
-  });
-
-  it('handles LF line endings', () => {
-    const text: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Text = '    ProductName    REG_SZ    Windows 11\n    CurrentBuild    REG_SZ    22631';
-
-    const result: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_Result = parseWindowsRegistryText(text);
-
-    const resultKeys: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ResultKeys = Object.keys(result);
-
-    strictEqual(resultKeys.length, 2);
-
-    const productName: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_ProductName = result['ProductName'];
-    const currentBuild: Tests_Lib_Utility_ParseWindowsRegistryText_HandlesLFLineEndings_CurrentBuild = result['CurrentBuild'];
-
-    if (productName === undefined) {
-      fail('Expected ProductName to be defined');
-    }
-
-    if (currentBuild === undefined) {
-      fail('Expected CurrentBuild to be defined');
-    }
-
-    strictEqual(productName['data'], 'Windows 11');
-    strictEqual(currentBuild['data'], '22631');
-
-    return;
-  });
-
-  return;
-});
-
-/**
  * Tests - Lib - Utility - Build Generated File Header.
  *
  * @since 0.16.0
@@ -2479,6 +2125,61 @@ describe('normalizeRouteSegment', () => {
       return;
     });
   }
+
+  return;
+});
+
+/**
+ * Tests - Lib - Utility - Execute Command.
+ *
+ * @since 0.62.0
+ */
+describe('executeCommand', () => {
+  it('passes special characters literally without shell interpretation', async () => {
+    const result: Tests_Lib_Utility_ExecuteCommand_PassesSpecialCharactersLiterallyWithoutShellInterpretation_Result = await executeCommand(process.execPath, [
+      '-e',
+      'process.stdout.write(process.argv[1])',
+      '$(whoami) & echo pwned %PATH% "quoted" `id`',
+    ]);
+
+    deepStrictEqual(result, {
+      textOut: '$(whoami) & echo pwned %PATH% "quoted" `id`',
+      textError: '',
+      code: 0,
+    });
+
+    return;
+  });
+
+  it('passes custom environment variables directly to the child process', async () => {
+    const result: Tests_Lib_Utility_ExecuteCommand_PassesCustomEnvironmentVariablesDirectlyToTheChildProcess_Result = await executeCommand(process.execPath, [
+      '-e',
+      'process.stdout.write(process.env.NOVA_TEST_ARG ?? "")',
+    ], {
+      env: {
+        NOVA_TEST_ARG: 'C:\\Program Files\\Test\'s\\app.exe',
+      },
+    });
+
+    deepStrictEqual(result, {
+      textOut: 'C:\\Program Files\\Test\'s\\app.exe',
+      textError: '',
+      code: 0,
+    });
+
+    return;
+  });
+
+  it('returns a non-zero exit code without throwing when the command fails', async () => {
+    const result: Tests_Lib_Utility_ExecuteCommand_ReturnsANonZeroExitCodeWithoutThrowingWhenTheCommandFails_Result = await executeCommand(process.execPath, [
+      '-e',
+      'process.stderr.write("boom"); process.exit(2);',
+    ]);
+
+    strictEqual(result['code'], 2);
+
+    return;
+  });
 
   return;
 });

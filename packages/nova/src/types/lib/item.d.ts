@@ -628,39 +628,11 @@ export type Lib_Item_SortOrderKeys = readonly [
 export type Lib_Item_PrettyNamesAbbreviation = Shared_ItemPrettyNames;
 
 /**
- * Lib - Item - Pretty Names Brand.
- *
- * @since 0.11.0
- */
-export type Lib_Item_PrettyNamesBrand = Shared_ItemPrettyNames;
-
-/**
- * Lib - Item - Pretty Names Category.
- *
- * @since 0.11.0
- */
-export type Lib_Item_PrettyNamesCategory = Shared_ItemPrettyNames;
-
-/**
- * Lib - Item - Pretty Names Column Title.
- *
- * @since 0.11.0
- */
-export type Lib_Item_PrettyNamesColumnTitle = Shared_ItemPrettyNames;
-
-/**
  * Lib - Item - Pretty Names Keyword.
  *
  * @since 0.15.0
  */
 export type Lib_Item_PrettyNamesKeyword = Shared_ItemPrettyNames;
-
-/**
- * Lib - Item - Pretty Names Type.
- *
- * @since 0.11.0
- */
-export type Lib_Item_PrettyNamesType = Shared_ItemPrettyNames;
 
 /**
  * Lib - Item - Repository Protocols.

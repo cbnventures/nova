@@ -39,8 +39,8 @@ describe('libEnvGithub', () => {
   it('lists variable and secret names and variable values when gh is available', async () => {
     vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    vi.spyOn(utility, 'executeShell').mockImplementation(async (command) => {
-      if (command.includes('--json name,value') === true) {
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async (_command, args) => {
+      if (args.join(' ').includes('--json name,value') === true) {
         return {
           textOut: JSON.stringify([
             {
@@ -57,7 +57,7 @@ describe('libEnvGithub', () => {
         };
       }
 
-      if (command.includes('variable list') === true) {
+      if (args.join(' ').includes('variable list') === true) {
         return {
           textOut: JSON.stringify([
             { name: 'CBN_A' },
@@ -68,7 +68,7 @@ describe('libEnvGithub', () => {
         };
       }
 
-      if (command.includes('secret list') === true) {
+      if (args.join(' ').includes('secret list') === true) {
         return {
           textOut: JSON.stringify([{ name: 'CBN_S' }]),
           textError: '',
@@ -102,10 +102,14 @@ describe('libEnvGithub', () => {
   });
 
   it('creates a secret stub through gh secret set', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async (command) => ({
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async (command, args) => ({
       textOut: '',
       textError: '',
-      code: (command.includes('gh secret set') === true) ? 0 : 1,
+      code: (
+        command === 'gh'
+        && args[0] === 'secret'
+        && args[1] === 'set'
+      ) ? 0 : 1,
     }));
 
     strictEqual(await libEnvGithub.createStub('CBN_TOKEN', true), true);
@@ -116,10 +120,14 @@ describe('libEnvGithub', () => {
   });
 
   it('creates a variable stub through gh variable set', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async (command) => ({
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async (command, args) => ({
       textOut: '',
       textError: '',
-      code: (command.includes('gh variable set') === true) ? 0 : 1,
+      code: (
+        command === 'gh'
+        && args[0] === 'variable'
+        && args[1] === 'set'
+      ) ? 0 : 1,
     }));
 
     strictEqual(await libEnvGithub.createStub('CBN_REGION', false), true);
@@ -130,10 +138,14 @@ describe('libEnvGithub', () => {
   });
 
   it('deletes a secret through gh secret delete', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async (command) => ({
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async (command, args) => ({
       textOut: '',
       textError: '',
-      code: (command.includes('gh secret delete') === true) ? 0 : 1,
+      code: (
+        command === 'gh'
+        && args[0] === 'secret'
+        && args[1] === 'delete'
+      ) ? 0 : 1,
     }));
 
     strictEqual(await libEnvGithub.delete('CBN_TOKEN', true), true);
@@ -143,8 +155,8 @@ describe('libEnvGithub', () => {
     return;
   });
 
-  it('shell-quotes the key name in every assembled gh command', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async () => ({
+  it('passes key names as argv entries without shell interpolation', async () => {
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async () => ({
       textOut: '',
       textError: '',
       code: 0,
@@ -156,11 +168,46 @@ describe('libEnvGithub', () => {
     await libEnvGithub.delete('CBN_TOKEN', true);
     await libEnvGithub.delete('CBN_REGION', false);
 
-    deepStrictEqual(vi.mocked(utility['executeShell']).mock.calls.map((call) => call[0]), [
-      'gh secret set "CBN_TOKEN" --body "NOVA_PLACEHOLDER"',
-      'gh variable set "CBN_REGION" --body "NOVA_PLACEHOLDER"',
-      'gh secret delete "CBN_TOKEN"',
-      'gh variable delete "CBN_REGION"',
+    deepStrictEqual(vi.mocked(utility['executeCommand']).mock.calls.map((call) => [
+      call[0],
+      call[1],
+    ]), [
+      [
+        'gh',
+        [
+          'secret',
+          'set',
+          'CBN_TOKEN',
+          '--body',
+          'NOVA_PLACEHOLDER',
+        ],
+      ],
+      [
+        'gh',
+        [
+          'variable',
+          'set',
+          'CBN_REGION',
+          '--body',
+          'NOVA_PLACEHOLDER',
+        ],
+      ],
+      [
+        'gh',
+        [
+          'secret',
+          'delete',
+          'CBN_TOKEN',
+        ],
+      ],
+      [
+        'gh',
+        [
+          'variable',
+          'delete',
+          'CBN_REGION',
+        ],
+      ],
     ]);
 
     vi.restoreAllMocks();
@@ -169,7 +216,7 @@ describe('libEnvGithub', () => {
   });
 
   it('sends a non-empty placeholder body and never an empty body when stubbing', async () => {
-    vi.spyOn(utility, 'executeShell').mockImplementation(async () => ({
+    vi.spyOn(utility, 'executeCommand').mockImplementation(async () => ({
       textOut: '',
       textError: '',
       code: 0,
@@ -181,9 +228,8 @@ describe('libEnvGithub', () => {
     // A stub written with an empty "--body" is the 422 bug: GitHub rejects an empty variable
     // outright and leaves an empty secret un-editable, so every assembled stub command for both
     // a secret and a variable must carry a non-empty placeholder body.
-    for (const stubCommand of vi.mocked(utility['executeShell']).mock.calls.map((call) => call[0])) {
-      ok(stubCommand.includes('--body ""') === false, 'createStub must never send an empty --body');
-      ok(stubCommand.includes('--body "NOVA_PLACEHOLDER"') === true, 'createStub must send a non-empty placeholder body');
+    for (const stubArgs of vi.mocked(utility['executeCommand']).mock.calls.map((call) => call[1])) {
+      ok(stubArgs[3] === '--body' && stubArgs[4] === 'NOVA_PLACEHOLDER', 'createStub must send a non-empty placeholder body');
     }
 
     vi.restoreAllMocks();

@@ -36,6 +36,13 @@ export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppP
 export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_RequestUrl = URL;
 
 /**
+ * Tests - API - App Store Connect - List Builds - Rejects Cross Origin Links Next Pagination URLs Before Sending Credentials.
+ *
+ * @since 0.62.0
+ */
+export type Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_RejectsCrossOriginLinksNextPaginationURLsBeforeSendingCredentials_FetchSpy = ReturnType<typeof vi['spyOn']>;
+
+/**
  * Tests - API - App Store Connect - API App Store Connect List Review Submissions - Requests Only Readable Fields And Open States.
  *
  * @since 0.59.0

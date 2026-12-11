@@ -69,7 +69,9 @@ export class Runner {
     }
 
     try {
-      const response: Api_NodeReleases_Runner_FetchLtsVersions_Response = await fetch('https://raw.githubusercontent.com/nodejs/Release/main/schedule.json');
+      const response: Api_NodeReleases_Runner_FetchLtsVersions_Response = await fetch('https://raw.githubusercontent.com/nodejs/Release/main/schedule.json', {
+        signal: AbortSignal.timeout(30000),
+      });
 
       if (response.ok === false) {
         Logger.customize({

@@ -256,6 +256,15 @@ export type Shared_ChangelogOptions = {
 };
 
 /**
+ * Shared - Command Arguments.
+ *
+ * @since 0.62.0
+ */
+export type Shared_CommandArgument = string;
+
+export type Shared_CommandArguments = Shared_CommandArgument[];
+
+/**
  * Shared - Corepack Package Manager.
  *
  * @since 0.26.0
@@ -1641,17 +1650,6 @@ export type Shared_JsdocHierarchyFindSummaryInfoResult_Text = string;
 export type Shared_JsdocHierarchyFindSummaryInfoResult = {
   index: Shared_JsdocHierarchyFindSummaryInfoResult_Index;
   text: Shared_JsdocHierarchyFindSummaryInfoResult_Text;
-};
-
-/**
- * Shared - Linux OS Release Entries.
- *
- * @since 0.13.0
- */
-export type Shared_LinuxOsReleaseEntry = string;
-
-export type Shared_LinuxOsReleaseEntries = {
-  [key: string]: Shared_LinuxOsReleaseEntry;
 };
 
 /**
@@ -4055,38 +4053,6 @@ export type Shared_TypeDeclarationEngineConfig = {
  * @since 0.11.0
  */
 export type Shared_UrlProtocol = 'generic' | 'repository';
-
-/**
- * Shared - Windows Registry Keys.
- *
- * @since 0.13.0
- */
-export type Shared_WindowsRegistryKey_Type =
-  'REG_NONE'
-  | 'REG_SZ'
-  | 'REG_EXPAND_SZ'
-  | 'REG_BINARY'
-  | 'REG_DWORD'
-  | 'REG_DWORD_LITTLE_ENDIAN'
-  | 'REG_DWORD_BIG_ENDIAN'
-  | 'REG_MULTI_SZ'
-  | 'REG_LINK'
-  | 'REG_FULL_RESOURCE_DESCRIPTOR'
-  | 'REG_RESOURCE_LIST'
-  | 'REG_RESOURCE_REQUIREMENTS_LIST'
-  | 'REG_QWORD'
-  | 'REG_QWORD_LITTLE_ENDIAN';
-
-export type Shared_WindowsRegistryKey_Data = string;
-
-export type Shared_WindowsRegistryKey = {
-  type: Shared_WindowsRegistryKey_Type;
-  data: Shared_WindowsRegistryKey_Data;
-};
-
-export type Shared_WindowsRegistryKeys = {
-  [key: string]: Shared_WindowsRegistryKey;
-};
 
 /**
  * Shared - Workflow Template Permission.

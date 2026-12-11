@@ -518,6 +518,7 @@ import type {
   Tests_Lib_NovaConfig_SharedNovaConfigLoad_LoadStripsUnknownFieldsFromConfigFile_LoadedProjectName,
   Tests_Lib_NovaConfig_SharedNovaConfigLoad_LoadStripsUnknownFieldsFromConfigFile_ProjectDirectory,
   Tests_Lib_NovaConfig_SharedNovaConfigLoad_OriginalCwd,
+  Tests_Lib_NovaConfig_SharedNovaConfigLoad_RejectsAbsoluteAndParentTraversalWorkspacePathKeys_ProjectDirectory,
   Tests_Lib_NovaConfig_SharedNovaConfigLoad_SandboxPrefix,
   Tests_Lib_NovaConfig_SharedNovaConfigLoad_SandboxRoot,
   Tests_Lib_NovaConfig_SharedNovaConfigLoad_TemporaryDirectory,
@@ -2250,6 +2251,48 @@ describe('Shared_NovaConfig load', async () => {
     }
 
     strictEqual(loadedUrls['repository'], 'git://github.com/user/repo.git');
+
+    return;
+  });
+
+  it('rejects absolute and parent-traversal workspace path keys', async () => {
+    const projectDirectory: Tests_Lib_NovaConfig_SharedNovaConfigLoad_RejectsAbsoluteAndParentTraversalWorkspacePathKeys_ProjectDirectory = join(sandboxRoot, 'workspace-path-traversal');
+
+    await mkdir(projectDirectory, { recursive: true });
+
+    await writeFile(join(projectDirectory, 'nova.config.json'), JSON.stringify({
+      workspaces: {
+        './packages/valid': {
+          name: 'valid-pkg',
+          role: 'package',
+          policy: 'distributable',
+        },
+        '/etc/passwd': {
+          name: 'abs-unix',
+          role: 'package',
+          policy: 'distributable',
+        },
+        '../outside': {
+          name: 'parent-escape',
+          role: 'package',
+          policy: 'distributable',
+        },
+        './packages/../../escape': {
+          name: 'nested-escape',
+          role: 'package',
+          policy: 'distributable',
+        },
+        'C:\\evil': {
+          name: 'abs-windows',
+          role: 'package',
+          policy: 'distributable',
+        },
+      },
+    }, null, 2), 'utf-8');
+
+    process.chdir(projectDirectory);
+
+    deepStrictEqual(Object.keys((await new LibNovaConfig().load())['workspaces'] ?? {}), ['./packages/valid']);
 
     return;
   });

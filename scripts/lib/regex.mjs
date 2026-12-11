@@ -16,7 +16,7 @@ export const PATTERN_APPLE_SCAFFOLD_SMOKE_CHANGELOG_RELEASE_HEADING = /^## 0\.0\
  *
  * @since 0.0.0
  */
-export const PATTERN_COLIMA_STOPPED_STATUS = /^FATA\[\d+\] colima(?: \([^\r\n]+\))? is not running$/;
+export const PATTERN_COLIMA_STOPPED_STATUS = /^(?:FATA\[\d+\] colima(?: \([^\r\n]+\))? is not running|time="[^"]+" level=fatal msg="colima(?: \([^\r\n"]+\))? is not running")$/;
 
 /**
  * Lib - Regex - Pattern Shiki Cjs Require.

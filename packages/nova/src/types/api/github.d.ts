@@ -27,7 +27,7 @@ export type Api_Github_Runner_BuildActionsPermissionsCommand_Repo = string;
 
 export type Api_Github_Runner_BuildActionsPermissionsCommand_Actions = Shared_NovaConfig_Github_Actions;
 
-export type Api_Github_Runner_BuildActionsPermissionsCommand_Returns = string | undefined;
+export type Api_Github_Runner_BuildActionsPermissionsCommand_Returns = string[] | undefined;
 
 export type Api_Github_Runner_BuildActionsPermissionsCommand_Flags = string[];
 
@@ -42,7 +42,7 @@ export type Api_Github_Runner_BuildArtifactRetentionCommand_Repo = string;
 
 export type Api_Github_Runner_BuildArtifactRetentionCommand_Days = number;
 
-export type Api_Github_Runner_BuildArtifactRetentionCommand_Returns = string;
+export type Api_Github_Runner_BuildArtifactRetentionCommand_Returns = string[];
 
 /**
  * API - GitHub - Build Automated Security Fixes Command.
@@ -55,7 +55,7 @@ export type Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Repo = string;
 
 export type Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Enabled = boolean;
 
-export type Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Returns = string;
+export type Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Returns = string[];
 
 export type Api_Github_Runner_BuildAutomatedSecurityFixesCommand_Method = 'PUT' | 'DELETE';
 
@@ -70,7 +70,7 @@ export type Api_Github_Runner_BuildBranchLookupCommand_Repo = string;
 
 export type Api_Github_Runner_BuildBranchLookupCommand_Branch = string;
 
-export type Api_Github_Runner_BuildBranchLookupCommand_Returns = string;
+export type Api_Github_Runner_BuildBranchLookupCommand_Returns = string[];
 
 /**
  * API - GitHub - Build Features Edit Command.
@@ -83,7 +83,7 @@ export type Api_Github_Runner_BuildFeaturesEditCommand_Repo = string;
 
 export type Api_Github_Runner_BuildFeaturesEditCommand_Features = Shared_NovaConfig_Github_Features;
 
-export type Api_Github_Runner_BuildFeaturesEditCommand_Returns = string | undefined;
+export type Api_Github_Runner_BuildFeaturesEditCommand_Returns = string[] | undefined;
 
 export type Api_Github_Runner_BuildFeaturesEditCommand_Flags = string[];
 
@@ -100,7 +100,7 @@ export type Api_Github_Runner_BuildIdentityEditCommand_Description = string | un
 
 export type Api_Github_Runner_BuildIdentityEditCommand_Homepage = string | undefined;
 
-export type Api_Github_Runner_BuildIdentityEditCommand_Returns = string | undefined;
+export type Api_Github_Runner_BuildIdentityEditCommand_Returns = string[] | undefined;
 
 export type Api_Github_Runner_BuildIdentityEditCommand_Flags = string[];
 
@@ -115,7 +115,7 @@ export type Api_Github_Runner_BuildLabelCreateCommand_Repo = string;
 
 export type Api_Github_Runner_BuildLabelCreateCommand_Label = Shared_NovaConfig_Github_Label;
 
-export type Api_Github_Runner_BuildLabelCreateCommand_Returns = string;
+export type Api_Github_Runner_BuildLabelCreateCommand_Returns = string[];
 
 export type Api_Github_Runner_BuildLabelCreateCommand_Description = string;
 
@@ -139,7 +139,7 @@ export type Api_Github_Runner_BuildOwnerPlanCommand_Owner = string;
 
 export type Api_Github_Runner_BuildOwnerPlanCommand_OwnerType = Shared_GithubOwnerType;
 
-export type Api_Github_Runner_BuildOwnerPlanCommand_Returns = string;
+export type Api_Github_Runner_BuildOwnerPlanCommand_Returns = string[];
 
 /**
  * API - GitHub - Build Policies Edit Command.
@@ -154,7 +154,7 @@ export type Api_Github_Runner_BuildPoliciesEditCommand_Policies = Shared_NovaCon
 
 export type Api_Github_Runner_BuildPoliciesEditCommand_DefaultBranch = string | undefined;
 
-export type Api_Github_Runner_BuildPoliciesEditCommand_Returns = string | undefined;
+export type Api_Github_Runner_BuildPoliciesEditCommand_Returns = string[] | undefined;
 
 export type Api_Github_Runner_BuildPoliciesEditCommand_Flags = string[];
 
@@ -171,7 +171,7 @@ export type Api_Github_Runner_BuildPoliciesUpdateCommand_Repo = string;
 
 export type Api_Github_Runner_BuildPoliciesUpdateCommand_Policies = Shared_NovaConfig_Github_Policies;
 
-export type Api_Github_Runner_BuildPoliciesUpdateCommand_Returns = string | undefined;
+export type Api_Github_Runner_BuildPoliciesUpdateCommand_Returns = string[] | undefined;
 
 export type Api_Github_Runner_BuildPoliciesUpdateCommand_Flags = string[];
 
@@ -190,7 +190,7 @@ export type Api_Github_Runner_BuildPushProtectionCommand_Repo = string;
 
 export type Api_Github_Runner_BuildPushProtectionCommand_Enabled = boolean;
 
-export type Api_Github_Runner_BuildPushProtectionCommand_Returns = string;
+export type Api_Github_Runner_BuildPushProtectionCommand_Returns = string[];
 
 /**
  * API - GitHub - Build Release Download Prefix.
@@ -212,7 +212,7 @@ export type Api_Github_Runner_BuildRepositoryIdCommand_Owner = string;
 
 export type Api_Github_Runner_BuildRepositoryIdCommand_Repo = string;
 
-export type Api_Github_Runner_BuildRepositoryIdCommand_Returns = string;
+export type Api_Github_Runner_BuildRepositoryIdCommand_Returns = string[];
 
 /**
  * API - GitHub - Build Repository Permission Command.
@@ -223,7 +223,7 @@ export type Api_Github_Runner_BuildRepositoryPermissionCommand_Owner = string;
 
 export type Api_Github_Runner_BuildRepositoryPermissionCommand_Repo = string;
 
-export type Api_Github_Runner_BuildRepositoryPermissionCommand_Returns = string;
+export type Api_Github_Runner_BuildRepositoryPermissionCommand_Returns = string[];
 
 /**
  * API - GitHub - Build Repository Visibility Command.
@@ -234,7 +234,7 @@ export type Api_Github_Runner_BuildRepositoryVisibilityCommand_Owner = string;
 
 export type Api_Github_Runner_BuildRepositoryVisibilityCommand_Repo = string;
 
-export type Api_Github_Runner_BuildRepositoryVisibilityCommand_Returns = string;
+export type Api_Github_Runner_BuildRepositoryVisibilityCommand_Returns = string[];
 
 /**
  * API - GitHub - Build Ruleset Lookup Command.
@@ -247,7 +247,7 @@ export type Api_Github_Runner_BuildRulesetLookupCommand_Repo = string;
 
 export type Api_Github_Runner_BuildRulesetLookupCommand_RulesetName = string;
 
-export type Api_Github_Runner_BuildRulesetLookupCommand_Returns = string;
+export type Api_Github_Runner_BuildRulesetLookupCommand_Returns = string[];
 
 export type Api_Github_Runner_BuildRulesetLookupCommand_Query = string;
 
@@ -266,7 +266,7 @@ export type Api_Github_Runner_BuildRulesetSaveCommand_RulesetName = string;
 
 export type Api_Github_Runner_BuildRulesetSaveCommand_DefaultBranch = Shared_NovaConfig_Github_Rulesets_DefaultBranch;
 
-export type Api_Github_Runner_BuildRulesetSaveCommand_Returns = string;
+export type Api_Github_Runner_BuildRulesetSaveCommand_Returns = string[];
 
 export type Api_Github_Runner_BuildRulesetSaveCommand_Enforcement = Shared_NovaConfigGithubRulesetEnforcement;
 
@@ -291,7 +291,7 @@ export type Api_Github_Runner_BuildSecretScanningCommand_Repo = string;
 
 export type Api_Github_Runner_BuildSecretScanningCommand_Enabled = boolean;
 
-export type Api_Github_Runner_BuildSecretScanningCommand_Returns = string;
+export type Api_Github_Runner_BuildSecretScanningCommand_Returns = string[];
 
 /**
  * API - GitHub - Build Selected Actions Command.
@@ -304,7 +304,7 @@ export type Api_Github_Runner_BuildSelectedActionsCommand_Repo = string;
 
 export type Api_Github_Runner_BuildSelectedActionsCommand_SelectedActions = Shared_NovaConfig_Github_Actions_SelectedActions;
 
-export type Api_Github_Runner_BuildSelectedActionsCommand_Returns = string | undefined;
+export type Api_Github_Runner_BuildSelectedActionsCommand_Returns = string[] | undefined;
 
 export type Api_Github_Runner_BuildSelectedActionsCommand_Flags = string[];
 
@@ -317,7 +317,7 @@ export type Api_Github_Runner_BuildSponsorshipsCommand_RepositoryId = string;
 
 export type Api_Github_Runner_BuildSponsorshipsCommand_Enabled = boolean;
 
-export type Api_Github_Runner_BuildSponsorshipsCommand_Returns = string;
+export type Api_Github_Runner_BuildSponsorshipsCommand_Returns = string[];
 
 export type Api_Github_Runner_BuildSponsorshipsCommand_Mutation = string;
 
@@ -332,9 +332,9 @@ export type Api_Github_Runner_BuildTopicsReplaceCommand_Repo = string;
 
 export type Api_Github_Runner_BuildTopicsReplaceCommand_Topics = Shared_NovaConfig_Github_Topics;
 
-export type Api_Github_Runner_BuildTopicsReplaceCommand_Returns = string;
+export type Api_Github_Runner_BuildTopicsReplaceCommand_Returns = string[];
 
-export type Api_Github_Runner_BuildTopicsReplaceCommand_TopicFlags = string;
+export type Api_Github_Runner_BuildTopicsReplaceCommand_TopicFlags = string[];
 
 /**
  * API - GitHub - Build Vulnerability Alerts Command.
@@ -347,7 +347,7 @@ export type Api_Github_Runner_BuildVulnerabilityAlertsCommand_Repo = string;
 
 export type Api_Github_Runner_BuildVulnerabilityAlertsCommand_Enabled = boolean;
 
-export type Api_Github_Runner_BuildVulnerabilityAlertsCommand_Returns = string;
+export type Api_Github_Runner_BuildVulnerabilityAlertsCommand_Returns = string[];
 
 export type Api_Github_Runner_BuildVulnerabilityAlertsCommand_Method = 'PUT' | 'DELETE';
 
@@ -362,7 +362,7 @@ export type Api_Github_Runner_BuildWorkflowPermissionsCommand_Repo = string;
 
 export type Api_Github_Runner_BuildWorkflowPermissionsCommand_Actions = Shared_NovaConfig_Github_Actions;
 
-export type Api_Github_Runner_BuildWorkflowPermissionsCommand_Returns = string | undefined;
+export type Api_Github_Runner_BuildWorkflowPermissionsCommand_Returns = string[] | undefined;
 
 export type Api_Github_Runner_BuildWorkflowPermissionsCommand_Flags = string[];
 

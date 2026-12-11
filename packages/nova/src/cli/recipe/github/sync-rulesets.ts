@@ -1,5 +1,5 @@
 import { Runner as ApiGithub } from '../../../api/github.js';
-import { executeShell } from '../../../lib/utility.js';
+import { executeCommand } from '../../../lib/utility.js';
 import { Logger } from '../../../toolkit/index.js';
 import { executeGhCommands } from './gh-commands.js';
 import { ghPrecheck } from './gh-precheck.js';
@@ -167,7 +167,7 @@ export class Runner {
     }
 
     const visibilityCommand: Cli_Recipe_Github_SyncRulesets_Runner_Run_VisibilityCommand = ApiGithub.buildRepositoryVisibilityCommand(owner, repo);
-    const visibilityResult: Cli_Recipe_Github_SyncRulesets_Runner_Run_VisibilityResult = await executeShell(visibilityCommand);
+    const visibilityResult: Cli_Recipe_Github_SyncRulesets_Runner_Run_VisibilityResult = await executeCommand('gh', visibilityCommand);
 
     if (visibilityResult['code'] !== 0) {
       handleGhFailure(visibilityResult, 'sync-rulesets');
@@ -179,7 +179,7 @@ export class Runner {
 
     if (visibility['isPrivate'] === true) {
       const planCommand: Cli_Recipe_Github_SyncRulesets_Runner_Run_PlanCommand = ApiGithub.buildOwnerPlanCommand(owner, visibility['ownerType']);
-      const planResult: Cli_Recipe_Github_SyncRulesets_Runner_Run_PlanResult = await executeShell(planCommand);
+      const planResult: Cli_Recipe_Github_SyncRulesets_Runner_Run_PlanResult = await executeCommand('gh', planCommand);
 
       // An unreadable plan is not proof of a free plan, so only a readable "free" skips here.
       if (
@@ -193,7 +193,7 @@ export class Runner {
     }
 
     const lookupCommand: Cli_Recipe_Github_SyncRulesets_Runner_Run_LookupCommand = ApiGithub.buildRulesetLookupCommand(owner, repo, rulesetName);
-    const lookupResult: Cli_Recipe_Github_SyncRulesets_Runner_Run_LookupResult = await executeShell(lookupCommand);
+    const lookupResult: Cli_Recipe_Github_SyncRulesets_Runner_Run_LookupResult = await executeCommand('gh', lookupCommand);
 
     if (lookupResult['code'] !== 0) {
       if (

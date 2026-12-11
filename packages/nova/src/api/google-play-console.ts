@@ -299,6 +299,7 @@ export class Runner {
         'Content-Type': `multipart/related; boundary=${boundary}`,
       },
       method: 'POST',
+      signal: AbortSignal.timeout(120000),
     });
 
     if (response.status !== 200) {
@@ -334,6 +335,7 @@ export class Runner {
         'Content-Type': 'application/octet-stream',
       },
       method: 'POST',
+      signal: AbortSignal.timeout(120000),
     });
 
     if (response.status !== 200) {
@@ -473,6 +475,7 @@ export class Runner {
     const requestInit: Api_GooglePlayConsole_Runner_Request_RequestInit = {
       headers,
       method: options['method'] ?? 'GET',
+      signal: AbortSignal.timeout(30000),
     };
 
     if (options['body'] !== undefined) {

@@ -97,7 +97,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
       },
     });
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_RecipeDisabledReturnsSilentlyWithoutExecuteShellMutationCalls_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_RecipeDisabledReturnsSilentlyWithoutExecuteShellMutationCalls_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: '',
       textError: '',
       code: 0,
@@ -141,8 +141,8 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_AllFourFeaturesDefinedCallsGhRepoEditWithAllFourEnableFlags_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_AllFourFeaturesDefinedCallsGhRepoEditWithAllFourEnableFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_AllFourFeaturesDefinedCallsGhRepoEditWithAllFourEnableFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -150,7 +150,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -158,10 +158,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -181,29 +178,30 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_AllFourFeaturesDefinedCallsGhRepoEditWithAllFourEnableFlags_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_AllFourFeaturesDefinedCallsGhRepoEditWithAllFourEnableFlags_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-issues=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-issues=true') === true,
       'Expected --enable-issues=true flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-wiki=false') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-wiki=false') === true,
       'Expected --enable-wiki=false flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-projects=false') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-projects=false') === true,
       'Expected --enable-projects=false flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-discussions=false') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-discussions=false') === true,
       'Expected --enable-discussions=false flag',
     );
 
@@ -240,8 +238,8 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyIssuesDefinedCallsGhRepoEditWithOnlyEnableIssuesFlag_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyIssuesDefinedCallsGhRepoEditWithOnlyEnableIssuesFlag_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyIssuesDefinedCallsGhRepoEditWithOnlyEnableIssuesFlag_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -249,7 +247,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -257,10 +255,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'WRITE' }),
           textError: '',
@@ -280,31 +275,32 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyIssuesDefinedCallsGhRepoEditWithOnlyEnableIssuesFlag_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyIssuesDefinedCallsGhRepoEditWithOnlyEnableIssuesFlag_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-issues=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-issues=true') === true,
       'Expected --enable-issues=true flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-wiki') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-wiki') === true,
       false,
       'Expected no --enable-wiki flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-projects') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-projects') === true,
       false,
       'Expected no --enable-projects flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-discussions') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-discussions') === true,
       false,
       'Expected no --enable-discussions flag',
     );
@@ -343,8 +339,8 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyWikiAndDiscussionsDefinedCallsGhRepoEditWithOnlyThoseTwoFlags_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyWikiAndDiscussionsDefinedCallsGhRepoEditWithOnlyThoseTwoFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyWikiAndDiscussionsDefinedCallsGhRepoEditWithOnlyThoseTwoFlags_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -352,7 +348,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -360,10 +356,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'MAINTAIN' }),
           textError: '',
@@ -383,30 +376,31 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyWikiAndDiscussionsDefinedCallsGhRepoEditWithOnlyThoseTwoFlags_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_OnlyWikiAndDiscussionsDefinedCallsGhRepoEditWithOnlyThoseTwoFlags_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     ok(editCall !== undefined, 'Expected gh repo edit call');
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-wiki=false') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-wiki=false') === true,
       'Expected --enable-wiki=false flag',
     );
 
     ok(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-discussions=true') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-discussions=true') === true,
       'Expected --enable-discussions=true flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-issues') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-issues') === true,
       false,
       'Expected no --enable-issues flag',
     );
 
     strictEqual(
-      typeof editCall[0] === 'string' && editCall[0].includes('--enable-projects') === true,
+      Array.isArray(editCall[1]) === true && editCall[1].join(' ').includes('--enable-projects') === true,
       false,
       'Expected no --enable-projects flag',
     );
@@ -442,8 +436,8 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -451,7 +445,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -459,10 +453,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -484,8 +475,9 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockExistsButAllFieldsUndefinedLogsWarnAndMakesNoGhRepoEditCall_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     strictEqual(editCall, undefined, 'Expected no gh repo edit call');
@@ -531,8 +523,8 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -540,7 +532,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -548,10 +540,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -573,8 +562,9 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_FeaturesBlockMissingLogsWarnAndMakesNoGhRepoEditCall_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
     strictEqual(editCall, undefined, 'Expected no gh repo edit call');
@@ -624,8 +614,8 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -633,7 +623,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -641,10 +631,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -664,15 +651,21 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
     const calls: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_Calls = executeShellSpy['mock']['calls'];
 
     const editCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_EditCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo edit') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo edit') === true
     ));
 
-    const authCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_AuthCall = calls.find((call) => call[0] === 'gh auth status');
+    const authCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_AuthCall = calls.find((call) => (
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ') === 'auth status'
+    ));
 
     const viewCall: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_DryRunTrueRunsPrecheckCallsButSkipsGhRepoEditCall_ViewCall = calls.find((call) => (
-      typeof call[0] === 'string'
-      && call[0].includes('gh repo view') === true
+      call[0] === 'gh'
+      && Array.isArray(call[1]) === true
+      && call[1].join(' ').includes('repo view') === true
     ));
 
     ok(authCall !== undefined, 'Expected gh auth status to be called during dry run precheck');
@@ -714,8 +707,8 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
 
     const isCommandExistsSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_GhRepoEditReturnsCode1SetsExitCode1AndLogsError_IsCommandExistsSpy = vi.spyOn(utility, 'isCommandExists').mockResolvedValue(true);
 
-    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_GhRepoEditReturnsCode1SetsExitCode1AndLogsError_ExecuteShellSpy = vi.spyOn(utility, 'executeShell').mockImplementation((cmd) => {
-      if (cmd === 'gh --version') {
+    const executeShellSpy: Tests_Cli_Recipe_Github_SyncFeatures_CliRecipeGithubSyncFeaturesRun_GhRepoEditReturnsCode1SetsExitCode1AndLogsError_ExecuteShellSpy = vi.spyOn(utility, 'executeCommand').mockImplementation((_command, args) => {
+      if (args.join(' ') === '--version') {
         return Promise.resolve({
           textOut: 'gh version 2.50.0 (2024-01-01)',
           textError: '',
@@ -723,7 +716,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (cmd === 'gh auth status') {
+      if (args.join(' ') === 'auth status') {
         return Promise.resolve({
           textOut: '',
           textError: '',
@@ -731,10 +724,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo view') === true
-      ) {
+      if (args.join(' ').includes('repo view') === true) {
         return Promise.resolve({
           textOut: JSON.stringify({ viewerPermission: 'ADMIN' }),
           textError: '',
@@ -742,10 +732,7 @@ describe('CliRecipeGithubSyncFeatures.run', () => {
         });
       }
 
-      if (
-        typeof cmd === 'string'
-        && cmd.includes('gh repo edit') === true
-      ) {
+      if (args.join(' ').includes('repo edit') === true) {
         return Promise.resolve({
           textOut: '',
           textError: 'something went wrong',

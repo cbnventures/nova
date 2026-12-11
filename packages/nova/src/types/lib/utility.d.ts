@@ -1,14 +1,16 @@
-import type { ChildProcess, ExecException, ExecOptions } from 'node:child_process';
+import type {
+  ChildProcess,
+  ExecException,
+  ExecFileOptions,
+  ExecOptions,
+} from 'node:child_process';
 import type { Dirent } from 'node:fs';
 import type { ParsedPath } from 'node:path';
 
 import type {
-  Shared_LinuxOsReleaseEntries,
   Shared_NovaConfig_Workspaces,
   Shared_NovaConfigWorkspace,
   Shared_ShellOutput,
-  Shared_WindowsRegistryKey,
-  Shared_WindowsRegistryKeys,
   Shared_WorkspaceManifest,
 } from '../shared.d.ts';
 
@@ -291,6 +293,55 @@ export type Lib_Utility_DiscoverPathsWithFile_HasTargetFile = boolean;
 export type Lib_Utility_DiscoverPathsWithFile_NextDirectory = string;
 
 /**
+ * Lib - Utility - Execute Command.
+ *
+ * @since 0.62.0
+ */
+export type Lib_Utility_ExecuteCommand_Command = string;
+
+export type Lib_Utility_ExecuteCommand_Arg = string;
+
+export type Lib_Utility_ExecuteCommand_Args = Lib_Utility_ExecuteCommand_Arg[];
+
+export type Lib_Utility_ExecuteCommand_Options_Cwd = string;
+
+export type Lib_Utility_ExecuteCommand_Options_Env = Record<string, string | undefined>;
+
+export type Lib_Utility_ExecuteCommand_Options_Timeout = number;
+
+export type Lib_Utility_ExecuteCommand_Options = {
+  cwd?: Lib_Utility_ExecuteCommand_Options_Cwd;
+  env?: Lib_Utility_ExecuteCommand_Options_Env;
+  timeout?: Lib_Utility_ExecuteCommand_Options_Timeout;
+};
+
+export type Lib_Utility_ExecuteCommand_Returns = Promise<Shared_ShellOutput>;
+
+export type Lib_Utility_ExecuteCommand_ExecFileAsync = (file: string, args: string[], options: ExecFileOptions) => Promise<{
+  stdout: string;
+  stderr: string;
+}>;
+
+export type Lib_Utility_ExecuteCommand_CommandDisplay = string;
+
+export type Lib_Utility_ExecuteCommand_ExecResult_Stdout = string;
+
+export type Lib_Utility_ExecuteCommand_ExecResult_Stderr = string;
+
+export type Lib_Utility_ExecuteCommand_ExecResult = {
+  stdout: Lib_Utility_ExecuteCommand_ExecResult_Stdout;
+  stderr: Lib_Utility_ExecuteCommand_ExecResult_Stderr;
+};
+
+export type Lib_Utility_ExecuteCommand_Stdout = string;
+
+export type Lib_Utility_ExecuteCommand_Stderr = string;
+
+export type Lib_Utility_ExecuteCommand_Output = Shared_ShellOutput;
+
+export type Lib_Utility_ExecuteCommand_ErrorOutput = Shared_ShellOutput;
+
+/**
  * Lib - Utility - Execute Shell.
  *
  * @since 0.11.0
@@ -537,76 +588,6 @@ export type Lib_Utility_NormalizeRouteSegment_Inner = string;
 export type Lib_Utility_NormalizeRouteSegment_Match = RegExpMatchArray | null;
 
 export type Lib_Utility_NormalizeRouteSegment_Scrubbed = string;
-
-/**
- * Lib - Utility - Parse Linux OS Release File.
- *
- * @since 0.13.0
- */
-export type Lib_Utility_ParseLinuxOsReleaseFile_Returns = Promise<Lib_Utility_ParseLinuxOsReleaseFile_OsReleaseEntries>;
-
-export type Lib_Utility_ParseLinuxOsReleaseFile_OsReleaseEntries = Shared_LinuxOsReleaseEntries;
-
-export type Lib_Utility_ParseLinuxOsReleaseFile_Query = Shared_ShellOutput;
-
-/**
- * Lib - Utility - Parse Linux OS Release Text.
- *
- * @since 0.13.0
- */
-export type Lib_Utility_ParseLinuxOsReleaseText_Text = string;
-
-export type Lib_Utility_ParseLinuxOsReleaseText_Returns = Shared_LinuxOsReleaseEntries;
-
-export type Lib_Utility_ParseLinuxOsReleaseText_Lines = string[];
-
-export type Lib_Utility_ParseLinuxOsReleaseText_OsReleaseEntries = Lib_Utility_ParseLinuxOsReleaseText_Returns;
-
-export type Lib_Utility_ParseLinuxOsReleaseText_Parts = string[];
-
-export type Lib_Utility_ParseLinuxOsReleaseText_Key = string | undefined;
-
-export type Lib_Utility_ParseLinuxOsReleaseText_Rest = string[];
-
-export type Lib_Utility_ParseLinuxOsReleaseText_Value = string;
-
-/**
- * Lib - Utility - Parse Windows Registry Query.
- *
- * @since 0.13.0
- */
-export type Lib_Utility_ParseWindowsRegistryQuery_RegistryPaths = string | string[];
-
-export type Lib_Utility_ParseWindowsRegistryQuery_Returns = Promise<Lib_Utility_ParseWindowsRegistryQuery_RegistryKeys>;
-
-export type Lib_Utility_ParseWindowsRegistryQuery_Paths = string[];
-
-export type Lib_Utility_ParseWindowsRegistryQuery_Query = Shared_ShellOutput;
-
-export type Lib_Utility_ParseWindowsRegistryQuery_RegistryKeys = {
-  [key: string]: Shared_WindowsRegistryKey;
-};
-
-/**
- * Lib - Utility - Parse Windows Registry Text.
- *
- * @since 0.13.0
- */
-export type Lib_Utility_ParseWindowsRegistryText_Text = string;
-
-export type Lib_Utility_ParseWindowsRegistryText_Returns = Shared_WindowsRegistryKeys;
-
-export type Lib_Utility_ParseWindowsRegistryText_Lines = string[];
-
-export type Lib_Utility_ParseWindowsRegistryText_RegistryKeys = Lib_Utility_ParseWindowsRegistryText_Returns;
-
-export type Lib_Utility_ParseWindowsRegistryText_Matches = RegExpMatchArray | null;
-
-export type Lib_Utility_ParseWindowsRegistryText_RegistryKey = string | undefined;
-
-export type Lib_Utility_ParseWindowsRegistryText_RegistryKeyType = string | undefined;
-
-export type Lib_Utility_ParseWindowsRegistryText_RegistryKeyData = string | undefined;
 
 /**
  * Lib - Utility - Path Exists.

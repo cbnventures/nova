@@ -181,29 +181,6 @@ export type Tests_Lib_Regex_LIBREGEXPATTERNDIGITS_DoesNotMatchNonDigitString_Sub
 export type Tests_Lib_Regex_LIBREGEXPATTERNDIGITS_MatchesDigitsInString_Subject = string;
 
 /**
- * Tests - Lib - Regex - LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE - CapturesContentBetweenDoubleQuotes.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_CapturesContentBetweenDoubleQuotes_Subject = string;
-
-export type Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_CapturesContentBetweenDoubleQuotes_Matches = RegExpMatchArray | null;
-
-/**
- * Tests - Lib - Regex - LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE - DoesNotMatchSingleQuotedString.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_DoesNotMatchSingleQuotedString_Subject = string;
-
-/**
- * Tests - Lib - Regex - LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE - DoesNotMatchUnquotedString.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_DoesNotMatchUnquotedString_Subject = string;
-
-/**
  * Tests - Lib - Regex - LIBREGEXPATTERNEMAILSIMPLE - DoesNotMatchMissingAtSign.
  *
  * @since 0.13.0
@@ -372,24 +349,6 @@ export type Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNEWLINES_DoesNotMatchTextWitho
 export type Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNEWLINES_MatchesLeadingNewlines_Subject = string;
 
 /**
- * Tests - Lib - Regex - LIBREGEXPATTERNLEADINGNONDIGITS - MatchesLeadingNonDigitCharacters.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_MatchesLeadingNonDigitCharacters_Subject = string;
-
-export type Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_MatchesLeadingNonDigitCharacters_Matches = RegExpMatchArray | null;
-
-/**
- * Tests - Lib - Regex - LIBREGEXPATTERNLEADINGNONDIGITS - ReturnsEmptyMatchWhenStringStartsWithDigit.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_ReturnsEmptyMatchWhenStringStartsWithDigit_Subject = string;
-
-export type Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_ReturnsEmptyMatchWhenStringStartsWithDigit_Matches = RegExpMatchArray | null;
-
-/**
  * Tests - Lib - Regex - LIBREGEXPATTERNLEADINGV - DoesNotMatchStringWithoutLeadingV.
  *
  * @since 0.13.0
@@ -547,38 +506,6 @@ export type Tests_Lib_Regex_LIBREGEXPATTERNRANGECAPTUREREMAINDER_DoesNotMatchLat
  * @since 0.13.0
  */
 export type Tests_Lib_Regex_LIBREGEXPATTERNRANGECAPTUREREMAINDER_DoesNotMatchWildcard_Subject = string;
-
-/**
- * Tests - Lib - Regex - LIBREGEXPATTERNREGISTRYQUERYLINE - DoesNotMatchEmptyLine.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_DoesNotMatchEmptyLine_Subject = string;
-
-/**
- * Tests - Lib - Regex - LIBREGEXPATTERNREGISTRYQUERYLINE - MatchesWindowsRegistryLine.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_MatchesWindowsRegistryLine_Subject = string;
-
-export type Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_MatchesWindowsRegistryLine_Matches = RegExpMatchArray | null;
-
-/**
- * Tests - Lib - Regex - LIBREGEXPATTERNRUSTCVERSIONLINE - DoesNotMatchUnrelatedVersionString.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_DoesNotMatchUnrelatedVersionString_Subject = string;
-
-/**
- * Tests - Lib - Regex - LIBREGEXPATTERNRUSTCVERSIONLINE - MatchesRustcVersionOutput.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_MatchesRustcVersionOutput_Subject = string;
-
-export type Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_MatchesRustcVersionOutput_Matches = RegExpMatchArray | null;
 
 /**
  * Tests - Lib - Regex - LIBREGEXPATTERNSEMVER - DoesNotMatchTwoPartVersion.

@@ -27,24 +27,30 @@ describe('gh commands', () => {
   });
 
   it('does not execute previewed commands during a dry run', async () => {
-    vi.spyOn(utility, 'executeShell').mockResolvedValue({
+    vi.spyOn(utility, 'executeCommand').mockResolvedValue({
       textOut: '',
       textError: '',
       code: 0,
     });
 
     await expect(executeGhCommands([
-      'gh api first',
-      'gh api second',
+      [
+        'api',
+        'first',
+      ],
+      [
+        'api',
+        'second',
+      ],
     ], 'sync-security', true)).resolves.toBe(true);
 
-    expect(utility['executeShell']).not.toHaveBeenCalled();
+    expect(utility['executeCommand']).not.toHaveBeenCalled();
 
     return;
   });
 
   it('runs mutations in order and stops at the first failure', async () => {
-    vi.spyOn(utility, 'executeShell')
+    vi.spyOn(utility, 'executeCommand')
       .mockResolvedValueOnce({
         textOut: '',
         textError: '',
@@ -57,16 +63,31 @@ describe('gh commands', () => {
       });
 
     await expect(executeGhCommands([
-      'gh api first',
-      'gh api second',
-      'gh api third',
+      [
+        'api',
+        'first',
+      ],
+      [
+        'api',
+        'second',
+      ],
+      [
+        'api',
+        'third',
+      ],
     ], 'sync-security', false)).resolves.toBe(false);
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(1, 'gh api first');
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(1, 'gh', [
+      'api',
+      'first',
+    ]);
 
-    expect(utility['executeShell']).toHaveBeenNthCalledWith(2, 'gh api second');
+    expect(utility['executeCommand']).toHaveBeenNthCalledWith(2, 'gh', [
+      'api',
+      'second',
+    ]);
 
-    expect(utility['executeShell']).toHaveBeenCalledTimes(2);
+    expect(utility['executeCommand']).toHaveBeenCalledTimes(2);
 
     return;
   });

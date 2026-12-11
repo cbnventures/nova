@@ -4043,10 +4043,12 @@ describe.sequential('CliAppStoreConnect.build', () => {
         {
           configuredPath: '../other',
           workspaceName: 'app-store-connect-release-fixture-app-sibling',
+          rejectedAtConfigLoad: true,
         },
         {
           configuredPath: './apps/linked',
           workspaceName: 'app-store-connect-release-fixture-app-linked',
+          rejectedAtConfigLoad: false,
         },
       ]) {
         for (const mode of [
@@ -4062,9 +4064,14 @@ describe.sequential('CliAppStoreConnect.build', () => {
             plan: true,
             workspace: workspaceCase['workspaceName'],
           }), (error) => (
-            error instanceof Error
-            && error.message.startsWith(`Workspace "${workspaceCase['configuredPath']}" resolves to `) === true
-            && error.message.includes('which is outside the repository') === true
+            (workspaceCase['rejectedAtConfigLoad'] === true) ? (
+              error instanceof Error
+              && error.message === `Expected one configured workspace matching "${workspaceCase['workspaceName']}"; found 0.`
+            ) : (
+              error instanceof Error
+              && error.message.startsWith(`Workspace "${workspaceCase['configuredPath']}" resolves to `) === true
+              && error.message.includes('which is outside the repository') === true
+            )
           ));
         }
       }

@@ -1978,6 +1978,20 @@ export type Lib_NovaConfig_Runner_ParseWorkspaces_Path = string;
 
 export type Lib_NovaConfig_Runner_ParseWorkspaces_Options = unknown;
 
+export type Lib_NovaConfig_Runner_ParseWorkspaces_PathSegments = string[];
+
+export type Lib_NovaConfig_Runner_ParseWorkspaces_HasParentSegment = boolean;
+
+export type Lib_NovaConfig_Runner_ParseWorkspaces_HasWindowsDrivePrefix = boolean;
+
+export type Lib_NovaConfig_Runner_ParseWorkspaces_RootAnchor = string;
+
+export type Lib_NovaConfig_Runner_ParseWorkspaces_ResolvedPath = string;
+
+export type Lib_NovaConfig_Runner_ParseWorkspaces_RelativePath = string;
+
+export type Lib_NovaConfig_Runner_ParseWorkspaces_EscapesRoot = boolean;
+
 export type Lib_NovaConfig_Runner_ParseWorkspaces_NameCandidate = string | undefined;
 
 export type Lib_NovaConfig_Runner_ParseWorkspaces_RoleCandidate = string | undefined;

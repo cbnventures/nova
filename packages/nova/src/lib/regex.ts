@@ -11,7 +11,7 @@ export const LIB_REGEX_CHARACTER_BACKSLASH = /\\/;
 /**
  * Lib - Regex - Character Backtick.
  *
- * Used by shellQuote to escape backticks in values passed to gh commands,
+ * Used by shellQuote to escape backticks in workflows-blueprint.ts values,
  * preventing command substitution inside double-quoted shell strings.
  *
  * @since 0.18.0
@@ -21,7 +21,7 @@ export const LIB_REGEX_CHARACTER_BACKTICK = /`/;
 /**
  * Lib - Regex - Character Dollar.
  *
- * Used by shellQuote to escape dollar signs in values passed to gh commands,
+ * Used by shellQuote to escape dollar signs in workflows-blueprint.ts values,
  * preventing variable expansion inside double-quoted shell strings.
  *
  * @since 0.18.0
@@ -343,16 +343,6 @@ export const LIB_REGEX_PATTERN_DESCRIPTION_LINE = /^description:\s*"?([^"]+?)"?\
  * @since 0.11.0
  */
 export const LIB_REGEX_PATTERN_DIGITS = /\d+/;
-
-/**
- * Lib - Regex - Pattern Double Quoted String Capture.
- *
- * Strips surrounding double quotes and captures the inner value. Used by dotenv
- * parsing, OS release parsing, and version exe path cleanup.
- *
- * @since 0.11.0
- */
-export const LIB_REGEX_PATTERN_DOUBLE_QUOTED_STRING_CAPTURE = /^"(.*)"$/;
 
 /**
  * Lib - Regex - Pattern Go Since Unreleased.
@@ -726,16 +716,6 @@ export const LIB_REGEX_PATTERN_IMPORT_TYPE_BLOCK = /^import type \{ (.+) \} from
 export const LIB_REGEX_PATTERN_INDEX_SUFFIX = /\/index$/;
 
 /**
- * Lib - Regex - Pattern Java Version Line.
- *
- * Parses "java -version" output to extract the version, distribution, and build
- * metadata. Used by the version utility for Java detection.
- *
- * @since 0.11.0
- */
-export const LIB_REGEX_PATTERN_JAVA_VERSION_LINE = /^(?:openjdk|java)\s+(?<javaVersion>\d+(?:\.\d+){0,2})(?:\s+\d{4}-\d{2}-\d{2})?(?:\s+LTS)?[\s\S]*?(?:(?:Runtime Environment|SE Runtime Environment)\s+)?(?:(?<distro>Oracle GraalVM|GraalVM CE|GraalVM|Corretto|Temurin|Zulu|SapMachine|Microsoft|JBR|IBM Semeru Runtime Open Edition|Eclipse OpenJ9(?: VM)?|TencentKonaJDK|KonaJDK)(?:[-\s]?(?<distroVersion>[0-9][A-Za-z0-9.+-]*))?)?\s*\(build\s+(?<build>[^)]+)\)/;
-
-/**
  * Lib - Regex - Pattern JSDoc Content Star Prefix.
  *
  * Captures the leading whitespace and star of a content line (real text
@@ -920,16 +900,6 @@ export const LIB_REGEX_PATTERN_LEADING_DOT_SLASH = /^\.\//;
 export const LIB_REGEX_PATTERN_LEADING_NEWLINES = /^\n+/;
 
 /**
- * Lib - Regex - Pattern Leading Non Digits.
- *
- * Strips all leading non-digit characters from a string. Used by the version utility
- * to extract a version number from CLI tool output.
- *
- * @since 0.11.0
- */
-export const LIB_REGEX_PATTERN_LEADING_NON_DIGITS = /^\D*/;
-
-/**
  * Lib - Regex - Pattern Leading V.
  *
  * Strips a leading "v" prefix from version strings. Used by the node-releases
@@ -1081,16 +1051,6 @@ export const LIB_REGEX_PATTERN_RANGE_MAJOR = /^[\^~]?\s*(\d+)/;
 export const LIB_REGEX_PATTERN_REGEX_SPECIAL_CHARS = /[.*+?^${}()|[\]\\]/;
 
 /**
- * Lib - Regex - Pattern Registry Query Line.
- *
- * Parses a Windows "reg query" output line into name, type, and value groups.
- * Used by the utility to read Windows registry entries.
- *
- * @since 0.11.0
- */
-export const LIB_REGEX_PATTERN_REGISTRY_QUERY_LINE = /^\s*(\S+)\s+(REG_\S+)\s+(.*)$/;
-
-/**
  * Lib - Regex - Pattern Route Catch All Segment.
  *
  * Matches and captures the parameter name of a catch-all route segment shaped
@@ -1151,16 +1111,6 @@ export const LIB_REGEX_PATTERN_ROUTE_PARALLEL_SEGMENT = /^@(.+)$/;
 export const LIB_REGEX_PATTERN_ROUTE_SEGMENT_WORD_CHARACTER = /[A-Za-z0-9_]/;
 
 /**
- * Lib - Regex - Pattern Rustc Version Line.
- *
- * Parses "rustc --version" output to extract the version, commit hash, and date.
- * Used by the version utility for Rust toolchain detection.
- *
- * @since 0.11.0
- */
-export const LIB_REGEX_PATTERN_RUSTC_VERSION_LINE = /^rustc\s+(\d+\.\d+\.\d+)\s+\((\w+)\s+([\d-]+)\)(?:\s+\(([^)]+)\))?$/;
-
-/**
  * Lib - Regex - Pattern Rust Since Unreleased.
  *
  * Matches Rustdoc declaration documentation shaped as
@@ -1173,8 +1123,8 @@ export const LIB_REGEX_PATTERN_RUST_SINCE_UNRELEASED = /((?:^|\n)[ \t]*\/\/\/[ \
 /**
  * Lib - Regex - Pattern Semver.
  *
- * Captures a semver version from within a larger string. Used by the version utility
- * to extract it from Node.js, npm, Yarn, and pnpm output.
+ * Captures a semver version from within a larger string. Used by
+ * sync-environment.ts to extract a version from npm CLI output.
  *
  * @since 0.11.0
  */

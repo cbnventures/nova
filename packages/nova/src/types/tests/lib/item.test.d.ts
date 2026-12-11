@@ -227,42 +227,6 @@ export type Tests_Lib_Item_PackageJsonKeyArrays_LibItemSortOrderKeysContainsCrit
 export type Tests_Lib_Item_PackageJsonKeyArrays_LibItemSortOrderKeysHasNoDuplicates_Unique = Set<string>;
 
 /**
- * Tests - Lib - Item - Pretty Name Maps - libItemPrettyNamesBrand Values Are Non Empty Strings.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesBrandValuesAreNonEmptyStrings_Key = string;
-
-export type Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesBrandValuesAreNonEmptyStrings_Value = string;
-
-/**
- * Tests - Lib - Item - Pretty Name Maps - libItemPrettyNamesCategory Values Are Non Empty Strings.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesCategoryValuesAreNonEmptyStrings_Key = string;
-
-export type Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesCategoryValuesAreNonEmptyStrings_Value = string;
-
-/**
- * Tests - Lib - Item - Pretty Name Maps - libItemPrettyNamesColumnTitle Values Are Non Empty Strings.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesColumnTitleValuesAreNonEmptyStrings_Key = string;
-
-export type Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesColumnTitleValuesAreNonEmptyStrings_Value = string;
-
-/**
- * Tests - Lib - Item - Pretty Name Maps - libItemPrettyNamesType Values Are Non Empty Strings.
- *
- * @since 0.13.0
- */
-export type Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesTypeValuesAreNonEmptyStrings_Key = string;
-
-export type Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesTypeValuesAreNonEmptyStrings_Value = string;
-
-/**
  * Tests - Lib - Item - Reserved Dotenv Keys - libItemReservedDotenvKeys Exactly Matches The Bundled Dotenv Template Keys.
  *
  * @since 0.20.0

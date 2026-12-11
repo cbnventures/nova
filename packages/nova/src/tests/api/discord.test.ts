@@ -39,6 +39,7 @@ describe('ApiDiscord.fetchCurrentApplication', async () => {
         'Authorization': 'Bot example-token',
         'Accept': 'application/json',
       },
+      signal: expect.any(AbortSignal),
     });
 
     return;

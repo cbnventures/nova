@@ -1,4 +1,4 @@
-import { executeShell } from '../../../lib/utility.js';
+import { executeCommand } from '../../../lib/utility.js';
 import { Logger } from '../../../toolkit/index.js';
 import { handleGhFailure } from './handle-gh-failure.js';
 
@@ -36,7 +36,7 @@ async function executeGhCommand(commands: Cli_Recipe_Github_GhCommands_ExecuteGh
     return true;
   }
 
-  const result: Cli_Recipe_Github_GhCommands_ExecuteGhCommand_Result = await executeShell(command);
+  const result: Cli_Recipe_Github_GhCommands_ExecuteGhCommand_Result = await executeCommand('gh', command);
 
   if (result['code'] !== 0) {
     handleGhFailure(result, recipeName);
@@ -66,7 +66,7 @@ export async function executeGhCommands(commands: Cli_Recipe_Github_GhCommands_E
     Logger.customize({
       name: 'executeGhCommands',
       purpose: 'command',
-    }).info(`Command: ${command}`);
+    }).info(`Command: gh ${command.join(' ')}`);
   }
 
   if (isDryRun === true) {

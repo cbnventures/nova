@@ -174,7 +174,9 @@ export class Runner {
     }
 
     try {
-      const response: Api_DockerHub_Runner_FetchCategories_Response = await fetch(`${apiUrl}/categories`);
+      const response: Api_DockerHub_Runner_FetchCategories_Response = await fetch(`${apiUrl}/categories`, {
+        signal: AbortSignal.timeout(30000),
+      });
 
       if (response.ok === false) {
         Logger.customize({
@@ -383,6 +385,7 @@ export class Runner {
           identifier: credentials['username'],
           secret: credentials['secret'],
         }),
+        signal: AbortSignal.timeout(30000),
       });
 
       if (response.ok === false) {
@@ -490,6 +493,7 @@ export class Runner {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(30000),
       };
 
       if (body !== undefined) {

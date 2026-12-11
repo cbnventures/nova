@@ -1,4 +1,5 @@
 import type {
+  Shared_CommandArguments,
   Shared_KeywordDestination,
   Shared_NovaConfig_Github,
   Shared_NovaConfigConfig,
@@ -43,10 +44,10 @@ export type Cli_Recipe_Github_SyncIdentity_Runner_Run_TopicsLimitMessage = strin
 
 export type Cli_Recipe_Github_SyncIdentity_Runner_Run_Topics = string[] | undefined;
 
-export type Cli_Recipe_Github_SyncIdentity_Runner_Run_EditCommand = string | undefined;
+export type Cli_Recipe_Github_SyncIdentity_Runner_Run_EditCommand = Shared_CommandArguments | undefined;
 
 export type Cli_Recipe_Github_SyncIdentity_Runner_Run_EditResult = Shared_ShellOutput;
 
-export type Cli_Recipe_Github_SyncIdentity_Runner_Run_TopicsCommand = string;
+export type Cli_Recipe_Github_SyncIdentity_Runner_Run_TopicsCommand = Shared_CommandArguments;
 
 export type Cli_Recipe_Github_SyncIdentity_Runner_Run_TopicsResult = Shared_ShellOutput;

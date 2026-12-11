@@ -1,4 +1,5 @@
 import type {
+  Shared_CommandArguments,
   Shared_NovaConfig_Github,
   Shared_NovaConfig_Github_Policies,
   Shared_NovaConfig_Github_Policies_MergeCommit,
@@ -34,7 +35,7 @@ export type Cli_Recipe_Github_SyncPolicies_Runner_Run_Policies = Shared_NovaConf
 
 export type Cli_Recipe_Github_SyncPolicies_Runner_Run_DefaultBranch = string | undefined;
 
-export type Cli_Recipe_Github_SyncPolicies_Runner_Run_BranchCommand = string;
+export type Cli_Recipe_Github_SyncPolicies_Runner_Run_BranchCommand = Shared_CommandArguments;
 
 export type Cli_Recipe_Github_SyncPolicies_Runner_Run_BranchResult = Shared_ShellOutput;
 
@@ -42,9 +43,9 @@ export type Cli_Recipe_Github_SyncPolicies_Runner_Run_MergeCommit = Shared_NovaC
 
 export type Cli_Recipe_Github_SyncPolicies_Runner_Run_SquashMerge = Shared_NovaConfig_Github_Policies_SquashMerge | undefined;
 
-export type Cli_Recipe_Github_SyncPolicies_Runner_Run_RepoEditCommand = string | undefined;
+export type Cli_Recipe_Github_SyncPolicies_Runner_Run_RepoEditCommand = Shared_CommandArguments | undefined;
 
-export type Cli_Recipe_Github_SyncPolicies_Runner_Run_ApiCommand = string | undefined;
+export type Cli_Recipe_Github_SyncPolicies_Runner_Run_ApiCommand = Shared_CommandArguments | undefined;
 
 export type Cli_Recipe_Github_SyncPolicies_Runner_Run_RepoEditResult = Shared_ShellOutput;
 

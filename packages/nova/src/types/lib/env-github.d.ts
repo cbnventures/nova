@@ -46,11 +46,11 @@ export type Lib_EnvGithub_VariableValueResult = Shared_ShellOutput;
 
 export type Lib_EnvGithub_StubPlaceholder = string;
 
-export type Lib_EnvGithub_StubCommand = string;
+export type Lib_EnvGithub_StubCommand = string[];
 
 export type Lib_EnvGithub_StubResult = Shared_ShellOutput;
 
-export type Lib_EnvGithub_DeleteCommand = string;
+export type Lib_EnvGithub_DeleteCommand = string[];
 
 export type Lib_EnvGithub_DeleteResult = Shared_ShellOutput;
 

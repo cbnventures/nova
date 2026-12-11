@@ -4,7 +4,7 @@ import { Runner as LibNovaConfig } from '../../../lib/nova-config.js';
 import { LIB_REGEX_PATTERN_GH_VERSION } from '../../../lib/regex.js';
 import {
   compareSemver,
-  executeShell,
+  executeCommand,
   isCommandExists,
   isProjectRoot,
 } from '../../../lib/utility.js';
@@ -112,7 +112,7 @@ export async function ghPrecheck(recipeName: Cli_Recipe_Github_GhPrecheck_GhPrec
     return undefined;
   }
 
-  const ghVersionOutput: Cli_Recipe_Github_GhPrecheck_GhPrecheck_GhVersionOutput = await executeShell('gh --version');
+  const ghVersionOutput: Cli_Recipe_Github_GhPrecheck_GhPrecheck_GhVersionOutput = await executeCommand('gh', ['--version']);
   const ghVersionPattern: Cli_Recipe_Github_GhPrecheck_GhPrecheck_GhVersionPattern = new RegExp(LIB_REGEX_PATTERN_GH_VERSION.source);
   const ghVersionMatch: Cli_Recipe_Github_GhPrecheck_GhPrecheck_GhVersionMatch = ghVersionOutput['textOut'].match(ghVersionPattern);
 
@@ -134,7 +134,10 @@ export async function ghPrecheck(recipeName: Cli_Recipe_Github_GhPrecheck_GhPrec
     return undefined;
   }
 
-  const authStatus: Cli_Recipe_Github_GhPrecheck_GhPrecheck_AuthStatus = await executeShell('gh auth status');
+  const authStatus: Cli_Recipe_Github_GhPrecheck_GhPrecheck_AuthStatus = await executeCommand('gh', [
+    'auth',
+    'status',
+  ]);
 
   if (authStatus['code'] !== 0) {
     Logger.error(`Skipping ${recipeName}. The "gh" CLI is not authenticated.`);
@@ -145,7 +148,7 @@ export async function ghPrecheck(recipeName: Cli_Recipe_Github_GhPrecheck_GhPrec
   }
 
   const viewCommand: Cli_Recipe_Github_GhPrecheck_GhPrecheck_ViewCommand = ApiGithub.buildRepositoryPermissionCommand(owner, repo);
-  const viewResult: Cli_Recipe_Github_GhPrecheck_GhPrecheck_ViewResult = await executeShell(viewCommand);
+  const viewResult: Cli_Recipe_Github_GhPrecheck_GhPrecheck_ViewResult = await executeCommand('gh', viewCommand);
 
   if (viewResult['code'] !== 0) {
     Logger.error(`Skipping ${recipeName}. Cannot access ${owner}/${repo}.`);

@@ -1,5 +1,5 @@
 import { Runner as ApiGithub } from '../../../api/github.js';
-import { executeShell } from '../../../lib/utility.js';
+import { executeCommand } from '../../../lib/utility.js';
 import { Logger } from '../../../toolkit/index.js';
 import { ghPrecheck } from './gh-precheck.js';
 import { handleGhFailure } from './handle-gh-failure.js';
@@ -69,7 +69,7 @@ export class Runner {
 
     if (policies['defaultBranch'] !== undefined) {
       const branchCommand: Cli_Recipe_Github_SyncPolicies_Runner_Run_BranchCommand = ApiGithub.buildBranchLookupCommand(owner, repo, policies['defaultBranch']);
-      const branchResult: Cli_Recipe_Github_SyncPolicies_Runner_Run_BranchResult = await executeShell(branchCommand);
+      const branchResult: Cli_Recipe_Github_SyncPolicies_Runner_Run_BranchResult = await executeCommand('gh', branchCommand);
 
       if (branchResult['code'] === 0) {
         defaultBranch = policies['defaultBranch'];
@@ -122,14 +122,14 @@ export class Runner {
       Logger.customize({
         name: 'Runner.run',
         purpose: 'command',
-      }).info(`Command: ${repoEditCommand}`);
+      }).info(`Command: gh ${repoEditCommand.join(' ')}`);
     }
 
     if (apiCommand !== undefined) {
       Logger.customize({
         name: 'Runner.run',
         purpose: 'command',
-      }).info(`Command: ${apiCommand}`);
+      }).info(`Command: gh ${apiCommand.join(' ')}`);
     }
 
     if (isDryRun === true) {
@@ -137,7 +137,7 @@ export class Runner {
     }
 
     if (repoEditCommand !== undefined) {
-      const repoEditResult: Cli_Recipe_Github_SyncPolicies_Runner_Run_RepoEditResult = await executeShell(repoEditCommand);
+      const repoEditResult: Cli_Recipe_Github_SyncPolicies_Runner_Run_RepoEditResult = await executeCommand('gh', repoEditCommand);
 
       if (repoEditResult['code'] !== 0) {
         handleGhFailure(repoEditResult, 'sync-policies');
@@ -147,7 +147,7 @@ export class Runner {
     }
 
     if (apiCommand !== undefined) {
-      const apiResult: Cli_Recipe_Github_SyncPolicies_Runner_Run_ApiResult = await executeShell(apiCommand);
+      const apiResult: Cli_Recipe_Github_SyncPolicies_Runner_Run_ApiResult = await executeCommand('gh', apiCommand);
 
       if (apiResult['code'] !== 0) {
         handleGhFailure(apiResult, 'sync-policies');

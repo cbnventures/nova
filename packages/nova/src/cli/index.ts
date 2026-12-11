@@ -84,7 +84,6 @@ import { Runner as CliUtilityRunScripts } from './utility/run-scripts.js';
 import { Runner as CliUtilityRunWorkspaces } from './utility/run-workspaces.js';
 import { Runner as CliUtilityTranspile } from './utility/transpile.js';
 import { Runner as CliUtilityTypeCheck } from './utility/type-check.js';
-import { Runner as CliUtilityVersion } from './utility/version.js';
 
 import type {
   Cli_Index_CLI_Constructor_HeaderText,
@@ -1946,23 +1945,6 @@ class CLI {
       .option('--pass-with-no-inputs', 'Pass when the project matches no input files')
       .action(async (options) => {
         await this.executeCommand<typeof options>(options, CliUtilityTypeCheck['run']);
-
-        return;
-      });
-
-    utility
-      .command('version')
-      .alias('ver')
-      .usage('[options]')
-      .description('Snapshot of your development stack versions')
-      .option('-a, --all', 'Show all available versions')
-      .option('-b, --browser', 'Show web browser versions')
-      .option('-e, --env', 'Show environment manager versions')
-      .option('-i, --interpreter', 'Show interpreter / runtime versions')
-      .option('-n, --node', 'Show Node.js and related package manager versions')
-      .option('-o, --os', 'Show operating system details')
-      .action(async (options) => {
-        await this.executeCommand<typeof options>(options, CliUtilityVersion['run']);
 
         return;
       });

@@ -1701,7 +1701,7 @@ export class Runner {
         if (hasWorkflowRunNode === false) {
           on.push(Runner.buildWorkflowRunTrigger(dependsOnNames));
 
-          publishConditionParts.push('github.event_name == \'workflow_run\'');
+          publishConditionParts.push('github.event_name == \'workflow_run\' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != \'pull_request\'');
 
           runNameParts.push('github.event.workflow_run.head_branch');
 
@@ -1709,13 +1709,17 @@ export class Runner {
         }
 
         // The first trigger declaring a jobs condition wins, gating every job
-        // on the upstream conclusion; the any variant declares none.
+        // on the upstream repository, non-pull-request event, and conclusion.
         if (jobsCondition === undefined && triggerName === 'workflow-run-success') {
-          jobsCondition = Runner.expr('github.event_name != \'workflow_run\' || github.event.workflow_run.conclusion == \'success\'');
+          jobsCondition = Runner.expr('github.event_name != \'workflow_run\' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != \'pull_request\' && github.event.workflow_run.conclusion == \'success\')');
         }
 
         if (jobsCondition === undefined && triggerName === 'workflow-run-failure') {
-          jobsCondition = Runner.expr('github.event_name != \'workflow_run\' || github.event.workflow_run.conclusion == \'failure\'');
+          jobsCondition = Runner.expr('github.event_name != \'workflow_run\' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != \'pull_request\' && github.event.workflow_run.conclusion == \'failure\')');
+        }
+
+        if (jobsCondition === undefined && triggerName === 'workflow-run-any') {
+          jobsCondition = Runner.expr('github.event_name != \'workflow_run\' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != \'pull_request\')');
         }
       }
     }

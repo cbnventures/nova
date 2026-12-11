@@ -1,5 +1,11 @@
 import { promises as fs } from 'node:fs';
-import { join } from 'node:path';
+import {
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+  sep,
+} from 'node:path';
 
 import { Logger } from '../toolkit/index.js';
 import {
@@ -629,8 +635,11 @@ import type {
   Lib_NovaConfig_Runner_ParseWorkflowWith_SortedEntries,
   Lib_NovaConfig_Runner_ParseWorkflowWith_Value,
   Lib_NovaConfig_Runner_ParseWorkspaces_AllowedPolicies,
+  Lib_NovaConfig_Runner_ParseWorkspaces_EscapesRoot,
   Lib_NovaConfig_Runner_ParseWorkspaces_GithubActionDescription,
   Lib_NovaConfig_Runner_ParseWorkspaces_GithubActionValue,
+  Lib_NovaConfig_Runner_ParseWorkspaces_HasParentSegment,
+  Lib_NovaConfig_Runner_ParseWorkspaces_HasWindowsDrivePrefix,
   Lib_NovaConfig_Runner_ParseWorkspaces_IsNameAllowed,
   Lib_NovaConfig_Runner_ParseWorkspaces_IsNameAllowed_Base,
   Lib_NovaConfig_Runner_ParseWorkspaces_IsNameAllowed_Descriptor,
@@ -640,13 +649,17 @@ import type {
   Lib_NovaConfig_Runner_ParseWorkspaces_NameCandidate,
   Lib_NovaConfig_Runner_ParseWorkspaces_Options,
   Lib_NovaConfig_Runner_ParseWorkspaces_Path,
+  Lib_NovaConfig_Runner_ParseWorkspaces_PathSegments,
   Lib_NovaConfig_Runner_ParseWorkspaces_PfsenseComment,
   Lib_NovaConfig_Runner_ParseWorkspaces_PfsenseValue,
   Lib_NovaConfig_Runner_ParseWorkspaces_Policy,
   Lib_NovaConfig_Runner_ParseWorkspaces_PolicyCandidate,
+  Lib_NovaConfig_Runner_ParseWorkspaces_RelativePath,
+  Lib_NovaConfig_Runner_ParseWorkspaces_ResolvedPath,
   Lib_NovaConfig_Runner_ParseWorkspaces_Returns,
   Lib_NovaConfig_Runner_ParseWorkspaces_Role,
   Lib_NovaConfig_Runner_ParseWorkspaces_RoleCandidate,
+  Lib_NovaConfig_Runner_ParseWorkspaces_RootAnchor,
   Lib_NovaConfig_Runner_ParseWorkspaces_Slug,
   Lib_NovaConfig_Runner_ParseWorkspaces_SortedWorkspaces,
   Lib_NovaConfig_Runner_ParseWorkspaces_Value,
@@ -1938,6 +1951,31 @@ export class Runner {
     for (const valueEntry of Object.entries(value)) {
       const path: Lib_NovaConfig_Runner_ParseWorkspaces_Path = valueEntry[0];
       const options: Lib_NovaConfig_Runner_ParseWorkspaces_Options = valueEntry[1];
+      const pathSegments: Lib_NovaConfig_Runner_ParseWorkspaces_PathSegments = path.replaceAll('\\', '/').split('/');
+      const hasParentSegment: Lib_NovaConfig_Runner_ParseWorkspaces_HasParentSegment = pathSegments.includes('..');
+      const hasWindowsDrivePrefix: Lib_NovaConfig_Runner_ParseWorkspaces_HasWindowsDrivePrefix = path.length >= 2 && path[1] === ':';
+      const rootAnchor: Lib_NovaConfig_Runner_ParseWorkspaces_RootAnchor = resolve('nova-workspace-root');
+      const resolvedPath: Lib_NovaConfig_Runner_ParseWorkspaces_ResolvedPath = resolve(rootAnchor, path);
+      const relativePath: Lib_NovaConfig_Runner_ParseWorkspaces_RelativePath = relative(rootAnchor, resolvedPath);
+      const escapesRoot: Lib_NovaConfig_Runner_ParseWorkspaces_EscapesRoot = (
+        isAbsolute(path) === true
+        || path.startsWith('/') === true
+        || path.startsWith('\\') === true
+        || hasWindowsDrivePrefix === true
+        || hasParentSegment === true
+        || relativePath === '..'
+        || relativePath.startsWith(`..${sep}`) === true
+        || isAbsolute(relativePath) === true
+      );
+
+      if (escapesRoot === true) {
+        Logger.customize({
+          name: 'Runner.parseWorkspaces',
+          purpose: 'workspaces',
+        }).warn(`Workspace "${path}" must stay within the repository root. Skipping ...`);
+
+        continue;
+      }
 
       if (isPlainObject(options) === false) {
         Logger.customize({

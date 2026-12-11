@@ -1,7 +1,6 @@
 import {
-  executeShell,
+  executeCommand,
   isCommandExists,
-  shellQuote,
 } from './utility.js';
 
 import type {
@@ -114,7 +113,10 @@ export const libEnvGithub: Lib_EnvGithub_LibEnvGithub = {
       };
     }
 
-    const authResult: Lib_EnvGithub_AuthResult = await executeShell('gh auth status');
+    const authResult: Lib_EnvGithub_AuthResult = await executeCommand('gh', [
+      'auth',
+      'status',
+    ]);
 
     if (authResult['code'] !== 0) {
       return {
@@ -124,9 +126,24 @@ export const libEnvGithub: Lib_EnvGithub_LibEnvGithub = {
       };
     }
 
-    const variableResult: Lib_EnvGithub_VariableResult = await executeShell('gh variable list --json name');
-    const secretResult: Lib_EnvGithub_SecretResult = await executeShell('gh secret list --json name');
-    const variableValueResult: Lib_EnvGithub_VariableValueResult = await executeShell('gh variable list --json name,value');
+    const variableResult: Lib_EnvGithub_VariableResult = await executeCommand('gh', [
+      'variable',
+      'list',
+      '--json',
+      'name',
+    ]);
+    const secretResult: Lib_EnvGithub_SecretResult = await executeCommand('gh', [
+      'secret',
+      'list',
+      '--json',
+      'name',
+    ]);
+    const variableValueResult: Lib_EnvGithub_VariableValueResult = await executeCommand('gh', [
+      'variable',
+      'list',
+      '--json',
+      'name,value',
+    ]);
 
     return {
       available: true,
@@ -139,14 +156,34 @@ export const libEnvGithub: Lib_EnvGithub_LibEnvGithub = {
     // GitHub rejects an empty variable (422) and will not save an empty secret in its UI, so
     // both branches write a non-empty placeholder the consumer replaces with the real value later.
     const stubPlaceholder: Lib_EnvGithub_StubPlaceholder = 'NOVA_PLACEHOLDER';
-    const stubCommand: Lib_EnvGithub_StubCommand = (secret === true) ? `gh secret set ${shellQuote(name)} --body ${shellQuote(stubPlaceholder)}` : `gh variable set ${shellQuote(name)} --body ${shellQuote(stubPlaceholder)}`;
-    const stubResult: Lib_EnvGithub_StubResult = await executeShell(stubCommand);
+    const stubCommand: Lib_EnvGithub_StubCommand = (secret === true) ? [
+      'secret',
+      'set',
+      name,
+      '--body',
+      stubPlaceholder,
+    ] : [
+      'variable',
+      'set',
+      name,
+      '--body',
+      stubPlaceholder,
+    ];
+    const stubResult: Lib_EnvGithub_StubResult = await executeCommand('gh', stubCommand);
 
     return stubResult['code'] === 0;
   },
   delete: async (name, secret) => {
-    const deleteCommand: Lib_EnvGithub_DeleteCommand = (secret === true) ? `gh secret delete ${shellQuote(name)}` : `gh variable delete ${shellQuote(name)}`;
-    const deleteResult: Lib_EnvGithub_DeleteResult = await executeShell(deleteCommand);
+    const deleteCommand: Lib_EnvGithub_DeleteCommand = (secret === true) ? [
+      'secret',
+      'delete',
+      name,
+    ] : [
+      'variable',
+      'delete',
+      name,
+    ];
+    const deleteResult: Lib_EnvGithub_DeleteResult = await executeCommand('gh', deleteCommand);
 
     return deleteResult['code'] === 0;
   },

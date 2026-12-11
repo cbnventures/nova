@@ -32,6 +32,7 @@ import {
   stopDockerEngine,
 } from './lib/docker-engine.mjs';
 import { PATTERN_APPLE_SCAFFOLD_SMOKE_CHANGELOG_RELEASE_HEADING } from './lib/regex.mjs';
+import { registerScaffoldTeardown } from './lib/scaffold-teardown.mjs';
 import {
   createScaffoldTemporaryDirectory,
   removeScaffoldTemporaryDirectory,
@@ -1797,6 +1798,20 @@ async function checkScaffolds() {
   const novaCliPath = join(repositoryDirectory, 'packages', 'nova', 'bin', 'nova.mjs');
   let dockerEngine = /** @type {ReturnType<typeof ensureDockerEngine> | undefined} */ (undefined);
   let primaryError = undefined;
+  const teardown = registerScaffoldTeardown({
+    removeTemporaryDirectory: () => {
+      removeScaffoldTemporaryDirectory(temporaryDirectory);
+
+      return;
+    },
+    stopOwnedDockerEngine: () => {
+      if (dockerEngine !== undefined) {
+        stopDockerEngine(dockerEngine['startedEngine']);
+      }
+
+      return;
+    },
+  });
 
   try {
     dockerEngine = ensureDockerEngine();
@@ -2664,21 +2679,9 @@ async function checkScaffolds() {
 
     throw error;
   } finally {
-    const cleanupErrors = [];
+    teardown.dispose();
 
-    try {
-      removeScaffoldTemporaryDirectory(temporaryDirectory);
-    } catch (cleanupError) {
-      cleanupErrors.push(cleanupError);
-    }
-
-    try {
-      if (dockerEngine !== undefined) {
-        stopDockerEngine(dockerEngine['startedEngine']);
-      }
-    } catch (cleanupError) {
-      cleanupErrors.push(cleanupError);
-    }
+    const cleanupErrors = teardown.runCleanupOnce();
 
     if (cleanupErrors.length > 0) {
       if (primaryError === undefined) {

@@ -25,11 +25,7 @@ import type {
   Lib_Item_OperatingSystemFilePatterns,
   Lib_Item_OperatingSystemFilesByPlatform,
   Lib_Item_PrettyNamesAbbreviation,
-  Lib_Item_PrettyNamesBrand,
-  Lib_Item_PrettyNamesCategory,
-  Lib_Item_PrettyNamesColumnTitle,
   Lib_Item_PrettyNamesKeyword,
-  Lib_Item_PrettyNamesType,
   Lib_Item_RecipesByCategory,
   Lib_Item_RepositoryProtocols,
   Lib_Item_ReservedDotenvKeys,
@@ -932,71 +928,6 @@ export const libItemPrettyNamesAbbreviation: Lib_Item_PrettyNamesAbbreviation = 
 };
 
 /**
- * Lib - Item - Pretty Names Brand.
- *
- * Maps camelCase brand keys to their display names. The version command uses this to
- * label rows in the environment table printed to the terminal.
- *
- * @since 0.11.0
- */
-export const libItemPrettyNamesBrand: Lib_Item_PrettyNamesBrand = {
-  'brave': 'Brave Browser',
-  'chrome': 'Google Chrome',
-  'edge': 'Microsoft Edge',
-  'firefox': 'Mozilla Firefox',
-  'java': 'Java',
-  'libreWolf': 'Mozilla LibreWolf',
-  'nodeJs': 'Node.js',
-  'npm': 'Node Package Manager (npm)',
-  'nvmPosix': 'Node Version Manager (nvm)',
-  'nvmWindows': 'NVM for Windows',
-  'opera': 'Opera',
-  'pnpm': 'Performant Node Package Manager (pnpm)',
-  'rust': 'Rust',
-  'safari': 'Apple Safari',
-  'vivaldi': 'Vivaldi',
-  'volta': 'Volta',
-  'yarn': 'Yarn',
-};
-
-/**
- * Lib - Item - Pretty Names Category.
- *
- * Maps category keys to their display headings. The version command prints these as
- * section titles above each environment table group.
- *
- * @since 0.11.0
- */
-export const libItemPrettyNamesCategory: Lib_Item_PrettyNamesCategory = {
-  'browsers': 'Web Browsers',
-  'env': 'Environment Managers',
-  'interpreters': 'Interpreters / Runtimes',
-  'node': 'Node.js + Tools',
-  'os': 'Operating System',
-};
-
-/**
- * Lib - Item - Pretty Names Column Title.
- *
- * Maps composite keys like "key-browsers" to column headers for the markdown tables
- * built by the version command's environment output.
- *
- * @since 0.11.0
- */
-export const libItemPrettyNamesColumnTitle: Lib_Item_PrettyNamesColumnTitle = {
-  'key-browsers': 'Browser',
-  'key-env': 'Manager',
-  'key-interpreters': 'Program',
-  'key-node': 'Tool',
-  'key-os': 'Type',
-  'value-browsers': 'Version',
-  'value-env': 'Version',
-  'value-interpreters': 'Version',
-  'value-node': 'Version',
-  'value-os': 'Value',
-};
-
-/**
  * Lib - Item - Pretty Names Keyword.
  *
  * Maps lowercase keywords to their branded display form. The require-jsdoc-hierarchy
@@ -1019,22 +950,6 @@ export const libItemPrettyNamesKeyword: Lib_Item_PrettyNamesKeyword = {
   'package-json': 'package.json',
   'paypal': 'PayPal',
   'typescript': 'TypeScript',
-};
-
-/**
- * Lib - Item - Pretty Names Type.
- *
- * Maps OS-related keys to their display labels. The version command falls back to this
- * map when a row key has no matching brand name.
- *
- * @since 0.11.0
- */
-export const libItemPrettyNamesType: Lib_Item_PrettyNamesType = {
-  'architecture': 'OS Architecture',
-  'build': 'OS Build',
-  'kernel': 'OS Kernel',
-  'name': 'OS Name',
-  'version': 'OS Version',
 };
 
 /**

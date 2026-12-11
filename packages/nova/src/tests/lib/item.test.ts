@@ -20,10 +20,6 @@ import {
   libItemEcosystemKeys,
   libItemNodeJsKeys,
   libItemNpmKeys,
-  libItemPrettyNamesBrand,
-  libItemPrettyNamesCategory,
-  libItemPrettyNamesColumnTitle,
-  libItemPrettyNamesType,
   libItemReservedDotenvKeys,
   libItemSortOrderKeys,
 } from '../../lib/item.js';
@@ -79,14 +75,6 @@ import type {
   Tests_Lib_Item_PackageJsonKeyArrays_LibItemSortOrderKeysContainsCriticalKeys_IncludesName,
   Tests_Lib_Item_PackageJsonKeyArrays_LibItemSortOrderKeysContainsCriticalKeys_IncludesVersion,
   Tests_Lib_Item_PackageJsonKeyArrays_LibItemSortOrderKeysHasNoDuplicates_Unique,
-  Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesBrandValuesAreNonEmptyStrings_Key,
-  Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesBrandValuesAreNonEmptyStrings_Value,
-  Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesCategoryValuesAreNonEmptyStrings_Key,
-  Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesCategoryValuesAreNonEmptyStrings_Value,
-  Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesColumnTitleValuesAreNonEmptyStrings_Key,
-  Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesColumnTitleValuesAreNonEmptyStrings_Value,
-  Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesTypeValuesAreNonEmptyStrings_Key,
-  Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesTypeValuesAreNonEmptyStrings_Value,
   Tests_Lib_Item_ReservedDotenvKeys_LibItemReservedDotenvKeysExactlyMatchesTheBundledDotenvTemplateKeys_CurrentDirectory,
   Tests_Lib_Item_ReservedDotenvKeys_LibItemReservedDotenvKeysExactlyMatchesTheBundledDotenvTemplateKeys_FilePath,
   Tests_Lib_Item_ReservedDotenvKeys_LibItemReservedDotenvKeysExactlyMatchesTheBundledDotenvTemplateKeys_KeyMatch,
@@ -388,59 +376,6 @@ describe('package.json key arrays', async () => {
     const unique: Tests_Lib_Item_PackageJsonKeyArrays_LibItemEcosystemKeysHasNoDuplicates_Unique = new Set(libItemEcosystemKeys);
 
     strictEqual(unique.size, libItemEcosystemKeys.length);
-
-    return;
-  });
-
-  return;
-});
-
-/**
- * Tests - Lib - Item - Pretty Name Maps.
- *
- * @since 0.13.0
- */
-describe('pretty name maps', async () => {
-  it('libItemPrettyNamesBrand values are non-empty strings', () => {
-    for (const brandEntry of Object.entries(libItemPrettyNamesBrand)) {
-      const key: Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesBrandValuesAreNonEmptyStrings_Key = brandEntry[0];
-      const value: Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesBrandValuesAreNonEmptyStrings_Value = brandEntry[1];
-
-      ok(value.length > 0, `Empty value for brand key "${key}"`);
-    }
-
-    return;
-  });
-
-  it('libItemPrettyNamesCategory values are non-empty strings', () => {
-    for (const categoryEntry of Object.entries(libItemPrettyNamesCategory)) {
-      const key: Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesCategoryValuesAreNonEmptyStrings_Key = categoryEntry[0];
-      const value: Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesCategoryValuesAreNonEmptyStrings_Value = categoryEntry[1];
-
-      ok(value.length > 0, `Empty value for category key "${key}"`);
-    }
-
-    return;
-  });
-
-  it('libItemPrettyNamesColumnTitle values are non-empty strings', () => {
-    for (const columnTitleEntry of Object.entries(libItemPrettyNamesColumnTitle)) {
-      const key: Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesColumnTitleValuesAreNonEmptyStrings_Key = columnTitleEntry[0];
-      const value: Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesColumnTitleValuesAreNonEmptyStrings_Value = columnTitleEntry[1];
-
-      ok(value.length > 0, `Empty value for column title key "${key}"`);
-    }
-
-    return;
-  });
-
-  it('libItemPrettyNamesType values are non-empty strings', () => {
-    for (const typeEntry of Object.entries(libItemPrettyNamesType)) {
-      const key: Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesTypeValuesAreNonEmptyStrings_Key = typeEntry[0];
-      const value: Tests_Lib_Item_PrettyNameMaps_LibItemPrettyNamesTypeValuesAreNonEmptyStrings_Value = typeEntry[1];
-
-      ok(value.length > 0, `Empty value for type key "${key}"`);
-    }
 
     return;
   });

@@ -134,7 +134,9 @@ export class Runner {
     }
 
     try {
-      const response: Api_GithubRunnerImages_Runner_FetchRunnerImages_Response = await fetch(GITHUB_RUNNER_IMAGES_README_URL);
+      const response: Api_GithubRunnerImages_Runner_FetchRunnerImages_Response = await fetch(GITHUB_RUNNER_IMAGES_README_URL, {
+        signal: AbortSignal.timeout(30000),
+      });
 
       if (response.ok === false) {
         Logger.customize({

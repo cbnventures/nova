@@ -46,7 +46,7 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_AddsNoStepForADotenvLessScope_Ir,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_AddsNoStepForADotenvLessScope_PlainStep,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_AddsNoStepForADotenvLessScope_Result,
-  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_AppliesNoJobsConditionForTheAnyVariant_Ir,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_AppliesRepositoryAndEventGuardWithoutConclusionCheckForTheAnyVariant_Ir,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesABuildDefaultAsAnEscapedShellFallback_BuildJob,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesABuildDefaultAsAnEscapedShellFallback_DefaultEnvironment,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_BakesABuildDefaultAsAnEscapedShellFallback_DollarBrace,
@@ -2475,7 +2475,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     ok(publishEntry !== undefined, 'the PUBLISH env entry exists');
 
-    strictEqual(publishEntry['value'], `${dollarBrace}{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && !inputs.dry-run) }}`, 'the workflow-run PUBLISH merge is byte-exact');
+    strictEqual(publishEntry['value'], `${dollarBrace}{ (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request') || (github.event_name == 'workflow_dispatch' && !inputs.dry-run) }}`, 'the workflow-run PUBLISH merge is byte-exact');
 
     strictEqual(ir['runName'], `Publishing ${dollarBrace}{ github.event.workflow_run.head_branch || 'manually' }} (addon)${dollarBrace}{ github.event_name == 'workflow_dispatch' && inputs.dry-run && ' (dry run)' || '' }}`, 'the workflow-run run-name merge is byte-exact');
 
@@ -2491,7 +2491,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
       '$',
       '{',
     ].join('');
-    const expected: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_GatesEveryJobOnTheSuccessConclusion_Expected = `${dollarBrace}{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}`;
+    const expected: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_GatesEveryJobOnTheSuccessConclusion_Expected = `${dollarBrace}{ github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion == 'success') }}`;
 
     strictEqual(ir['jobs'].map((job) => job['if']).join('|'), `${expected}|${expected}`, 'the build job and the deploy job share the identical gate');
 
@@ -2524,6 +2524,8 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     ok(buildJob !== undefined, 'the build job exists');
 
+    ok(String(buildJob['if']).includes('github.event.workflow_run.head_repository.full_name == github.repository'), 'the failure variant gates on the repository match');
+    ok(String(buildJob['if']).includes('github.event.workflow_run.event != \'pull_request\''), 'the failure variant excludes pull_request triggers');
     ok(String(buildJob['if']).includes('github.event.workflow_run.conclusion == \'failure\''), 'the failure variant gates on the failure conclusion');
 
     return;
@@ -2544,10 +2546,14 @@ describe('WorkflowsBlueprint.buildPublish', () => {
     }],
   };
 
-  it('applies no jobs condition for the any variant', () => {
-    const ir: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_AppliesNoJobsConditionForTheAnyVariant_Ir = WorkflowsBlueprint.buildPublish(workflowRunAnyEntry, workspaces, {}, workflowRunSiblings);
+  it('applies repository and event guard without conclusion check for the any variant', () => {
+    const ir: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_AppliesRepositoryAndEventGuardWithoutConclusionCheckForTheAnyVariant_Ir = WorkflowsBlueprint.buildPublish(workflowRunAnyEntry, workspaces, {}, workflowRunSiblings);
 
-    strictEqual(ir['jobs'].every((job) => job['if'] === undefined), true, 'no job carries an if gate');
+    strictEqual(ir['jobs'].every((job) => (
+      String(job['if']).includes('github.event.workflow_run.head_repository.full_name == github.repository')
+      && String(job['if']).includes('github.event.workflow_run.event != \'pull_request\'')
+      && String(job['if']).includes('conclusion') === false
+    )), true, 'every job carries the repository and event guard without a conclusion check');
 
     return;
   });
@@ -2586,7 +2592,7 @@ describe('WorkflowsBlueprint.buildPublish', () => {
 
     ok(publishEntry !== undefined, 'the PUBLISH env entry exists');
 
-    strictEqual(publishEntry['value'], `${dollarBrace}{ github.event_name == 'release' || github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && !inputs.dry-run) }}`, 'the merged PUBLISH chains both parts');
+    strictEqual(publishEntry['value'], `${dollarBrace}{ github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request') || (github.event_name == 'workflow_dispatch' && !inputs.dry-run) }}`, 'the merged PUBLISH chains both parts');
 
     strictEqual(ir['runName'], `Publishing ${dollarBrace}{ github.event.release.tag_name || github.event.workflow_run.head_branch || 'manually' }} (addon)${dollarBrace}{ github.event_name == 'workflow_dispatch' && inputs.dry-run && ' (dry run)' || '' }}`, 'the merged run-name chains both parts');
 

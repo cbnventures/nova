@@ -19,7 +19,6 @@ import {
   LIB_REGEX_PATTERN_CODE_BLOCK,
   LIB_REGEX_PATTERN_DESCRIPTION_LINE,
   LIB_REGEX_PATTERN_DIGITS,
-  LIB_REGEX_PATTERN_DOUBLE_QUOTED_STRING_CAPTURE,
   LIB_REGEX_PATTERN_EMAIL_SIMPLE,
   LIB_REGEX_PATTERN_ERROR_PREFIX,
   LIB_REGEX_PATTERN_EXPORT_DOT_SLASH,
@@ -31,7 +30,6 @@ import {
   LIB_REGEX_PATTERN_IMPORT_SPECIFIER,
   LIB_REGEX_PATTERN_INDEX_SUFFIX,
   LIB_REGEX_PATTERN_LEADING_NEWLINES,
-  LIB_REGEX_PATTERN_LEADING_NON_DIGITS,
   LIB_REGEX_PATTERN_LEADING_V,
   LIB_REGEX_PATTERN_MARKDOWN_LINK,
   LIB_REGEX_PATTERN_NAME_AT_VERSION,
@@ -40,8 +38,6 @@ import {
   LIB_REGEX_PATTERN_RANGE_CAPTURE_REMAINDER,
   LIB_REGEX_PATTERN_RANGE_GREATER_EQUAL_MAJOR,
   LIB_REGEX_PATTERN_RANGE_MAJOR,
-  LIB_REGEX_PATTERN_REGISTRY_QUERY_LINE,
-  LIB_REGEX_PATTERN_RUSTC_VERSION_LINE,
   LIB_REGEX_PATTERN_SEMVER,
   LIB_REGEX_PATTERN_SLUG_LINE,
   LIB_REGEX_PATTERN_SLUG_SCOPED,
@@ -80,10 +76,6 @@ import type {
   Tests_Lib_Regex_LIBREGEXPATTERNDESCRIPTIONLINE_MatchesDescriptionLine_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNDIGITS_DoesNotMatchNonDigitString_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNDIGITS_MatchesDigitsInString_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_CapturesContentBetweenDoubleQuotes_Matches,
-  Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_CapturesContentBetweenDoubleQuotes_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_DoesNotMatchSingleQuotedString_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_DoesNotMatchUnquotedString_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNEMAILSIMPLE_DoesNotMatchMissingAtSign_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNEMAILSIMPLE_DoesNotMatchMissingDomain_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNEMAILSIMPLE_MatchesEmailWithSubdomain_Subject,
@@ -108,10 +100,6 @@ import type {
   Tests_Lib_Regex_LIBREGEXPATTERNINDEXSUFFIX_MatchesIndexSuffix_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNEWLINES_DoesNotMatchTextWithoutLeadingNewlines_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNEWLINES_MatchesLeadingNewlines_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_MatchesLeadingNonDigitCharacters_Matches,
-  Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_MatchesLeadingNonDigitCharacters_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_ReturnsEmptyMatchWhenStringStartsWithDigit_Matches,
-  Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_ReturnsEmptyMatchWhenStringStartsWithDigit_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNLEADINGV_DoesNotMatchStringWithoutLeadingV_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNLEADINGV_MatchesLeadingV_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNMARKDOWNLINK_DoesNotMatchPlainText_Subject,
@@ -139,12 +127,6 @@ import type {
   Tests_Lib_Regex_LIBREGEXPATTERNRANGECAPTUREREMAINDER_DoesNotMatchFileProtocol_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNRANGECAPTUREREMAINDER_DoesNotMatchLatest_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNRANGECAPTUREREMAINDER_DoesNotMatchWildcard_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_DoesNotMatchEmptyLine_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_MatchesWindowsRegistryLine_Matches,
-  Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_MatchesWindowsRegistryLine_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_DoesNotMatchUnrelatedVersionString_Subject,
-  Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_MatchesRustcVersionOutput_Matches,
-  Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_MatchesRustcVersionOutput_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNSEMVER_DoesNotMatchTwoPartVersion_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNSEMVER_MatchesSemverEmbeddedInText_Matches,
   Tests_Lib_Regex_LIBREGEXPATTERNSEMVER_MatchesSemverEmbeddedInText_MatchGroups,
@@ -391,44 +373,6 @@ describe('LIB_REGEX_PATTERN_DIGITS', async () => {
 });
 
 /**
- * Tests - Lib - Regex - Pattern Double Quoted String Capture.
- *
- * @since 0.13.0
- */
-describe('LIB_REGEX_PATTERN_DOUBLE_QUOTED_STRING_CAPTURE', async () => {
-  it('captures content between double quotes', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_CapturesContentBetweenDoubleQuotes_Subject = '"hello world"';
-    const matches: Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_CapturesContentBetweenDoubleQuotes_Matches = subject.match(LIB_REGEX_PATTERN_DOUBLE_QUOTED_STRING_CAPTURE);
-
-    if (matches === null) {
-      fail('Expected regex to match');
-    }
-
-    strictEqual(matches[1], 'hello world');
-
-    return;
-  });
-
-  it('does not match unquoted string', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_DoesNotMatchUnquotedString_Subject = 'hello world';
-
-    doesNotMatch(subject, LIB_REGEX_PATTERN_DOUBLE_QUOTED_STRING_CAPTURE);
-
-    return;
-  });
-
-  it('does not match single-quoted string', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNDOUBLEQUOTEDSTRINGCAPTURE_DoesNotMatchSingleQuotedString_Subject = '\'hello world\'';
-
-    doesNotMatch(subject, LIB_REGEX_PATTERN_DOUBLE_QUOTED_STRING_CAPTURE);
-
-    return;
-  });
-
-  return;
-});
-
-/**
  * Tests - Lib - Regex - Pattern Email Simple.
  *
  * @since 0.13.0
@@ -512,41 +456,6 @@ describe('LIB_REGEX_PATTERN_LEADING_NEWLINES', async () => {
     const subject: Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNEWLINES_DoesNotMatchTextWithoutLeadingNewlines_Subject = 'content\n';
 
     doesNotMatch(subject, LIB_REGEX_PATTERN_LEADING_NEWLINES);
-
-    return;
-  });
-
-  return;
-});
-
-/**
- * Tests - Lib - Regex - Pattern Leading Non Digits.
- *
- * @since 0.13.0
- */
-describe('LIB_REGEX_PATTERN_LEADING_NON_DIGITS', async () => {
-  it('matches leading non-digit characters', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_MatchesLeadingNonDigitCharacters_Subject = 'abc123';
-    const matches: Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_MatchesLeadingNonDigitCharacters_Matches = subject.match(LIB_REGEX_PATTERN_LEADING_NON_DIGITS);
-
-    if (matches === null) {
-      fail('Expected regex to match');
-    }
-
-    strictEqual(matches[0], 'abc');
-
-    return;
-  });
-
-  it('returns empty match when string starts with digit', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_ReturnsEmptyMatchWhenStringStartsWithDigit_Subject = '123abc';
-    const matches: Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNONDIGITS_ReturnsEmptyMatchWhenStringStartsWithDigit_Matches = subject.match(LIB_REGEX_PATTERN_LEADING_NON_DIGITS);
-
-    if (matches === null) {
-      fail('Expected regex to match');
-    }
-
-    strictEqual(matches[0], '');
 
     return;
   });
@@ -814,70 +723,6 @@ describe('version range patterns', async () => {
     }
 
     strictEqual(matches[1], '22');
-
-    return;
-  });
-
-  return;
-});
-
-/**
- * Tests - Lib - Regex - Pattern Registry Query Line.
- *
- * @since 0.13.0
- */
-describe('LIB_REGEX_PATTERN_REGISTRY_QUERY_LINE', async () => {
-  it('matches Windows registry line', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_MatchesWindowsRegistryLine_Subject = '    ProductName    REG_SZ    Windows 10 Pro';
-    const matches: Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_MatchesWindowsRegistryLine_Matches = subject.match(LIB_REGEX_PATTERN_REGISTRY_QUERY_LINE);
-
-    if (matches === null) {
-      fail('Expected regex to match');
-    }
-
-    strictEqual(matches[1], 'ProductName');
-    strictEqual(matches[2], 'REG_SZ');
-    strictEqual(matches[3], 'Windows 10 Pro');
-
-    return;
-  });
-
-  it('does not match empty line', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNREGISTRYQUERYLINE_DoesNotMatchEmptyLine_Subject = '';
-
-    doesNotMatch(subject, LIB_REGEX_PATTERN_REGISTRY_QUERY_LINE);
-
-    return;
-  });
-
-  return;
-});
-
-/**
- * Tests - Lib - Regex - Pattern Rustc Version Line.
- *
- * @since 0.13.0
- */
-describe('LIB_REGEX_PATTERN_RUSTC_VERSION_LINE', async () => {
-  it('matches rustc version output', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_MatchesRustcVersionOutput_Subject = 'rustc 1.75.0 (82e1608df 2023-12-21)';
-    const matches: Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_MatchesRustcVersionOutput_Matches = subject.match(LIB_REGEX_PATTERN_RUSTC_VERSION_LINE);
-
-    if (matches === null) {
-      fail('Expected regex to match');
-    }
-
-    strictEqual(matches[1], '1.75.0');
-    strictEqual(matches[2], '82e1608df');
-    strictEqual(matches[3], '2023-12-21');
-
-    return;
-  });
-
-  it('does not match unrelated version string', () => {
-    const subject: Tests_Lib_Regex_LIBREGEXPATTERNRUSTCVERSIONLINE_DoesNotMatchUnrelatedVersionString_Subject = 'node v20.10.0';
-
-    doesNotMatch(subject, LIB_REGEX_PATTERN_RUSTC_VERSION_LINE);
 
     return;
   });

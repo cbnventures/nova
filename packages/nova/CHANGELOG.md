@@ -1,5 +1,18 @@
 # @cbnventures/nova
 
+## 0.62.0 - 2026-12-11
+
+### FIXED
+- Workspace parsing in `nova.config.json` now rejects absolute paths, Windows drive prefixes, and parent-directory (`..`) escapes outside the repository root.
+- Authenticated App Store Connect API requests now verify that full request URLs match the expected `api.appstoreconnect.apple.com` origin before sending bearer tokens.
+- Generated GitHub Actions publish workflows triggered by `workflow_run` now restrict execution to runs from the same repository (`head_repository.full_name == github.repository`) and non-`pull_request` events.
+- GitHub CLI invocations in `github` API commands, GitHub recipes, and `env-github` now execute `gh` directly via `execFile` with argument arrays instead of shell strings, preventing shell metacharacter interpretation.
+- Scaffold smoke checks now register `SIGINT` and `SIGTERM` teardown handlers so interrupted runs still clean up temporary directories and stop any agent-started Colima or Docker engine.
+- External API fetch calls across Discord, Docker Hub, GitHub runner images, Google Play Console, Node.js releases, and SPDX licenses now enforce a 30-second timeout via `AbortSignal.timeout`.
+
+### REMOVED
+- The `nova utility version` command has been removed along with its OS/runtime inspection helpers and documentation.
+
 ## 0.61.2 - 2026-12-09
 
 ### UPDATED

@@ -1520,6 +1520,13 @@ export type Tests_Lib_NovaConfig_SharedNovaConfigLoad_LoadStripsUnknownFieldsFro
 export type Tests_Lib_NovaConfig_SharedNovaConfigLoad_LoadStripsUnknownFieldsFromConfigFile_LoadedProjectName = Shared_NovaConfig_Project_Name | undefined;
 
 /**
+ * Tests - Lib - Nova Config - SharedNovaConfigLoad - RejectsAbsoluteAndParentTraversalWorkspacePathKeys.
+ *
+ * @since 0.62.0
+ */
+export type Tests_Lib_NovaConfig_SharedNovaConfigLoad_RejectsAbsoluteAndParentTraversalWorkspacePathKeys_ProjectDirectory = string;
+
+/**
  * Tests - Lib - Nova Config - SharedNovaConfigReadme.
  *
  * @since 0.29.0

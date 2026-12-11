@@ -1,4 +1,5 @@
 import type {
+  Shared_CommandArguments,
   Shared_NovaConfig_Github,
   Shared_NovaConfig_Github_Features,
   Shared_ShellOutput,
@@ -30,13 +31,13 @@ export type Cli_Recipe_Github_SyncFeatures_Runner_Run_IsDryRun = boolean;
 
 export type Cli_Recipe_Github_SyncFeatures_Runner_Run_Features = Shared_NovaConfig_Github_Features | undefined;
 
-export type Cli_Recipe_Github_SyncFeatures_Runner_Run_RepoEditCommand = string | undefined;
+export type Cli_Recipe_Github_SyncFeatures_Runner_Run_RepoEditCommand = Shared_CommandArguments | undefined;
 
 export type Cli_Recipe_Github_SyncFeatures_Runner_Run_Sponsorships = boolean | undefined;
 
-export type Cli_Recipe_Github_SyncFeatures_Runner_Run_SponsorshipsCommand = string | undefined;
+export type Cli_Recipe_Github_SyncFeatures_Runner_Run_SponsorshipsCommand = Shared_CommandArguments | undefined;
 
-export type Cli_Recipe_Github_SyncFeatures_Runner_Run_RepositoryIdCommand = string;
+export type Cli_Recipe_Github_SyncFeatures_Runner_Run_RepositoryIdCommand = Shared_CommandArguments;
 
 export type Cli_Recipe_Github_SyncFeatures_Runner_Run_RepositoryIdResult = Shared_ShellOutput;
 

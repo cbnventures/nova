@@ -1,4 +1,8 @@
-import { exec, spawn } from 'node:child_process';
+import {
+  exec,
+  execFile,
+  spawn,
+} from 'node:child_process';
 import { existsSync, promises as fs } from 'node:fs';
 import { platform } from 'node:os';
 import {
@@ -26,11 +30,8 @@ import {
   LIB_REGEX_CHARACTER_DOLLAR,
   LIB_REGEX_CHARACTER_DOUBLE_QUOTE,
   LIB_REGEX_CHARACTER_SINGLE_QUOTE,
-  LIB_REGEX_LINEBREAK_CRLF_OR_LF,
-  LIB_REGEX_PATTERN_DOUBLE_QUOTED_STRING_CAPTURE,
   LIB_REGEX_PATTERN_LEADING_DOT,
   LIB_REGEX_PATTERN_NON_ROUTE_SEGMENT_CHARACTER,
-  LIB_REGEX_PATTERN_REGISTRY_QUERY_LINE,
   LIB_REGEX_PATTERN_ROUTE_CATCH_ALL_SEGMENT,
   LIB_REGEX_PATTERN_ROUTE_DYNAMIC_SEGMENT,
   LIB_REGEX_PATTERN_ROUTE_GROUP_SEGMENT,
@@ -123,6 +124,17 @@ import type {
   Lib_Utility_DiscoverPathsWithFile_StartDirectory,
   Lib_Utility_DiscoverPathsWithFile_TargetPath,
   Lib_Utility_DiscoverPathsWithFile_Visited,
+  Lib_Utility_ExecuteCommand_Args,
+  Lib_Utility_ExecuteCommand_Command,
+  Lib_Utility_ExecuteCommand_CommandDisplay,
+  Lib_Utility_ExecuteCommand_ErrorOutput,
+  Lib_Utility_ExecuteCommand_ExecFileAsync,
+  Lib_Utility_ExecuteCommand_ExecResult,
+  Lib_Utility_ExecuteCommand_Options,
+  Lib_Utility_ExecuteCommand_Output,
+  Lib_Utility_ExecuteCommand_Returns,
+  Lib_Utility_ExecuteCommand_Stderr,
+  Lib_Utility_ExecuteCommand_Stdout,
   Lib_Utility_ExecuteShell_Command,
   Lib_Utility_ExecuteShell_CommandName,
   Lib_Utility_ExecuteShell_CommandOnPath,
@@ -200,27 +212,6 @@ import type {
   Lib_Utility_NormalizeRouteSegment_Returns,
   Lib_Utility_NormalizeRouteSegment_Scrubbed,
   Lib_Utility_NormalizeRouteSegment_Segment,
-  Lib_Utility_ParseLinuxOsReleaseFile_Returns,
-  Lib_Utility_ParseLinuxOsReleaseText_Key,
-  Lib_Utility_ParseLinuxOsReleaseText_Lines,
-  Lib_Utility_ParseLinuxOsReleaseText_OsReleaseEntries,
-  Lib_Utility_ParseLinuxOsReleaseText_Parts,
-  Lib_Utility_ParseLinuxOsReleaseText_Rest,
-  Lib_Utility_ParseLinuxOsReleaseText_Returns,
-  Lib_Utility_ParseLinuxOsReleaseText_Text,
-  Lib_Utility_ParseLinuxOsReleaseText_Value,
-  Lib_Utility_ParseWindowsRegistryQuery_Paths,
-  Lib_Utility_ParseWindowsRegistryQuery_RegistryKeys,
-  Lib_Utility_ParseWindowsRegistryQuery_RegistryPaths,
-  Lib_Utility_ParseWindowsRegistryQuery_Returns,
-  Lib_Utility_ParseWindowsRegistryText_Lines,
-  Lib_Utility_ParseWindowsRegistryText_Matches,
-  Lib_Utility_ParseWindowsRegistryText_RegistryKey,
-  Lib_Utility_ParseWindowsRegistryText_RegistryKeyData,
-  Lib_Utility_ParseWindowsRegistryText_RegistryKeys,
-  Lib_Utility_ParseWindowsRegistryText_RegistryKeyType,
-  Lib_Utility_ParseWindowsRegistryText_Returns,
-  Lib_Utility_ParseWindowsRegistryText_Text,
   Lib_Utility_PathExists_Path,
   Lib_Utility_PathExists_Returns,
   Lib_Utility_RenameFileWithDate_Counter,
@@ -655,10 +646,98 @@ export async function discoverPathsWithFile(fileName: Lib_Utility_DiscoverPathsW
 }
 
 /**
+ * Lib - Utility - Execute Command.
+ *
+ * Runs an executable directly with an argument vector and shell disabled so
+ * untrusted values cannot be interpreted by POSIX shells or Windows cmd.exe.
+ *
+ * @param {Lib_Utility_ExecuteCommand_Command} command   - Command.
+ * @param {Lib_Utility_ExecuteCommand_Args}    args      - Args.
+ * @param {Lib_Utility_ExecuteCommand_Options} [options] - Options.
+ *
+ * @returns {Lib_Utility_ExecuteCommand_Returns}
+ *
+ * @since 0.62.0
+ */
+export async function executeCommand(command: Lib_Utility_ExecuteCommand_Command, args: Lib_Utility_ExecuteCommand_Args, options?: Lib_Utility_ExecuteCommand_Options): Lib_Utility_ExecuteCommand_Returns {
+  const execFileAsync: Lib_Utility_ExecuteCommand_ExecFileAsync = promisify(execFile) as Lib_Utility_ExecuteCommand_ExecFileAsync;
+  const commandDisplay: Lib_Utility_ExecuteCommand_CommandDisplay = [
+    command,
+    ...args,
+  ].join(' ');
+
+  try {
+    const execResult: Lib_Utility_ExecuteCommand_ExecResult = await execFileAsync(command, args, {
+      encoding: 'utf-8',
+      windowsHide: true,
+      timeout: (options !== undefined && options['timeout'] !== undefined) ? options['timeout'] : 15000,
+      shell: false,
+      env: {
+        ...process.env,
+        ...(options !== undefined && options['env'] !== undefined) ? options['env'] : {},
+      },
+      cwd: (options !== undefined && options['cwd'] !== undefined) ? options['cwd'] : process.cwd(),
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    const stdout: Lib_Utility_ExecuteCommand_Stdout = execResult['stdout'];
+    const stderr: Lib_Utility_ExecuteCommand_Stderr = execResult['stderr'];
+    const output: Lib_Utility_ExecuteCommand_Output = {
+      textOut: stdout.trim(),
+      textError: stderr.trim(),
+      code: 0,
+    };
+
+    Logger.customize({
+      name: 'executeCommand',
+      purpose: 'command',
+    }).debug(commandDisplay);
+
+    Logger.customize({
+      name: 'executeCommand',
+      purpose: 'output',
+    }).debug(output);
+
+    return output;
+  } catch (error) {
+    const errorOutput: Lib_Utility_ExecuteCommand_ErrorOutput = {
+      textOut: '',
+      textError: '',
+      code: 1,
+    };
+
+    if (isExecuteShellError(error) === true) {
+      if (error.stdout !== undefined) {
+        errorOutput.textOut = `${error.stdout}`;
+      }
+
+      if (error.stderr !== undefined) {
+        errorOutput.textError = `${error.stderr}`;
+      }
+
+      if (typeof error.code === 'number') {
+        errorOutput.code = error.code;
+      }
+    }
+
+    Logger.customize({
+      name: 'executeCommand',
+      purpose: 'command',
+    }).debug(commandDisplay);
+
+    Logger.customize({
+      name: 'executeCommand',
+      purpose: 'output',
+    }).debug(errorOutput);
+
+    return errorOutput;
+  }
+}
+
+/**
  * Lib - Utility - Execute Shell.
  *
- * Runs a shell command through the platform-detected shell with proper quoting,
- * used by the version utility and registry/OS-release parsers.
+ * Runs a shell command through the platform-detected shell and returns its exit
+ * status and captured output when a command requires shell interpretation.
  *
  * @param {Lib_Utility_ExecuteShell_Command} command - Command.
  *
@@ -1215,130 +1294,6 @@ export function normalizeRouteSegment(segment: Lib_Utility_NormalizeRouteSegment
   }
 
   return scrubbed;
-}
-
-/**
- * Lib - Utility - Parse Linux OS Release File.
- *
- * Reads /etc/os-release via executeShell and parses it into
- * key-value pairs, called by the version utility to display the Linux distro name.
- *
- * @returns {Lib_Utility_ParseLinuxOsReleaseFile_Returns}
- *
- * @since 0.13.0
- */
-export async function parseLinuxOsReleaseFile(): Lib_Utility_ParseLinuxOsReleaseFile_Returns {
-  return parseLinuxOsReleaseText((await executeShell('cat /etc/os-release'))['textOut']);
-}
-
-/**
- * Lib - Utility - Parse Linux OS Release Text.
- *
- * Splits raw os-release file content into a record of key-value
- * pairs, stripping comments and surrounding quotes from each value.
- *
- * @param {Lib_Utility_ParseLinuxOsReleaseText_Text} text - Text.
- *
- * @returns {Lib_Utility_ParseLinuxOsReleaseText_Returns}
- *
- * @since 0.13.0
- */
-export function parseLinuxOsReleaseText(text: Lib_Utility_ParseLinuxOsReleaseText_Text): Lib_Utility_ParseLinuxOsReleaseText_Returns {
-  const lines: Lib_Utility_ParseLinuxOsReleaseText_Lines = text.split(LIB_REGEX_LINEBREAK_CRLF_OR_LF);
-  const osReleaseEntries: Lib_Utility_ParseLinuxOsReleaseText_OsReleaseEntries = {};
-
-  for (const line of lines) {
-    // Skip empty or commented lines.
-    if (line === '' || line.startsWith('#') === true) {
-      continue;
-    }
-
-    const parts: Lib_Utility_ParseLinuxOsReleaseText_Parts = line.split('=');
-    const key: Lib_Utility_ParseLinuxOsReleaseText_Key = parts[0];
-    const rest: Lib_Utility_ParseLinuxOsReleaseText_Rest = parts.slice(1);
-
-    if (key === undefined) {
-      continue;
-    }
-
-    // Rejoin in case value itself contains "=".
-    let value: Lib_Utility_ParseLinuxOsReleaseText_Value = rest.join('=');
-
-    // Strip wrapping quotes.
-    value = value.replace(LIB_REGEX_PATTERN_DOUBLE_QUOTED_STRING_CAPTURE, '$1');
-
-    Reflect.set(osReleaseEntries, key, value);
-  }
-
-  return osReleaseEntries;
-}
-
-/**
- * Lib - Utility - Parse Windows Registry Query.
- *
- * Runs reg query against one or more registry paths and returns
- * the first set of parsed keys, used by the version utility for OS detection.
- *
- * @param {Lib_Utility_ParseWindowsRegistryQuery_RegistryPaths} registryPaths - Registry paths.
- *
- * @returns {Lib_Utility_ParseWindowsRegistryQuery_Returns}
- *
- * @since 0.13.0
- */
-export async function parseWindowsRegistryQuery(registryPaths: Lib_Utility_ParseWindowsRegistryQuery_RegistryPaths): Lib_Utility_ParseWindowsRegistryQuery_Returns {
-  const paths: Lib_Utility_ParseWindowsRegistryQuery_Paths = (Array.isArray(registryPaths) === true) ? registryPaths : [registryPaths];
-
-  for (const path of paths) {
-    const registryKeys: Lib_Utility_ParseWindowsRegistryQuery_RegistryKeys = parseWindowsRegistryText((await executeShell(`reg query "${path}"`))['textOut']);
-
-    // If we parsed any keys for this path, return immediately (fallback behavior).
-    if (Object.keys(registryKeys).length > 0) {
-      return registryKeys;
-    }
-  }
-
-  // No results.
-  return {};
-}
-
-/**
- * Lib - Utility - Parse Windows Registry Text.
- *
- * Extracts registry key names, types, and data from raw reg query
- * output by matching each line against the registry query line regex pattern.
- *
- * @param {Lib_Utility_ParseWindowsRegistryText_Text} text - Text.
- *
- * @returns {Lib_Utility_ParseWindowsRegistryText_Returns}
- *
- * @since 0.13.0
- */
-export function parseWindowsRegistryText(text: Lib_Utility_ParseWindowsRegistryText_Text): Lib_Utility_ParseWindowsRegistryText_Returns {
-  const lines: Lib_Utility_ParseWindowsRegistryText_Lines = text.split(LIB_REGEX_LINEBREAK_CRLF_OR_LF);
-  const registryKeys: Lib_Utility_ParseWindowsRegistryText_RegistryKeys = {};
-
-  for (const line of lines) {
-    const matches: Lib_Utility_ParseWindowsRegistryText_Matches = line.match(LIB_REGEX_PATTERN_REGISTRY_QUERY_LINE);
-
-    if (matches !== null) {
-      const registryKey: Lib_Utility_ParseWindowsRegistryText_RegistryKey = matches[1];
-      const registryKeyType: Lib_Utility_ParseWindowsRegistryText_RegistryKeyType = matches[2];
-      const registryKeyData: Lib_Utility_ParseWindowsRegistryText_RegistryKeyData = matches[3];
-
-      if (
-        registryKey !== undefined
-        && registryKeyType !== undefined
-        && registryKeyData !== undefined
-      ) {
-        Reflect.set(registryKeys, registryKey, {
-          type: registryKeyType as Lib_Utility_ParseWindowsRegistryText_RegistryKeyType,
-          data: registryKeyData.trim(),
-        });
-      }
-    }
-  }
-
-  return registryKeys;
 }
 
 /**

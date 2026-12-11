@@ -47,6 +47,7 @@ export class Runner {
         'Authorization': `Bot ${token}`,
         'Accept': 'application/json',
       },
+      signal: AbortSignal.timeout(30000),
     });
 
     if (response.status !== 200) {

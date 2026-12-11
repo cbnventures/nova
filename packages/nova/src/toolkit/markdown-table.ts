@@ -49,7 +49,7 @@ import type {
  * Toolkit - Markdown Table.
  *
  * Builds pipe-delimited markdown tables with automatic column alignment
- * and ANSI-aware width calculations. Used by the version command to display info.
+ * and ANSI-aware width calculations.
  *
  * @since 0.11.0
  */

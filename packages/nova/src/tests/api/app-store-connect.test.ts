@@ -23,6 +23,7 @@ import type {
   Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_FetchCall,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_FetchSpy,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_FiltersByAppPlatformMarketingVersionAndBuildNumber_RequestUrl,
+  Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_RejectsCrossOriginLinksNextPaginationURLsBeforeSendingCredentials_FetchSpy,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_FetchCall,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_FetchSpy,
   Tests_Api_AppStoreConnect_ApiAppStoreConnectListReviewSubmissions_RequestsOnlyReadableFieldsAndOpenStates_RequestUrl,
@@ -668,6 +669,29 @@ describe('ApiAppStoreConnect.listBuilds', () => {
     strictEqual(requestUrl.searchParams.get('filter[preReleaseVersion.version]'), '1.2.3');
     strictEqual(requestUrl.searchParams.get('filter[version]'), '7');
     strictEqual(requestUrl.searchParams.get('fields[builds]'), 'expired,processingState,uploadedDate,usesNonExemptEncryption,version');
+
+    return;
+  });
+
+  it('rejects cross-origin links.next pagination URLs before sending credentials', async () => {
+    const fetchSpy: Tests_Api_AppStoreConnect_ApiAppStoreConnectListBuilds_RejectsCrossOriginLinksNextPaginationURLsBeforeSendingCredentials_FetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({
+      data: [{
+        id: 'build-1',
+        attributes: {},
+      }],
+      links: {
+        next: 'https://evil.example.com/v1/builds?cursor=steal',
+      },
+    })));
+
+    await rejects(
+      createClient().listBuilds('app-1', '1.2.3', '7', 'MAC_OS'),
+      {
+        message: 'Refusing to send authenticated App Store Connect request to unexpected origin "https://evil.example.com".',
+      },
+    );
+
+    strictEqual(fetchSpy.mock.calls.length, 1);
 
     return;
   });
