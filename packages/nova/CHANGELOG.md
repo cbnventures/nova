@@ -1,5 +1,10 @@
 # @cbnventures/nova
 
+## 0.62.1 - 2026-12-12
+
+### UPDATED
+- Runtime dependencies `glob` (`15.0.3`), `minimatch` (`11.0.12`), and `zod` (`4.6.7`), along with the Docusaurus scaffold `glob` pin (`15.0.3`), now use patched versions that resolve Dependabot vulnerability alerts.
+
 ## 0.62.0 - 2026-12-11
 
 ### FIXED

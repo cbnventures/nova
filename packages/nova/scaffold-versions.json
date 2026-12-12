@@ -391,7 +391,7 @@
       }
     },
     "glob": {
-      "value": "13.0.6",
+      "value": "15.0.3",
       "placeholder": "[__SCAFFOLD_VERSION_GLOB__]",
       "group": "docusaurus",
       "source": {

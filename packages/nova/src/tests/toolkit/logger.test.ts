@@ -1,5 +1,5 @@
 import { doesNotThrow, strictEqual } from 'node:assert/strict';
-import { format } from 'node:util';
+import { format, stripVTControlCharacters } from 'node:util';
 
 import { describe, it, vi } from 'vitest';
 
@@ -361,7 +361,7 @@ describe('Logger output formatting', async () => {
 
     strictEqual(lines.length, 3);
     strictEqual((lines[0] ?? '').endsWith('first line'), true);
-    strictEqual(lines[1], `${' '.repeat((lines[0] ?? '').indexOf('first line'))}second line`);
+    strictEqual(lines[1], `${' '.repeat(stripVTControlCharacters(lines[0] ?? '').indexOf('first line'))}second line`);
 
     return;
   });
@@ -471,7 +471,7 @@ describe('Logger output formatting', async () => {
 
     strictEqual(lines.length, 3);
     strictEqual((lines[0] ?? '').endsWith('first line'), true);
-    strictEqual((lines[1] ?? '').startsWith(`${' '.repeat((lines[0] ?? '').indexOf('first line'))}second line Error: boom ↵ at `), true);
+    strictEqual((lines[1] ?? '').startsWith(`${' '.repeat(stripVTControlCharacters(lines[0] ?? '').indexOf('first line'))}second line Error: boom ↵ at `), true);
     strictEqual(lines[2], '');
 
     return;
@@ -504,7 +504,7 @@ describe('Logger output formatting', async () => {
     Reflect.set(process.stderr, 'isTTY', originalIsTty);
 
     const lines: Tests_Toolkit_Logger_LoggerOutputFormatting_KeepsTheErrorOutputUnchangedWithATty_Lines = captured.join('').split('\n');
-    const indent: Tests_Toolkit_Logger_LoggerOutputFormatting_KeepsTheErrorOutputUnchangedWithATty_Indent = ' '.repeat((lines[0] ?? '').indexOf('Request failed'));
+    const indent: Tests_Toolkit_Logger_LoggerOutputFormatting_KeepsTheErrorOutputUnchangedWithATty_Indent = ' '.repeat(stripVTControlCharacters(lines[0] ?? '').indexOf('Request failed'));
     const alignedLines: Tests_Toolkit_Logger_LoggerOutputFormatting_KeepsTheErrorOutputUnchangedWithATty_AlignedLines = expectedLines.slice(1).map((line) => `${indent}${line}`);
 
     strictEqual(expectedLines.length > 1, true);

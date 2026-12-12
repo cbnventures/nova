@@ -1,6 +1,6 @@
 {
   "name": "@cbnventures/docusaurus-preset-nova",
-  "version": "0.62.0",
+  "version": "0.62.1",
   "description": "Strict presets, guided tooling, and project scaffolds for JavaScript and TypeScript developers",
   "keywords": [
     "eslint",
@@ -104,7 +104,7 @@
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.62.0",
+    "@cbnventures/nova": "0.62.1",
     "@codesandbox/sandpack-react": "2.20.0",
     "@docusaurus/plugin-content-blog": "3.10.2",
     "@docusaurus/plugin-content-docs": "3.10.2",
@@ -142,7 +142,7 @@
     "@vitest/coverage-v8": "4.1.12",
     "css-minimizer-webpack-plugin": "5.0.1",
     "eslint": "9.39.5",
-    "glob": "13.0.6",
+    "glob": "15.0.3",
     "hastscript": "9.0.1",
     "shx": "0.4.0",
     "typescript": "6.0.3",
