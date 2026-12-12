@@ -167,7 +167,7 @@ Before writing, Nova requires a readable root `package.json` and `nova.config.js
 
 ## Starter API
 
-The generated server exposes `/` as a compact discovery response and `/health` as a container-friendly health response. Nova registers `PORT` in the workspace environment, leaves its local `.env` value blank, and documents `3000` in `.env.sample`.
+The generated server exposes `/` as a compact discovery response and `/health` as a container-friendly health response. Keep `/health` lightweight and bind the listener before slow database, migration, or network startup tasks so container health probes respond promptly during boot. Nova registers `PORT` in the workspace environment, leaves its local `.env` value blank, and documents `3000` in `.env.sample`.
 
 The server uses `3000` when `PORT` is blank or missing. Any other value must be an integer from `1` through `65535`; invalid values and bind failures stop startup instead of printing a false ready message.
 

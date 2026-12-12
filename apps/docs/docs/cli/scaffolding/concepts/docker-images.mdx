@@ -265,11 +265,13 @@ For example, a compiled appliance with its own Go build stage and a published Co
 
 ## Supervision, Health, and Shutdown
 
-The generated Dockerfile configures a 30-second health interval, 5-second timeout, 30-second start period, and three retries. Its one generated helper:
+The generated Dockerfile configures a 30-second health interval, 10-second timeout, 810-second start period, and three retries (a 15-minute total startup budget). Its one generated helper:
 
 1. Runs `/etc/nova-docker/healthcheck` instead when that executable project override exists.
 2. Requires every declared s6 longrun to report `up`.
-3. Sends `GET` to the first port of the health service, such as `http://127.0.0.1:22604/health`, and accepts only a `2xx` response.
+3. Sends `GET` to the first port of the health service, such as `http://127.0.0.1:22604/health`, with a 9-second `curl` timeout and accepts only a `2xx` response.
+
+Keep HTTP `/health` endpoints lightweight and bind the HTTP listener before slow database, migration, or network startup work so container health probes do not time out while the service initializes.
 
 The legacy `services[].requiredForHealth` field remains readable for older manifests, but it no longer excludes a longrun from supervision health. Every longrun must be up.
 

@@ -1292,7 +1292,7 @@ export class Runner {
       [`RUN mkdir -p ${directories.map((directory) => Runner.formatPath(directory)).join(' ')}`],
       ports.map((port) => `EXPOSE ${port}`),
       [
-        'HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \\',
+        'HEALTHCHECK --interval=30s --timeout=10s --start-period=810s --retries=3 \\',
         '  CMD ["/usr/local/libexec/nova-docker/healthcheck"]',
       ],
       ['STOPSIGNAL SIGTERM'],

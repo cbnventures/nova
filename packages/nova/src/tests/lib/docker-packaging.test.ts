@@ -383,7 +383,7 @@ describe('LibDockerPackaging', async () => {
     strictEqual(dockerfileContent.includes('wget \\'), false);
     strictEqual(dockerfileContent.includes('EXPOSE 3000'), true);
     strictEqual(dockerfileContent.includes('EXPOSE 9090'), true);
-    strictEqual(dockerfileContent.includes('HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3'), true);
+    strictEqual(dockerfileContent.includes('HEALTHCHECK --interval=30s --timeout=10s --start-period=810s --retries=3'), true);
     strictEqual(dockerfileContent.includes('RUN mkdir -p /config /data'), true);
     strictEqual(dockerfileContent.includes('\nUSER '), false);
     strictEqual(composeContent.includes('context: .'), true);
@@ -534,6 +534,7 @@ describe('LibDockerPackaging', async () => {
     strictEqual(healthcheckContent.includes('http://127.0.0.1:3000/health'), true);
     strictEqual(healthcheckContent.includes('WEB_PORT'), false);
     strictEqual(healthcheckContent.includes('--write-out \'%{http_code}\''), true);
+    strictEqual(healthcheckContent.includes('--max-time 9'), true);
     strictEqual(healthcheckContent.includes('--show-error'), false);
     strictEqual(healthcheckContent.includes('2??) ;;'), true);
     strictEqual(healthcheckContent.includes('nova_log ERROR healthcheck'), true);

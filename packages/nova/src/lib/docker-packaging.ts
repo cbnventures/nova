@@ -1915,7 +1915,7 @@ export class Runner {
 
     if (healthPort !== undefined) {
       lines.push(
-        `if ! http_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 4 --request GET "http://127.0.0.1:${healthPort}${manifest['healthPath']}")"; then`,
+        `if ! http_status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 9 --request GET "http://127.0.0.1:${healthPort}${manifest['healthPath']}")"; then`,
         `  nova_log ERROR healthcheck 'GET ${manifest['healthPath']} failed.'`,
         '  exit 1',
         'fi',

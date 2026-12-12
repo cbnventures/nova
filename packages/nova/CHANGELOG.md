@@ -1,5 +1,11 @@
 # @cbnventures/nova
 
+## 0.62.2 - 2026-12-12
+
+### UPDATED
+- The agent-conventions conventions/docker.md template now documents the 15-minute HEALTHCHECK startup budget (--interval=30s --timeout=10s --start-period=810s --retries=3) and recommends keeping /health lightweight and binding the HTTP listener before slow startup work.
+- Generated Dockerfiles now configure a 15-minute startup healthcheck budget (--interval=30s --timeout=10s --start-period=810s --retries=3), and the generated Nova Docker healthcheck helper now uses a 9-second curl timeout (--max-time 9), with Docker and Express docs updated to recommend lightweight /health endpoints that bind before slow startup work.
+
 ## 0.62.1 - 2026-12-12
 
 ### UPDATED
