@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "「{tagName}」タグのついた{nDocsTagged}",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count}記事",
   "theme.docs.versionBanner.message": "これはバージョン{versionLabel}のドキュメントです。",
+  "theme.footer.cookiePreferences": "プライバシーに関する選択",
+  "theme.footer.cookiePreferencesUnavailable": "プライバシーに関する選択を開けません。後でもう一度お試しください。",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "組み立て",

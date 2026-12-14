@@ -16,7 +16,6 @@ import type {
   Preset_Preset_CurrentFilePath,
   Preset_Preset_DocsPlugin,
   Preset_Preset_DocsRehypePlugins,
-  Preset_Preset_GtmPlugin,
   Preset_Preset_IconsPlugin,
   Preset_Preset_MergedBlogBeforeDefaultRehypePlugins,
   Preset_Preset_MergedBlogOptions,
@@ -59,7 +58,9 @@ function preset(context: Preset_Preset_Context, options: Preset_Preset_Options):
   const plugins: Preset_Preset_Plugins = [];
   const themes: Preset_Preset_Themes = [];
   const pluginOptions: Preset_Preset_PluginOptions = options['plugins'] ?? {};
-  const analyticsOptions: Preset_Preset_AnalyticsOptions = options['analytics'] ?? {};
+
+  // Until consent categories are mapped, never register direct trackers with CookieGate.
+  const analyticsOptions: Preset_Preset_AnalyticsOptions = (options['cookieGate'] === undefined) ? (options['analytics'] ?? {}) : {};
 
   // Resolve the directory of this compiled preset module so local plugin and
   // theme paths can be constructed without a runtime file-existence check that
@@ -176,16 +177,6 @@ function preset(context: Preset_Preset_Context, options: Preset_Preset_Options):
 
   plugins.push(bundleGuardPlugin);
 
-  // Google Tag Manager plugin (if gtm option provided).
-  if (analyticsOptions['gtm'] !== undefined) {
-    const gtmPlugin: Preset_Preset_GtmPlugin = [
-      resolveModulePathForSite('@docusaurus/plugin-google-tag-manager', context['siteDir']),
-      analyticsOptions['gtm'],
-    ];
-
-    plugins.push(gtmPlugin);
-  }
-
   // Direct analytics plugin (if any of Google Analytics, Meta Pixel or Clarity is provided).
   if (
     analyticsOptions['googleAnalytics'] !== undefined
@@ -208,6 +199,7 @@ function preset(context: Preset_Preset_Context, options: Preset_Preset_Options):
   const themeOptions: Preset_Preset_ThemeOptions = {
     preset: options['preset'],
     overrides: options['overrides'],
+    cookieGate: options['cookieGate'],
     persistentCache: options['persistentCache'],
     progressBar: options['progressBar'],
     search: options['search'],

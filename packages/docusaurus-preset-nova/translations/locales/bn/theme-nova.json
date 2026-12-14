@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "\"{tagName}\" ট্যাগযুক্ত {nDocsTagged}",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "একটি ডকুমেন্ট|{count}টি ডকুমেন্ট",
   "theme.docs.versionBanner.message": "এটি {versionLabel} ভার্সনের ডকুমেন্টেশন।",
+  "theme.footer.cookiePreferences": "আপনার গোপনীয়তার পছন্দসমূহ",
+  "theme.footer.cookiePreferencesUnavailable": "গোপনীয়তার পছন্দসমূহ এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "সাজিয়ে তোলা হয়েছে",

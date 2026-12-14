@@ -1,5 +1,10 @@
 name: "[__WORKSPACE_TITLE__]"
 description: "A Nova-generated GitHub Action"
+author: ""
+
+branding:
+  icon: "play"
+  color: "blue"
 
 inputs:
   name:

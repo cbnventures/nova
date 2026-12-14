@@ -2,6 +2,7 @@ import Link from '@docusaurus/Link';
 import { translate } from '@docusaurus/Translate';
 import { Icon } from '@iconify/react/offline';
 
+import CookiePreferences from '../cookie-preferences.js';
 import FooterCredit from '../credit.js';
 import FooterCta from '../cta.js';
 
@@ -118,6 +119,7 @@ function Ledger(props: Theme_Footer_Ledger_Index_Ledger_Props): Theme_Footer_Led
               })
             }
           </div>
+          <CookiePreferences />
           {(credit === true) && <FooterCredit />}
         </div>
       </footer>

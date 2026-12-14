@@ -4,7 +4,11 @@ import {
   normalizeThemeConfig,
 } from './lib/docusaurus-utils-validation.js';
 import { progressBarDefaults } from './lib/progress-bar.js';
-import { LIB_REGEX_HEX_COLOR } from './lib/regex.js';
+import {
+  LIB_REGEX_COOKIE_GATE_BANNER_ID,
+  LIB_REGEX_COOKIE_GATE_ORIGIN,
+  LIB_REGEX_HEX_COLOR,
+} from './lib/regex.js';
 import { presetsIndexNames, presetsIndexPresets } from './presets/index.js';
 
 import type {
@@ -101,10 +105,15 @@ export const pluginOptionsSchema = joi.object({
       .try(joi.boolean().valid(false), joi.object().unknown(true))
       .optional(),
   }).default(),
+  cookieGate: joi.object({
+    endpoint: joi.string()
+      .uri({ scheme: ['https'] })
+      .pattern(LIB_REGEX_COOKIE_GATE_ORIGIN)
+      .custom((value) => new URL(value).origin)
+      .required(),
+    bannerId: joi.string().pattern(LIB_REGEX_COOKIE_GATE_BANNER_ID).required(),
+  }).unknown(false).optional(),
   analytics: joi.object({
-    gtm: joi.object({
-      containerId: joi.string().required(),
-    }).optional(),
     googleAnalytics: joi.object({
       measurementId: joi.string().required(),
     }).optional(),

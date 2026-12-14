@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} med \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Ét dokument tagget|{count} dokumenter tagget",
   "theme.docs.versionBanner.message": "Dette er dokumentationen for version {versionLabel}.",
+  "theme.footer.cookiePreferences": "Dine valg om privatliv",
+  "theme.footer.cookiePreferencesUnavailable": "Valg om privatliv er ikke tilgængelige. Prøv igen senere.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Samlet",

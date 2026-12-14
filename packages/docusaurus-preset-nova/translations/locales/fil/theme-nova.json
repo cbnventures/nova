@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} sa \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} dokumentong naka-tag|{count} na dokumentong naka-tag",
   "theme.docs.versionBanner.message": "Ito ang dokumentasyon para sa bersyon {versionLabel}.",
+  "theme.footer.cookiePreferences": "Ang Iyong mga Pagpipilian sa Privacy",
+  "theme.footer.cookiePreferencesUnavailable": "Hindi magagamit ang mga pagpipilian sa privacy. Subukang muli mamaya.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Binuo",

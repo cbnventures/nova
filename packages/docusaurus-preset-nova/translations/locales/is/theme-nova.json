@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} með \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} skjal merkt|{count} skjöl merkt",
   "theme.docs.versionBanner.message": "Þetta er skjölun fyrir útgáfu {versionLabel}.",
+  "theme.footer.cookiePreferences": "Persónuverndarval þitt",
+  "theme.footer.cookiePreferencesUnavailable": "Persónuverndarval er ekki tiltækt. Reyndu aftur síðar.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Sett saman",

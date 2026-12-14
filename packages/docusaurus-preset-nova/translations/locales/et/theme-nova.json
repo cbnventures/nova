@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} sildiga \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Üks dokument|{count} dokumenti",
   "theme.docs.versionBanner.message": "See on versiooni {versionLabel} dokumentatsioon.",
+  "theme.footer.cookiePreferences": "Sinu privaatsusvalikud",
+  "theme.footer.cookiePreferencesUnavailable": "Privaatsusvalikud pole saadaval. Proovi hiljem uuesti.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Kokku pandud",

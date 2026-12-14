@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} con \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Un documento etichettato|{count} documenti etichettati|{count} documenti etichettati",
   "theme.docs.versionBanner.message": "Questa è la documentazione per la versione {versionLabel}.",
+  "theme.footer.cookiePreferences": "Le tue scelte sulla privacy",
+  "theme.footer.cookiePreferencesUnavailable": "Le scelte sulla privacy non sono disponibili. Riprova più tardi.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Assemblato",

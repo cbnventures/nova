@@ -13,6 +13,15 @@ import type {
 export type Cli_Scaffold_Tool_Serverless_TemplateQuestions = Shared_ScaffoldTemplateQuestions;
 
 /**
+ * CLI - Scaffold - Tool - Serverless - Resolve Root Template Subpaths.
+ *
+ * @since 0.63.0
+ */
+export type Cli_Scaffold_Tool_Serverless_ResolveRootTemplateSubpaths_Answers = Shared_ScaffoldTemplateResolution_Answers;
+
+export type Cli_Scaffold_Tool_Serverless_ResolveRootTemplateSubpaths_Returns = string[];
+
+/**
  * CLI - Scaffold - Tool - Serverless - Resolve Workspace Template Subpaths.
  *
  * @since 0.32.0
@@ -20,6 +29,33 @@ export type Cli_Scaffold_Tool_Serverless_TemplateQuestions = Shared_ScaffoldTemp
 export type Cli_Scaffold_Tool_Serverless_ResolveWorkspaceTemplateSubpaths_Answers = Shared_ScaffoldTemplateResolution_Answers;
 
 export type Cli_Scaffold_Tool_Serverless_ResolveWorkspaceTemplateSubpaths_Returns = string[];
+
+/**
+ * CLI - Scaffold - Tool - Serverless - Configure Cloudflare Gitignore.
+ *
+ * @since 0.63.0
+ */
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_ConfigRoot = string;
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_Returns = Promise<void>;
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_ConfigFilePath = string;
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_RawConfig = string;
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_ParsedConfig = Record<string, unknown>;
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_IgnoreFiles = Record<string, unknown>;
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_GitignoreEntry = Record<string, unknown>;
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_Bundles = string[];
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_Patterns = string[];
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_RequiredPatterns = string[];
+
+export type Cli_Scaffold_Tool_Serverless_Runner_ConfigureCloudflareGitignore_Content = string;
 
 /**
  * CLI - Scaffold - Tool - Serverless - Escape TypeScript Single Quoted.

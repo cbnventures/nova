@@ -21,7 +21,7 @@
       }
     },
     "npmPackageManager": {
-      "value": "npm@11.21.1",
+      "value": "npm@11.21.3",
       "placeholder": "[__SCAFFOLD_VERSION_NPM_PACKAGE_MANAGER__]",
       "group": "javascript",
       "source": {
@@ -34,16 +34,6 @@
     "typesNode24": {
       "value": "24.19.2",
       "placeholder": "[__SCAFFOLD_VERSION_TYPES_NODE_24__]",
-      "group": "javascript",
-      "source": {
-        "type": "npm",
-        "package": "@types/node",
-        "strategy": "same-major"
-      }
-    },
-    "typesNode22": {
-      "value": "22.20.5",
-      "placeholder": "[__SCAFFOLD_VERSION_TYPES_NODE_22__]",
       "group": "javascript",
       "source": {
         "type": "npm",
@@ -121,16 +111,6 @@
         "strategy": "same-major"
       }
     },
-    "tsxExpress": {
-      "value": "4.23.15",
-      "placeholder": "[__SCAFFOLD_VERSION_TSX_EXPRESS__]",
-      "group": "express",
-      "source": {
-        "type": "npm",
-        "package": "tsx",
-        "strategy": "same-major"
-      }
-    },
     "astro": {
       "value": "7.4.4",
       "placeholder": "[__SCAFFOLD_VERSION_ASTRO__]",
@@ -161,13 +141,13 @@
         "strategy": "same-major"
       }
     },
-    "astroCloudflare": {
-      "value": "14.4.3",
-      "placeholder": "[__SCAFFOLD_VERSION_ASTRO_CLOUDFLARE__]",
+    "hono": {
+      "value": "4.13.26",
+      "placeholder": "[__SCAFFOLD_VERSION_HONO__]",
       "group": "cloudflare",
       "source": {
         "type": "npm",
-        "package": "@astrojs/cloudflare",
+        "package": "hono",
         "strategy": "same-major"
       }
     },
@@ -311,7 +291,7 @@
       }
     },
     "vite": {
-      "value": "6.4.5",
+      "value": "8.3.5",
       "placeholder": "[__SCAFFOLD_VERSION_VITE__]",
       "group": "vite",
       "source": {
@@ -321,7 +301,7 @@
       }
     },
     "viteReactPlugin": {
-      "value": "5.2.0",
+      "value": "6.1.2",
       "placeholder": "[__SCAFFOLD_VERSION_VITE_REACT_PLUGIN__]",
       "group": "vite",
       "source": {
@@ -361,7 +341,7 @@
       }
     },
     "viteSveltePlugin": {
-      "value": "6.2.4",
+      "value": "7.3.3",
       "placeholder": "[__SCAFFOLD_VERSION_VITE_SVELTE_PLUGIN__]",
       "group": "vite",
       "source": {
@@ -635,6 +615,36 @@
       "source": {
         "type": "npm",
         "package": "commander",
+        "strategy": "same-major"
+      }
+    },
+    "prompts": {
+      "value": "2.4.2",
+      "placeholder": "[__SCAFFOLD_VERSION_PROMPTS__]",
+      "group": "serverless-tool",
+      "source": {
+        "type": "npm",
+        "package": "prompts",
+        "strategy": "same-major"
+      }
+    },
+    "typesPrompts": {
+      "value": "2.4.9",
+      "placeholder": "[__SCAFFOLD_VERSION_TYPES_PROMPTS__]",
+      "group": "serverless-tool",
+      "source": {
+        "type": "npm",
+        "package": "@types/prompts",
+        "strategy": "same-major"
+      }
+    },
+    "zod": {
+      "value": "4.6.7",
+      "placeholder": "[__SCAFFOLD_VERSION_ZOD__]",
+      "group": "serverless-tool",
+      "source": {
+        "type": "npm",
+        "package": "zod",
         "strategy": "same-major"
       }
     },

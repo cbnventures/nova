@@ -1,3 +1,4 @@
+import type { NovaPresetCookieGate } from '../../nova-config.d.ts';
 import type {
   Shared_HexColor,
   Shared_Preset,
@@ -173,14 +174,6 @@ export type Options_PluginOptionsSearchConfig = {
  *
  * @since 0.15.0
  */
-export type Options_PluginOptions_Analytics_Gtm_Value_ContainerId = string;
-
-export type Options_PluginOptions_Analytics_Gtm_Value = {
-  containerId: Options_PluginOptions_Analytics_Gtm_Value_ContainerId;
-};
-
-export type Options_PluginOptions_Analytics_Gtm = Options_PluginOptions_Analytics_Gtm_Value | undefined;
-
 export type Options_PluginOptions_Analytics_GoogleAnalytics_Value_MeasurementId = string;
 
 export type Options_PluginOptions_Analytics_GoogleAnalytics_Value = {
@@ -225,8 +218,9 @@ export type Options_PluginOptions_Plugins = {
   sitemap: Options_PluginOptions_Plugins_Sitemap;
 };
 
+export type Options_PluginOptions_CookieGate = NovaPresetCookieGate | undefined;
+
 export type Options_PluginOptions_Analytics = {
-  gtm: Options_PluginOptions_Analytics_Gtm;
   googleAnalytics?: Options_PluginOptions_Analytics_GoogleAnalytics;
   metaPixel?: Options_PluginOptions_Analytics_MetaPixel;
   clarity?: Options_PluginOptions_Analytics_Clarity;
@@ -246,6 +240,7 @@ export type Options_PluginOptions = {
   preset: Options_PluginOptions_Preset;
   overrides: Options_PluginOptions_Overrides;
   plugins: Options_PluginOptions_Plugins;
+  cookieGate?: Options_PluginOptions_CookieGate;
   analytics: Options_PluginOptions_Analytics;
   persistentCache: Options_PluginOptions_PersistentCache;
   progressBar: Options_PluginOptions_ProgressBar;
@@ -392,14 +387,6 @@ export type Options_ResolvePreset_Options_Plugins = {
   sitemap: Options_ResolvePreset_Options_Plugins_Sitemap;
 };
 
-export type Options_ResolvePreset_Options_Analytics_Gtm_Value_ContainerId = string;
-
-export type Options_ResolvePreset_Options_Analytics_Gtm_Value = {
-  containerId: Options_ResolvePreset_Options_Analytics_Gtm_Value_ContainerId;
-};
-
-export type Options_ResolvePreset_Options_Analytics_Gtm = Options_ResolvePreset_Options_Analytics_Gtm_Value | undefined;
-
 export type Options_ResolvePreset_Options_Analytics_GoogleAnalytics_Value_MeasurementId = string;
 
 export type Options_ResolvePreset_Options_Analytics_GoogleAnalytics_Value = {
@@ -424,8 +411,9 @@ export type Options_ResolvePreset_Options_Analytics_Clarity_Value = {
 
 export type Options_ResolvePreset_Options_Analytics_Clarity = Options_ResolvePreset_Options_Analytics_Clarity_Value | undefined;
 
+export type Options_ResolvePreset_Options_CookieGate = NovaPresetCookieGate | undefined;
+
 export type Options_ResolvePreset_Options_Analytics = {
-  gtm: Options_ResolvePreset_Options_Analytics_Gtm;
   googleAnalytics?: Options_ResolvePreset_Options_Analytics_GoogleAnalytics;
   metaPixel?: Options_ResolvePreset_Options_Analytics_MetaPixel;
   clarity?: Options_ResolvePreset_Options_Analytics_Clarity;
@@ -476,6 +464,7 @@ export type Options_ResolvePreset_Options = {
   preset: Options_ResolvePreset_Options_Preset;
   overrides: Options_ResolvePreset_Options_Overrides;
   plugins: Options_ResolvePreset_Options_Plugins;
+  cookieGate?: Options_ResolvePreset_Options_CookieGate;
   analytics: Options_ResolvePreset_Options_Analytics;
   progressBar: Options_ResolvePreset_Options_ProgressBar;
   search: Options_ResolvePreset_Options_Search;
@@ -819,14 +808,6 @@ export type Options_ValidateOptions_Returns_Plugins = {
   sitemap: Options_ValidateOptions_Returns_Plugins_Sitemap;
 };
 
-export type Options_ValidateOptions_Returns_Analytics_Gtm_Value_ContainerId = string;
-
-export type Options_ValidateOptions_Returns_Analytics_Gtm_Value = {
-  containerId: Options_ValidateOptions_Returns_Analytics_Gtm_Value_ContainerId;
-};
-
-export type Options_ValidateOptions_Returns_Analytics_Gtm = Options_ValidateOptions_Returns_Analytics_Gtm_Value | undefined;
-
 export type Options_ValidateOptions_Returns_Analytics_GoogleAnalytics_Value_MeasurementId = string;
 
 export type Options_ValidateOptions_Returns_Analytics_GoogleAnalytics_Value = {
@@ -851,8 +832,9 @@ export type Options_ValidateOptions_Returns_Analytics_Clarity_Value = {
 
 export type Options_ValidateOptions_Returns_Analytics_Clarity = Options_ValidateOptions_Returns_Analytics_Clarity_Value | undefined;
 
+export type Options_ValidateOptions_Returns_CookieGate = NovaPresetCookieGate | undefined;
+
 export type Options_ValidateOptions_Returns_Analytics = {
-  gtm: Options_ValidateOptions_Returns_Analytics_Gtm;
   googleAnalytics?: Options_ValidateOptions_Returns_Analytics_GoogleAnalytics;
   metaPixel?: Options_ValidateOptions_Returns_Analytics_MetaPixel;
   clarity?: Options_ValidateOptions_Returns_Analytics_Clarity;
@@ -909,6 +891,7 @@ export type Options_ValidateOptions_Returns = {
   preset: Options_ValidateOptions_Returns_Preset;
   overrides: Options_ValidateOptions_Returns_Overrides;
   plugins: Options_ValidateOptions_Returns_Plugins;
+  cookieGate?: Options_ValidateOptions_Returns_CookieGate;
   analytics: Options_ValidateOptions_Returns_Analytics;
   persistentCache: Options_ValidateOptions_Returns_PersistentCache;
   progressBar: Options_ValidateOptions_Returns_ProgressBar;

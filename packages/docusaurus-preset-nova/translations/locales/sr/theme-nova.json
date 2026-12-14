@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} са ознаком \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} означен документ|{count} означена документа|{count} означених докумената",
   "theme.docs.versionBanner.message": "Ово је документација за верзију {versionLabel}.",
+  "theme.footer.cookiePreferences": "Ваши избори приватности",
+  "theme.footer.cookiePreferencesUnavailable": "Избори приватности нису доступни. Покушајте поново касније.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Састављено",

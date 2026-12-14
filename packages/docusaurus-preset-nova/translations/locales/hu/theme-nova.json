@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} a(z) \"{tagName}\" címkével",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Egy dokumentum|{count} dokumentum",
   "theme.docs.versionBanner.message": "Ez a dokumentáció a(z) {versionLabel} verzióhoz készült.",
+  "theme.footer.cookiePreferences": "Adatvédelmi beállításai",
+  "theme.footer.cookiePreferencesUnavailable": "Az adatvédelmi beállítások nem érhetők el. Próbálja újra később.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Összeállítva",

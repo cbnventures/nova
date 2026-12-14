@@ -13,6 +13,19 @@
 
 /**
  * ============================
+ * Commons - Legal Row
+ * ============================
+ */
+
+.nova-footer-commons-legal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/**
+ * ============================
  * CTA + Footer Adjacency
  *
  * When CTA precedes footer, the CTA owns the visual spacing.

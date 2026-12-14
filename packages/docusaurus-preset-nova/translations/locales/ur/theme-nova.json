@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "\"{tagName}\" کے ساتھ {nDocsTagged}",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "ایک دستاویز ٹیگ کردہ|{count} دستاویزات ٹیگ کردہ",
   "theme.docs.versionBanner.message": "یہ ورژن {versionLabel} کی دستاویزات ہیں۔",
+  "theme.footer.cookiePreferences": "آپ کی رازداری کے اختیارات",
+  "theme.footer.cookiePreferencesUnavailable": "رازداری کے اختیارات دستیاب نہیں ہیں۔ بعد میں دوبارہ کوشش کریں۔",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "ترتیب دیا گیا",

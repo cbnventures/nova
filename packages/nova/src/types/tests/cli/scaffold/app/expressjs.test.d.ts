@@ -96,6 +96,12 @@ export type Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesM
 
 export type Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_IndexTsPath = string;
 
+export type Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJson = Record<string, unknown>;
+
+export type Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts = Record<string, string>;
+
+export type Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies = Record<string, string>;
+
 /**
  * Tests - CLI - Scaffold - App - Express.js - Run - Exits With Error For Standalone Project.
  *

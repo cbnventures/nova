@@ -38,9 +38,10 @@ The `Bootstrap` battery resolves platform-specific directories (XDG on macOS and
 ## Capabilities
 
 - Resolves app-scoped directories for configuration, data, and cache storage across all major platforms.
-- Discovers files across a configurable search order using keywords like `cwd`, `config-dir`, `data-dir`, `cache-dir`, `home`, `temp`, and `project-root`.
+- Discovers files across a configurable search order using keywords like `cwd`, `config-dir`, `config-subdirs`, `data-dir`, `cache-dir`, `home`, `temp`, and `project-root`.
 - Accepts absolute paths alongside keywords for custom search locations.
-- Creates directories automatically when accessed through app-scoped getter methods (`getConfigDir`, `getDataDir`, `getCacheDir`).
+- Creates directories automatically when accessed through app-scoped getter methods (`getConfigDir`, `getConfigSubdir`, `getDataDir`, `getCacheDir`).
+- Validates configuration subdirectory slugs with `isValidConfigSubdirName` and lists valid direct subdirectories read-only as full absolute paths with `listConfigSubdirs`.
 - Loads the active profile's `.env.<profile>` file when [environment profiles](/docs/quickstart/nova-config#environment-profiles) are enabled in the nearest `nova.config.json`, and never falls back to `.env` or another profile's file when that file is missing.
 - Refuses to load when dotenv files from the wrong mode sit beside `nova.config.json`: a plain `.env` while profiles are enabled, or any `.env.<profile>` while they are disabled.
 - Logs `.env` loading activity through `Logger.debug` for development visibility.
@@ -92,9 +93,9 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
     const allConfigDirs = Bootstrap.resolveFileDirs(
       'my-app',
       'config.json',
-      ['cwd', 'config-dir'],
+      ['cwd', 'config-dir', 'config-subdirs'],
     );
-    // -> ['/Users/you/project', '/Users/you/.config/my-app']
+    // -> ['/Users/you/project', '/Users/you/.config/my-app', '/Users/you/.config/my-app/work']
     ```
 
   </TabItem>
@@ -107,6 +108,19 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
     const configDir = Bootstrap.getConfigDir('my-app');
     // macOS/Linux: ~/.config/my-app
     // Windows:     %APPDATA%/my-app
+
+    // Validate and create a named configuration subdirectory
+    if (Bootstrap.isValidConfigSubdirName('work')) {
+      const workConfigDir = Bootstrap.getConfigSubdir('my-app', 'work');
+      // -> '/Users/you/.config/my-app/work'
+    }
+
+    // Read-only listing of valid direct subdirectories (full absolute paths)
+    const subdirs = Bootstrap.listConfigSubdirs('my-app');
+    // -> ['/Users/you/.config/my-app/personal', '/Users/you/.config/my-app/work']
+
+    // Optionally filter to subdirectories that contain a specific file
+    const envSubdirs = Bootstrap.listConfigSubdirs('my-app', '.env');
 
     const dataDir = Bootstrap.getDataDir('my-app');
     // macOS:   ~/Library/Application Support/my-app
@@ -131,21 +145,22 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
 
 `Bootstrap` uses method arguments and standard environment variables rather than a separate config object.
 
-| Setting or argument | Used by                              | Default              | Description                                                              |
-|---------------------|--------------------------------------|----------------------|--------------------------------------------------------------------------|
-| `appName`           | Directory getters and file resolvers | —                    | Required application namespace appended to platform-managed directories. |
-| `filename`          | `resolveFileDir`, `resolveFileDirs`  | —                    | Required file name searched for in each resolved location.               |
-| `searchOrder`       | `resolveFileDir`, `resolveFileDirs`  | —                    | Required ordered array of search keywords or absolute directory paths.   |
-| `directory`         | `loadEnv`, `findEnvMismatches`       | —                    | Required directory holding the dotenv file to load or check.             |
-| `envConfig`         | `loadEnv`, `findEnvMismatches`       | Nearest config       | Optional resolved config boundary from `resolveEnvConfig`.               |
-| `profile`           | `loadEnv`, `getEnvProfile`           | `NOVA_ENV_PROFILE`   | Optional `development`, `staging`, or `production` profile to load.      |
-| `NOVA_ENV_PROFILE`  | `loadEnv`, `getEnvProfile`           | —                    | Picks the profile when no `profile` is passed; wins over `NODE_ENV`.     |
-| `NODE_ENV`          | `loadEnv`, `getEnvProfile`           | `development`        | Picks the profile when no `profile` is passed and it names a profile.    |
-| `XDG_CONFIG_HOME`   | `getConfigDir` on macOS and Linux    | Platform path        | Overrides the base configuration directory.                              |
-| `XDG_DATA_HOME`     | `getDataDir` on Linux                | `~/.local/share`     | Overrides the base data directory.                                       |
-| `XDG_CACHE_HOME`    | `getCacheDir` on Linux               | `~/.cache`           | Overrides the base cache directory.                                      |
-| `APPDATA`           | Config and data getters on Windows   | Windows profile path | Overrides the roaming application-data directory.                        |
-| `LOCALAPPDATA`      | `getCacheDir` on Windows             | Windows profile path | Overrides the local application-data directory.                          |
+| Setting or argument | Used by                                                  | Default              | Description                                                                       |
+|---------------------|----------------------------------------------------------|----------------------|-----------------------------------------------------------------------------------|
+| `appName`           | Directory getters and file resolvers                     | —                    | Required application namespace appended to platform-managed directories.          |
+| `subdirName`        | `getConfigSubdir`, `isValidConfigSubdirName`             | —                    | Lowercase slug (1-64 chars) naming a direct subdirectory of the config dir.       |
+| `filename`          | `resolveFileDir`, `resolveFileDirs`, `listConfigSubdirs` | —                    | File name searched for in each location (optional filter in `listConfigSubdirs`). |
+| `searchOrder`       | `resolveFileDir`, `resolveFileDirs`                      | —                    | Required ordered array of search keywords or absolute directory paths.            |
+| `directory`         | `loadEnv`, `findEnvMismatches`                           | —                    | Required directory holding the dotenv file to load or check.                      |
+| `envConfig`         | `loadEnv`, `findEnvMismatches`                           | Nearest config       | Optional resolved config boundary from `resolveEnvConfig`.                        |
+| `profile`           | `loadEnv`, `getEnvProfile`                               | `NOVA_ENV_PROFILE`   | Optional `development`, `staging`, or `production` profile to load.               |
+| `NOVA_ENV_PROFILE`  | `loadEnv`, `getEnvProfile`                               | —                    | Picks the profile when no `profile` is passed; wins over `NODE_ENV`.              |
+| `NODE_ENV`          | `loadEnv`, `getEnvProfile`                               | `development`        | Picks the profile when no `profile` is passed and it names a profile.             |
+| `XDG_CONFIG_HOME`   | Config directory helpers on macOS and Linux              | Platform path        | Overrides the base configuration directory.                                       |
+| `XDG_DATA_HOME`     | `getDataDir` on Linux                                    | `~/.local/share`     | Overrides the base data directory.                                                |
+| `XDG_CACHE_HOME`    | `getCacheDir` on Linux                                   | `~/.cache`           | Overrides the base cache directory.                                               |
+| `APPDATA`           | Config and data getters on Windows                       | Windows profile path | Overrides the roaming application-data directory.                                 |
+| `LOCALAPPDATA`      | `getCacheDir` on Windows                                 | Windows profile path | Overrides the local application-data directory.                                   |
 
 ## Output Examples
 
@@ -186,17 +201,53 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
 
 The `searchOrder` parameter in `resolveFileDir` and `resolveFileDirs` accepts these keywords alongside absolute path strings.
 
-| Keyword        | Resolves to                                            |
-|----------------|--------------------------------------------------------|
-| `cwd`          | Current working directory                              |
-| `config-dir`   | App-scoped configuration directory                     |
-| `data-dir`     | App-scoped data directory                              |
-| `cache-dir`    | App-scoped cache directory                             |
-| `home`         | User home directory                                    |
-| `temp`         | System temporary directory                             |
-| `project-root` | Monorepo root, nearest `package.json` parent, or `cwd` |
+| Keyword          | Resolves to                                                                               |
+|------------------|-------------------------------------------------------------------------------------------|
+| `cwd`            | Current working directory                                                                 |
+| `config-dir`     | App-scoped configuration directory                                                        |
+| `config-subdirs` | Valid direct subdirectories of the app config directory in sorted ASCII order (read-only) |
+| `data-dir`       | App-scoped data directory                                                                 |
+| `cache-dir`      | App-scoped cache directory                                                                |
+| `home`           | User home directory                                                                       |
+| `temp`           | System temporary directory                                                                |
+| `project-root`   | Monorepo root, nearest `package.json` parent, or `cwd`                                    |
 
-App-scoped keywords (`config-dir`, `data-dir`, `cache-dir`) use the `appName` parameter to build the full path.
+App-scoped keywords (`config-dir`, `config-subdirs`, `data-dir`, `cache-dir`) use the `appName` parameter to build the full path.
+
+## Configuration Subdirectories
+
+Store multiple named profiles or accounts under your app's configuration directory without hand-building paths.
+
+- **`isValidConfigSubdirName(subdirName)`**: Returns `true` when `subdirName` is 1 to 64 lowercase ASCII letters, digits, hyphens, or underscores starting with a letter or digit (`/^[a-z0-9][a-z0-9_-]{0,63}$/`). Windows reserved device names (`con`, `prn`, `aux`, `nul`, `com1`–`com9`, `lpt1`–`lpt9`) are rejected on all platforms.
+- **`getConfigSubdir(appName, subdirName)`**: Validates `subdirName`, creates the subdirectory inside the config root, and returns its full absolute path. Invalid names, symlinks, or non-directory targets throw an `Error` without creating any directory.
+- **`listConfigSubdirs(appName, filename?)`**: Returns an array of full absolute directory paths for every valid direct subdirectory in deterministic ASCII order without creating the config directory. Files, dotfiles, symlinks, invalid names, and nested folders are skipped; pass `filename` to keep only subdirectories containing that file.
+- **`'config-subdirs'` search keyword**: Use `'config-subdirs'` inside `resolveFileDir` or `resolveFileDirs` when combining subdirectory discovery with other search locations (such as `'cwd'` or `'config-dir'`), or call `listConfigSubdirs` directly when you only want the config subdirectories themselves.
+
+For backward compatibility with single-folder setups, pass `['config-dir', 'config-subdirs']` to `resolveFileDirs` so both a root `~/.config/<app>/config.json` and per-folder `~/.config/<app>/<name>/config.json` files are discovered together:
+
+```ts
+import { Bootstrap } from '@cbnventures/nova/toolkit';
+
+const configDirs = Bootstrap.resolveFileDirs(
+  'my-app',
+  'config.json',
+  ['config-dir', 'config-subdirs'],
+);
+// -> ['/Users/you/.config/my-app', '/Users/you/.config/my-app/personal', '/Users/you/.config/my-app/work']
+```
+
+To override shared `.env` defaults per folder (without environment profiles enabled), load the subdirectory first and the root config directory second so existing keys from the subfolder take precedence:
+
+```ts
+import { Bootstrap } from '@cbnventures/nova/toolkit';
+
+const profileDir = Bootstrap.getConfigSubdir('my-app', 'work');
+const rootConfigDir = Bootstrap.getConfigDir('my-app');
+
+// Load per-folder overrides first, then fill missing keys from the shared root
+Bootstrap.loadEnv(profileDir);
+Bootstrap.loadEnv(rootConfigDir);
+```
 
 ## Cross-Platform Directories
 

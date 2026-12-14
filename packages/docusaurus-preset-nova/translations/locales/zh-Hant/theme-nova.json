@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged}「{tagName}」",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} 篇文件帶有標籤",
   "theme.docs.versionBanner.message": "此為 {versionLabel} 版的文件。",
+  "theme.footer.cookiePreferences": "您的隱私選擇",
+  "theme.footer.cookiePreferencesUnavailable": "無法開啟隱私選擇。請稍後再試。",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "組裝而成",

@@ -51,6 +51,7 @@ import type {
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_ExcludeLine,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_OutputPath,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_PlatformFolders,
+  Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_PrivacyManifest,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_ProjectYml,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_WorkspacePath,
   Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_SandboxRoot,
@@ -317,8 +318,17 @@ describe.sequential('CliScaffoldAppApple.run', async () => {
 
     const projectYml: Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_ProjectYml = await readFile(join(workspacePath, 'project.yml'), 'utf-8');
     const appSwift: Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_AppSwift = await readFile(join(workspacePath, 'Sources', 'App', 'App.swift'), 'utf-8');
+    const privacyManifest: Tests_Cli_Scaffold_App_Apple_CliScaffoldAppAppleRun_RendersPlatformSourceFolders_PrivacyManifest = await readFile(join(workspacePath, 'PrivacyInfo.xcprivacy'), 'utf-8');
 
     strictEqual(projectYml.includes('supportedDestinations: [iOS, macOS, tvOS, visionOS]'), true);
+    strictEqual(projectYml.includes('- PrivacyInfo.xcprivacy'), true);
+    strictEqual(privacyManifest.includes('<key>NSPrivacyTracking</key>'), true);
+    strictEqual(privacyManifest.includes('<key>NSPrivacyTrackingDomains</key>'), true);
+    strictEqual(privacyManifest.includes('<key>NSPrivacyCollectedDataTypes</key>'), true);
+    strictEqual(privacyManifest.includes([
+      '<key>NSPrivacyAccessedAPITypes</key>',
+      '    <array/>',
+    ].join('\n')), true);
     strictEqual(appSwift.includes('if #available(macOS 13.0, *)'), true);
 
     for (const platformFolder of platformFolders) {

@@ -1118,10 +1118,6 @@ export type Lib_Scaffold_RunScaffold_Progress = {
   start: Lib_Scaffold_RunScaffold_Progress_Start;
 };
 
-export type Lib_Scaffold_RunScaffold_WorkspaceTemplateWrites = Promise<void>[];
-
-export type Lib_Scaffold_RunScaffold_RootTemplateWrites = Promise<void>[];
-
 export type Lib_Scaffold_RunScaffold_WorkspaceFinalizerError = unknown;
 
 export type Lib_Scaffold_RunScaffold_RootWorkspacesValue = unknown;
@@ -1180,13 +1176,7 @@ export type Lib_Scaffold_UpdateScaffoldPackageJson_IsSortedSection = boolean;
 
 export type Lib_Scaffold_UpdateScaffoldPackageJson_SectionOutput = Record<string, unknown>;
 
-export type Lib_Scaffold_UpdateScaffoldPackageJson_SectionEntry = [string, unknown];
-
-export type Lib_Scaffold_UpdateScaffoldPackageJson_SectionEntries = Lib_Scaffold_UpdateScaffoldPackageJson_SectionEntry[];
-
-export type Lib_Scaffold_UpdateScaffoldPackageJson_OrderedScriptEntries = Lib_Scaffold_UpdateScaffoldPackageJson_SectionEntry[];
-
-export type Lib_Scaffold_UpdateScaffoldPackageJson_UsedScriptKeys = Set<string>;
+export type Lib_Scaffold_UpdateScaffoldPackageJson_ScriptSection = Record<string, string>;
 
 export type Lib_Scaffold_UpdateScaffoldPackageJson_Content = string;
 

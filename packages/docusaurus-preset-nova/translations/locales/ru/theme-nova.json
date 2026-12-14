@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} с тегом \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} документ|{count} документа|{count} документов|{count} документа",
   "theme.docs.versionBanner.message": "Это документация для версии {versionLabel}.",
+  "theme.footer.cookiePreferences": "Ваши настройки конфиденциальности",
+  "theme.footer.cookiePreferencesUnavailable": "Настройки конфиденциальности недоступны. Повторите попытку позже.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Собрано",

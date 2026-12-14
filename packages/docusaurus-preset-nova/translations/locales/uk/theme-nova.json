@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} з тегом \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} сторінка|{count} сторінки|{count} сторінок|{count} сторінки",
   "theme.docs.versionBanner.message": "Це документація для версії {versionLabel}.",
+  "theme.footer.cookiePreferences": "Ваші налаштування конфіденційності",
+  "theme.footer.cookiePreferencesUnavailable": "Налаштування конфіденційності недоступні. Спробуйте ще раз пізніше.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Зібрано",

@@ -28,7 +28,6 @@ import {
   renderIgnoreFile,
 } from '../../lib/ignore-files.js';
 import { libItemAgentToolPaths } from '../../lib/item.js';
-import { buildGeneratedFileHeader } from '../../lib/utility.js';
 import { Logger } from '../../toolkit/index.js';
 
 import type {
@@ -56,10 +55,6 @@ import type {
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatOnlyWhenAnOppositeLineSitsBetween_KindCounts,
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatOnlyWhenAnOppositeLineSitsBetween_LastOppositeCounts,
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatOnlyWhenAnOppositeLineSitsBetween_Results,
-  Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_ExpectedContent,
-  Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_RenderedContent,
-  Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_StaticContent,
-  Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_StaticPath,
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_HeaderIndex,
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_SectionLines,
   Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsTheGitignoreAIAgentSectionAlignedWithTheSharedAgentList_TemplateLines,
@@ -359,25 +354,6 @@ describe('ignore files', () => {
     strictEqual(lines.filter((line) => line === '*.pbxuser').length, 2);
     strictEqual(lines.filter((line) => line === '*.tmp').length, 2);
     strictEqual(warnCount, 0);
-
-    return;
-  });
-
-  it('keeps scaffold assetsignore aligned with renderer', async () => {
-    const staticPath: Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_StaticPath = join(fileURLToPath(import.meta.url), '..', '..', '..', '..', 'templates', 'scaffold-options', 'app', 'astro', 'cloudflare', 'public', '.assetsignore');
-    const staticContent: Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_StaticContent = await readFile(staticPath, 'utf-8');
-    const renderedContent: Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_RenderedContent = await renderIgnoreFile('./apps/site/public/.assetsignore', {
-      bundles: ['cloudflare-astro'],
-      patterns: [],
-    });
-    const expectedContent: Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_ExpectedContent = `${buildGeneratedFileHeader({
-      command: 'nova generate must-haves ignore-files',
-      docsSlug: 'cli/generators/must-haves/ignore-files',
-      mode: 'strict',
-      targetPath: staticPath,
-    })}${renderedContent}`;
-
-    strictEqual(staticContent, expectedContent);
 
     return;
   });

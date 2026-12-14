@@ -11,21 +11,24 @@
     "check": "nova utility run-scripts --sequential \"check:*\"",
     "check:lint": "eslint ./ --max-warnings=0",
     "check:types": "nova utility type-check --project tsconfig.json",
+    "check:types-config": "nova utility type-check --project tsconfig.config.json",
+    "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
+    "check:test": "vitest run",
     "check:coverage": "vitest run --coverage",
     "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
     "build:types": "nova utility type-check --project tsconfig.json",
     "build:app": "vite build",
-    "clean": "nova utility run-scripts --sequential \"clean:*\"",
+    "clean": "nova utility run-scripts --parallel \"clean:*\"",
     "clean:build": "shx rm -rf ./build"
   },
   "engines": {
     "node": "[__SCAFFOLD_VERSION_NODE_ENGINE__]"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.62.2"
+    "@cbnventures/nova": "0.63.0"
   },
   "devDependencies": {
-    "@types/node": "[__SCAFFOLD_VERSION_TYPES_NODE_22__]",
+    "@types/node": "[__SCAFFOLD_VERSION_TYPES_NODE_24__]",
     "@vitest/coverage-v8": "[__SCAFFOLD_VERSION_VITEST_COVERAGE_V8__]",
     "eslint": "[__SCAFFOLD_VERSION_ESLINT__]",
     "shx": "[__SCAFFOLD_VERSION_SHX__]",

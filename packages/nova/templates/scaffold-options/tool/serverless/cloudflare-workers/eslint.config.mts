@@ -58,7 +58,7 @@ export default [
   ...novaRules,
   {
     name: 'source-entrypoint-overrides',
-    files: ['src/index.ts'],
+    files: ['src/cli/index.ts'],
     rules: {
       'n/hashbang': 'off',
     },

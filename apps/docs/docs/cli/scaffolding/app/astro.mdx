@@ -23,7 +23,7 @@ Scaffold an **Astro** application with strict TypeScript checking and an explici
 ## Why Use This Command?
 
 1. Combines Astro's strict configuration with Nova's Astro TSConfig preset so framework types and project rules start aligned.
-2. Supports static output, a standalone Node.js server, or Cloudflare Workers without mixing incompatible adapter settings.
+2. Supports static output, a standalone Node.js server, or static Astro output served behind a Hono Cloudflare Worker without mixing incompatible adapter settings.
 3. Pins Astro's ESM cookie runtime directly so a mixed-framework monorepo cannot hoist an older CommonJS version into Astro's prerender build.
 4. Separates Astro source, Node-based configuration, and Vitest type-checking so one tool's declarations do not leak into another build.
 5. Can contribute static output or the Node.js server to the repository-wide s6 Docker appliance.
@@ -94,9 +94,9 @@ Scaffold an **Astro** application with strict TypeScript checking and an explici
 
 When `--docker-image` is enabled, Nova writes `.dockerignore`, `Dockerfile`, and `compose.yml` at the project root and keeps private assembly files under `packages/docker`. Static output becomes a supervised static service, while Node.js server rendering contributes Astro's standalone server to the same repository image.
 
-Cloudflare server rendering cannot be combined with `--docker-image` because Cloudflare owns that runtime. See [Docker Images](/docs/cli/scaffolding/concepts/docker-images) for the shared s6 contract.
+The Cloudflare target cannot be combined with `--docker-image` because Cloudflare owns that runtime. See [Docker Images](/docs/cli/scaffolding/concepts/docker-images) for the shared s6 contract.
 
-A server-rendered Cloudflare workspace also receives `public/.assetsignore`, which keeps `_worker.js` and `_routes.json` out of the copied public asset set. Nova registers that exact path in `ignoreFiles` with the `cloudflare-astro` bundle so the generic ignore-files generator can reproduce it later.
+A Cloudflare workspace builds static Astro output to `./build/site` and serves it behind a Hono Cloudflare Worker (`worker/index.ts`) configured via `wrangler.jsonc` with `ASSETS` static-asset pass-through and fail-closed `--env` environments (`local`, `staging`, `production`). It also adds split TypeScript configs (`tsconfig.json`, `tsconfig.app.json`, `tsconfig.worker.json`, and `src/types/env.d.ts`), dev-only Vite proxy and trailing-slash plugins in `astro.config.mjs`, Worker-scoped ESLint and Vitest configs, and `dev:worker`, `prod:preview`, `check:types-app`, `check:types-worker`, `deploy`, `deploy:deploy`, and `clean:wrangler` scripts.
 
 Astro does not enable MDX by default, so this scaffold does not pretend `.mdx` files are buildable. If you add Astro's MDX integration, also add `langMdx` to the ESLint config; Nova's MDX language preset composes with the Astro framework layer.
 
@@ -117,7 +117,7 @@ nova scaffold app astro --non-interactive --name my-site --workspace-name web --
 # Node.js server in Docker
 nova scaffold app astro --non-interactive --workspace-name server --output ./apps/server --rendering server --adapter node --docker-image
 
-# Cloudflare server-rendered site
+# Cloudflare Worker serving static Astro output
 nova scaffold app astro --non-interactive --workspace-name edge --output ./apps/edge --rendering server --adapter cloudflare
 ```
 
@@ -125,4 +125,4 @@ nova scaffold app astro --non-interactive --workspace-name edge --output ./apps/
 
 Nova registers the workspace with the `app` role and `trackable` policy. Its package name follows `{projectSlug}-app-{workspaceName}`.
 
-Nova also registers a same-named file artifact. A full root build stages the completed Astro output under `build/<package-name>/` without changing the workspace's own `build/` directory.
+Nova also registers a same-named file artifact. For static and Node.js targets, a full root build stages the workspace's `build/` output under `build/<package-name>/`. For Cloudflare targets, it stages the 4-source Worker deployable layout (`build`, `package.json`, `worker`, and `wrangler.jsonc`) under `build/<package-name>/`.

@@ -1,0 +1,21 @@
+{
+  "extends": [
+    "@cbnventures/nova/presets/tsconfig/dx-essentials.json",
+    "@cbnventures/nova/presets/tsconfig/dx-strict.json",
+    "@cbnventures/nova/presets/tsconfig/role-config.json",
+    "@cbnventures/nova/presets/tsconfig/runtime-node.json"
+  ],
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "./config/**/*.mts",
+    "./config/**/*.ts",
+    "./eslint.config.mts",
+    "./vite.config.mts",
+    "./vitest.config.mts"
+  ]
+}

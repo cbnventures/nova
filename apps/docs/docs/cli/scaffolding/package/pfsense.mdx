@@ -29,7 +29,7 @@ Scaffold a **pfSense package starter** whose settings use the native WebGUI and 
 
 ## Requirements
 
-- **Node.js runtime** — Use Node.js 22 or 24 to validate and stage the package.
+- **Node.js runtime** — Use any Node.js <Terminology title="A release line that keeps getting fixes for a long time" to="/docs/quickstart/terminology#fundamentals" color={true}>LTS</Terminology> release.
 - **FreeBSD package builder** — A FreeBSD environment runs the optional native checks and is required for the final `make package` step. See Netgate's [package build guidance](https://docs.netgate.com/pfsense/en/latest/development/develop-packages.html#testing-building-individual-packages).
 - **Build VM version** — The generated workflow reads the optional `PFSENSE_FREEBSD_VERSION` repository variable to select the build VM's FreeBSD release and defaults to `15`. The generated script marks the finished package for any FreeBSD version because the scaffold contains no compiled code.
 - **Project author email** — `nova.config.json` must contain an entity with the `author` role and an `email`. Nova uses it as the FreeBSD port maintainer and stops before writing files when it is missing.

@@ -692,17 +692,47 @@ export type NovaPresetPlugins = {
   sitemap?: NovaPresetPluginsSitemap;
 };
 
-// GTM container ID (e.g., "GTM-XXXXXXXX").
-export type NovaPresetAnalyticsGtmContainerId = string;
+// CookieGate worker origin and banner identifier.
+export type NovaPresetCookieGateEndpoint = string;
 
-// Google Tag Manager configuration.
-export type NovaPresetAnalyticsGtm = {
-  containerId: NovaPresetAnalyticsGtmContainerId;
+export type NovaPresetCookieGateBannerId = string;
+
+export type NovaPresetCookieGate = {
+  endpoint: NovaPresetCookieGateEndpoint;
+  bannerId: NovaPresetCookieGateBannerId;
+};
+
+export type NovaPresetOptionsCookieGate = NovaPresetCookieGate | undefined;
+
+// Google Analytics measurement ID.
+export type NovaPresetAnalyticsGoogleAnalyticsMeasurementId = string;
+
+// Google Analytics configuration.
+export type NovaPresetAnalyticsGoogleAnalytics = {
+  measurementId: NovaPresetAnalyticsGoogleAnalyticsMeasurementId;
+} | undefined;
+
+// Meta Pixel ID.
+export type NovaPresetAnalyticsMetaPixelPixelId = string;
+
+// Meta Pixel configuration.
+export type NovaPresetAnalyticsMetaPixel = {
+  pixelId: NovaPresetAnalyticsMetaPixelPixelId;
+} | undefined;
+
+// Microsoft Clarity project ID.
+export type NovaPresetAnalyticsClarityProjectId = string;
+
+// Microsoft Clarity configuration.
+export type NovaPresetAnalyticsClarity = {
+  projectId: NovaPresetAnalyticsClarityProjectId;
 } | undefined;
 
 // Analytics integrations.
 export type NovaPresetAnalytics = {
-  gtm?: NovaPresetAnalyticsGtm;
+  googleAnalytics?: NovaPresetAnalyticsGoogleAnalytics;
+  metaPixel?: NovaPresetAnalyticsMetaPixel;
+  clarity?: NovaPresetAnalyticsClarity;
 };
 
 // Minimum progress value before the bar starts (e.g., 0.08). Defaults to 0.08.
@@ -845,6 +875,7 @@ export type NovaPresetOptions = {
   preset: NovaPresetName;
   overrides?: NovaPresetOptionsOverrides;
   plugins?: NovaPresetOptionsPlugins;
+  cookieGate?: NovaPresetOptionsCookieGate;
   analytics?: NovaPresetOptionsAnalytics;
   persistentCache?: NovaPresetOptionsPersistentCache;
   progressBar?: NovaPresetOptionsProgressBar;

@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} được gắn thẻ \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} tài liệu",
   "theme.docs.versionBanner.message": "Đây là tài liệu cho phiên bản {versionLabel}.",
+  "theme.footer.cookiePreferences": "Lựa chọn quyền riêng tư của bạn",
+  "theme.footer.cookiePreferencesUnavailable": "Không thể mở lựa chọn quyền riêng tư. Vui lòng thử lại sau.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Lắp ráp",

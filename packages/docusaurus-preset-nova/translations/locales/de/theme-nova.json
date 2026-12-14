@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} mit dem Tag „{tagName}“",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Ein Dokument|{count} Dokumente",
   "theme.docs.versionBanner.message": "Dies ist die Dokumentation für Version {versionLabel}.",
+  "theme.footer.cookiePreferences": "Ihre Datenschutzeinstellungen",
+  "theme.footer.cookiePreferencesUnavailable": "Die Datenschutzeinstellungen sind nicht verfügbar. Versuchen Sie es später erneut.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Zusammengesetzt",

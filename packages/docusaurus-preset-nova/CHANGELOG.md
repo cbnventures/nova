@@ -1,5 +1,13 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.63.0 - 2026-12-13
+
+### ADDED
+- Added the `cookieGate` preset option (`endpoint` and `bannerId`), which injects the deferred CookieGate `/v1/banner.js` script, renders a localized "Your Privacy Choices" button with retry handling across all four footer variants, and leaves direct preset analytics off while `cookieGate` is enabled.
+
+### REMOVED
+- Removed `@docusaurus/plugin-google-tag-manager` and the `analytics.gtm` preset option.
+
 ## 0.62.2 - 2026-12-12
 
 No changes.

@@ -21,6 +21,7 @@ import { libItemAllowedRecipes } from './item.js';
 import { normalizeNovaConfigTopLevelOrder } from './nova-config-order.js';
 import { Runner as LibNovaConfig } from './nova-config.js';
 import { readPackageJsonFile } from './package-files.js';
+import { orderPackageScripts } from './package-scripts.js';
 import {
   LIB_REGEX_PATTERN_NON_ALPHANUMERIC_RUN,
   LIB_REGEX_PATTERN_SLUG_SIMPLE,
@@ -386,7 +387,6 @@ import type {
   Lib_Scaffold_RunScaffold_RootTemplateDirectories,
   Lib_Scaffold_RunScaffold_RootTemplateEntries,
   Lib_Scaffold_RunScaffold_RootTemplateSubpaths,
-  Lib_Scaffold_RunScaffold_RootTemplateWrites,
   Lib_Scaffold_RunScaffold_RootWorkspacesObject,
   Lib_Scaffold_RunScaffold_RootWorkspacesValue,
   Lib_Scaffold_RunScaffold_ScaffoldGitignoreEntry,
@@ -410,23 +410,20 @@ import type {
   Lib_Scaffold_RunScaffold_WorkspaceRelPath,
   Lib_Scaffold_RunScaffold_WorkspaceTemplateDirectories,
   Lib_Scaffold_RunScaffold_WorkspaceTemplateSubpaths,
-  Lib_Scaffold_RunScaffold_WorkspaceTemplateWrites,
   Lib_Scaffold_RunScaffold_WorkspaceTitle,
   Lib_Scaffold_RunScaffold_WorkspaceVersion,
   Lib_Scaffold_UpdateScaffoldPackageJson_Content,
   Lib_Scaffold_UpdateScaffoldPackageJson_IsSortedSection,
-  Lib_Scaffold_UpdateScaffoldPackageJson_OrderedScriptEntries,
   Lib_Scaffold_UpdateScaffoldPackageJson_PackageJson,
   Lib_Scaffold_UpdateScaffoldPackageJson_PackageJsonPath,
   Lib_Scaffold_UpdateScaffoldPackageJson_Parsed,
   Lib_Scaffold_UpdateScaffoldPackageJson_Raw,
   Lib_Scaffold_UpdateScaffoldPackageJson_Returns,
+  Lib_Scaffold_UpdateScaffoldPackageJson_ScriptSection,
   Lib_Scaffold_UpdateScaffoldPackageJson_Section,
-  Lib_Scaffold_UpdateScaffoldPackageJson_SectionEntries,
   Lib_Scaffold_UpdateScaffoldPackageJson_SectionOutput,
   Lib_Scaffold_UpdateScaffoldPackageJson_SectionValue,
   Lib_Scaffold_UpdateScaffoldPackageJson_Updates,
-  Lib_Scaffold_UpdateScaffoldPackageJson_UsedScriptKeys,
   Lib_Scaffold_UpdateScaffoldPackageJson_WorkspaceDirectory,
   Lib_Scaffold_WriteScaffoldGitignore_Content,
   Lib_Scaffold_WriteScaffoldGitignore_Entry,
@@ -1445,35 +1442,7 @@ export async function updateScaffoldPackageJson(workspaceDirectory: Lib_Scaffold
     let sectionOutput: Lib_Scaffold_UpdateScaffoldPackageJson_SectionOutput = section;
 
     if (updateEntry[0] === 'scripts') {
-      const sectionEntries: Lib_Scaffold_UpdateScaffoldPackageJson_SectionEntries = Object.entries(section);
-      const orderedScriptEntries: Lib_Scaffold_UpdateScaffoldPackageJson_OrderedScriptEntries = [];
-      const usedScriptKeys: Lib_Scaffold_UpdateScaffoldPackageJson_UsedScriptKeys = new Set();
-
-      for (const sectionEntry of sectionEntries) {
-        if (sectionEntry[0].includes(':') === true) {
-          continue;
-        }
-
-        orderedScriptEntries.push(sectionEntry);
-
-        usedScriptKeys.add(sectionEntry[0]);
-
-        for (const childEntry of sectionEntries) {
-          if (childEntry[0].startsWith(`${sectionEntry[0]}:`) === true) {
-            orderedScriptEntries.push(childEntry);
-
-            usedScriptKeys.add(childEntry[0]);
-          }
-        }
-      }
-
-      for (const sectionEntry of sectionEntries) {
-        if (usedScriptKeys.has(sectionEntry[0]) === false) {
-          orderedScriptEntries.push(sectionEntry);
-        }
-      }
-
-      sectionOutput = Object.fromEntries(orderedScriptEntries);
+      sectionOutput = orderPackageScripts(section as Lib_Scaffold_UpdateScaffoldPackageJson_ScriptSection);
     } else if (isSortedSection === true) {
       sectionOutput = Object.fromEntries(Object.entries(section).sort((firstEntry, secondEntry) => firstEntry[0].localeCompare(secondEntry[0])));
     }
@@ -3035,13 +3004,14 @@ export async function runScaffold(options: Lib_Scaffold_RunScaffold_Options, def
 
   await fs.mkdir(workspaceDirectory, { recursive: true });
 
-  const workspaceTemplateWrites: Lib_Scaffold_RunScaffold_WorkspaceTemplateWrites = workspaceTemplateDirectories.map((workspaceTemplateDirectory) => writeTemplateFiles(workspaceTemplateDirectory, workspaceDirectory, replacements));
-  const rootTemplateWrites: Lib_Scaffold_RunScaffold_RootTemplateWrites = rootTemplateDirectories.map((rootTemplateDirectory) => writeTemplateFiles(rootTemplateDirectory, configRoot, replacements));
+  // Apply workspace and root template layers sequentially so option overlays deterministically override base files.
+  for (const workspaceTemplateDirectory of workspaceTemplateDirectories) {
+    await writeTemplateFiles(workspaceTemplateDirectory, workspaceDirectory, replacements);
+  }
 
-  await Promise.all([
-    ...workspaceTemplateWrites,
-    ...rootTemplateWrites,
-  ]);
+  for (const rootTemplateDirectory of rootTemplateDirectories) {
+    await writeTemplateFiles(rootTemplateDirectory, configRoot, replacements);
+  }
 
   if (definition['workspaceFinalizer'] !== undefined) {
     try {

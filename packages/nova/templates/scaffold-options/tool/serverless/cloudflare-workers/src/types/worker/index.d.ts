@@ -3,6 +3,8 @@
  *
  * @since 0.0.0
  */
+export type Worker_Index_CreateWorker_RawConfig = unknown;
+
 export type Worker_Index_Handler_Fetch_Request = Request;
 
 export type Worker_Index_Handler_Fetch_Returns = Promise<Response>;

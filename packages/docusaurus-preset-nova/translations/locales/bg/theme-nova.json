@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} с етикет \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Един документ|{count} документа",
   "theme.docs.versionBanner.message": "Това е документация за версия {versionLabel}.",
+  "theme.footer.cookiePreferences": "Вашите избори за поверителност",
+  "theme.footer.cookiePreferencesUnavailable": "Изборите за поверителност не са налични. Опитайте отново по-късно.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Сглобено",

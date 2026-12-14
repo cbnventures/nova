@@ -406,6 +406,18 @@ export class Runner {
           },
         ];
 
+        if (options['cookieGate'] !== undefined) {
+          headTags.push({
+            tagName: 'script',
+            attributes: {
+              'src': `${options['cookieGate']['endpoint']}/v1/banner.js`,
+              'data-banner-id': options['cookieGate']['bannerId'],
+              'referrerpolicy': 'no-referrer',
+              'defer': true,
+            },
+          });
+        }
+
         const colorModeScript: Index_Runner_Default_InjectHtmlTags_ColorModeScript = colorModeInit({
           siteStorage,
           themeConfig,
@@ -758,6 +770,7 @@ export class Runner {
           docDescriptions,
           navbarVariant: resolvedPreset['navbar'],
           footerVariant: resolvedPreset['footer'],
+          cookieGateEnabled: options['cookieGate'] !== undefined,
           presetCta: resolvedPreset['cta'],
           presetLogo: {
             alt: resolvedPreset['logo']['alt'],

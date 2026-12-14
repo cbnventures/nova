@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} \"{tagName}\" 태그에 분류되었습니다",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count}개 문서가",
   "theme.docs.versionBanner.message": "이 페이지는 {versionLabel} 버전의 문서입니다.",
+  "theme.footer.cookiePreferences": "개인정보 보호 선택",
+  "theme.footer.cookiePreferencesUnavailable": "개인정보 보호 선택을 열 수 없습니다. 나중에 다시 시도하세요.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "조립",

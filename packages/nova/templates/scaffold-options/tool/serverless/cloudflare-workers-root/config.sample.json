@@ -1,0 +1,6 @@
+{
+  "settings": {
+    "worker_name": "[__WORKSPACE_PACKAGE_NAME__]",
+    "base_domain": ""
+  }
+}

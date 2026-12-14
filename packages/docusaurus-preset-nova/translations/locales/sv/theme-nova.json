@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} med \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Ett dokument taggat|{count} dokument taggade",
   "theme.docs.versionBanner.message": "Detta är dokumentationen för version {versionLabel}.",
+  "theme.footer.cookiePreferences": "Dina integritetsval",
+  "theme.footer.cookiePreferencesUnavailable": "Integritetsvalen är inte tillgängliga. Försök igen senare.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Hopsatt",

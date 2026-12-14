@@ -23,9 +23,9 @@ Scaffold a **serverless tool** with one command line interface and one service t
 ## Why Use This Command?
 
 1. Keeps the CLI and hosted service in one versioned workspace instead of treating the deployment platform as the product.
-2. Shares one checked, tested CLI foundation across every deployment target.
+2. Ships a self-contained, config-driven CLI for `cloudflare-workers` and uses the shared `node-cli-core` foundation for `vercel-functions`.
 3. Selects exactly one provider adapter: Cloudflare Workers or Vercel Functions.
-4. Includes local development, production builds, deployment, log tailing, and Vitest coverage for the selected platform.
+4. Includes local development, production builds, deployment, and Vitest coverage for both targets, plus a `tail` script for `vercel-functions`.
 
 ## Requirements
 
@@ -67,12 +67,14 @@ Scaffold a **serverless tool** with one command line interface and one service t
 
 ## Target Layers
 
-| Target               | Service entry point   | Development service | Deployment command     | Log command            |
-|----------------------|-----------------------|---------------------|------------------------|------------------------|
-| `cloudflare-workers` | `src/worker/index.ts` | `wrangler dev`      | `wrangler deploy`      | `wrangler tail`        |
-| `vercel-functions`   | `api/index.ts`        | `vercel dev`        | `vercel deploy --prod` | `vercel logs --follow` |
+| Target               | Service entry point   | CLI entry point      | Deployment command                 |
+|----------------------|-----------------------|----------------------|------------------------------------|
+| `cloudflare-workers` | `src/worker/index.ts` | `build/cli/index.js` | `node ./build/cli/index.js deploy` |
+| `vercel-functions`   | `api/index.ts`        | `bin/cli.mjs`        | `vercel deploy --prod`             |
 
-Both targets include the same `bin/cli.mjs`, `src/program.ts`, starter `status` command, Nova-style CLI header, and CLI tests. Provider-specific source, TypeScript projects, dependencies, and scripts come only from the selected target layer.
+The `vercel-functions` target uses the shared `node-cli-core` layout (`bin/cli.mjs`, `src/program.ts`, and a starter `status` command). The `cloudflare-workers` target ships a self-contained CLI (`src/cli/index.ts`), `prompts`-based interactive menu (`src/cli/menu/interactive.ts`), strict `zod` config schema (`src/lib/schema.ts`), root `config.sample.json`, project-owned Cloudflare REST v4 and Wrangler adapters (`src/lib/cloudflare.ts`, `src/lib/wrangler.ts`), and multi-folder XDG configuration discovery through Nova's `Bootstrap` (`cwd`, `project-root`, `config-dir`, and `config-subdirs`).
+
+For `cloudflare-workers`, `src/worker/index.ts` exports `createWorker(config)` so `generate` writes a gitignored `wrangler.toml` beside `config.json` plus a staged `.wrangler/<workspace-name>/{config.json,worker.js}` bundle. Nova also adds `wrangler.toml` and `config.json` to `ignoreFiles['./.gitignore'].patterns` and regenerates the root `.gitignore`.
 
 ## TypeScript and Tests
 
@@ -83,9 +85,9 @@ Each target ships a reference-only `tsconfig.json` that lists its projects, so t
 | `cloudflare-workers` | `tsconfig.cli.json`, `tsconfig.config.json`, `tsconfig.tests.json`, `tsconfig.worker.json`    |
 | `vercel-functions`   | `tsconfig.cli.json`, `tsconfig.config.json`, `tsconfig.functions.json`, `tsconfig.tests.json` |
 
-The Cloudflare Workers target types the Worker from `wrangler types` instead of `@cloudflare/workers-types`. `tsconfig.worker.json` sets `types` to an empty list and includes the generated `worker-configuration.d.ts`, which holds the runtime types for the `compatibility_date` and the `Env` bindings in `wrangler.toml`. `check:generate-types` runs first in `check:*` and `build:generate-types` runs before the Worker is transpiled, so the committed file always matches `wrangler.toml`. The tests project keeps `@cloudflare/workers-types` and `node`.
+The Cloudflare Workers target keeps `worker-configuration.d.ts` untracked alongside `wrangler.toml`. `check:generate-types` and `build:generate-types` run `scripts/generate-wrangler-types.mjs`, which runs `wrangler types` against a local or root `wrangler.toml` when present and falls back to a temporary minimal config in `os.tmpdir()` in CI so `tsconfig.worker.json` always type-checks cleanly. The tests project keeps `@cloudflare/workers-types` and `node`.
 
-Both targets register `vitest.setup.ts` through `setupFiles`. It calls [`VitestSetup.register`](/docs/toolkit/testing/vitest-setup), which mutes Logger output and resets `process.exitCode` before each test. The Vitest config runs with `globals: false` and a 30-second test timeout, and reads its coverage options from [`VitestCoverage`](/docs/toolkit/testing/vitest-coverage). `check:coverage` runs `vitest run --coverage` with the pinned `@vitest/coverage-v8`, writes `coverage/coverage-summary.json`, and fails below `settings.coverage.minimum` when that is set.
+Both targets register `vitest.setup.ts` through `setupFiles`. It calls [`VitestSetup.register`](/docs/toolkit/testing/vitest-setup), which mutes Logger output and resets `process.exitCode` before each test. The Vitest config runs with `globals: false` and a 30-second test timeout, and reads its coverage options from [`VitestCoverage`](/docs/toolkit/testing/vitest-coverage). `check:test` runs `vitest run` directly, and `check:coverage` runs `vitest run --coverage` with the pinned `@vitest/coverage-v8`, writes `coverage/coverage-summary.json`, and fails below `settings.coverage.minimum` when that is set.
 
 ## Default Homepage
 

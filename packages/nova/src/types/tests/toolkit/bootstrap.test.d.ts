@@ -1,6 +1,69 @@
 import type { Shared_BootstrapEnvConfig } from '../../shared.d.ts';
 
 /**
+ * Tests - Toolkit - Bootstrap - Bootstrap ConfigSubdirs Discovery.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SandboxDir = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_OriginalXdgConfigHome = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_OriginalCwd = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_TempDirPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ConfigSubdirs Discovery - Discovers Cwd Project Root Config Dir And Sorted Config Subdirs Deduplicated.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_ProjectDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_NestedDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_AlphaDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_BetaDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_FirstSubdirMatch = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_AllMatches = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ConfigSubdirs Discovery - Preserves Backward Compatibility Without Config Subdirs Keyword.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_AlphaDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_SingleResult = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_AllResults = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ConfigSubdirs Discovery - Stays Read Only When Config Dir Is Missing And Config Subdirs Is Searched.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_SingleResult = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_AllResults = string[];
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_MissingConfigDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ConfigSubdirs Discovery - Supports Per Folder Env Override With Shared Root Fallback.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SupportsPerFolderEnvOverrideWithSharedRootFallback_RootConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SupportsPerFolderEnvOverrideWithSharedRootFallback_WorkConfigDir = string;
+
+/**
  * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch.
  *
  * @since 0.59.0
@@ -122,6 +185,46 @@ export type Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_ResultIncludesAppName_
 export type Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_ResultIncludesAppName_IncludesAppName = boolean;
 
 /**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdir.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_SandboxDir = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_OriginalXdgConfigHome = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_TempDirPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdir - Creates And Returns The Absolute Subdirectory Path.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_Result = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_ExpectedPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdir - Throws On Invalid Subdirectory Names Without Creating Directories.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsOnInvalidSubdirectoryNamesWithoutCreatingDirectories_InvalidNames = string[];
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsOnInvalidSubdirectoryNamesWithoutCreatingDirectories_AppConfigDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdir - Throws When Subdirectory Path Exists As A Symlink Or Regular File.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_OutsideDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_InsideDir = string;
+
+/**
  * Tests - Toolkit - Bootstrap - Bootstrap GetDataDir - Creates Directory.
  *
  * @since 0.14.0
@@ -156,6 +259,75 @@ export type Tests_Toolkit_Bootstrap_BootstrapGetProjectRoot_ResultContainsPackag
  * @since 0.14.0
  */
 export type Tests_Toolkit_Bootstrap_BootstrapGetProjectRoot_ReturnsAStringWhenRunFromADirectoryWithPackageJson_Result = string | undefined;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap IsValidConfigSubdirName - Accepts Valid Config Subdirectory Names.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapIsValidConfigSubdirName_AcceptsValidConfigSubdirectoryNames_ValidNames = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap IsValidConfigSubdirName - Rejects Invalid Config Subdirectory Names.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapIsValidConfigSubdirName_RejectsInvalidConfigSubdirectoryNames_InvalidNames = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ListConfigSubdirs.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_SandboxDir = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_OriginalXdgConfigHome = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_TempDirPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ListConfigSubdirs - Filters Subdirectories By Filename When Provided.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_AlphaDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_BetaDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_GammaDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_Result = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ListConfigSubdirs - Lists Valid Direct Subdirectories In Deterministic Sorted Order.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_AlphaDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_Result = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ListConfigSubdirs - Returns Empty Array When Config Dir Is A Regular File.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWhenConfigDirIsARegularFile_ConfigDirPath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWhenConfigDirIsARegularFile_Result = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ListConfigSubdirs - Returns Empty Array Without Creating Config Dir When Missing.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWithoutCreatingConfigDirWhenMissing_Result = string[];
+
+export type Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWithoutCreatingConfigDirWhenMissing_MissingConfigDir = string;
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap LoadEnv.

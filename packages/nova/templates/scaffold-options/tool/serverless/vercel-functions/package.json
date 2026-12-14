@@ -33,6 +33,7 @@
     "check:types-functions": "nova utility type-check --project tsconfig.functions.json",
     "check:types-config": "nova utility type-check --project tsconfig.config.json",
     "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
+    "check:test": "vitest run",
     "check:coverage": "vitest run --coverage",
     "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
     "build:reset": "shx rm -rf ./build",
@@ -41,7 +42,7 @@
     "build:permissions": "shx chmod +x ./bin/cli.mjs ./build/index.js",
     "deploy": "nova utility run-scripts --sequential --node-env production \"deploy:*\"",
     "deploy:functions": "vercel deploy --prod",
-    "clean": "nova utility run-scripts --sequential \"clean:*\"",
+    "clean": "nova utility run-scripts --parallel \"clean:*\"",
     "clean:build": "shx rm -rf ./build",
     "clean:vercel": "shx rm -rf ./.vercel",
     "manage": "tsx src/index.ts status",
@@ -51,7 +52,7 @@
     "node": "[__SCAFFOLD_VERSION_NODE_ENGINE__]"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.62.2",
+    "@cbnventures/nova": "0.63.0",
     "chalk": "[__SCAFFOLD_VERSION_CHALK__]",
     "commander": "[__SCAFFOLD_VERSION_COMMANDER__]",
     "vercel": "[__SCAFFOLD_VERSION_VERCEL__]"

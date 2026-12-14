@@ -1615,16 +1615,32 @@ function verifyLaunchSequenceCopy(launchpadPaths) {
  */
 function verifyCloudflareWorkerRuntime(projectDirectory) {
   const workspaceDirectory = join(projectDirectory, 'packages', 'cloudflare-tool');
+  const configSamplePath = join(projectDirectory, 'config.sample.json');
+
+  runNpm([
+    'exec',
+    '--offline',
+    '--workspace',
+    'scaffold-smoke-tool-cloudflare-tool',
+    '--',
+    'tsx',
+    'src/cli/index.ts',
+    'generate',
+    '--config',
+    configSamplePath,
+  ], projectDirectory);
+
   const probeLines = [
     'import { createRequire } from \'node:module\';',
     'import { join } from \'node:path\';',
     'import { pathToFileURL } from \'node:url\';',
-    'const workspaceDirectory = process.argv[1];',
+    'const projectDirectory = process.argv[1];',
+    'const workspaceDirectory = process.argv[2];',
     'const workspaceRequire = createRequire(join(workspaceDirectory, \'package.json\'));',
     'const wranglerModulePath = workspaceRequire.resolve(\'wrangler\');',
     'const wranglerModule = await import(pathToFileURL(wranglerModulePath).href);',
     'const server = wranglerModule.createTestHarness({',
-    '  root: workspaceDirectory,',
+    '  root: projectDirectory,',
     '  workers: [{ configPath: \'./wrangler.toml\' }],',
     '});',
     'try {',
@@ -1670,10 +1686,84 @@ function verifyCloudflareWorkerRuntime(projectDirectory) {
     '--input-type=module',
     '--eval',
     probeLines.join('\n'),
+    projectDirectory,
     workspaceDirectory,
   ], projectDirectory);
 
   process.stdout.write('Generated Cloudflare Worker runtime responded successfully.\n');
+
+  return;
+}
+
+/**
+ * Check Scaffolds - Verify Cloudflare CLI Runtime.
+ *
+ * Exercises the built Cloudflare Workers tool CLI through its compiled bin
+ * entrypoint to confirm version, help, validate, and generate commands work.
+ *
+ * @param {string} projectDirectory - Project directory.
+ * @param {string} workspaceName    - Workspace name.
+ *
+ * @returns {void}
+ *
+ * @since 0.0.0
+ */
+function verifyCloudflareCliRuntime(projectDirectory, workspaceName) {
+  const workspaceDirectory = join(projectDirectory, 'packages', workspaceName);
+  const packageJson = JSON.parse(readFileSync(join(workspaceDirectory, 'package.json'), 'utf-8'));
+  const packageBins = packageJson['bin'];
+  const declaredBinPath = (typeof packageBins === 'object' && packageBins !== null) ? packageBins[workspaceName] : undefined;
+
+  if (declaredBinPath !== './build/cli/index.js') {
+    throw new Error(`The generated Cloudflare Workers CLI package.json should declare bin["${workspaceName}"] as "./build/cli/index.js".`);
+  }
+
+  const cliPath = join(workspaceDirectory, 'build', 'cli', 'index.js');
+
+  if (existsSync(cliPath) === false) {
+    throw new Error('The generated Cloudflare Workers CLI build output should exist at build/cli/index.js after building.');
+  }
+
+  const versionOutput = readCommandOutput(process.execPath, [
+    cliPath,
+    '--version',
+  ], projectDirectory).trim();
+
+  if (versionOutput !== '0.0.1') {
+    throw new Error(`The generated Cloudflare Workers CLI should report version "0.0.1"; received "${versionOutput}".`);
+  }
+
+  const helpOutput = readCommandOutput(process.execPath, [
+    cliPath,
+    '--help',
+  ], projectDirectory);
+
+  for (const expectedText of [
+    `Usage: ${workspaceName}`,
+    'validate',
+    'generate',
+    'deploy',
+    'worker',
+  ]) {
+    if (helpOutput.includes(expectedText) === false) {
+      throw new Error(`The generated Cloudflare Workers CLI help should include "${expectedText}".`);
+    }
+  }
+
+  const configSamplePath = join(projectDirectory, 'config.sample.json');
+
+  runCommand(process.execPath, [
+    cliPath,
+    'validate',
+    '--config',
+    configSamplePath,
+  ], projectDirectory);
+  runCommand(process.execPath, [
+    cliPath,
+    'generate',
+    '--config',
+    configSamplePath,
+  ], projectDirectory);
 
   return;
 }
@@ -2670,7 +2760,7 @@ async function checkScaffolds() {
 
     await verifyVercelFunctionRuntime(projectDirectory);
 
-    verifyNodeCliRuntime(projectDirectory, 'cloudflare-tool', 'scaffold-smoke-tool-cloudflare-tool');
+    verifyCloudflareCliRuntime(projectDirectory, 'cloudflare-tool');
     verifyNodeCliRuntime(projectDirectory, 'vercel-tool', 'scaffold-smoke-tool-vercel-tool');
     verifyHomebridgeUtilityRuntime(projectDirectory);
     verifyGithubActionRuntime(projectDirectory);

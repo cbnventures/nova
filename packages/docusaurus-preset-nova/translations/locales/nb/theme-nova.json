@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} med \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Ett dokument merket|{count} dokumenter merket",
   "theme.docs.versionBanner.message": "Dette er dokumentasjon for versjon {versionLabel}.",
+  "theme.footer.cookiePreferences": "Dine personvernvalg",
+  "theme.footer.cookiePreferencesUnavailable": "Personvernvalgene er utilgjengelige. Prøv igjen senere.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Satt sammen",

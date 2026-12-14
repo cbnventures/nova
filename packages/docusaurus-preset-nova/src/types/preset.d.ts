@@ -3,6 +3,7 @@ import type {
   Lib_RehypeShiki_RehypeShiki_Returns,
 } from './lib/rehype-shiki.d.ts';
 import type {
+  Options_PluginOptions_CookieGate,
   Options_PluginOptions_Preset,
   Options_PluginOptions_ProgressBar,
   Options_PluginOptions_Search,
@@ -39,7 +40,7 @@ export type Preset_Preset_OptionsPlugins = {
   sitemap?: Preset_Preset_OptionsPluginsSitemap;
 };
 
-export type Preset_Preset_OptionsAnalyticsGtm = Record<string, unknown> | undefined;
+export type Preset_Preset_OptionsCookieGate = Options_PluginOptions_CookieGate;
 
 export type Preset_Preset_OptionsAnalyticsGoogleAnalyticsMeasurementId = string;
 
@@ -60,7 +61,6 @@ export type Preset_Preset_OptionsAnalyticsClarity = {
 } | undefined;
 
 export type Preset_Preset_OptionsAnalytics = {
-  gtm?: Preset_Preset_OptionsAnalyticsGtm;
   googleAnalytics?: Preset_Preset_OptionsAnalyticsGoogleAnalytics;
   metaPixel?: Preset_Preset_OptionsAnalyticsMetaPixel;
   clarity?: Preset_Preset_OptionsAnalyticsClarity;
@@ -80,6 +80,7 @@ export type Preset_Preset_Options = {
   preset: Preset_Preset_OptionsPreset;
   overrides?: Preset_Preset_OptionsOverrides;
   plugins?: Preset_Preset_OptionsPlugins;
+  cookieGate?: Preset_Preset_OptionsCookieGate;
   analytics?: Preset_Preset_OptionsAnalytics;
   persistentCache?: Preset_Preset_OptionsPersistentCache;
   search?: Preset_Preset_OptionsSearch;
@@ -161,9 +162,9 @@ export type Preset_Preset_IconsPlugin = Preset_Preset_Plugin;
 
 export type Preset_Preset_BundleGuardPlugin = Preset_Preset_Plugin;
 
-export type Preset_Preset_GtmPlugin = Preset_Preset_Plugin;
-
 export type Preset_Preset_AnalyticsPlugin = Preset_Preset_Plugin;
+
+export type Preset_Preset_ThemeOptionsCookieGate = Options_PluginOptions_CookieGate;
 
 export type Preset_Preset_ThemeOptionsPreset = Options_PluginOptions_Preset;
 
@@ -176,6 +177,7 @@ export type Preset_Preset_ThemeOptionsProgressBar = Preset_Preset_OptionsProgres
 export type Preset_Preset_ThemeOptionsSearch = Options_PluginOptions_Search | undefined;
 
 export type Preset_Preset_ThemeOptions = {
+  cookieGate?: Preset_Preset_ThemeOptionsCookieGate;
   preset: Preset_Preset_ThemeOptionsPreset;
   overrides: Preset_Preset_ThemeOptionsOverrides;
   persistentCache: Preset_Preset_ThemeOptionsPersistentCache;

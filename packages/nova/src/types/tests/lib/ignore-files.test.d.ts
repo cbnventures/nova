@@ -76,19 +76,6 @@ export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatOnlyWhenAnOppositeLine
 export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsARepeatOnlyWhenAnOppositeLineSitsBetween_Results = boolean[];
 
 /**
- * Tests - Lib - Ignore Files - Ignore Files - Keeps Scaffold Assetsignore Aligned With Renderer.
- *
- * @since 0.32.0
- */
-export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_StaticPath = string;
-
-export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_StaticContent = string;
-
-export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_RenderedContent = string;
-
-export type Tests_Lib_IgnoreFiles_IgnoreFiles_KeepsScaffoldAssetsignoreAlignedWithRenderer_ExpectedContent = string;
-
-/**
  * Tests - Lib - Ignore Files - Ignore Files - Keeps The Gitignore AI Agent Section Aligned With The Shared Agent List.
  *
  * @since 0.56.0

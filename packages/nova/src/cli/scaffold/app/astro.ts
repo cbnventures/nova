@@ -57,7 +57,7 @@ export const cliScaffoldAppAstroTemplateQuestions: Cli_Scaffold_App_Astro_Templa
       },
       {
         title: 'Cloudflare',
-        description: 'Deploy server rendering to Cloudflare Workers',
+        description: 'Serve static Astro output behind a Hono Cloudflare Worker',
         value: 'cloudflare',
       },
     ],
@@ -155,11 +155,28 @@ export class Runner {
         'nodejs',
         'web',
       ],
-      resolveAllowScriptProfiles: (answers) => (answers.get('adapter') === 'cloudflare') ? ['cloudflare'] : [],
-      resolveArtifact: (workspaceRelPath, workspacePackageName) => ({
+      resolveAllowScriptProfiles: (answers) => (answers.get('rendering') === 'server' && answers.get('adapter') === 'cloudflare') ? ['cloudflare'] : [],
+      resolveArtifact: (workspaceRelPath, workspacePackageName, answers) => ({
         name: workspacePackageName,
         build: [workspaceRelPath],
-        sources: [{
+        sources: (answers.get('rendering') === 'server' && answers.get('adapter') === 'cloudflare') ? [
+          {
+            from: `${workspaceRelPath}/build`,
+            to: './build',
+          },
+          {
+            from: `${workspaceRelPath}/package.json`,
+            to: './package.json',
+          },
+          {
+            from: `${workspaceRelPath}/worker`,
+            to: './worker',
+          },
+          {
+            from: `${workspaceRelPath}/wrangler.jsonc`,
+            to: './wrangler.jsonc',
+          },
+        ] : [{
           from: `${workspaceRelPath}/build`,
           to: './',
         }],
@@ -194,10 +211,20 @@ export class Runner {
         if (answers.get('rendering') === 'server' && adapter === 'cloudflare') {
           await updateScaffoldPackageJson(workspaceDirectory, {
             dependencies: {
-              '@astrojs/cloudflare': getScaffoldVersion('astroCloudflare'),
+              hono: getScaffoldVersion('hono'),
             },
             devDependencies: {
+              '@cloudflare/workers-types': getScaffoldVersion('cloudflareWorkersTypes'),
               'wrangler': getScaffoldVersion('wrangler'),
+            },
+            scripts: {
+              'dev:worker': 'shx mkdir -p build/site && wrangler dev --env local --port 8787',
+              'prod:preview': 'wrangler dev --env local',
+              'check:types-app': 'nova utility type-check --project tsconfig.app.json',
+              'check:types-worker': 'nova utility type-check --project tsconfig.worker.json',
+              'deploy': 'nova utility run-scripts --sequential --node-env production "deploy:*"',
+              'deploy:deploy': 'wrangler deploy --env "$CLOUDFLARE_ENV"',
+              'clean:wrangler': 'shx rm -rf ./.wrangler',
             },
           });
         }

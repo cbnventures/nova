@@ -137,6 +137,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} עם התגית \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "מסמך אחד|{count} מסמכים|{count} מסמכים",
   "theme.docs.versionBanner.message": "זהו התיעוד של גרסה {versionLabel}.",
+  "theme.footer.cookiePreferences": "בחירות הפרטיות שלך",
+  "theme.footer.cookiePreferencesUnavailable": "בחירות הפרטיות אינן זמינות. נסו שוב מאוחר יותר.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "הורכב",

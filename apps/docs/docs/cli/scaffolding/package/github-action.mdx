@@ -74,20 +74,21 @@ Scaffold a bundled **GitHub Action** that runs on Node 24 and exposes a typed gr
 
 ## Output Files
 
-| File                  | Description                                                                                     |
-|-----------------------|-------------------------------------------------------------------------------------------------|
-| `action.yml`          | Root action metadata using the generated package build.                                         |
-| `.env`                | Untracked Nova defaults and the local action input.                                             |
-| `.env.sample`         | Shareable Nova defaults with an example `INPUT_NAME` value.                                     |
-| `src/index.ts`        | Action entry point with failure reporting.                                                      |
-| `src/run.ts`          | Import-safe action logic and output generation.                                                 |
-| `src/run.test.ts`     | Vitest smoke test for the action logic.                                                         |
-| `vitest.setup.ts`     | Mutes Logger output and resets `process.exitCode`, which a failed run sets through `setFailed`. |
-| `tsconfig.json`       | Source project that `ncc` reads, using ESNext and Bundler resolution.                           |
-| `tsconfig.tests.json` | Tests project, using the same ESNext and Bundler resolution as the source.                      |
-| `package.json`        | GitHub toolkit dependencies, local runner, and NCC build.                                       |
+| File                   | Description                                                                                          |
+|------------------------|------------------------------------------------------------------------------------------------------|
+| `action.yml`           | Root action metadata with author, Marketplace branding, and the generated package build entry point. |
+| `.env`                 | Untracked Nova defaults and the local action input.                                                  |
+| `.env.sample`          | Shareable Nova defaults with an example `INPUT_NAME` value.                                          |
+| `src/index.ts`         | Action entry point with failure reporting.                                                           |
+| `src/run.ts`           | Import-safe action logic and output generation.                                                      |
+| `src/run.test.ts`      | Vitest smoke test for the action logic.                                                              |
+| `vitest.setup.ts`      | Mutes Logger output and resets `process.exitCode`, which a failed run sets through `setFailed`.      |
+| `tsconfig.config.json` | Strict Node.js type-checking for ESLint and Vitest configuration files.                              |
+| `tsconfig.json`        | Source project that `ncc` reads, using ESNext and Bundler resolution.                                |
+| `tsconfig.tests.json`  | Tests project, using the same ESNext and Bundler resolution as the source.                           |
+| `package.json`         | GitHub toolkit dependencies, local runner, NCC build, and `postinstall` build hook.                  |
 
-The Vitest config registers `vitest.setup.ts` through `setupFiles`, runs with `globals: false` and a 30-second test timeout, and reads its coverage options from [`VitestCoverage`](/docs/toolkit/testing/vitest-coverage). `check:coverage` runs `vitest run --coverage` with the pinned `@vitest/coverage-v8` and fails below `settings.coverage.minimum` when that is set.
+The Vitest config registers `vitest.setup.ts` through `setupFiles`, runs with `globals: false` and a 30-second test timeout, and reads its coverage options from [`VitestCoverage`](/docs/toolkit/testing/vitest-coverage). `check:test` runs `vitest run` directly, and `check:coverage` runs `vitest run --coverage` with the pinned `@vitest/coverage-v8` and fails below `settings.coverage.minimum` when that is set.
 
 ## Local Development
 

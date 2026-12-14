@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} s tagem \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Jeden dokument|{count} dokumenty|{count} dokumentu|{count} dokumentů",
   "theme.docs.versionBanner.message": "Toto je dokumentace pro verzi {versionLabel}.",
+  "theme.footer.cookiePreferences": "Vaše volby ochrany soukromí",
+  "theme.footer.cookiePreferencesUnavailable": "Volby ochrany soukromí nejsou dostupné. Zkuste to znovu později.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Sestaveno",

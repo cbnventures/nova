@@ -36,6 +36,7 @@ presets: [[
     preset: 'envoy',
     overrides: { /* ... */ },
     plugins: { /* ... */ },
+    cookieGate: { endpoint: 'https://consent.example.org', bannerId: 'docs' },
     analytics: { /* ... */ },
     persistentCache: false,
     search: { /* ... */ },
@@ -51,6 +52,7 @@ presets: [[
 | `preset`            | `'envoy' \| 'foundry' \| 'lantern' \| 'marshal' \| 'sentinel' \| 'signal'` | —            | Select the visual preset. Required.                                              |
 | `overrides`         | `object`                                                                   | `{}`         | Override individual preset values. See Overrides below.                          |
 | `plugins`           | `object`                                                                   | `{}`         | Configure the included Docusaurus content plugins. See Plugin Options.           |
+| `cookieGate`        | `object`                                                                   | `undefined`  | Enable the CookieGate banner and footer privacy choices button.                  |
 | `analytics`         | `object`                                                                   | `{}`         | Configure conditional analytics integrations. See Analytics below.               |
 | `persistentCache`   | `boolean`                                                                  | `false`      | Choose whether webpack may retain filesystem caches.                             |
 | `search`            | `object \| false`                                                          | `false`      | Configure Nova local search. `false` disables indexing and the search interface. |
@@ -102,20 +104,35 @@ The `primary` and `secondary` colors expand to 11-level shade scales (50 through
 | `navbar` | `'bridge' \| 'canopy' \| 'monolith' \| 'compass'`   | Preset value | Navbar variant. |
 | `footer` | `'commons' \| 'embassy' \| 'ledger' \| 'launchpad'` | Preset value | Footer variant. |
 
+## CookieGate
+
+Set `cookieGate` alongside `preset` in your preset options. Replace the example values with your CookieGate worker's HTTPS origin and the ID of a banner configured for your site.
+
+```ts title="docusaurus.config.ts"
+cookieGate: {
+  endpoint: 'https://consent.example.org',
+  bannerId: 'docs',
+},
+```
+
+Use an origin without credentials, a path, a query, or a fragment. A trailing slash is fine. Banner IDs contain 1 to 64 lowercase ASCII letters, digits, hyphens, or underscores and start with a letter or digit.
+
+Nova loads one deferred `/v1/banner.js` script with `data-banner-id`. Omit any manual copy of the script. Each enabled footer includes a **Your Privacy Choices** button in its legal bar. If the banner is unavailable, the button reports the problem and lets visitors retry. Disabling the footer removes the button.
+
+With `cookieGate` enabled, Nova leaves all preset analytics off, even after consent. The preset has no mapping between consent categories and trackers. Scripts you add outside the preset remain your responsibility.
+
 ## Analytics
 
-| Option                                    | Type                  | Default     | Description                               |
-|-------------------------------------------|-----------------------|-------------|-------------------------------------------|
-| `analytics.gtm`                           | `object \| undefined` | `undefined` | Google Tag Manager configuration.         |
-| `analytics.gtm.containerId`               | `string`              | —           | GTM container ID (e.g., `'GTM-XXXXXXX'`). |
-| `analytics.googleAnalytics`               | `object \| undefined` | `undefined` | Google Analytics configuration.           |
-| `analytics.googleAnalytics.measurementId` | `string`              | —           | Measurement ID (e.g., `'G-XXXXXXXXXX'`).  |
-| `analytics.metaPixel`                     | `object \| undefined` | `undefined` | Meta Pixel configuration.                 |
-| `analytics.metaPixel.pixelId`             | `string`              | —           | Pixel ID (e.g., `'000000000000000'`).     |
-| `analytics.clarity`                       | `object \| undefined` | `undefined` | Microsoft Clarity configuration.          |
-| `analytics.clarity.projectId`             | `string`              | —           | Project ID (e.g., `'xxxxxxxxxx'`).        |
+| Option                                    | Type                  | Default     | Description                              |
+|-------------------------------------------|-----------------------|-------------|------------------------------------------|
+| `analytics.googleAnalytics`               | `object \| undefined` | `undefined` | Google Analytics configuration.          |
+| `analytics.googleAnalytics.measurementId` | `string`              | —           | Measurement ID (e.g., `'G-XXXXXXXXXX'`). |
+| `analytics.metaPixel`                     | `object \| undefined` | `undefined` | Meta Pixel configuration.                |
+| `analytics.metaPixel.pixelId`             | `string`              | —           | Pixel ID (e.g., `'000000000000000'`).    |
+| `analytics.clarity`                       | `object \| undefined` | `undefined` | Microsoft Clarity configuration.         |
+| `analytics.clarity.projectId`             | `string`              | —           | Project ID (e.g., `'xxxxxxxxxx'`).       |
 
-Google Analytics, Meta Pixel, and Microsoft Clarity load directly on every page, without Tag Manager, and each one only when its ID is set. Each counts page changes inside the site on its own, so no extra setup is needed. `gtm` still works alongside them. Setting `gtm` together with a direct option loads both, so leave out any tag the container already loads.
+When you omit `cookieGate`, Nova loads Google Analytics, Meta Pixel, and Microsoft Clarity directly on every page for the IDs you configure. Meta Pixel and Microsoft Clarity track page changes within the site automatically. Google Analytics tracks these changes automatically only when you enable browser history tracking under **Page views** in [enhanced measurement](https://support.google.com/analytics/answer/9216061?hl=en).
 
 ```ts title="docusaurus.config.ts"
 analytics: {

@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} avec « {tagName} »",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Un document tagué|{count} documents tagués|{count} documents tagués",
   "theme.docs.versionBanner.message": "Vous consultez la documentation de la version {versionLabel}.",
+  "theme.footer.cookiePreferences": "Vos choix de confidentialité",
+  "theme.footer.cookiePreferencesUnavailable": "Les choix de confidentialité sont indisponibles. Réessayez plus tard.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Assemblé",

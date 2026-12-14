@@ -153,6 +153,7 @@ targets:
           - "**/.roo"
           - "**/.windsurf"
           - "**/graphify-out"
+      - PrivacyInfo.xcprivacy
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

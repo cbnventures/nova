@@ -475,9 +475,7 @@ describe('resolvePreset', async () => {
         pages: undefined,
         sitemap: undefined,
       },
-      analytics: {
-        gtm: undefined,
-      },
+      analytics: {},
       progressBar: true,
       search: false,
     });
@@ -518,9 +516,7 @@ describe('resolvePreset', async () => {
         pages: undefined,
         sitemap: undefined,
       },
-      analytics: {
-        gtm: undefined,
-      },
+      analytics: {},
       progressBar: true,
       search: false,
     });
@@ -562,9 +558,7 @@ describe('resolvePreset', async () => {
         pages: undefined,
         sitemap: undefined,
       },
-      analytics: {
-        gtm: undefined,
-      },
+      analytics: {},
       progressBar: true,
       search: false,
     });
@@ -614,9 +608,7 @@ describe('resolvePreset', async () => {
         pages: undefined,
         sitemap: undefined,
       },
-      analytics: {
-        gtm: undefined,
-      },
+      analytics: {},
       progressBar: true,
       search: false,
     });
@@ -658,9 +650,7 @@ describe('resolvePreset', async () => {
         pages: undefined,
         sitemap: undefined,
       },
-      analytics: {
-        gtm: undefined,
-      },
+      analytics: {},
       progressBar: true,
       search: false,
     });
@@ -722,9 +712,7 @@ describe('resolvePreset', async () => {
         pages: undefined,
         sitemap: undefined,
       },
-      analytics: {
-        gtm: undefined,
-      },
+      analytics: {},
       progressBar: true,
       search: false,
     });
@@ -815,9 +803,7 @@ describe('resolvePreset', async () => {
         pages: undefined,
         sitemap: undefined,
       },
-      analytics: {
-        gtm: undefined,
-      },
+      analytics: {},
       progressBar: true,
       search: false,
     });

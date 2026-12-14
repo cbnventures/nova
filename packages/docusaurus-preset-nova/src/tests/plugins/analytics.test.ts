@@ -10,7 +10,10 @@ import type {
   Tests_Plugins_Analytics_Analytics_AddsOnlyTheConfiguredTrackers_Tags,
   Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_Names,
   Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithClarity,
-  Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithGtmOnly,
+  Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithoutTrackers,
+  Tests_Plugins_Analytics_Analytics_InjectsMetaPixelAndClarityTagsWhenConfigured_Sources,
+  Tests_Plugins_Analytics_Analytics_InjectsMetaPixelAndClarityTagsWhenConfigured_Tags,
+  Tests_Plugins_Analytics_Analytics_KeepsConfiguredTrackersInertWithCookieGateEnabled_Names,
   Tests_Plugins_Analytics_PluginNames_Name,
   Tests_Plugins_Analytics_PluginNames_Names,
   Tests_Plugins_Analytics_PluginNames_Plugins,
@@ -48,6 +51,25 @@ function pluginNames(plugins: Tests_Plugins_Analytics_PluginNames_Plugins): Test
  * @since 0.51.0
  */
 describe('analytics', () => {
+  it('keeps configured trackers inert with CookieGate enabled', () => {
+    const names: Tests_Plugins_Analytics_Analytics_KeepsConfiguredTrackersInertWithCookieGateEnabled_Names = pluginNames(preset({ siteDir: '/mock' }, {
+      preset: 'foundry',
+      cookieGate: {
+        endpoint: 'https://consent.example.org',
+        bannerId: 'docs',
+      },
+      analytics: {
+        googleAnalytics: { measurementId: 'G-TEST' },
+        metaPixel: { pixelId: '123' },
+        clarity: { projectId: 'test' },
+      },
+    })['plugins']);
+
+    strictEqual(names.length, 0);
+
+    return;
+  });
+
   it('adds only the configured trackers', () => {
     const tags: Tests_Plugins_Analytics_Analytics_AddsOnlyTheConfiguredTrackers_Tags = analytics({}, {
       googleAnalytics: {
@@ -63,14 +85,28 @@ describe('analytics', () => {
     return;
   });
 
-  it('adds the analytics plugin only when a tracker is set', () => {
-    const withGtmOnly: Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithGtmOnly = preset({ siteDir: '/mock' }, {
-      preset: 'foundry',
-      analytics: {
-        gtm: {
-          containerId: 'GTM-XXXXXX',
-        },
+  it('injects Meta Pixel and Clarity tags when configured', () => {
+    const tags: Tests_Plugins_Analytics_Analytics_InjectsMetaPixelAndClarityTagsWhenConfigured_Tags = analytics({}, {
+      metaPixel: {
+        pixelId: '987654321',
       },
+      clarity: {
+        projectId: 'proj/alpha',
+      },
+    }).injectHtmlTags();
+    const sources: Tests_Plugins_Analytics_Analytics_InjectsMetaPixelAndClarityTagsWhenConfigured_Sources = tags['headTags'].map((tag) => `${String((tag['attributes'] === undefined) ? '' : tag['attributes']['src'])}${tag['innerHTML'] ?? ''}`);
+
+    strictEqual(sources.some((source) => source.includes('googletagmanager.com/gtag/js')), false);
+    strictEqual(sources.some((source) => source.includes('fbevents.js') && source.includes('fbq(\'init\', "987654321")')), true);
+    strictEqual(sources.some((source) => source.includes('clarity.ms/tag/') && source.includes('"proj%2Falpha"')), true);
+
+    return;
+  });
+
+  it('adds the analytics plugin only when a tracker is set', () => {
+    const withoutTrackers: Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithoutTrackers = preset({ siteDir: '/mock' }, {
+      preset: 'foundry',
+      analytics: {},
     });
     const withClarity: Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithClarity = preset({ siteDir: '/mock' }, {
       preset: 'foundry',
@@ -81,7 +117,7 @@ describe('analytics', () => {
       },
     });
     const names: Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_Names = [
-      pluginNames(withGtmOnly['plugins']).length,
+      pluginNames(withoutTrackers['plugins']).length,
       pluginNames(withClarity['plugins']).length,
     ];
 

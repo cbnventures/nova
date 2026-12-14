@@ -137,6 +137,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} dengan tag \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} dokumen",
   "theme.docs.versionBanner.message": "Ini adalah dokumentasi untuk versi {versionLabel}.",
+  "theme.footer.cookiePreferences": "Pilihan Privasi Anda",
+  "theme.footer.cookiePreferencesUnavailable": "Pilihan privasi tidak tersedia. Coba lagi nanti.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Dirakit",

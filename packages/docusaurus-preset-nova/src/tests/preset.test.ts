@@ -25,8 +25,6 @@ import type {
   Tests_Preset_Preset_ExcludesSearchThemeWhenSearchIsFalse_ThemeCount,
   Tests_Preset_Preset_ExcludesSitemapPluginWhenSitemapIsFalse_PluginCount,
   Tests_Preset_Preset_ExcludesSitemapPluginWhenSitemapIsFalse_Result,
-  Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_PluginCount,
-  Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_Result,
   Tests_Preset_Preset_PassesPersistentCacheToNovaThemeWhenEnabled_NovaTheme,
   Tests_Preset_Preset_PassesPersistentCacheToNovaThemeWhenEnabled_PersistentCache,
   Tests_Preset_Preset_PassesPersistentCacheToNovaThemeWhenEnabled_Result,
@@ -75,9 +73,6 @@ describe('preset', async () => {
           pages: undefined,
           sitemap: undefined,
         },
-        analytics: {
-          gtm: undefined,
-        },
         search: undefined,
         progressBar: undefined,
       },
@@ -107,9 +102,6 @@ describe('preset', async () => {
           pages: undefined,
           sitemap: undefined,
         },
-        analytics: {
-          gtm: undefined,
-        },
         search: undefined,
         progressBar: undefined,
       },
@@ -134,9 +126,6 @@ describe('preset', async () => {
           blog: undefined,
           pages: false,
           sitemap: undefined,
-        },
-        analytics: {
-          gtm: undefined,
         },
         search: undefined,
         progressBar: undefined,
@@ -163,9 +152,6 @@ describe('preset', async () => {
           pages: undefined,
           sitemap: false,
         },
-        analytics: {
-          gtm: undefined,
-        },
         search: undefined,
         progressBar: undefined,
       },
@@ -175,34 +161,6 @@ describe('preset', async () => {
 
     // Docs, blog, pages, svgr, mermaid-tooltip, icons, bundle-guard (no sitemap).
     strictEqual(pluginCount, 7);
-
-    return;
-  });
-
-  it('includes gtm plugin when gtm is provided', () => {
-    const result: Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_Result = preset(
-      { siteDir: '/mock' },
-      {
-        preset: 'foundry',
-        overrides: undefined,
-        plugins: {
-          docs: undefined,
-          blog: undefined,
-          pages: undefined,
-          sitemap: undefined,
-        },
-        analytics: {
-          gtm: { containerId: 'GTM-XXXXXX' },
-        },
-        search: undefined,
-        progressBar: undefined,
-      },
-    );
-
-    const pluginCount: Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_PluginCount = result['plugins'].length;
-
-    // Docs, blog, pages, sitemap, svgr, mermaid-tooltip, icons, bundle-guard, gtm.
-    strictEqual(pluginCount, 9);
 
     return;
   });
@@ -218,9 +176,6 @@ describe('preset', async () => {
           blog: undefined,
           pages: undefined,
           sitemap: undefined,
-        },
-        analytics: {
-          gtm: undefined,
         },
         search: { hashed: true },
         progressBar: undefined,
@@ -246,9 +201,6 @@ describe('preset', async () => {
           blog: undefined,
           pages: undefined,
           sitemap: undefined,
-        },
-        analytics: {
-          gtm: undefined,
         },
         persistentCache: true,
         search: false,
@@ -276,9 +228,6 @@ describe('preset', async () => {
           blog: undefined,
           pages: undefined,
           sitemap: undefined,
-        },
-        analytics: {
-          gtm: undefined,
         },
         search: false,
         progressBar: undefined,

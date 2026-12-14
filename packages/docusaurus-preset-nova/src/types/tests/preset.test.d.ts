@@ -101,26 +101,6 @@ export type Tests_Preset_Preset_ExcludesSitemapPluginWhenSitemapIsFalse_Result =
 export type Tests_Preset_Preset_ExcludesSitemapPluginWhenSitemapIsFalse_PluginCount = number;
 
 /**
- * Tests - Preset - Preset - Includes Gtm Plugin When Gtm Is Provided.
- *
- * @since 0.15.0
- */
-export type Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_ResultPlugin = [string, Record<string, unknown>] | string;
-
-export type Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_ResultPlugins = Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_ResultPlugin[];
-
-export type Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_ResultTheme = [string, Record<string, unknown>] | string;
-
-export type Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_ResultThemes = Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_ResultTheme[];
-
-export type Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_Result = {
-  plugins: Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_ResultPlugins;
-  themes: Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_ResultThemes;
-};
-
-export type Tests_Preset_Preset_IncludesGtmPluginWhenGtmIsProvided_PluginCount = number;
-
-/**
  * Tests - Preset - Preset - Passes Persistent Cache To Nova Theme When Enabled.
  *
  * @since 0.26.0

@@ -9,6 +9,26 @@
 export const LIB_REGEX_CHARACTER_SPACE = / /;
 
 /**
+ * Lib - Regex - Cookie Gate Origin.
+ *
+ * Restricts the HTTPS URI to its authority without credentials or a path.
+ * The banner derives its API origin from the script URL.
+ *
+ * @since 0.63.0
+ */
+export const LIB_REGEX_COOKIE_GATE_ORIGIN = /^https:\/\/[^@/?#\\\s]+\/?$/;
+
+/**
+ * Lib - Regex - Cookie Gate Banner ID.
+ *
+ * Matches the worker's lowercase banner slug, which must begin with a
+ * letter or digit and fit within 64 characters.
+ *
+ * @since 0.63.0
+ */
+export const LIB_REGEX_COOKIE_GATE_BANNER_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+/**
  * Lib - Regex - Hex Color.
  *
  * Validates a six-digit hexadecimal color string with a leading hash

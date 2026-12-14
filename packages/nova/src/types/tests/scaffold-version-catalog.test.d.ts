@@ -53,6 +53,19 @@ export type Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_DoesNotContainUn
 export type Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_DoesNotContainUnknownScaffoldVersionPlaceholders_Placeholder = string;
 
 /**
+ * Tests - Scaffold Version Catalog - Scaffold Version Catalog - Omits Removed Legacy Pins And Tracks Current Vite 8 And Npm Pins.
+ *
+ * @since 0.63.0
+ */
+export type Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_NpmPackageManager = string;
+
+export type Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteVersion = string;
+
+export type Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteReactPluginVersion = string;
+
+export type Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteSveltePluginVersion = string;
+
+/**
  * Tests - Scaffold Version Catalog - Scaffold Version Catalog - Owns Every Third Party Package Manifest Pin.
  *
  * @since 0.32.0

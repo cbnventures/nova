@@ -1,9 +1,15 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import {
+  existsSync, lstatSync, mkdirSync, readdirSync, readFileSync,
+} from 'node:fs';
 import { homedir, platform, tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import {
+  dirname, isAbsolute, join, relative, resolve,
+} from 'node:path';
 
 import { libItemEnvironmentControlKeys, libItemEnvironmentProfiles } from '../lib/item.js';
-import { LIB_REGEX_LINEBREAK_CRLF_OR_LF, LIB_REGEX_PATTERN_ENV_LINE } from '../lib/regex.js';
+import {
+  LIB_REGEX_LINEBREAK_CRLF_OR_LF, LIB_REGEX_PATTERN_CONFIG_SUBDIR_NAME, LIB_REGEX_PATTERN_ENV_LINE, LIB_REGEX_PATTERN_WINDOWS_RESERVED_NAME,
+} from '../lib/regex.js';
 import { Logger } from './index.js';
 
 import type {
@@ -32,11 +38,21 @@ import type {
   Toolkit_Bootstrap_Runner_GetCacheDir_WindowsCachePath,
   Toolkit_Bootstrap_Runner_GetConfigDir_AppName,
   Toolkit_Bootstrap_Runner_GetConfigDir_BasePath,
-  Toolkit_Bootstrap_Runner_GetConfigDir_DefaultPath,
-  Toolkit_Bootstrap_Runner_GetConfigDir_HomeDirPath,
   Toolkit_Bootstrap_Runner_GetConfigDir_Returns,
-  Toolkit_Bootstrap_Runner_GetConfigDir_WindowsBasePath,
-  Toolkit_Bootstrap_Runner_GetConfigDir_WindowsDefaultPath,
+  Toolkit_Bootstrap_Runner_GetConfigDirPath_AppName,
+  Toolkit_Bootstrap_Runner_GetConfigDirPath_DefaultPath,
+  Toolkit_Bootstrap_Runner_GetConfigDirPath_HomeDirPath,
+  Toolkit_Bootstrap_Runner_GetConfigDirPath_Returns,
+  Toolkit_Bootstrap_Runner_GetConfigDirPath_WindowsDefaultPath,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_AppName,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_ConfigDir,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_ErrorCode,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_ExistingStats,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_RelativePath,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_ResolvedConfigDir,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_Returns,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirName,
+  Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirPath,
   Toolkit_Bootstrap_Runner_GetDataDir_AppName,
   Toolkit_Bootstrap_Runner_GetDataDir_BasePath,
   Toolkit_Bootstrap_Runner_GetDataDir_DarwinBasePath,
@@ -65,6 +81,16 @@ import type {
   Toolkit_Bootstrap_Runner_IsEnvValueTail_Returns,
   Toolkit_Bootstrap_Runner_IsEnvValueTail_Tail,
   Toolkit_Bootstrap_Runner_IsEnvValueTail_TrimmedTail,
+  Toolkit_Bootstrap_Runner_IsValidConfigSubdirName_Returns,
+  Toolkit_Bootstrap_Runner_IsValidConfigSubdirName_SubdirName,
+  Toolkit_Bootstrap_Runner_ListConfigSubdirs_AppName,
+  Toolkit_Bootstrap_Runner_ListConfigSubdirs_ConfigDir,
+  Toolkit_Bootstrap_Runner_ListConfigSubdirs_Entries,
+  Toolkit_Bootstrap_Runner_ListConfigSubdirs_Filename,
+  Toolkit_Bootstrap_Runner_ListConfigSubdirs_MatchingEntries,
+  Toolkit_Bootstrap_Runner_ListConfigSubdirs_Returns,
+  Toolkit_Bootstrap_Runner_ListConfigSubdirs_SubdirPath,
+  Toolkit_Bootstrap_Runner_ListConfigSubdirs_Subdirs,
   Toolkit_Bootstrap_Runner_LoadEnv_Content,
   Toolkit_Bootstrap_Runner_LoadEnv_ControlKeys,
   Toolkit_Bootstrap_Runner_LoadEnv_Directory,
@@ -107,6 +133,7 @@ import type {
   Toolkit_Bootstrap_Runner_ResolveEnvConfig_RawProfilesValue,
   Toolkit_Bootstrap_Runner_ResolveEnvConfig_Returns,
   Toolkit_Bootstrap_Runner_ResolveFileDir_AppName,
+  Toolkit_Bootstrap_Runner_ResolveFileDir_ConfigSubdirs,
   Toolkit_Bootstrap_Runner_ResolveFileDir_Directory,
   Toolkit_Bootstrap_Runner_ResolveFileDir_Filename,
   Toolkit_Bootstrap_Runner_ResolveFileDir_FilePath,
@@ -114,6 +141,7 @@ import type {
   Toolkit_Bootstrap_Runner_ResolveFileDir_SearchOrder,
   Toolkit_Bootstrap_Runner_ResolveFileDir_TypedLocation,
   Toolkit_Bootstrap_Runner_ResolveFileDirs_AppName,
+  Toolkit_Bootstrap_Runner_ResolveFileDirs_ConfigSubdirs,
   Toolkit_Bootstrap_Runner_ResolveFileDirs_Directory,
   Toolkit_Bootstrap_Runner_ResolveFileDirs_Filename,
   Toolkit_Bootstrap_Runner_ResolveFileDirs_FilePath,
@@ -147,27 +175,146 @@ class Runner {
    * @since 0.14.0
    */
   public static getConfigDir(appName: Toolkit_Bootstrap_Runner_GetConfigDir_AppName): Toolkit_Bootstrap_Runner_GetConfigDir_Returns {
-    const homeDirPath: Toolkit_Bootstrap_Runner_GetConfigDir_HomeDirPath = homedir();
-
-    if (platform() === 'win32') {
-      const windowsDefaultPath: Toolkit_Bootstrap_Runner_GetConfigDir_WindowsDefaultPath = process.env['APPDATA'] ?? join(homeDirPath, 'AppData', 'Roaming');
-      const windowsBasePath: Toolkit_Bootstrap_Runner_GetConfigDir_WindowsBasePath = join(windowsDefaultPath, appName);
-
-      if (existsSync(windowsBasePath) === false) {
-        mkdirSync(windowsBasePath, { recursive: true });
-      }
-
-      return windowsBasePath;
-    }
-
-    const defaultPath: Toolkit_Bootstrap_Runner_GetConfigDir_DefaultPath = process.env['XDG_CONFIG_HOME'] ?? join(homeDirPath, '.config');
-    const basePath: Toolkit_Bootstrap_Runner_GetConfigDir_BasePath = join(defaultPath, appName);
+    const basePath: Toolkit_Bootstrap_Runner_GetConfigDir_BasePath = Runner.#getConfigDirPath(appName);
 
     if (existsSync(basePath) === false) {
       mkdirSync(basePath, { recursive: true });
     }
 
     return basePath;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Is Valid Config Subdir Name.
+   *
+   * Validates that a configuration subdirectory name is a safe slug: 1 to 64
+   * lowercase ASCII letters, digits, hyphens, or underscores starting with a
+   * letter or digit, excluding Windows reserved device names.
+   *
+   * @param {Toolkit_Bootstrap_Runner_IsValidConfigSubdirName_SubdirName} subdirName - Subdir name.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_IsValidConfigSubdirName_Returns}
+   *
+   * @since 0.63.0
+   */
+  public static isValidConfigSubdirName(subdirName: Toolkit_Bootstrap_Runner_IsValidConfigSubdirName_SubdirName): Toolkit_Bootstrap_Runner_IsValidConfigSubdirName_Returns {
+    if (LIB_REGEX_PATTERN_CONFIG_SUBDIR_NAME.test(subdirName) === false) {
+      return false;
+    }
+
+    return LIB_REGEX_PATTERN_WINDOWS_RESERVED_NAME.test(subdirName) === false;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Get Config Subdir.
+   *
+   * Resolves and creates a named subdirectory inside the application's
+   * configuration directory. Throws an error if the name is invalid, escapes
+   * the config root, or already exists as a symlink or non-directory.
+   *
+   * @param {Toolkit_Bootstrap_Runner_GetConfigSubdir_AppName}    appName    - App name.
+   * @param {Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirName} subdirName - Subdir name.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_GetConfigSubdir_Returns}
+   *
+   * @since 0.63.0
+   */
+  public static getConfigSubdir(appName: Toolkit_Bootstrap_Runner_GetConfigSubdir_AppName, subdirName: Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirName): Toolkit_Bootstrap_Runner_GetConfigSubdir_Returns {
+    if (Runner.isValidConfigSubdirName(subdirName) === false) {
+      throw new Error(`Invalid configuration subdirectory name "${subdirName}". Expected 1-64 lowercase ASCII letters, digits, hyphens, or underscores starting with a letter or digit.`);
+    }
+
+    const configDir: Toolkit_Bootstrap_Runner_GetConfigSubdir_ConfigDir = Runner.getConfigDir(appName);
+    const resolvedConfigDir: Toolkit_Bootstrap_Runner_GetConfigSubdir_ResolvedConfigDir = resolve(configDir);
+    const subdirPath: Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirPath = resolve(resolvedConfigDir, subdirName);
+    const relativePath: Toolkit_Bootstrap_Runner_GetConfigSubdir_RelativePath = relative(resolvedConfigDir, subdirPath);
+
+    if (
+      relativePath === ''
+      || relativePath.startsWith('..') === true
+      || isAbsolute(relativePath) === true
+      || dirname(subdirPath) !== resolvedConfigDir
+    ) {
+      throw new Error(`Configuration subdirectory "${subdirName}" escapes "${resolvedConfigDir}".`);
+    }
+
+    let existingStats: Toolkit_Bootstrap_Runner_GetConfigSubdir_ExistingStats = undefined;
+
+    try {
+      existingStats = lstatSync(subdirPath);
+    } catch (error) {
+      const errorCode: Toolkit_Bootstrap_Runner_GetConfigSubdir_ErrorCode = (
+        error instanceof Error
+        && 'code' in error
+        && typeof error.code === 'string'
+      ) ? error.code : undefined;
+
+      if (errorCode !== 'ENOENT') {
+        throw error;
+      }
+    }
+
+    if (existingStats === undefined) {
+      mkdirSync(subdirPath, { recursive: true });
+    } else if (existingStats.isSymbolicLink() === true || existingStats.isDirectory() === false) {
+      throw new Error(`Configuration subdirectory "${subdirName}" exists as a symlink or non-directory.`);
+    }
+
+    return subdirPath;
+  }
+
+  /**
+   * Toolkit - Bootstrap - List Config Subdirs.
+   *
+   * Returns full absolute directory paths for valid direct subdirectories inside
+   * the app's config directory in deterministic ASCII order without creating it.
+   * Optionally filters to subdirectories that contain the given filename.
+   *
+   * @param {Toolkit_Bootstrap_Runner_ListConfigSubdirs_AppName}  appName    - App name.
+   * @param {Toolkit_Bootstrap_Runner_ListConfigSubdirs_Filename} [filename] - Filename.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_ListConfigSubdirs_Returns}
+   *
+   * @since 0.63.0
+   */
+  public static listConfigSubdirs(appName: Toolkit_Bootstrap_Runner_ListConfigSubdirs_AppName, filename?: Toolkit_Bootstrap_Runner_ListConfigSubdirs_Filename): Toolkit_Bootstrap_Runner_ListConfigSubdirs_Returns {
+    const configDir: Toolkit_Bootstrap_Runner_ListConfigSubdirs_ConfigDir = Runner.#getConfigDirPath(appName);
+
+    if (existsSync(configDir) === false) {
+      return [];
+    }
+
+    let entries: Toolkit_Bootstrap_Runner_ListConfigSubdirs_Entries = [];
+
+    try {
+      entries = readdirSync(configDir, { withFileTypes: true });
+    } catch {
+      return [];
+    }
+    const matchingEntries: Toolkit_Bootstrap_Runner_ListConfigSubdirs_MatchingEntries = entries
+      .filter((entry) => entry.isDirectory() === true && Runner.isValidConfigSubdirName(entry.name) === true)
+      .sort((a, b) => {
+        if (a.name < b.name) {
+          return -1;
+        }
+
+        if (a.name > b.name) {
+          return 1;
+        }
+
+        return 0;
+      });
+    const subdirs: Toolkit_Bootstrap_Runner_ListConfigSubdirs_Subdirs = [];
+
+    for (const entry of matchingEntries) {
+      const subdirPath: Toolkit_Bootstrap_Runner_ListConfigSubdirs_SubdirPath = resolve(configDir, entry.name);
+
+      if (filename === undefined || existsSync(join(subdirPath, filename)) === true) {
+        subdirs.push(subdirPath);
+      }
+    }
+
+    return subdirs;
   }
 
   /**
@@ -600,6 +747,17 @@ class Runner {
   public static resolveFileDir(appName: Toolkit_Bootstrap_Runner_ResolveFileDir_AppName, filename: Toolkit_Bootstrap_Runner_ResolveFileDir_Filename, searchOrder: Toolkit_Bootstrap_Runner_ResolveFileDir_SearchOrder): Toolkit_Bootstrap_Runner_ResolveFileDir_Returns {
     for (const location of searchOrder) {
       const typedLocation: Toolkit_Bootstrap_Runner_ResolveFileDir_TypedLocation = location;
+
+      if (typedLocation === 'config-subdirs') {
+        const configSubdirs: Toolkit_Bootstrap_Runner_ResolveFileDir_ConfigSubdirs = Runner.listConfigSubdirs(appName, filename);
+
+        if (configSubdirs.length > 0) {
+          return configSubdirs[0];
+        }
+
+        continue;
+      }
+
       const directory: Toolkit_Bootstrap_Runner_ResolveFileDir_Directory = Runner.#resolveDir(appName, typedLocation);
       const filePath: Toolkit_Bootstrap_Runner_ResolveFileDir_FilePath = join(directory, filename);
 
@@ -631,6 +789,19 @@ class Runner {
 
     for (const location of searchOrder) {
       const typedLocation: Toolkit_Bootstrap_Runner_ResolveFileDirs_TypedLocation = location;
+
+      if (typedLocation === 'config-subdirs') {
+        const configSubdirs: Toolkit_Bootstrap_Runner_ResolveFileDirs_ConfigSubdirs = Runner.listConfigSubdirs(appName, filename);
+
+        for (const configSubdir of configSubdirs) {
+          if (results.includes(configSubdir) === false) {
+            results.push(configSubdir);
+          }
+        }
+
+        continue;
+      }
+
       const directory: Toolkit_Bootstrap_Runner_ResolveFileDirs_Directory = Runner.#resolveDir(appName, typedLocation);
       const filePath: Toolkit_Bootstrap_Runner_ResolveFileDirs_FilePath = join(directory, filename);
 
@@ -640,6 +811,35 @@ class Runner {
     }
 
     return results;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Get Config Dir Path.
+   *
+   * Resolves the platform-specific configuration directory path for the given
+   * application name without creating it on disk. Shared by read-only discovery
+   * and directory creation helpers.
+   *
+   * @param {Toolkit_Bootstrap_Runner_GetConfigDirPath_AppName} appName - App name.
+   *
+   * @private
+   *
+   * @returns {Toolkit_Bootstrap_Runner_GetConfigDirPath_Returns}
+   *
+   * @since 0.63.0
+   */
+  static #getConfigDirPath(appName: Toolkit_Bootstrap_Runner_GetConfigDirPath_AppName): Toolkit_Bootstrap_Runner_GetConfigDirPath_Returns {
+    const homeDirPath: Toolkit_Bootstrap_Runner_GetConfigDirPath_HomeDirPath = homedir();
+
+    if (platform() === 'win32') {
+      const windowsDefaultPath: Toolkit_Bootstrap_Runner_GetConfigDirPath_WindowsDefaultPath = process.env['APPDATA'] ?? join(homeDirPath, 'AppData', 'Roaming');
+
+      return join(windowsDefaultPath, appName);
+    }
+
+    const defaultPath: Toolkit_Bootstrap_Runner_GetConfigDirPath_DefaultPath = process.env['XDG_CONFIG_HOME'] ?? join(homeDirPath, '.config');
+
+    return join(defaultPath, appName);
   }
 
   /**

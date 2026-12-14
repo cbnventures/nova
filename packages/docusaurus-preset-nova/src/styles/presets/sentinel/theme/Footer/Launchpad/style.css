@@ -184,10 +184,6 @@
  * ============================ */
 
 .nova-footer-launchpad-legal {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
   padding-block: 1rem;
   border-top: 1px solid var(--nova-color-border);
 }

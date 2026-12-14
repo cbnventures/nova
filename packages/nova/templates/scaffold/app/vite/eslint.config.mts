@@ -36,7 +36,11 @@ export default [
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.json'],
+        project: [
+          './tsconfig.json',
+          './tsconfig.config.json',
+          './tsconfig.tests.json',
+        ],
       },
     },
   },

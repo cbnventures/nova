@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} con \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Un documento etiquetado|{count} documentos etiquetados|{count} documentos etiquetados",
   "theme.docs.versionBanner.message": "Esta es la documentación de la versión {versionLabel}.",
+  "theme.footer.cookiePreferences": "Tus opciones de privacidad",
+  "theme.footer.cookiePreferencesUnavailable": "Las opciones de privacidad no están disponibles. Inténtalo de nuevo más tarde.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Ensamblado",

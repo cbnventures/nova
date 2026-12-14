@@ -1,0 +1,151 @@
+import type { Lib_Cloudflare_ZoneInfo } from '../../lib/cloudflare.d.ts';
+import type { Lib_Schema_Config, Lib_Schema_Settings } from '../../lib/schema.d.ts';
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_EnvKey = string;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_ReadEnvValue_Key = string;
+
+export type Cli_Commands_Deploy_ReadEnvValue_ConfigDir = string;
+
+export type Cli_Commands_Deploy_ReadEnvValue_EnvDirs = string[];
+
+export type Cli_Commands_Deploy_ReadEnvValue_EnvPath = string;
+
+export type Cli_Commands_Deploy_ReadEnvValue_Content = string;
+
+export type Cli_Commands_Deploy_ReadEnvValue_Lines = string[];
+
+export type Cli_Commands_Deploy_ReadEnvValue_Prefix = string;
+
+export type Cli_Commands_Deploy_ReadEnvValue_RawValue = string;
+
+export type Cli_Commands_Deploy_ReadEnvValue_Trimmed = string;
+
+export type Cli_Commands_Deploy_ReadEnvValue_ProcessValue = string | undefined;
+
+export type Cli_Commands_Deploy_ReadEnvValue_Returns = string | undefined;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_WriteEnvValue_Key = string;
+
+export type Cli_Commands_Deploy_WriteEnvValue_Value = string;
+
+export type Cli_Commands_Deploy_WriteEnvValue_TargetDir = string;
+
+export type Cli_Commands_Deploy_WriteEnvValue_EnvPath = string;
+
+export type Cli_Commands_Deploy_WriteEnvValue_Prefix = string;
+
+export type Cli_Commands_Deploy_WriteEnvValue_Content = string;
+
+export type Cli_Commands_Deploy_WriteEnvValue_Lines = string[];
+
+export type Cli_Commands_Deploy_WriteEnvValue_Updated = boolean;
+
+export type Cli_Commands_Deploy_WriteEnvValue_Returns = void;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_ResolveApiToken_ConfigDir = string;
+
+export type Cli_Commands_Deploy_ResolveApiToken_Interactive = boolean;
+
+export type Cli_Commands_Deploy_ResolveApiToken_EnvToken = string | undefined;
+
+export type Cli_Commands_Deploy_ResolveApiToken_CancelState = {
+  cancelled: boolean;
+};
+
+export type Cli_Commands_Deploy_ResolveApiToken_PromptResult = Record<string, unknown>;
+
+export type Cli_Commands_Deploy_ResolveApiToken_Token = string;
+
+export type Cli_Commands_Deploy_ResolveApiToken_TargetDir = string;
+
+export type Cli_Commands_Deploy_ResolveApiToken_Returns = Promise<string | undefined>;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_GetZoneInfo_Token = string;
+
+export type Cli_Commands_Deploy_GetZoneInfo_BaseDomain = string;
+
+export type Cli_Commands_Deploy_GetZoneInfo_Parts = string[];
+
+export type Cli_Commands_Deploy_GetZoneInfo_Candidates = string[];
+
+export type Cli_Commands_Deploy_GetZoneInfo_Zone = Lib_Cloudflare_ZoneInfo | undefined;
+
+export type Cli_Commands_Deploy_GetZoneInfo_Returns = Promise<Lib_Cloudflare_ZoneInfo>;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_VerifyPermissions_Token = string;
+
+export type Cli_Commands_Deploy_VerifyPermissions_BaseDomain = string;
+
+export type Cli_Commands_Deploy_VerifyPermissions_Interactive = boolean;
+
+export type Cli_Commands_Deploy_VerifyPermissions_ZoneInfo = Lib_Cloudflare_ZoneInfo;
+
+export type Cli_Commands_Deploy_VerifyPermissions_Missing = string[];
+
+export type Cli_Commands_Deploy_VerifyPermissions_MissingMessage = string;
+
+export type Cli_Commands_Deploy_VerifyPermissions_CancelState = {
+  cancelled: boolean;
+};
+
+export type Cli_Commands_Deploy_VerifyPermissions_PromptResult = Record<string, unknown>;
+
+export type Cli_Commands_Deploy_VerifyPermissions_Returns = Promise<Lib_Cloudflare_ZoneInfo | undefined>;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_Deploy_ConfigPath = string;
+
+export type Cli_Commands_Deploy_Deploy_Interactive = boolean;
+
+export type Cli_Commands_Deploy_Deploy_ConfigDir = string;
+
+export type Cli_Commands_Deploy_Deploy_Config = Lib_Schema_Config;
+
+export type Cli_Commands_Deploy_Deploy_Settings = Lib_Schema_Settings;
+
+export type Cli_Commands_Deploy_Deploy_Token = string | undefined;
+
+export type Cli_Commands_Deploy_Deploy_ZoneInfo = Lib_Cloudflare_ZoneInfo | undefined;
+
+export type Cli_Commands_Deploy_Deploy_AccountId = string | undefined;
+
+export type Cli_Commands_Deploy_Deploy_WranglerTomlPath = string;
+
+export type Cli_Commands_Deploy_Deploy_Deployed = boolean;
+
+export type Cli_Commands_Deploy_Deploy_Returns = Promise<void>;

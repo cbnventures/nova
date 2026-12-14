@@ -24,6 +24,7 @@ import {
 
 import { Runner as CliScaffoldPackageRust } from '../../../../cli/scaffold/package/rust.js';
 import { Runner as LibCargoManifest } from '../../../../lib/cargo-manifest.js';
+import { findPackageScriptContractViolations } from '../../../../lib/package-scripts.js';
 import { getScaffoldVersion } from '../../../../lib/scaffold-versions.js';
 
 import type {
@@ -220,9 +221,15 @@ describe.sequential('CliScaffoldPackageRust.run', async () => {
       'text-tools-core',
       'text-tools-ffi',
     ]);
+    strictEqual(packageJson['scripts']['check:target-android'], 'node ./scripts/rust.mjs cargo check --package text-tools-ffi --target aarch64-linux-android');
     strictEqual(packageJson['scripts']['check:target-ios'], 'node ./scripts/rust.mjs cargo check --package text-tools-ffi --target aarch64-apple-ios');
+    strictEqual(packageJson['scripts']['check:target-ios-simulator'], 'node ./scripts/rust.mjs cargo check --package text-tools-ffi --target aarch64-apple-ios-sim');
     strictEqual(packageJson['scripts']['bindings'], 'nova utility run-scripts --sequential "bindings:*"');
+    strictEqual(packageJson['scripts']['bindings:build'], 'node ./scripts/rust.mjs cargo build --release --package text-tools-ffi');
+    strictEqual(packageJson['scripts']['bindings:swift'], 'node ./scripts/bindings.mjs swift');
+    strictEqual(packageJson['scripts']['bindings:kotlin'], 'node ./scripts/bindings.mjs kotlin');
     strictEqual(packageJson['scripts']['bindings:android'], `node ./scripts/rust.mjs cargo ndk --target arm64-v8a --target armeabi-v7a --target x86_64 --platform ${getScaffoldVersion('androidMinSdk')} --output-dir ./build/bindings/jni-libs build --release --package text-tools-ffi`);
+    deepStrictEqual(findPackageScriptContractViolations(packageJson['scripts']), []);
     ok(scriptNames.indexOf('check:target-android') < scriptNames.indexOf('build'));
     ok(scriptNames.indexOf('bindings:kotlin') > scriptNames.indexOf('bindings'));
 

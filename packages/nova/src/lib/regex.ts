@@ -292,6 +292,17 @@ export const LIB_REGEX_PATTERN_CSHARP_SINCE_UNRELEASED = /((?:^|\n)[ \t]*\/\/\/[
 export const LIB_REGEX_PATTERN_COMPLEX_TYPE_RHS_CHARS = /[|&{}();,]/;
 
 /**
+ * Lib - Regex - Pattern Config Subdir Name.
+ *
+ * Validates a configuration subdirectory slug (1-64 chars, lowercase ASCII).
+ * Allows letters, digits, hyphens, and underscores starting with alphanumeric.
+ * Used by the bootstrap toolkit to prevent traversal and hidden folders.
+ *
+ * @since 0.63.0
+ */
+export const LIB_REGEX_PATTERN_CONFIG_SUBDIR_NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+/**
  * Lib - Regex - Pattern Deprecated Unreleased.
  *
  * Matches a JSDoc `@deprecated UNRELEASED` sentinel on a comment
@@ -1375,6 +1386,17 @@ export const LIB_REGEX_PATTERN_WHITESPACE = /\s+/;
  * @since 0.20.0
  */
 export const LIB_REGEX_PATTERN_WILDCARD_SUFFIX = /\*.*$/;
+
+/**
+ * Lib - Regex - Pattern Windows Reserved Name.
+ *
+ * Matches Windows reserved device names (con, prn, aux, nul, com1-com9, lpt1-lpt9).
+ * Used by the bootstrap toolkit to reject reserved configuration subdirectory names
+ * across all platforms.
+ *
+ * @since 0.63.0
+ */
+export const LIB_REGEX_PATTERN_WINDOWS_RESERVED_NAME = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/;
 
 /**
  * Lib - Regex - Placeholder Current Date.

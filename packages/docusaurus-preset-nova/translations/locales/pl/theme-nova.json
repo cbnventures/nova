@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} dla \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Jedna strona dokumentacji otagowana|{count} strony dokumentacji otagowane|{count} stron dokumentacji otagowanych|{count} strony dokumentacji otagowanej",
   "theme.docs.versionBanner.message": "To jest dokumentacja wersji {versionLabel}.",
+  "theme.footer.cookiePreferences": "Twoje wybory dotyczące prywatności",
+  "theme.footer.cookiePreferencesUnavailable": "Wybory dotyczące prywatności są niedostępne. Spróbuj ponownie później.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Zmontowano",

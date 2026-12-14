@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "\"{tagName}\" टैग के साथ {nDocsTagged}",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "एक डॉक|{count} डॉक्स",
   "theme.docs.versionBanner.message": "यह वर्जन {versionLabel} का डॉक्यूमेंटेशन है।",
+  "theme.footer.cookiePreferences": "आपके गोपनीयता विकल्प",
+  "theme.footer.cookiePreferencesUnavailable": "गोपनीयता विकल्प उपलब्ध नहीं हैं। बाद में फिर कोशिश करें।",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "जोड़कर बनाया गया",

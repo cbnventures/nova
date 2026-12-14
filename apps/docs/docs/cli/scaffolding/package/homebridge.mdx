@@ -76,15 +76,19 @@ Scaffold a **Homebridge dynamic-platform plugin** with the required registration
 
 ## Output Files
 
-| File                   | Description                                                                 |
-|------------------------|-----------------------------------------------------------------------------|
-| `bin/`                 | Stable launchers for the installed REPL and API-test commands.              |
-| `config.schema.json`   | Basic Homebridge Config UI schema and generated plugin alias.               |
-| `src/cli/`             | REPL, config-aware API-test starter, and shared CLI presentation.           |
-| `src/index.ts`         | Homebridge registration entry point.                                        |
-| `src/platform.ts`      | Dynamic platform class with cached-accessory restoration.                   |
-| `tsconfig.source.json` | Nova strict, Node.js, and Homebridge preset composition.                    |
-| `package.json`         | Homebridge metadata, executable mappings, engine ranges, and local scripts. |
+| File                   | Description                                                                           |
+|------------------------|---------------------------------------------------------------------------------------|
+| `bin/`                 | Stable launchers for the installed REPL and API-test commands.                        |
+| `config.schema.json`   | Basic Homebridge Config UI schema and generated plugin alias.                         |
+| `src/cli/`             | REPL, config-aware API-test starter, and shared CLI presentation.                     |
+| `src/index.ts`         | Homebridge registration entry point.                                                  |
+| `src/platform.ts`      | Dynamic platform class with cached-accessory restoration.                             |
+| `tsconfig.config.json` | Strict Node.js type-checking for ESLint and Vitest configuration files.               |
+| `tsconfig.json`        | Project-references root linking the config, source, and tests TSConfig projects.      |
+| `tsconfig.source.json` | Nova strict, Node.js, and Homebridge preset composition.                              |
+| `tsconfig.tests.json`  | Strict Node.js type-checking for Vitest test suites.                                  |
+| `vitest.setup.ts`      | Registers Nova's shared Logger output suppression, exit-code reset, and mock cleanup. |
+| `package.json`         | Homebridge metadata, executable mappings, engine ranges, and local scripts.           |
 
 With `--custom-ui`, Nova also writes `src/config-ui/server.ts` and `homebridge-ui/public/`. The browser entry is an embeddable fragment rather than a competing HTML document, and it uses the Bootstrap styles injected by Homebridge instead of bundling another theme. Its responsive tabs introduce the generated plugin and demonstrate practical input, choice, and component patterns. A dedicated **Open Homebridge Configuration** action replaces the gallery with Homebridge's native schema form and a single return action, keeping the native and custom interfaces visually separate. The examples remain interactive without writing demonstration values into the user's configuration. The build copies those browser assets into `build/config-ui/public`, matching the `customUiPath` written to `config.schema.json`.
 

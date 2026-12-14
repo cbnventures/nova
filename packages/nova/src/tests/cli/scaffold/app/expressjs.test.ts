@@ -18,6 +18,7 @@ import {
 } from 'vitest';
 
 import { Runner as CliScaffoldAppExpressjs } from '../../../../cli/scaffold/app/expressjs.js';
+import { getScaffoldVersion } from '../../../../lib/scaffold-versions.js';
 
 import type {
   Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_AddsWorkspaceAtMonorepoRoot_EnvPath,
@@ -42,7 +43,10 @@ import type {
   Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_IndexTsPath,
   Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_ProjectDirectory,
   Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_TsconfigPath,
+  Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies,
+  Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJson,
   Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJsonPath,
+  Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts,
   Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_ExitsWithErrorForStandaloneProject_PackageJson,
   Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_ExitsWithErrorForStandaloneProject_PackageJsonPath,
   Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_ExitsWithErrorForStandaloneProject_ProjectDirectory,
@@ -184,6 +188,16 @@ describe.sequential('CliScaffoldAppExpressjs.run', async () => {
     await access(tsconfigPath);
 
     await access(indexTsPath);
+
+    const workspacePackageJson: Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJson = JSON.parse(await readFile(workspacePackageJsonPath, 'utf-8')) as Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJson;
+    const workspaceScripts: Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts = workspacePackageJson['scripts'] as Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts;
+    const workspaceDevDependencies: Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies = workspacePackageJson['devDependencies'] as Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies;
+
+    strictEqual(workspaceScripts['check:test'], 'vitest run');
+    strictEqual(workspaceScripts['check:coverage'], 'vitest run --coverage');
+    strictEqual(workspaceScripts['clean'], 'nova utility run-scripts --parallel "clean:*"');
+    strictEqual(workspaceDevDependencies['@types/node'], getScaffoldVersion('typesNode24'));
+    strictEqual(workspaceDevDependencies['tsx'], getScaffoldVersion('tsx'));
 
     return;
   });

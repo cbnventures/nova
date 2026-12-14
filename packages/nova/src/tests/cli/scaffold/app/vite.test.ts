@@ -22,6 +22,7 @@ import {
 } from 'vitest';
 
 import { Runner as CliScaffoldAppVite } from '../../../../cli/scaffold/app/vite.js';
+import { getScaffoldVersion } from '../../../../lib/scaffold-versions.js';
 
 import type {
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_AddsWorkspaceAtMonorepoRoot_MainTsPath,
@@ -38,9 +39,13 @@ import type {
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_IndexHtmlPath,
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_MainTsPath,
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_ProjectDirectory,
+  Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_TsconfigConfigPath,
+  Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_TsconfigTestsPath,
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_ViteConfigPath,
+  Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies,
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJson,
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJsonPath,
+  Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts,
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_ExitsWithoutWritesWhenRootConfigIsMissing_PackageJson,
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_ExitsWithoutWritesWhenRootConfigIsMissing_PackageJsonPath,
   Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_ExitsWithoutWritesWhenRootConfigIsMissing_ProjectDirectory,
@@ -142,6 +147,8 @@ describe.sequential('CliScaffoldAppVite.run', async () => {
     const viteConfigPath: Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_ViteConfigPath = join(projectDirectory, 'my-vite-app', 'apps', 'vite', 'vite.config.mts');
     const indexHtmlPath: Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_IndexHtmlPath = join(projectDirectory, 'my-vite-app', 'apps', 'vite', 'index.html');
     const mainTsPath: Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_MainTsPath = join(projectDirectory, 'my-vite-app', 'apps', 'vite', 'src', 'main.ts');
+    const tsconfigConfigPath: Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_TsconfigConfigPath = join(projectDirectory, 'my-vite-app', 'apps', 'vite', 'tsconfig.config.json');
+    const tsconfigTestsPath: Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_TsconfigTestsPath = join(projectDirectory, 'my-vite-app', 'apps', 'vite', 'tsconfig.tests.json');
 
     await access(workspacePackageJsonPath);
 
@@ -151,9 +158,23 @@ describe.sequential('CliScaffoldAppVite.run', async () => {
 
     await access(mainTsPath);
 
+    await access(tsconfigConfigPath);
+
+    await access(tsconfigTestsPath);
+
     const workspacePackageJson: Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJson = JSON.parse(await readFile(workspacePackageJsonPath, 'utf-8')) as Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJson;
+    const workspaceScripts: Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts = workspacePackageJson['scripts'] as Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts;
+    const workspaceDevDependencies: Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies = workspacePackageJson['devDependencies'] as Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies;
 
     strictEqual(workspacePackageJson['name'], 'my-vite-app-app-vite');
+    strictEqual(workspaceScripts['check:types-config'], 'nova utility type-check --project tsconfig.config.json');
+    strictEqual(workspaceScripts['check:types-tests'], 'nova utility type-check --project tsconfig.tests.json');
+    strictEqual(workspaceScripts['check:test'], 'vitest run');
+    strictEqual(workspaceScripts['check:coverage'], 'vitest run --coverage');
+    strictEqual(workspaceScripts['clean'], 'nova utility run-scripts --parallel "clean:*"');
+    strictEqual(workspaceDevDependencies['@types/node'], getScaffoldVersion('typesNode24'));
+    strictEqual(workspaceDevDependencies['vite'], getScaffoldVersion('vite'));
+    strictEqual(String(workspaceDevDependencies['vite']).startsWith('8.'), true);
 
     return;
   });

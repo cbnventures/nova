@@ -15,6 +15,26 @@
   --nova-footer-filter-duration: 250ms;
 }
 
+.nova-footer-cookie-preferences button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.375rem 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.nova-footer-cookie-preferences button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.nova-footer-cookie-preferences [role="status"] {
+  display: block;
+}
+
 /**
  * ============================
  * Footer - Container Scoping

@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "{count} dokument ima oznako|{count} dokumenta imata oznako|{count} dokumenti imajo oznako|{count} dokumentov ima oznako",
   "theme.docs.versionBanner.message": "To je dokumentacija za verzijo {versionLabel}.",
+  "theme.footer.cookiePreferences": "Vaše izbire glede zasebnosti",
+  "theme.footer.cookiePreferencesUnavailable": "Izbire glede zasebnosti niso na voljo. Poskusite znova pozneje.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Sestavljeno",

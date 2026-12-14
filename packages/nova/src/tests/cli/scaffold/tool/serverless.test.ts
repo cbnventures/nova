@@ -1,4 +1,5 @@
 import { strictEqual } from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   access,
   mkdir,
@@ -8,7 +9,7 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import prompts from 'prompts';
 import {
@@ -23,17 +24,51 @@ import { Runner as CliScaffoldToolServerless } from '../../../../cli/scaffold/to
 import { getScaffoldVersion } from '../../../../lib/scaffold-versions.js';
 
 import type {
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_BinCliExists,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_CloudflareSource,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_Config,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_ConfigIoSource,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_ConfigPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_ConfigSample,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_DeploySource,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_Gitignore,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_GitignorePatterns,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_IgnoreEntry,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_InteractiveSource,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_OutputPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_PackageJson,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WorkerConfigurationExists,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WorkerSource,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WorkspaceConfig,
-  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WranglerToml,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WorkspacePath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WranglerSource,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WranglerTomlExists,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheVercelFunctionsTargetWithoutCloudflareFiles_ApiSource,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheVercelFunctionsTargetWithoutCloudflareFiles_OutputPath,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheVercelFunctionsTargetWithoutCloudflareFiles_PackageJson,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheVercelFunctionsTargetWithoutCloudflareFiles_VercelConfig,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheVercelFunctionsTargetWithoutCloudflareFiles_WorkspacePath,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheVercelFunctionsTargetWithoutCloudflareFiles_WranglerExists,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FailureRecord,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FailureResult,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FailureTempConfigExists,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FakeWranglerSource,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_GeneratedTypes,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_LocalConfigPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_LocalConfigRecord,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_LocalConfigResult,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_NoConfigRecord,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_NoConfigResult,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_OutputFilePath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_OutputPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RecordPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RootConfigPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RootConfigRecord,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RootConfigResult,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_ScriptPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_TempConfigExists,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_WorkspacePath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_WranglerDir,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_OriginalCwd,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_RejectsAnInvalidTargetBeforeWriting_Exists,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_RejectsAnInvalidTargetBeforeWriting_OutputPath,
@@ -104,19 +139,242 @@ describe.sequential('CliScaffoldToolServerless.run', async () => {
       workspaceName: 'gateway',
     });
 
-    const wranglerToml: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WranglerToml = await readFile(join(outputPath, 'packages', 'gateway', 'wrangler.toml'), 'utf-8');
+    const workspacePath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WorkspacePath = join(outputPath, 'packages', 'gateway');
+    const configSample: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_ConfigSample = await readFile(join(outputPath, 'config.sample.json'), 'utf-8');
+    const packageJson: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_PackageJson = await readFile(join(workspacePath, 'package.json'), 'utf-8');
+    const configIoSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_ConfigIoSource = await readFile(join(workspacePath, 'src', 'cli', 'commands', 'config-io.ts'), 'utf-8');
+    const deploySource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_DeploySource = await readFile(join(workspacePath, 'src', 'cli', 'commands', 'deploy.ts'), 'utf-8');
+    const interactiveSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_InteractiveSource = await readFile(join(workspacePath, 'src', 'cli', 'menu', 'interactive.ts'), 'utf-8');
+    const workerSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WorkerSource = await readFile(join(workspacePath, 'src', 'worker', 'index.ts'), 'utf-8');
+    const cloudflareSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_CloudflareSource = await readFile(join(workspacePath, 'src', 'lib', 'cloudflare.ts'), 'utf-8');
+    const wranglerSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WranglerSource = await readFile(join(workspacePath, 'src', 'lib', 'wrangler.ts'), 'utf-8');
+    const gitignore: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_Gitignore = await readFile(join(outputPath, '.gitignore'), 'utf-8');
     const configPath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_ConfigPath = join(outputPath, 'nova.config.json');
     const config: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_Config = JSON.parse(await readFile(configPath, 'utf-8')) as Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_Config;
     const workspaceConfig: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WorkspaceConfig = config['workspaces']['./packages/gateway'];
+    const ignoreEntry: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_IgnoreEntry = (config['ignoreFiles'] !== undefined) ? config['ignoreFiles']['./.gitignore'] : undefined;
+    const gitignorePatterns: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_GitignorePatterns = (ignoreEntry !== undefined && ignoreEntry['patterns'] !== undefined) ? ignoreEntry['patterns'] : [];
 
     if (workspaceConfig === undefined) {
       throw new Error('The generated serverless tool should be registered in nova.config.json.');
     }
 
-    strictEqual(wranglerToml.includes('name = "cloudflare-target-tool-gateway"'), true);
+    let wranglerTomlExists: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WranglerTomlExists = true;
+
+    try {
+      await access(join(workspacePath, 'wrangler.toml'));
+    } catch {
+      wranglerTomlExists = false;
+    }
+
+    let binCliExists: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_BinCliExists = true;
+
+    try {
+      await access(join(workspacePath, 'bin', 'cli.mjs'));
+    } catch {
+      binCliExists = false;
+    }
+
+    let workerConfigurationExists: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_CreatesTheDefaultCloudflareWorkersTargetAsATrackableTool_WorkerConfigurationExists = true;
+
+    try {
+      await access(join(workspacePath, 'worker-configuration.d.ts'));
+    } catch {
+      workerConfigurationExists = false;
+    }
+
+    strictEqual(wranglerTomlExists, false);
+    strictEqual(workerConfigurationExists, false);
+    strictEqual(binCliExists, false);
+    strictEqual(configSample.includes('"worker_name": "cloudflare-target-tool-gateway"'), true);
+    strictEqual(packageJson.includes('"gateway": "./build/cli/index.js"'), true);
+    strictEqual(packageJson.includes('"manage": "tsx src/cli/index.ts"'), true);
+    strictEqual(packageJson.includes('"deploy:worker": "node ./build/cli/index.js deploy"'), true);
+    strictEqual(packageJson.includes('"build:copy-config"'), true);
+    strictEqual(configIoSource.includes('\'config-subdirs\''), true);
+    strictEqual(configIoSource.includes('Bootstrap.getConfigSubdir'), true);
+    strictEqual(configIoSource.includes('Bootstrap.listConfigSubdirs'), true);
+    strictEqual(configIoSource.includes('Bootstrap.isValidConfigSubdirName'), true);
+    strictEqual(configIoSource.includes('ZodError'), true);
+    strictEqual(configIoSource.includes('ENOENT'), true);
+    strictEqual(configIoSource.includes('worker create <name>'), true);
+    strictEqual(deploySource.includes('onCancel'), true);
+    strictEqual(deploySource.includes('Logger.warn(\'Deployment cancelled.\')'), true);
+    strictEqual(deploySource.includes('Logger.warn(\'Update your token at https://dash.cloudflare.com/profile/api-tokens\')'), true);
+    strictEqual(deploySource.includes('".env" or the environment'), true);
+    strictEqual(interactiveSource.includes('Bootstrap.isValidConfigSubdirName'), true);
+    strictEqual(workerSource.includes('export function createWorker'), true);
+    strictEqual(cloudflareSource.includes('verifyToken'), true);
+    strictEqual(cloudflareSource.includes('findZone'), true);
+    strictEqual(cloudflareSource.includes('findMissingPermissions'), true);
+    strictEqual(cloudflareSource.includes('listWorkerDomains'), true);
+    strictEqual(wranglerSource.includes('getWranglerCliPath'), true);
+    strictEqual(gitignorePatterns.includes('!worker-configuration.d.ts'), false);
+    strictEqual(gitignorePatterns.includes('wrangler.toml'), true);
+    strictEqual(gitignorePatterns.includes('config.json'), true);
+    strictEqual(gitignore.includes('!worker-configuration.d.ts'), false);
+    strictEqual(gitignore.includes('wrangler.toml'), true);
+    strictEqual(gitignore.includes('config.json'), true);
     strictEqual(workspaceConfig['name'], 'cloudflare-target-tool-gateway');
     strictEqual(workspaceConfig['role'], 'tool');
     strictEqual(workspaceConfig['policy'], 'trackable');
+
+    return;
+  });
+
+  it('generates wrangler types without a local config and preserves local or root configs', async () => {
+    const outputPath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_OutputPath = join(sandboxRoot, 'wrangler-types-target');
+
+    process.chdir(sandboxRoot);
+
+    await CliScaffoldToolServerless.run({
+      install: false,
+      name: 'wrangler-types-target',
+      nonInteractive: true,
+      output: outputPath,
+      workspaceName: 'gateway',
+    });
+
+    const workspacePath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_WorkspacePath = join(outputPath, 'packages', 'gateway');
+    const scriptPath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_ScriptPath = join(workspacePath, 'scripts', 'generate-wrangler-types.mjs');
+    const outputFilePath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_OutputFilePath = join(workspacePath, 'worker-configuration.d.ts');
+    const wranglerDir: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_WranglerDir = join(workspacePath, 'node_modules', 'wrangler');
+    const recordPath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RecordPath = join(outputPath, 'wrangler-invocation.json');
+
+    await mkdir(wranglerDir, { recursive: true });
+    await writeFile(join(wranglerDir, 'package.json'), `${JSON.stringify({
+      main: './index.cjs',
+      name: 'wrangler',
+      version: '0.0.0',
+    }, null, 2)}\n`, 'utf-8');
+
+    const fakeWranglerSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FakeWranglerSource = [
+      'const fs = require("node:fs");',
+      'const args = process.argv.slice(2);',
+      'const configIndex = args.indexOf("--config");',
+      'const configPath = args[configIndex + 1];',
+      'const outPath = args[args.length - 1];',
+      'const configContent = fs.readFileSync(configPath, "utf-8");',
+      'fs.writeFileSync(process.env.RECORD_PATH, JSON.stringify({ configPath, configContent }), "utf-8");',
+      'if (process.env.FAKE_WRANGLER_FAIL === "1") { process.exit(2); }',
+      'fs.writeFileSync(outPath, [',
+      '  "declare namespace Cloudflare {",',
+      '  "\\tinterface Env {}",',
+      '  "\\tinterface GlobalProps {",',
+      '  "\\t\\tmainModule: typeof import(\'./build/worker/index.js\');",',
+      '  "\\t}",',
+      '  "}",',
+      '  "",',
+      '].join(String.fromCharCode(10)), "utf-8");',
+    ].join('\n');
+
+    await writeFile(join(wranglerDir, 'index.cjs'), `${fakeWranglerSource}\n`, 'utf-8');
+
+    // Case 1: No wrangler.toml exists (CI path) — uses a temporary config in tmpdir() and cleans it up.
+    const noConfigResult: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_NoConfigResult = spawnSync(process.execPath, [scriptPath], {
+      cwd: workspacePath,
+      encoding: 'utf-8',
+      env: {
+        ...process.env,
+        RECORD_PATH: recordPath,
+      },
+    });
+
+    strictEqual(noConfigResult.status, 0, noConfigResult.stderr);
+
+    const noConfigRecord: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_NoConfigRecord = JSON.parse(await readFile(recordPath, 'utf-8')) as Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_NoConfigRecord;
+    const generatedTypes: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_GeneratedTypes = await readFile(outputFilePath, 'utf-8');
+
+    strictEqual(noConfigRecord['configPath'].startsWith(tmpdir()), true);
+    strictEqual(noConfigRecord['configContent'].includes('name ='), true);
+    strictEqual(noConfigRecord['configContent'].includes(`compatibility_date = "${getScaffoldVersion('cloudflareCompatibilityDate')}"`), true);
+    strictEqual(generatedTypes.includes('interface Env {}'), true);
+    strictEqual(generatedTypes.includes('GlobalProps'), false);
+
+    let tempConfigExists: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_TempConfigExists = true;
+
+    try {
+      await access(dirname(noConfigRecord['configPath']));
+    } catch {
+      tempConfigExists = false;
+    }
+
+    strictEqual(tempConfigExists, false);
+
+    // Case 2: Non-zero wrangler exit still cleans up the temporary config directory.
+    const failureResult: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FailureResult = spawnSync(process.execPath, [scriptPath], {
+      cwd: workspacePath,
+      encoding: 'utf-8',
+      env: {
+        ...process.env,
+        FAKE_WRANGLER_FAIL: '1',
+        RECORD_PATH: recordPath,
+      },
+    });
+
+    strictEqual(failureResult.status, 2);
+
+    const failureRecord: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FailureRecord = JSON.parse(await readFile(recordPath, 'utf-8')) as Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FailureRecord;
+
+    let failureTempConfigExists: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_FailureTempConfigExists = true;
+
+    try {
+      await access(dirname(failureRecord['configPath']));
+    } catch {
+      failureTempConfigExists = false;
+    }
+
+    strictEqual(failureTempConfigExists, false);
+
+    // Case 3: Root wrangler.toml exists — uses root config and leaves it on disk.
+    const rootConfigPath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RootConfigPath = join(outputPath, 'wrangler.toml');
+
+    await writeFile(rootConfigPath, [
+      'name = "root-worker"',
+      'compatibility_date = "2025-01-01"',
+      '',
+    ].join('\n'), 'utf-8');
+
+    const rootConfigResult: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RootConfigResult = spawnSync(process.execPath, [scriptPath], {
+      cwd: workspacePath,
+      encoding: 'utf-8',
+      env: {
+        ...process.env,
+        RECORD_PATH: recordPath,
+      },
+    });
+
+    strictEqual(rootConfigResult.status, 0, rootConfigResult.stderr);
+
+    const rootConfigRecord: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RootConfigRecord = JSON.parse(await readFile(recordPath, 'utf-8')) as Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_RootConfigRecord;
+
+    strictEqual(rootConfigRecord['configPath'], rootConfigPath);
+    await access(rootConfigPath);
+
+    // Case 4: Local wrangler.toml takes precedence over root config and stays on disk.
+    const localConfigPath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_LocalConfigPath = join(workspacePath, 'wrangler.toml');
+
+    await writeFile(localConfigPath, [
+      'name = "local-worker"',
+      'compatibility_date = "2025-01-01"',
+      '',
+    ].join('\n'), 'utf-8');
+
+    const localConfigResult: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_LocalConfigResult = spawnSync(process.execPath, [scriptPath], {
+      cwd: workspacePath,
+      encoding: 'utf-8',
+      env: {
+        ...process.env,
+        RECORD_PATH: recordPath,
+      },
+    });
+
+    strictEqual(localConfigResult.status, 0, localConfigResult.stderr);
+
+    const localConfigRecord: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_LocalConfigRecord = JSON.parse(await readFile(recordPath, 'utf-8')) as Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_GeneratesWranglerTypesWithoutALocalConfigAndPreservesLocalOrRootConfigs_LocalConfigRecord;
+
+    strictEqual(localConfigRecord['configPath'], localConfigPath);
+    await access(localConfigPath);
 
     return;
   });

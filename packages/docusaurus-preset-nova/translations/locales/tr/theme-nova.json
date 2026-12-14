@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "\"{tagName}\" ile etiketlenmiş {nDocsTagged}",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "bir doküman|{count} doküman",
   "theme.docs.versionBanner.message": "Bu, {versionLabel} sürümünün dokümantasyonudur.",
+  "theme.footer.cookiePreferences": "Gizlilik Tercihleriniz",
+  "theme.footer.cookiePreferencesUnavailable": "Gizlilik tercihlerine erişilemiyor. Daha sonra tekrar deneyin.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Bir araya getirildi",

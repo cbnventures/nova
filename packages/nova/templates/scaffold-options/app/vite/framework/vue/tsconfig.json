@@ -14,12 +14,10 @@
     ]
   },
   "include": [
-    "./config/**/*.ts",
-    "./eslint.config.mts",
-    "./vite.config.mts",
-    "./vitest.config.mts",
     "./src/**/*.ts",
-    "./src/**/*.vue",
-    "./tests/**/*.ts"
+    "./src/**/*.vue"
+  ],
+  "exclude": [
+    "./src/**/*.test.ts"
   ]
 }

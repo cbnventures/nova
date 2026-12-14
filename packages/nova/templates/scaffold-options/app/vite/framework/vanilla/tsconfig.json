@@ -13,11 +13,9 @@
     ]
   },
   "include": [
-    "./config/**/*.ts",
-    "./eslint.config.mts",
-    "./vite.config.mts",
-    "./vitest.config.mts",
-    "./src/**/*.ts",
-    "./tests/**/*.ts"
+    "./src/**/*.ts"
+  ],
+  "exclude": [
+    "./src/**/*.test.ts"
   ]
 }

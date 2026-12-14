@@ -350,6 +350,7 @@ const templateContracts: Tests_ScaffoldOutputContract_TemplateContracts = [
     name: 'apple',
     templateSubpath: 'app/apple',
     expectedFiles: [
+      'PrivacyInfo.xcprivacy',
       'Sources/App/App.swift',
       'Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-ios-1024.png',
       'Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-mac-128.png',
@@ -485,6 +486,51 @@ const templateContracts: Tests_ScaffoldOutputContract_TemplateContracts = [
     ]),
   },
   {
+    name: 'astro-cloudflare',
+    templateSubpath: 'app/astro',
+    templateOptionSubpaths: [
+      'scaffold-options/app/web-launchpad',
+      'scaffold-options/app/astro/cloudflare',
+    ],
+    expectedFiles: [
+      'astro.config.mjs',
+      'eslint.config.mts',
+      'package.json',
+      'public/favicon.svg',
+      'public/nova-socials.svg',
+      'src/i18n/en.json',
+      'src/pages/index.astro',
+      'src/styles/nova-launchpad.css',
+      'src/types/env.d.ts',
+      'tsconfig.app.json',
+      'tsconfig.astro.json',
+      'tsconfig.config.json',
+      'tsconfig.json',
+      'tsconfig.tests.json',
+      'tsconfig.worker.json',
+      'vitest.config.mts',
+      'worker/index.ts',
+      'worker/tests/index.test.ts',
+      'worker/types/index.d.ts',
+      'worker/types/tests/index.test.d.ts',
+      'wrangler.jsonc',
+    ],
+    replacements: new Map([
+      [
+        LIB_REGEX_PLACEHOLDER_PROJECT_SLUG,
+        'contract-astro-cf',
+      ],
+      [
+        LIB_REGEX_PLACEHOLDER_WORKSPACE_PACKAGE_NAME,
+        'contract-astro-cf-app-edge',
+      ],
+      [
+        LIB_REGEX_PLACEHOLDER_WORKSPACE_TITLE,
+        'Edge',
+      ],
+    ]),
+  },
+  {
     name: 'discord-bot',
     templateSubpath: 'app/discord-bot',
     expectedFiles: [
@@ -596,20 +642,35 @@ const templateContracts: Tests_ScaffoldOutputContract_TemplateContracts = [
   {
     name: 'serverless-cloudflare-workers',
     templateSubpath: 'tool/serverless',
-    templateOptionSubpaths: [
-      'scaffold-options/package/node-cli-core',
-      'scaffold-options/tool/serverless/cloudflare-workers',
-    ],
+    templateOptionSubpaths: ['scaffold-options/tool/serverless/cloudflare-workers'],
     expectedFiles: [
-      'bin/cli.mjs',
       'eslint.config.mts',
       'package.json',
-      'src/index.ts',
-      'src/program.ts',
-      'src/status.test.ts',
-      'src/status.ts',
-      'src/types/program.d.ts',
-      'src/types/status.d.ts',
+      'scripts/generate-wrangler-types.mjs',
+      'src/cli/commands/config-io.ts',
+      'src/cli/commands/deploy.ts',
+      'src/cli/commands/generate.test.ts',
+      'src/cli/commands/generate.ts',
+      'src/cli/commands/validate.ts',
+      'src/cli/index.ts',
+      'src/cli/menu/interactive.ts',
+      'src/lib/cloudflare.ts',
+      'src/lib/item.ts',
+      'src/lib/package-runtime.ts',
+      'src/lib/schema.ts',
+      'src/lib/wrangler.ts',
+      'src/types/cli/commands/config-io.d.ts',
+      'src/types/cli/commands/deploy.d.ts',
+      'src/types/cli/commands/generate.d.ts',
+      'src/types/cli/commands/generate.test.d.ts',
+      'src/types/cli/commands/validate.d.ts',
+      'src/types/cli/index.d.ts',
+      'src/types/cli/menu/interactive.d.ts',
+      'src/types/lib/cloudflare.d.ts',
+      'src/types/lib/item.d.ts',
+      'src/types/lib/package-runtime.d.ts',
+      'src/types/lib/schema.d.ts',
+      'src/types/lib/wrangler.d.ts',
       'src/types/worker/index.d.ts',
       'src/types/worker/index.test.d.ts',
       'src/types/worker/landing-page.d.ts',
@@ -623,15 +684,14 @@ const templateContracts: Tests_ScaffoldOutputContract_TemplateContracts = [
       'tsconfig.worker.json',
       'vitest.config.mts',
       'vitest.setup.ts',
-      'wrangler.build.toml',
-      'wrangler.toml',
     ],
     expectedScripts: {
-      'check:generate-types': 'wrangler types --config ./wrangler.toml',
+      'check:generate-types': 'node ./scripts/generate-wrangler-types.mjs',
       'check:coverage': 'vitest run --coverage',
-      'build:generate-types': 'wrangler types --config ./wrangler.toml',
-      'manage': 'tsx src/index.ts status',
-      'tail': 'wrangler tail --config ./wrangler.toml',
+      'build:generate-types': 'node ./scripts/generate-wrangler-types.mjs',
+      'build:copy-config': 'shx cp ../../config.sample.json ./build/config.sample.json',
+      'deploy:worker': 'node ./build/cli/index.js deploy',
+      'manage': 'tsx src/cli/index.ts',
     },
     replacements: new Map([
       [
@@ -735,6 +795,7 @@ const templateContracts: Tests_ScaffoldOutputContract_TemplateContracts = [
     expectedScripts: {
       'dev:local': 'local-action run ../.. packages/my-action/src/run.ts .env',
       'check:coverage': 'vitest run --coverage',
+      'postinstall': 'npm run build',
     },
     replacements: new Map([
       [
@@ -795,11 +856,14 @@ const templateContracts: Tests_ScaffoldOutputContract_TemplateContracts = [
       'src/types/index.d.ts',
       'src/types/platform.d.ts',
       'tsconfig.config.json',
+      'tsconfig.json',
       'tsconfig.source.json',
       'tsconfig.tests.json',
       'vitest.config.mts',
+      'vitest.setup.ts',
     ],
     expectedScripts: {
+      'prod:homebridge': 'npm run build && homebridge --debug --keep-orphans --plugin-path .',
       'repl': 'node ./build/cli/repl.js',
       'test-api': 'node ./build/cli/test-api.js',
     },
@@ -1199,7 +1263,9 @@ const templateContracts: Tests_ScaffoldOutputContract_TemplateContracts = [
       'public/nova-socials.svg',
       'src/main.ts',
       'src/styles/nova-launchpad.css',
+      'tsconfig.config.json',
       'tsconfig.json',
+      'tsconfig.tests.json',
       'vite.config.mts',
       'vitest.config.mts',
     ],
@@ -1358,7 +1424,7 @@ const translationReadyContracts: Tests_ScaffoldOutputContract_TranslationReadyCo
  *
  * Confirms the generated scripts pass Nova's shared organization contract,
  * every lifecycle parent uses the public Nova dispatcher, and a package with
- * "check:coverage" does not run its suite a second time through "check:test".
+ * "check:coverage" also exposes "check:test" for direct test execution.
  *
  * @param {Tests_ScaffoldOutputContract_VerifyScriptContract_PackageJsonPath}    packageJsonPath    - Package json path.
  * @param {Tests_ScaffoldOutputContract_VerifyScriptContract_RequireRootScripts} requireRootScripts - Require root scripts.
@@ -1382,7 +1448,7 @@ async function verifyScriptContract(packageJsonPath: Tests_ScaffoldOutputContrac
     check: 'sequential',
     build: 'sequential',
     deploy: 'sequential',
-    clean: 'sequential',
+    clean: 'parallel',
     i18n: 'sequential',
   };
   const scriptGroupNodeEnvOptions: Tests_ScaffoldOutputContract_VerifyScriptContract_ScriptGroupNodeEnvOptions = {
@@ -1402,9 +1468,9 @@ async function verifyScriptContract(packageJsonPath: Tests_ScaffoldOutputContrac
   // Order, adjacency, parent dispatchers and child steps are all reported by the shared contract.
   deepStrictEqual(contractViolations, [], `Generated package scripts violate Nova's shared organization contract in "${packageJsonPath}".`);
 
-  // "check:coverage" already runs the whole suite and fails on a failing test.
-  if (Reflect.has(scripts, 'check:coverage') === true) {
-    strictEqual(Reflect.has(scripts, 'check:test'), false, `Generated package runs its tests twice through "check:test" and "check:coverage" in "${packageJsonPath}".`);
+  // Every Vitest-based package with "check:coverage" also provides "check:test".
+  if (scripts['check:coverage'] === 'vitest run --coverage') {
+    strictEqual(scripts['check:test'], 'vitest run', `Generated package with "check:coverage" must also provide "check:test" in "${packageJsonPath}".`);
   }
 
   for (const scriptGroup of scriptGroupOrder) {

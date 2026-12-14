@@ -2,10 +2,10 @@ import {
   deepStrictEqual, doesNotThrow, ok, strictEqual, throws,
 } from 'node:assert/strict';
 import {
-  existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync,
+  existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 
 import {
   afterEach, beforeEach, describe, it,
@@ -14,6 +14,25 @@ import {
 import { Bootstrap } from '../../toolkit/index.js';
 
 import type {
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_AllMatches,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_AlphaDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_BetaDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_ConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_FirstSubdirMatch,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_NestedDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_ProjectDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_OriginalCwd,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_OriginalXdgConfigHome,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_AllResults,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_AlphaDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_SingleResult,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SandboxDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_AllResults,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_MissingConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_SingleResult,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SupportsPerFolderEnvOverrideWithSharedRootFallback_RootConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SupportsPerFolderEnvOverrideWithSharedRootFallback_WorkConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_TempDirPath,
   Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_AllowsAProjectWithNoDotenvFilesInEitherMode_ConfigFilePath,
   Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_ConfigFilePath,
   Tests_Toolkit_Bootstrap_BootstrapEnvMismatch_RejectsAPlainEnvFileBesideTheConfigWhenLoadingANestedWorkspace_NestedDirectory,
@@ -47,6 +66,16 @@ import type {
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_SandboxDir,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_TempDirPath,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_TempTmpDir,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_ExpectedPath,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_Result,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_OriginalXdgConfigHome,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_SandboxDir,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_TempDirPath,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsOnInvalidSubdirectoryNamesWithoutCreatingDirectories_AppConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsOnInvalidSubdirectoryNamesWithoutCreatingDirectories_InvalidNames,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_ConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_InsideDir,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_OutsideDir,
   Tests_Toolkit_Bootstrap_BootstrapGetDataDir_CreatesDirectory_DirectoryExists,
   Tests_Toolkit_Bootstrap_BootstrapGetDataDir_CreatesDirectory_Result,
   Tests_Toolkit_Bootstrap_BootstrapGetDataDir_ResultIncludesAppName_IncludesAppName,
@@ -55,6 +84,23 @@ import type {
   Tests_Toolkit_Bootstrap_BootstrapGetProjectRoot_ResultContainsPackageJson_PackageJsonPath,
   Tests_Toolkit_Bootstrap_BootstrapGetProjectRoot_ResultContainsPackageJson_Result,
   Tests_Toolkit_Bootstrap_BootstrapGetProjectRoot_ReturnsAStringWhenRunFromADirectoryWithPackageJson_Result,
+  Tests_Toolkit_Bootstrap_BootstrapIsValidConfigSubdirName_AcceptsValidConfigSubdirectoryNames_ValidNames,
+  Tests_Toolkit_Bootstrap_BootstrapIsValidConfigSubdirName_RejectsInvalidConfigSubdirectoryNames_InvalidNames,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_AlphaDir,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_BetaDir,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_ConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_GammaDir,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_Result,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_AlphaDir,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_ConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_Result,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_OriginalXdgConfigHome,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWhenConfigDirIsARegularFile_ConfigDirPath,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWhenConfigDirIsARegularFile_Result,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWithoutCreatingConfigDirWhenMissing_MissingConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWithoutCreatingConfigDirWhenMissing_Result,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_SandboxDir,
+  Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_TempDirPath,
   Tests_Toolkit_Bootstrap_BootstrapLoadEnv_DoesNotOverrideExistingVars_EnvFilePath,
   Tests_Toolkit_Bootstrap_BootstrapLoadEnv_DoesNotOverrideExistingVars_OriginalValue,
   Tests_Toolkit_Bootstrap_BootstrapLoadEnv_DoesNotThrowWhenNoEnvExists_EnvDirectory,
@@ -1076,6 +1122,424 @@ describe('Bootstrap env mismatch', async () => {
     Bootstrap.loadEnv(nestedDirectory, undefined, nestedEnvConfig);
 
     strictEqual(process.env['NOVA_TEST_KEY'], 'fake-nested');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap IsValidConfigSubdirName.
+ *
+ * @since 0.63.0
+ */
+describe('Bootstrap isValidConfigSubdirName', async () => {
+  it('accepts valid config subdirectory names', () => {
+    const validNames: Tests_Toolkit_Bootstrap_BootstrapIsValidConfigSubdirName_AcceptsValidConfigSubdirectoryNames_ValidNames = [
+      'a',
+      '0',
+      'work',
+      'my-profile_1',
+      'a0-_b',
+      'a'.repeat(64),
+    ];
+
+    for (const validName of validNames) {
+      strictEqual(Bootstrap.isValidConfigSubdirName(validName), true, `expected "${validName}" to be valid`);
+    }
+
+    return;
+  });
+
+  it('rejects invalid config subdirectory names', () => {
+    const invalidNames: Tests_Toolkit_Bootstrap_BootstrapIsValidConfigSubdirName_RejectsInvalidConfigSubdirectoryNames_InvalidNames = [
+      '',
+      '.',
+      '..',
+      '.hidden',
+      '-work',
+      '_work',
+      'Work',
+      'WORK',
+      'a/b',
+      'a\\b',
+      'my profile',
+      ' work',
+      'work ',
+      'a.b',
+      'a@b',
+      'a'.repeat(65),
+      'con',
+      'prn',
+      'aux',
+      'nul',
+      'com1',
+      'com9',
+      'lpt1',
+      'lpt9',
+    ];
+
+    for (const invalidName of invalidNames) {
+      strictEqual(Bootstrap.isValidConfigSubdirName(invalidName), false, `expected "${invalidName}" to be invalid`);
+    }
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdir.
+ *
+ * @since 0.63.0
+ */
+describe('Bootstrap getConfigSubdir', async () => {
+  let sandboxDir: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_SandboxDir = undefined;
+  let originalXdgConfigHome: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_OriginalXdgConfigHome = undefined;
+
+  beforeEach(() => {
+    const tempDirPath: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_TempDirPath = join(tmpdir(), 'nova-bootstrap-config-subdir-');
+
+    sandboxDir = mkdtempSync(tempDirPath);
+    originalXdgConfigHome = process.env['XDG_CONFIG_HOME'];
+
+    Reflect.set(process.env, 'XDG_CONFIG_HOME', sandboxDir);
+
+    return;
+  });
+
+  afterEach(() => {
+    if (originalXdgConfigHome !== undefined) {
+      Reflect.set(process.env, 'XDG_CONFIG_HOME', originalXdgConfigHome);
+    } else {
+      Reflect.deleteProperty(process.env, 'XDG_CONFIG_HOME');
+    }
+
+    rmSync(sandboxDir!, {
+      recursive: true,
+      force: true,
+    });
+
+    return;
+  });
+
+  it('creates and returns the absolute subdirectory path', () => {
+    const result: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_Result = Bootstrap.getConfigSubdir('nova-test-app', 'work');
+    const expectedPath: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_ExpectedPath = join(sandboxDir!, 'nova-test-app', 'work');
+
+    ok(isAbsolute(result));
+    strictEqual(result, expectedPath);
+    strictEqual(existsSync(result), true);
+
+    return;
+  });
+
+  it('throws on invalid subdirectory names without creating directories', () => {
+    const invalidNames: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsOnInvalidSubdirectoryNamesWithoutCreatingDirectories_InvalidNames = [
+      '',
+      '..',
+      '../escape',
+      '.hidden',
+      'BadName',
+      'a/b',
+      'con',
+      'prn',
+      'aux',
+      'nul',
+      'com1',
+      'lpt9',
+    ];
+    const appConfigDir: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsOnInvalidSubdirectoryNamesWithoutCreatingDirectories_AppConfigDir = join(sandboxDir!, 'nova-test-app');
+
+    for (const invalidName of invalidNames) {
+      throws(() => {
+        Bootstrap.getConfigSubdir('nova-test-app', invalidName);
+
+        return;
+      }, (error) => error instanceof Error && error.message.includes('Invalid configuration subdirectory name'));
+    }
+
+    strictEqual(existsSync(appConfigDir), false);
+
+    return;
+  });
+
+  it('throws when subdirectory path exists as a symlink or regular file', () => {
+    const configDir: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_ConfigDir = Bootstrap.getConfigDir('nova-test-app');
+    const outsideDir: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_OutsideDir = join(sandboxDir!, 'outside');
+    const insideDir: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_InsideDir = join(configDir, 'inside');
+
+    mkdirSync(outsideDir);
+    mkdirSync(insideDir);
+    symlinkSync(outsideDir, join(configDir, 'link-outside'));
+    symlinkSync(insideDir, join(configDir, 'link-inside'));
+    writeFileSync(join(configDir, 'plain-file'), 'content');
+
+    throws(() => {
+      Bootstrap.getConfigSubdir('nova-test-app', 'link-outside');
+
+      return;
+    }, (error) => error instanceof Error && error.message.includes('symlink or non-directory'));
+
+    throws(() => {
+      Bootstrap.getConfigSubdir('nova-test-app', 'link-inside');
+
+      return;
+    }, (error) => error instanceof Error && error.message.includes('symlink or non-directory'));
+
+    throws(() => {
+      Bootstrap.getConfigSubdir('nova-test-app', 'plain-file');
+
+      return;
+    }, (error) => error instanceof Error && error.message.includes('symlink or non-directory'));
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ListConfigSubdirs.
+ *
+ * @since 0.63.0
+ */
+describe('Bootstrap listConfigSubdirs', async () => {
+  let sandboxDir: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_SandboxDir = undefined;
+  let originalXdgConfigHome: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_OriginalXdgConfigHome = undefined;
+
+  beforeEach(() => {
+    const tempDirPath: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_TempDirPath = join(tmpdir(), 'nova-bootstrap-list-subdirs-');
+
+    sandboxDir = mkdtempSync(tempDirPath);
+    originalXdgConfigHome = process.env['XDG_CONFIG_HOME'];
+
+    Reflect.set(process.env, 'XDG_CONFIG_HOME', sandboxDir);
+
+    return;
+  });
+
+  afterEach(() => {
+    if (originalXdgConfigHome !== undefined) {
+      Reflect.set(process.env, 'XDG_CONFIG_HOME', originalXdgConfigHome);
+    } else {
+      Reflect.deleteProperty(process.env, 'XDG_CONFIG_HOME');
+    }
+
+    rmSync(sandboxDir!, {
+      recursive: true,
+      force: true,
+    });
+
+    return;
+  });
+
+  it('returns empty array without creating config dir when missing', () => {
+    const result: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWithoutCreatingConfigDirWhenMissing_Result = Bootstrap.listConfigSubdirs('nova-test-app');
+    const missingConfigDir: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWithoutCreatingConfigDirWhenMissing_MissingConfigDir = join(sandboxDir!, 'nova-test-app');
+
+    deepStrictEqual(result, []);
+    strictEqual(existsSync(missingConfigDir), false);
+
+    return;
+  });
+
+  it('returns empty array when config dir is a regular file', () => {
+    const configDirPath: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWhenConfigDirIsARegularFile_ConfigDirPath = join(sandboxDir!, 'nova-test-app');
+
+    writeFileSync(configDirPath, 'not a directory');
+
+    const result: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ReturnsEmptyArrayWhenConfigDirIsARegularFile_Result = Bootstrap.listConfigSubdirs('nova-test-app');
+
+    deepStrictEqual(result, []);
+
+    return;
+  });
+
+  it('lists valid direct subdirectories in deterministic sorted order', () => {
+    const configDir: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_ConfigDir = Bootstrap.getConfigDir('nova-test-app');
+    const alphaDir: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_AlphaDir = join(configDir, 'alpha');
+
+    mkdirSync(join(configDir, 'zebra'));
+    mkdirSync(alphaDir);
+    mkdirSync(join(configDir, 'beta-1'));
+    mkdirSync(join(configDir, '01_init'));
+    mkdirSync(join(configDir, '.hidden'));
+    mkdirSync(join(configDir, 'UpperCase'));
+    mkdirSync(join(configDir, '-invalid'));
+    mkdirSync(join(alphaDir, 'nested'));
+    writeFileSync(join(configDir, 'plain-file'), 'content');
+    symlinkSync(alphaDir, join(configDir, 'linked'));
+
+    const result: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_ListsValidDirectSubdirectoriesInDeterministicSortedOrder_Result = Bootstrap.listConfigSubdirs('nova-test-app');
+
+    deepStrictEqual(result, [
+      join(configDir, '01_init'),
+      alphaDir,
+      join(configDir, 'beta-1'),
+      join(configDir, 'zebra'),
+    ]);
+
+    return;
+  });
+
+  it('filters subdirectories by filename when provided', () => {
+    const configDir: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_ConfigDir = Bootstrap.getConfigDir('nova-test-app');
+    const alphaDir: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_AlphaDir = join(configDir, 'alpha');
+    const betaDir: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_BetaDir = join(configDir, 'beta');
+    const gammaDir: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_GammaDir = join(configDir, 'gamma');
+
+    mkdirSync(alphaDir);
+    mkdirSync(betaDir);
+    mkdirSync(gammaDir);
+    writeFileSync(join(alphaDir, '.env'), 'KEY=alpha\n');
+    writeFileSync(join(gammaDir, '.env'), 'KEY=gamma\n');
+
+    const result: Tests_Toolkit_Bootstrap_BootstrapListConfigSubdirs_FiltersSubdirectoriesByFilenameWhenProvided_Result = Bootstrap.listConfigSubdirs('nova-test-app', '.env');
+
+    deepStrictEqual(result, [
+      alphaDir,
+      gammaDir,
+    ]);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap ConfigSubdirs Discovery.
+ *
+ * @since 0.63.0
+ */
+describe('Bootstrap configSubdirs discovery', async () => {
+  let sandboxDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SandboxDir = undefined;
+  let originalXdgConfigHome: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_OriginalXdgConfigHome = undefined;
+  let originalCwd: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_OriginalCwd = undefined;
+
+  beforeEach(() => {
+    const tempDirPath: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_TempDirPath = join(tmpdir(), 'nova-bootstrap-discovery-');
+
+    sandboxDir = realpathSync(mkdtempSync(tempDirPath));
+    originalXdgConfigHome = process.env['XDG_CONFIG_HOME'];
+    originalCwd = process.cwd();
+
+    Reflect.set(process.env, 'XDG_CONFIG_HOME', join(sandboxDir, 'xdg'));
+
+    return;
+  });
+
+  afterEach(() => {
+    if (originalCwd !== undefined) {
+      process.chdir(originalCwd);
+    }
+
+    if (originalXdgConfigHome !== undefined) {
+      Reflect.set(process.env, 'XDG_CONFIG_HOME', originalXdgConfigHome);
+    } else {
+      Reflect.deleteProperty(process.env, 'XDG_CONFIG_HOME');
+    }
+
+    Reflect.deleteProperty(process.env, 'NOVA_TEST_SHARED');
+    Reflect.deleteProperty(process.env, 'NOVA_TEST_OVERRIDE');
+    Reflect.deleteProperty(process.env, 'NOVA_TEST_WORK');
+
+    rmSync(sandboxDir!, {
+      recursive: true,
+      force: true,
+    });
+
+    return;
+  });
+
+  it('discovers cwd, project-root, config-dir, and sorted config-subdirs deduplicated', () => {
+    const projectDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_ProjectDir = join(sandboxDir!, 'project');
+    const nestedDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_NestedDir = join(projectDir, 'packages', 'app');
+    const configDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_ConfigDir = Bootstrap.getConfigDir('nova-test-app');
+    const alphaDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_AlphaDir = Bootstrap.getConfigSubdir('nova-test-app', 'alpha');
+    const betaDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_BetaDir = Bootstrap.getConfigSubdir('nova-test-app', 'beta');
+
+    mkdirSync(nestedDir, { recursive: true });
+    writeFileSync(join(projectDir, 'package.json'), JSON.stringify({ workspaces: ['packages/*'] }));
+    writeFileSync(join(projectDir, 'config.json'), '{}');
+    writeFileSync(join(nestedDir, 'config.json'), '{}');
+    writeFileSync(join(configDir, 'config.json'), '{}');
+    writeFileSync(join(alphaDir, 'config.json'), '{}');
+    writeFileSync(join(betaDir, 'config.json'), '{}');
+
+    process.chdir(nestedDir);
+
+    const firstSubdirMatch: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_FirstSubdirMatch = Bootstrap.resolveFileDir('nova-test-app', 'config.json', ['config-subdirs']);
+    const allMatches: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_DiscoversCwdProjectRootConfigDirAndSortedConfigSubdirsDeduplicated_AllMatches = Bootstrap.resolveFileDirs('nova-test-app', 'config.json', [
+      'cwd',
+      'project-root',
+      'config-dir',
+      alphaDir,
+      'config-subdirs',
+    ]);
+
+    strictEqual(firstSubdirMatch, alphaDir);
+    deepStrictEqual(allMatches, [
+      nestedDir,
+      projectDir,
+      configDir,
+      alphaDir,
+      betaDir,
+    ]);
+
+    return;
+  });
+
+  it('preserves backward compatibility without config-subdirs keyword', () => {
+    const alphaDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_AlphaDir = Bootstrap.getConfigSubdir('nova-test-app', 'alpha');
+
+    writeFileSync(join(alphaDir, 'config.json'), '{}');
+
+    const singleResult: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_SingleResult = Bootstrap.resolveFileDir('nova-test-app', 'config.json', ['config-dir']);
+    const allResults: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_PreservesBackwardCompatibilityWithoutConfigSubdirsKeyword_AllResults = Bootstrap.resolveFileDirs('nova-test-app', 'config.json', ['config-dir']);
+
+    strictEqual(singleResult, undefined);
+    deepStrictEqual(allResults, []);
+
+    return;
+  });
+
+  it('stays read-only when config dir is missing and config-subdirs is searched', () => {
+    const singleResult: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_SingleResult = Bootstrap.resolveFileDir('nova-test-app', 'config.json', ['config-subdirs']);
+    const allResults: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_AllResults = Bootstrap.resolveFileDirs('nova-test-app', 'config.json', ['config-subdirs']);
+    const missingConfigDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnlyWhenConfigDirIsMissingAndConfigSubdirsIsSearched_MissingConfigDir = join(sandboxDir!, 'xdg', 'nova-test-app');
+
+    strictEqual(singleResult, undefined);
+    deepStrictEqual(allResults, []);
+    strictEqual(existsSync(missingConfigDir), false);
+
+    return;
+  });
+
+  it('supports per-folder env override with shared root fallback', () => {
+    const rootConfigDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SupportsPerFolderEnvOverrideWithSharedRootFallback_RootConfigDir = Bootstrap.getConfigDir('nova-test-app');
+    const workConfigDir: Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SupportsPerFolderEnvOverrideWithSharedRootFallback_WorkConfigDir = Bootstrap.getConfigSubdir('nova-test-app', 'work');
+
+    writeFileSync(join(rootConfigDir, '.env'), [
+      'NOVA_TEST_SHARED=from-root',
+      'NOVA_TEST_OVERRIDE=from-root',
+      '',
+    ].join('\n'));
+    writeFileSync(join(workConfigDir, '.env'), [
+      'NOVA_TEST_OVERRIDE=from-work',
+      'NOVA_TEST_WORK=only-work',
+      '',
+    ].join('\n'));
+
+    Bootstrap.loadEnv(workConfigDir);
+    Bootstrap.loadEnv(rootConfigDir);
+
+    strictEqual(process.env['NOVA_TEST_OVERRIDE'], 'from-work');
+    strictEqual(process.env['NOVA_TEST_WORK'], 'only-work');
+    strictEqual(process.env['NOVA_TEST_SHARED'], 'from-root');
 
     return;
   });

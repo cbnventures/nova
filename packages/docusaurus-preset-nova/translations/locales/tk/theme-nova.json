@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "\"{tagName}\" tegi bilen {nDocsTagged}",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "1 dokument|{count} dokument",
   "theme.docs.versionBanner.message": "Bu {versionLabel} wersiýasynyň dokumentasiýasydyr.",
+  "theme.footer.cookiePreferences": "Gizlinlik saýlawlaryňyz",
+  "theme.footer.cookiePreferencesUnavailable": "Gizlinlik saýlawlary elýeterli däl. Soňrak gaýtadan synanyşyň.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Ýygnaldy",

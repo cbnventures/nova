@@ -17,6 +17,7 @@ import {
   validateThemeConfig,
 } from '../options.js';
 
+import type { NovaPresetAnalytics } from '../../nova-config.d.ts';
 import type {
   Tests_ConfigDrift_ConfigDriftOverridesSchemaParity_PublicOverridesTypeMatchesTheJoiOverridesSchema_Description,
   Tests_ConfigDrift_ConfigDriftOverridesSchemaParity_PublicOverridesTypeMatchesTheJoiOverridesSchema_MissingInSchema,
@@ -30,7 +31,6 @@ import type {
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_Analytics,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsClarityProjectId,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsGoogleAnalyticsMeasurementId,
-  Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsGtmContainerId,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsMetaPixelPixelId,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_IconSafelist,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_JoiSchema,
@@ -236,9 +236,6 @@ describe('configDrift validateOptions', async () => {
           sitemap: { changefreq: 'weekly' },
         },
         analytics: {
-          gtm: {
-            containerId: 'GTM-XXXXXX',
-          },
           googleAnalytics: {
             measurementId: 'G-XXXXXXXXXX',
           },
@@ -248,7 +245,7 @@ describe('configDrift validateOptions', async () => {
           clarity: {
             projectId: 'xxxxxxxxxx',
           },
-        },
+        } satisfies NovaPresetAnalytics,
         persistentCache: true,
         progressBar: {
           minimum: 0.1,
@@ -331,14 +328,11 @@ describe('configDrift validateOptions', async () => {
     strictEqual(pluginsSitemap !== undefined && pluginsSitemap !== false, true);
 
     const analytics: Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_Analytics = result['analytics'];
-    const analyticsGtmContainerId: Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsGtmContainerId = analytics['gtm']!['containerId'];
-
-    strictEqual(analyticsGtmContainerId, 'GTM-XXXXXX');
-
     const analyticsGoogleAnalyticsMeasurementId: Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsGoogleAnalyticsMeasurementId = analytics['googleAnalytics']!['measurementId'];
     const analyticsMetaPixelPixelId: Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsMetaPixelPixelId = analytics['metaPixel']!['pixelId'];
     const analyticsClarityProjectId: Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsClarityProjectId = analytics['clarity']!['projectId'];
 
+    deepStrictEqual(Object.keys(pluginOptionsSchema.extract('analytics').describe()['keys']).sort(), Object.keys(analytics).sort());
     strictEqual(analyticsGoogleAnalyticsMeasurementId, 'G-XXXXXXXXXX');
     strictEqual(analyticsMetaPixelPixelId, '000000000000000');
     strictEqual(analyticsClarityProjectId, 'xxxxxxxxxx');

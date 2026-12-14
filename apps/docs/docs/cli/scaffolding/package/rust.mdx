@@ -30,7 +30,7 @@ Scaffold a **Rust package** as a Cargo workspace inside a Nova monorepo, with np
 
 ## Requirements
 
-- **Node.js runtime** — Use Node.js 22, 24, or 26 to run the workspace scripts.
+- **Node.js runtime** — Use any Node.js <Terminology title="A release line that keeps getting fixes for a long time" to="/docs/quickstart/terminology#fundamentals" color={true}>LTS</Terminology> release.
 - **rustup** — Install Rust with [rustup](https://rustup.rs), version 1.28 or newer. The first Cargo script installs the pinned toolchain and its components.
 - **Configured <Terminology title="The top folder of the repo, where the root package.json lives" to="/docs/quickstart/terminology#git-and-workflow" color={true}>monorepo root</Terminology>** — Add the package from the root of an existing Nova project, or let the command create a generic monorepo.
 - **Bindings only** — `bindings:android` needs [cargo-ndk](https://github.com/bbqsrc/cargo-ndk) and the Android NDK. Swift and Kotlin generation need no extra tools.

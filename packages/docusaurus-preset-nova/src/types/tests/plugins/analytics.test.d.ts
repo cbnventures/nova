@@ -27,11 +27,31 @@ export type Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATra
   themes: Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_ResultPlugins;
 };
 
-export type Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithGtmOnly = Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_Result;
+export type Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithoutTrackers = Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_Result;
 
 export type Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_WithClarity = Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_Result;
 
 export type Tests_Plugins_Analytics_Analytics_AddsTheAnalyticsPluginOnlyWhenATrackerIsSet_Names = number[];
+
+/**
+ * Tests - Plugins - Analytics - Analytics - Injects Meta Pixel And Clarity Tags When Configured.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Plugins_Analytics_Analytics_InjectsMetaPixelAndClarityTagsWhenConfigured_TagsHeadTags = HtmlTagObject[];
+
+export type Tests_Plugins_Analytics_Analytics_InjectsMetaPixelAndClarityTagsWhenConfigured_Tags = {
+  headTags: Tests_Plugins_Analytics_Analytics_InjectsMetaPixelAndClarityTagsWhenConfigured_TagsHeadTags;
+};
+
+export type Tests_Plugins_Analytics_Analytics_InjectsMetaPixelAndClarityTagsWhenConfigured_Sources = string[];
+
+/**
+ * Tests - Plugins - Analytics - Analytics - Keeps Configured Trackers Inert With Cookie Gate Enabled.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Plugins_Analytics_Analytics_KeepsConfiguredTrackersInertWithCookieGateEnabled_Names = string[];
 
 /**
  * Tests - Plugins - Analytics - Plugin Names.

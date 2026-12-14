@@ -1,5 +1,15 @@
 # @cbnventures/nova
 
+## 0.63.0 - 2026-12-13
+
+### UPDATED
+- Updated the Astro Cloudflare scaffold to serve static Astro output behind a Hono Cloudflare Worker with `wrangler.jsonc`, split app and worker TypeScript configs, and deploy scripts instead of `@astrojs/cloudflare` and a static `.assetsignore` template.
+- Updated scaffold templates and version pins across Apple (`PrivacyInfo.xcprivacy`), Vite (Vite 8, React plugin 6, and split config/test tsconfigs), Homebridge (`vitest.setup.ts`, `tsconfig.json`, and `--plugin-path .`), GitHub Action (`author` and `branding`), and Express (`@types/node` 24 and unified `tsx`), standardized `check:test` and parallel `clean` scripts, and made `runScaffold` apply template layers sequentially.
+- Updated the Cloudflare Workers serverless scaffold to a self-contained CLI and adapter layout with root `config.sample.json`, automatic Cloudflare `.gitignore` entries, and on-demand `worker-configuration.d.ts` generation (including in CI without a local `wrangler.toml`), removing the legacy `wrangler.toml`, `wrangler.build.toml`, and committed `worker-configuration.d.ts` templates.
+
+### ADDED
+- Added `Bootstrap.isValidConfigSubdirName`, `Bootstrap.getConfigSubdir`, `Bootstrap.listConfigSubdirs`, and the `config-subdirs` search order keyword in `Bootstrap.resolveFileDir` and `Bootstrap.resolveFileDirs` for validating, creating, and discovering configuration subdirectories.
+
 ## 0.62.2 - 2026-12-12
 
 ### UPDATED

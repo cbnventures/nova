@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} با برچسب «{tagName}»",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "یک مطلب|{count} مطلب",
   "theme.docs.versionBanner.message": "این مستندات مربوط به نسخه {versionLabel} است.",
+  "theme.footer.cookiePreferences": "گزینه‌های حریم خصوصی شما",
+  "theme.footer.cookiePreferencesUnavailable": "گزینه‌های حریم خصوصی در دسترس نیست. بعداً دوباره تلاش کنید.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "مونتاژ شده",

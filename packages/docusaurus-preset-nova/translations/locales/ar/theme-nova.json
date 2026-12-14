@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} بـ \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "لا مستندات موسومة|مستند واحد موسوم|مستندان موسومان|{count} مستندات موسومة|{count} مستندًا موسومًا|{count} مستند موسوم",
   "theme.docs.versionBanner.message": "هذه هي وثائق الإصدار {versionLabel}.",
+  "theme.footer.cookiePreferences": "خيارات الخصوصية الخاصة بك",
+  "theme.footer.cookiePreferencesUnavailable": "خيارات الخصوصية غير متاحة. حاول مرة أخرى لاحقًا.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "جُمّع",

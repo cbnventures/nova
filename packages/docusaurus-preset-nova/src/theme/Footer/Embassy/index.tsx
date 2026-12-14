@@ -2,6 +2,7 @@ import Link from '@docusaurus/Link';
 import { translate } from '@docusaurus/Translate';
 import { Icon } from '@iconify/react/offline';
 
+import CookiePreferences from '../cookie-preferences.js';
 import FooterCredit from '../credit.js';
 import FooterCta from '../cta.js';
 
@@ -123,6 +124,7 @@ function Embassy(props: Theme_Footer_Embassy_Index_Embassy_Props): Theme_Footer_
           <p dir="auto">
             {copyright}
           </p>
+          <CookiePreferences />
           {(credit === true) && <FooterCredit />}
         </div>
       </footer>

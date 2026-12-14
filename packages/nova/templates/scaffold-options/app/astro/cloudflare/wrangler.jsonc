@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Top-level config shares defaults only and fails closed when no --env is passed.
+  "main": "./NO_ENVIRONMENT_NAMED_PASS_ENV_LOCAL_STAGING_OR_PRODUCTION.py",
+  "compatibility_date": "[__SCAFFOLD_VERSION_CLOUDFLARE_COMPATIBILITY_DATE__]",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./build/site",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "observability": {
+    "enabled": true
+  },
+  "env": {
+    "local": {
+      "main": "./worker/index.ts",
+      "name": "[__WORKSPACE_PACKAGE_NAME__]-local",
+      "workers_dev": false,
+      "preview_urls": false
+    },
+    "staging": {
+      "main": "./worker/index.ts",
+      "name": "[__WORKSPACE_PACKAGE_NAME__]-staging",
+      "workers_dev": false,
+      "preview_urls": false
+    },
+    "production": {
+      "main": "./worker/index.ts",
+      "name": "[__WORKSPACE_PACKAGE_NAME__]",
+      "workers_dev": false,
+      "preview_urls": false
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import type { Dirent, Stats } from 'node:fs';
+
 import type { Shared_BootstrapEnvConfig, Shared_NovaConfigEnvironmentProfile } from '../shared.d.ts';
 
 /**
@@ -70,15 +72,45 @@ export type Toolkit_Bootstrap_Runner_GetConfigDir_AppName = string;
 
 export type Toolkit_Bootstrap_Runner_GetConfigDir_Returns = string;
 
-export type Toolkit_Bootstrap_Runner_GetConfigDir_HomeDirPath = string;
-
-export type Toolkit_Bootstrap_Runner_GetConfigDir_WindowsDefaultPath = string;
-
-export type Toolkit_Bootstrap_Runner_GetConfigDir_WindowsBasePath = string;
-
-export type Toolkit_Bootstrap_Runner_GetConfigDir_DefaultPath = string;
-
 export type Toolkit_Bootstrap_Runner_GetConfigDir_BasePath = string;
+
+/**
+ * Toolkit - Bootstrap - Get Config Dir Path.
+ *
+ * @since 0.63.0
+ */
+export type Toolkit_Bootstrap_Runner_GetConfigDirPath_AppName = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigDirPath_Returns = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigDirPath_HomeDirPath = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigDirPath_WindowsDefaultPath = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigDirPath_DefaultPath = string;
+
+/**
+ * Toolkit - Bootstrap - Get Config Subdir.
+ *
+ * @since 0.63.0
+ */
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_AppName = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirName = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_Returns = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_ConfigDir = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_ResolvedConfigDir = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirPath = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_RelativePath = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_ExistingStats = Stats | undefined;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdir_ErrorCode = string | undefined;
 
 /**
  * Toolkit - Bootstrap - Get Data Dir.
@@ -160,6 +192,36 @@ export type Toolkit_Bootstrap_Runner_IsEnvValueTail_Tail = string;
 export type Toolkit_Bootstrap_Runner_IsEnvValueTail_Returns = boolean;
 
 export type Toolkit_Bootstrap_Runner_IsEnvValueTail_TrimmedTail = string;
+
+/**
+ * Toolkit - Bootstrap - Is Valid Config Subdir Name.
+ *
+ * @since 0.63.0
+ */
+export type Toolkit_Bootstrap_Runner_IsValidConfigSubdirName_SubdirName = string;
+
+export type Toolkit_Bootstrap_Runner_IsValidConfigSubdirName_Returns = boolean;
+
+/**
+ * Toolkit - Bootstrap - List Config Subdirs.
+ *
+ * @since 0.63.0
+ */
+export type Toolkit_Bootstrap_Runner_ListConfigSubdirs_AppName = string;
+
+export type Toolkit_Bootstrap_Runner_ListConfigSubdirs_Filename = string | undefined;
+
+export type Toolkit_Bootstrap_Runner_ListConfigSubdirs_Returns = string[];
+
+export type Toolkit_Bootstrap_Runner_ListConfigSubdirs_ConfigDir = string;
+
+export type Toolkit_Bootstrap_Runner_ListConfigSubdirs_Entries = Dirent[];
+
+export type Toolkit_Bootstrap_Runner_ListConfigSubdirs_MatchingEntries = Dirent[];
+
+export type Toolkit_Bootstrap_Runner_ListConfigSubdirs_Subdirs = string[];
+
+export type Toolkit_Bootstrap_Runner_ListConfigSubdirs_SubdirPath = string;
 
 /**
  * Toolkit - Bootstrap - Load Env.
@@ -278,6 +340,8 @@ export type Toolkit_Bootstrap_Runner_ResolveFileDir_Returns = string | undefined
 
 export type Toolkit_Bootstrap_Runner_ResolveFileDir_TypedLocation = string;
 
+export type Toolkit_Bootstrap_Runner_ResolveFileDir_ConfigSubdirs = string[];
+
 export type Toolkit_Bootstrap_Runner_ResolveFileDir_Directory = string;
 
 export type Toolkit_Bootstrap_Runner_ResolveFileDir_FilePath = string;
@@ -298,6 +362,8 @@ export type Toolkit_Bootstrap_Runner_ResolveFileDirs_Returns = string[];
 export type Toolkit_Bootstrap_Runner_ResolveFileDirs_Results = string[];
 
 export type Toolkit_Bootstrap_Runner_ResolveFileDirs_TypedLocation = string;
+
+export type Toolkit_Bootstrap_Runner_ResolveFileDirs_ConfigSubdirs = string[];
 
 export type Toolkit_Bootstrap_Runner_ResolveFileDirs_Directory = string;
 

@@ -32,14 +32,13 @@ The exact supported versions live only in the preset's `package.json`; this page
 
 ## Docusaurus Plugins Installed with Nova
 
-| Package                                 | Representation in Nova | Activation              | Site-author usage                                                                                                                             |
-|-----------------------------------------|------------------------|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| `@docusaurus/plugin-content-docs`       | `plugins.docs`         | Always included         | Author files under `docs`; configure forwarded [docs options](/docs/facades/docusaurus-preset/reference/plugin-options#docs-plugin).          |
-| `@docusaurus/plugin-content-blog`       | `plugins.blog`         | Included unless `false` | Author files under `blog`; configure forwarded [blog options](/docs/facades/docusaurus-preset/reference/plugin-options#blog-plugin).          |
-| `@docusaurus/plugin-content-pages`      | `plugins.pages`        | Included unless `false` | Author components or MDX under `src/pages`; configure [pages options](/docs/facades/docusaurus-preset/reference/plugin-options#pages-plugin). |
-| `@docusaurus/plugin-sitemap`            | `plugins.sitemap`      | Included unless `false` | Configure output and route filtering through [sitemap options](/docs/facades/docusaurus-preset/reference/plugin-options#sitemap-plugin).      |
-| `@docusaurus/plugin-google-tag-manager` | `analytics.gtm`        | Only when configured    | Provide a GTM `containerId` in [Preset Options](/docs/facades/docusaurus-preset/reference/preset-options#analytics).                          |
-| `@docusaurus/plugin-svgr`               | Included integration   | Always included         | Import an SVG file as a React component; no separate plugin entry is needed.                                                                  |
+| Package                            | Representation in Nova | Activation              | Site-author usage                                                                                                                             |
+|------------------------------------|------------------------|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `@docusaurus/plugin-content-docs`  | `plugins.docs`         | Always included         | Author files under `docs`; configure forwarded [docs options](/docs/facades/docusaurus-preset/reference/plugin-options#docs-plugin).          |
+| `@docusaurus/plugin-content-blog`  | `plugins.blog`         | Included unless `false` | Author files under `blog`; configure forwarded [blog options](/docs/facades/docusaurus-preset/reference/plugin-options#blog-plugin).          |
+| `@docusaurus/plugin-content-pages` | `plugins.pages`        | Included unless `false` | Author components or MDX under `src/pages`; configure [pages options](/docs/facades/docusaurus-preset/reference/plugin-options#pages-plugin). |
+| `@docusaurus/plugin-sitemap`       | `plugins.sitemap`      | Included unless `false` | Configure output and route filtering through [sitemap options](/docs/facades/docusaurus-preset/reference/plugin-options#sitemap-plugin).      |
+| `@docusaurus/plugin-svgr`          | Included integration   | Always included         | Import an SVG file as a React component; no separate plugin entry is needed.                                                                  |
 
 ## Authoring and Theme Integrations Installed with Nova
 
@@ -131,7 +130,8 @@ npm install @node-rs/jieba
 ## Activation at a Glance
 
 - **Automatic:** docs, blog, pages, sitemap, SVGR, Shiki, icon scanning, theme infrastructure, bundle-size checking, and locale-aware RTL processing.
-- **Nova preset option:** GTM through `analytics.gtm`; Google Analytics, Meta Pixel, and Microsoft Clarity through `analytics.googleAnalytics`, `analytics.metaPixel`, and `analytics.clarity`; search through `search`, route progress through `progressBar`, and dynamic icons through `iconSafelist`.
+- **CookieGate** uses the [`cookieGate` preset option](/docs/facades/docusaurus-preset/reference/preset-options#cookiegate) to load a consent banner and add a footer privacy choices button. It disables Nova's direct analytics integrations.
+- **Nova preset option:** Google Analytics, Meta Pixel, and Microsoft Clarity through `analytics.googleAnalytics`, `analytics.metaPixel`, and `analytics.clarity`; search through `search`, route progress through `progressBar`, and dynamic icons through `iconSafelist`.
 - **Root Docusaurus option:** Mermaid parsing through `markdown.mermaid: true`.
 - **Optional site install:** `@node-rs/jieba` only for Chinese search.
 

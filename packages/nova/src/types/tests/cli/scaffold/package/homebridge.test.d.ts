@@ -1,0 +1,74 @@
+/**
+ * Tests - CLI - Scaffold - Package - Homebridge - CLI Scaffold Package Homebridge.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_OriginalCwd = string;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_SandboxRoot = string;
+
+/**
+ * Tests - CLI - Scaffold - Package - Homebridge - CLI Scaffold Package Homebridge - Continues When Project Keywords Include Homebridge Plugin Or Are Not Set.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ContinuesWhenProjectKeywordsIncludeHomebridgePluginOrAreNotSet_ResolveReplacements = (workspaceName: string, configRoot: string) => Promise<Map<RegExp, string> | undefined>;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ContinuesWhenProjectKeywordsIncludeHomebridgePluginOrAreNotSet_FirstResult = Map<RegExp, string> | undefined;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ContinuesWhenProjectKeywordsIncludeHomebridgePluginOrAreNotSet_SecondResult = Map<RegExp, string> | undefined;
+
+/**
+ * Tests - CLI - Scaffold - Package - Homebridge - CLI Scaffold Package Homebridge - Scaffolds Root Tsconfig Vitest Setup And Relative Plugin Path.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_OutputPath = string;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_WorkspaceDirectory = string;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_PackageJson_Scripts = Record<string, string | undefined>;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_PackageJson = {
+  scripts: Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_PackageJson_Scripts;
+};
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig_Files = string[];
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig_Reference_Path = string;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig_Reference = {
+  path: Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig_Reference_Path;
+};
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig_References = Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig_Reference[];
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig = {
+  files: Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig_Files;
+  references: Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_RootTsconfig_References;
+};
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_ConfigTsconfig_Include = string[];
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_ConfigTsconfig = {
+  include: Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_ConfigTsconfig_Include;
+};
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_TestsTsconfig_Include = string[];
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_TestsTsconfig = {
+  include: Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_TestsTsconfig_Include;
+};
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_VitestConfig = string;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_ScaffoldsRootTsconfigVitestSetupAndRelativePluginPath_VitestSetup = string;
+
+/**
+ * Tests - CLI - Scaffold - Package - Homebridge - CLI Scaffold Package Homebridge - Writes No Files When Project Keywords Lack Homebridge Plugin.
+ *
+ * @since 0.63.0
+ */
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_WritesNoFilesWhenProjectKeywordsLackHomebridgePlugin_ResolveReplacements = (workspaceName: string, configRoot: string) => Promise<Map<RegExp, string> | undefined>;
+
+export type Tests_Cli_Scaffold_Package_Homebridge_CliScaffoldPackageHomebridge_WritesNoFilesWhenProjectKeywordsLackHomebridgePlugin_Result = Map<RegExp, string> | undefined;

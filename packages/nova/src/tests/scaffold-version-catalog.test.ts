@@ -30,6 +30,10 @@ import type {
   Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_DoesNotContainUnknownScaffoldVersionPlaceholders_Segments,
   Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_DoesNotContainUnknownScaffoldVersionPlaceholders_SuffixIndex,
   Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_DoesNotContainUnknownScaffoldVersionPlaceholders_TypedSegment,
+  Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_NpmPackageManager,
+  Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteReactPluginVersion,
+  Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteSveltePluginVersion,
+  Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteVersion,
   Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OwnsEveryThirdPartyPackageManifestPin_Manifest,
   Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OwnsEveryThirdPartyPackageManifestPin_ManifestPaths,
   Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OwnsEveryThirdPartyPackageManifestPin_ManifestRaw,
@@ -212,6 +216,22 @@ describe('scaffold version catalog', () => {
         `Unmanaged workflow action reference in the programmatic generator: ${blueprintLine}`,
       );
     }
+
+    return;
+  });
+
+  it('omits removed legacy pins and tracks current Vite 8 and npm pins', () => {
+    const npmPackageManager: Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_NpmPackageManager = getScaffoldVersion('npmPackageManager');
+    const viteVersion: Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteVersion = getScaffoldVersion('vite');
+    const viteReactPluginVersion: Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteReactPluginVersion = getScaffoldVersion('viteReactPlugin');
+    const viteSveltePluginVersion: Tests_ScaffoldVersionCatalog_ScaffoldVersionCatalog_OmitsRemovedLegacyPinsAndTracksCurrentVite8AndNpmPins_ViteSveltePluginVersion = getScaffoldVersion('viteSveltePlugin');
+
+    strictEqual(Reflect.has(catalog['entries'], 'typesNode22'), false);
+    strictEqual(Reflect.has(catalog['entries'], 'tsxExpress'), false);
+    strictEqual(npmPackageManager, 'npm@11.21.3');
+    strictEqual(viteVersion.startsWith('8.'), true);
+    strictEqual(viteReactPluginVersion.startsWith('6.'), true);
+    strictEqual(viteSveltePluginVersion.startsWith('7.'), true);
 
     return;
   });

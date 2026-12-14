@@ -53,7 +53,15 @@ export type Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInE
 
 export type Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_MainTsPath = string;
 
+export type Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_TsconfigConfigPath = string;
+
+export type Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_TsconfigTestsPath = string;
+
 export type Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspacePackageJson = Record<string, unknown>;
+
+export type Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts = Record<string, string>;
+
+export type Tests_Cli_Scaffold_App_Vite_CliScaffoldAppViteRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies = Record<string, string>;
 
 /**
  * Tests - CLI - Scaffold - App - Vite - Run - Exits Without Writes When Root Config Is Missing.

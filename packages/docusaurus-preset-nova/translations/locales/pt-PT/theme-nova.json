@@ -136,6 +136,8 @@
   "theme.docs.tagDocListPageTitle": "{nDocsTagged} com \"{tagName}\"",
   "theme.docs.tagDocListPageTitle.nDocsTagged": "Um documento marcado|{count} de documentos marcados|{count} documentos marcados",
   "theme.docs.versionBanner.message": "Esta é a documentação da versão {versionLabel}.",
+  "theme.footer.cookiePreferences": "As suas escolhas de privacidade",
+  "theme.footer.cookiePreferencesUnavailable": "As escolhas de privacidade estão indisponíveis. Tente novamente mais tarde.",
   "theme.footer.creditDocusaurusLabel": "Docusaurus",
   "theme.footer.creditNovaLabel": "Nova",
   "theme.footer.creditPhrases.assembled": "Montado",

@@ -116,4 +116,4 @@ For the root `.dockerignore`, the `nova` bundle excludes environment files, `.se
 
 The Git bundle also excludes generated framework state, Cloudflare local secrets, native build caches, and signing credentials. TypeScript configs may still include generated declarations such as `next-env.d.ts` because type checking and source control have different responsibilities.
 
-Nova scaffolds register the physical ignore files they create. The scaffold root registers `./.gitignore`; a Docker-enabled repository registers `./.dockerignore`; and a server-rendered Cloudflare Astro workspace registers `public/.assetsignore`.
+Nova scaffolds register the physical ignore files they create. The scaffold root registers `./.gitignore`, and a Docker-enabled repository registers `./.dockerignore`. Existing Cloudflare projects using `@astrojs/cloudflare` can still register `public/.assetsignore` with the `cloudflare-astro` bundle.
