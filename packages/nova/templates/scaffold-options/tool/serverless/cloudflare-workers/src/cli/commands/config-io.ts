@@ -10,7 +10,12 @@ import { dirname, join, resolve } from 'node:path';
 import { Bootstrap } from '@cbnventures/nova/toolkit';
 import { ZodError } from 'zod';
 
-import { APP_NAME, CONFIG_FILE_NAME } from '../../lib/item.js';
+import {
+  APP_NAME,
+  CONFIG_FILE_NAME,
+  DEFAULT_WORKER_FOLDER,
+  legacyRootConfigEntries,
+} from '../../lib/item.js';
 import { getConfigSamplePath } from '../../lib/package-runtime.js';
 import { parseConfig } from '../../lib/schema.js';
 
@@ -22,6 +27,8 @@ import type {
   Cli_Commands_ConfigIo_CreateWorkerFolder_SampleConfig,
   Cli_Commands_ConfigIo_CreateWorkerFolder_SamplePath,
   Cli_Commands_ConfigIo_CreateWorkerFolder_StarterConfig,
+  Cli_Commands_ConfigIo_DeleteWorkerFolder_FolderName,
+  Cli_Commands_ConfigIo_DeleteWorkerFolder_Returns,
   Cli_Commands_ConfigIo_DiscoverConfigDirs_Returns,
   Cli_Commands_ConfigIo_FormatZodError_ConfigPath,
   Cli_Commands_ConfigIo_FormatZodError_Error,
@@ -29,6 +36,8 @@ import type {
   Cli_Commands_ConfigIo_FormatZodError_IssuePath,
   Cli_Commands_ConfigIo_FormatZodError_Lines,
   Cli_Commands_ConfigIo_FormatZodError_Returns,
+  Cli_Commands_ConfigIo_HasLegacyRootConfig_ConfigDir,
+  Cli_Commands_ConfigIo_HasLegacyRootConfig_Returns,
   Cli_Commands_ConfigIo_ListWorkerFolders_Returns,
   Cli_Commands_ConfigIo_LoadConfigSync_ConfigPath,
   Cli_Commands_ConfigIo_LoadConfigSync_Parsed,
@@ -38,9 +47,14 @@ import type {
   Cli_Commands_ConfigIo_LoadEnvForConfig_ConfigDir,
   Cli_Commands_ConfigIo_LoadEnvForConfig_EnvDir,
   Cli_Commands_ConfigIo_LoadEnvForConfig_Returns,
+  Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns,
+  Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder,
   Cli_Commands_ConfigIo_ParseConfigOrThrow_ConfigPath,
   Cli_Commands_ConfigIo_ParseConfigOrThrow_Input,
   Cli_Commands_ConfigIo_ParseConfigOrThrow_Returns,
+  Cli_Commands_ConfigIo_RenameWorkerFolder_NewName,
+  Cli_Commands_ConfigIo_RenameWorkerFolder_OldName,
+  Cli_Commands_ConfigIo_RenameWorkerFolder_Returns,
   Cli_Commands_ConfigIo_ResolveActiveConfigPath_ConfigPath,
   Cli_Commands_ConfigIo_ResolveActiveConfigPath_DefaultDir,
   Cli_Commands_ConfigIo_ResolveActiveConfigPath_DiscoveredDir,
@@ -190,6 +204,86 @@ export function createWorkerFolder(folderName: Cli_Commands_ConfigIo_CreateWorke
 }
 
 /**
+ * Config IO - Has Legacy Root Config.
+ *
+ * Checks whether any legacy un-namespaced root configuration entry exists
+ * directly inside the app's XDG config root without creating directories.
+ *
+ * @returns {Cli_Commands_ConfigIo_HasLegacyRootConfig_Returns}
+ *
+ * @since 0.0.0
+ */
+export function hasLegacyRootConfig(): Cli_Commands_ConfigIo_HasLegacyRootConfig_Returns {
+  let configDir: Cli_Commands_ConfigIo_HasLegacyRootConfig_ConfigDir = '';
+
+  try {
+    configDir = dirname(Bootstrap.getConfigSubdirPath(APP_NAME, DEFAULT_WORKER_FOLDER));
+  } catch {
+    return false;
+  }
+
+  if (existsSync(configDir) === false) {
+    return false;
+  }
+
+  return legacyRootConfigEntries.some((entry) => existsSync(join(configDir, entry)) === true);
+}
+
+/**
+ * Config IO - Migrate Legacy Root Config.
+ *
+ * Safely moves legacy un-namespaced root config files and directories into a
+ * named XDG worker folder without clobbering existing destination entries.
+ *
+ * @param {Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder} [targetFolder] - Target folder.
+ *
+ * @returns {Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns}
+ *
+ * @since 0.0.0
+ */
+export function migrateLegacyRootConfig(targetFolder: Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder = DEFAULT_WORKER_FOLDER): Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns {
+  return Bootstrap.migrateRootConfigToSubdir(APP_NAME, targetFolder, [...legacyRootConfigEntries]);
+}
+
+/**
+ * Config IO - Rename Worker Folder.
+ *
+ * Validates both slugs and atomically renames an existing named XDG worker
+ * folder without overwriting existing destinations or following symlinks.
+ *
+ * @param {Cli_Commands_ConfigIo_RenameWorkerFolder_OldName} oldName - Old name.
+ * @param {Cli_Commands_ConfigIo_RenameWorkerFolder_NewName} newName - New name.
+ *
+ * @returns {Cli_Commands_ConfigIo_RenameWorkerFolder_Returns}
+ *
+ * @since 0.0.0
+ */
+export function renameWorkerFolder(
+  oldName: Cli_Commands_ConfigIo_RenameWorkerFolder_OldName,
+  newName: Cli_Commands_ConfigIo_RenameWorkerFolder_NewName,
+): Cli_Commands_ConfigIo_RenameWorkerFolder_Returns {
+  return Bootstrap.renameConfigSubdir(APP_NAME, oldName, newName);
+}
+
+/**
+ * Config IO - Delete Worker Folder.
+ *
+ * Validates the folder slug and deletes an existing named XDG worker folder
+ * and its nested files cleanly without following external symlinks.
+ *
+ * @param {Cli_Commands_ConfigIo_DeleteWorkerFolder_FolderName} folderName - Folder name.
+ *
+ * @returns {Cli_Commands_ConfigIo_DeleteWorkerFolder_Returns}
+ *
+ * @since 0.0.0
+ */
+export function deleteWorkerFolder(folderName: Cli_Commands_ConfigIo_DeleteWorkerFolder_FolderName): Cli_Commands_ConfigIo_DeleteWorkerFolder_Returns {
+  Bootstrap.deleteConfigSubdir(APP_NAME, folderName);
+
+  return;
+}
+
+/**
  * Config IO - Resolve Env Dir For Config.
  *
  * Resolves the highest-priority .env directory for a selected config folder so
@@ -280,7 +374,7 @@ export function resolveActiveConfigPath(
       throw new Error(`Invalid worker folder name "${workerFolder}". Use lowercase letters, digits, hyphens, or underscores starting with a letter or digit.`);
     }
 
-    const folderDir: Cli_Commands_ConfigIo_ResolveActiveConfigPath_FolderDir = Bootstrap.getConfigSubdir(APP_NAME, workerFolder);
+    const folderDir: Cli_Commands_ConfigIo_ResolveActiveConfigPath_FolderDir = Bootstrap.getConfigSubdirPath(APP_NAME, workerFolder);
 
     return join(folderDir, CONFIG_FILE_NAME);
   }
@@ -296,7 +390,7 @@ export function resolveActiveConfigPath(
     return join(discoveredDir, CONFIG_FILE_NAME);
   }
 
-  const defaultDir: Cli_Commands_ConfigIo_ResolveActiveConfigPath_DefaultDir = Bootstrap.getConfigDir(APP_NAME);
+  const defaultDir: Cli_Commands_ConfigIo_ResolveActiveConfigPath_DefaultDir = Bootstrap.getConfigSubdir(APP_NAME, DEFAULT_WORKER_FOLDER);
   const configPath: Cli_Commands_ConfigIo_ResolveActiveConfigPath_ConfigPath = join(defaultDir, CONFIG_FILE_NAME);
   const samplePath: Cli_Commands_ConfigIo_ResolveActiveConfigPath_SamplePath = getConfigSamplePath();
 

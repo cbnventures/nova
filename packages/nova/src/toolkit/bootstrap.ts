@@ -1,9 +1,9 @@
 import {
-  existsSync, lstatSync, mkdirSync, readdirSync, readFileSync,
+  existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync,
 } from 'node:fs';
 import { homedir, platform, tmpdir } from 'node:os';
 import {
-  dirname, isAbsolute, join, relative, resolve,
+  basename, dirname, isAbsolute, join, relative, resolve,
 } from 'node:path';
 
 import { libItemEnvironmentControlKeys, libItemEnvironmentProfiles } from '../lib/item.js';
@@ -13,6 +13,11 @@ import {
 import { Logger } from './index.js';
 
 import type {
+  Toolkit_Bootstrap_Runner_DeleteConfigSubdir_AppName,
+  Toolkit_Bootstrap_Runner_DeleteConfigSubdir_ErrorCode,
+  Toolkit_Bootstrap_Runner_DeleteConfigSubdir_Returns,
+  Toolkit_Bootstrap_Runner_DeleteConfigSubdir_SubdirName,
+  Toolkit_Bootstrap_Runner_DeleteConfigSubdir_SubdirPath,
   Toolkit_Bootstrap_Runner_DescribeEnvMismatches_ConfigPath,
   Toolkit_Bootstrap_Runner_DescribeEnvMismatches_EnvConfig,
   Toolkit_Bootstrap_Runner_DescribeEnvMismatches_FileList,
@@ -53,6 +58,15 @@ import type {
   Toolkit_Bootstrap_Runner_GetConfigSubdir_Returns,
   Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirName,
   Toolkit_Bootstrap_Runner_GetConfigSubdir_SubdirPath,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_AppName,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ConfigDir,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ErrorCode,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ExistingStats,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_RelativePath,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ResolvedConfigDir,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_Returns,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_SubdirName,
+  Toolkit_Bootstrap_Runner_GetConfigSubdirPath_SubdirPath,
   Toolkit_Bootstrap_Runner_GetDataDir_AppName,
   Toolkit_Bootstrap_Runner_GetDataDir_BasePath,
   Toolkit_Bootstrap_Runner_GetDataDir_DarwinBasePath,
@@ -112,6 +126,28 @@ import type {
   Toolkit_Bootstrap_Runner_LoadEnv_Returns,
   Toolkit_Bootstrap_Runner_LoadEnv_TrimmedLine,
   Toolkit_Bootstrap_Runner_LoadEnv_Value,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_AppName,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_CandidatePath,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_CandidateRelativePath,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_ConfigDir,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestErrorCode,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestExists,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestPath,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Entries,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_EntriesToMove,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Missing,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealConfigDir,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealRelativePath,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealSourcePath,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_ResolvedConfigDir,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Returns,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Skipped,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourceErrorCode,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourcePath,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourceStats,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_TargetPath,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_TargetSubdir,
+  Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_UniqueEntries,
   Toolkit_Bootstrap_Runner_ParseEnvValue_ClosingIndex,
   Toolkit_Bootstrap_Runner_ParseEnvValue_Escaped,
   Toolkit_Bootstrap_Runner_ParseEnvValue_Position,
@@ -119,6 +155,15 @@ import type {
   Toolkit_Bootstrap_Runner_ParseEnvValue_Result,
   Toolkit_Bootstrap_Runner_ParseEnvValue_Returns,
   Toolkit_Bootstrap_Runner_ParseEnvValue_TrimmedValue,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_AppName,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewErrorCode,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewExists,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewName,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewPath,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldErrorCode,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldName,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldPath,
+  Toolkit_Bootstrap_Runner_RenameConfigSubdir_Returns,
   Toolkit_Bootstrap_Runner_ResolveDir_AppName,
   Toolkit_Bootstrap_Runner_ResolveDir_Keyword,
   Toolkit_Bootstrap_Runner_ResolveDir_Returns,
@@ -261,6 +306,332 @@ class Runner {
     }
 
     return subdirPath;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Get Config Subdir Path.
+   *
+   * Resolves a named subdirectory path inside the app's config directory.
+   * Never creates directories on disk, and throws when the name is invalid,
+   * escapes the config root, or exists as a symlink or non-directory.
+   *
+   * @param {Toolkit_Bootstrap_Runner_GetConfigSubdirPath_AppName}    appName    - App name.
+   * @param {Toolkit_Bootstrap_Runner_GetConfigSubdirPath_SubdirName} subdirName - Subdir name.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_GetConfigSubdirPath_Returns}
+   *
+   * @since 0.64.0
+   */
+  public static getConfigSubdirPath(appName: Toolkit_Bootstrap_Runner_GetConfigSubdirPath_AppName, subdirName: Toolkit_Bootstrap_Runner_GetConfigSubdirPath_SubdirName): Toolkit_Bootstrap_Runner_GetConfigSubdirPath_Returns {
+    if (Runner.isValidConfigSubdirName(subdirName) === false) {
+      throw new Error(`Invalid configuration subdirectory name "${subdirName}". Expected 1-64 lowercase ASCII letters, digits, hyphens, or underscores starting with a letter or digit.`);
+    }
+
+    const configDir: Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ConfigDir = Runner.#getConfigDirPath(appName);
+    const resolvedConfigDir: Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ResolvedConfigDir = resolve(configDir);
+    const subdirPath: Toolkit_Bootstrap_Runner_GetConfigSubdirPath_SubdirPath = resolve(resolvedConfigDir, subdirName);
+    const relativePath: Toolkit_Bootstrap_Runner_GetConfigSubdirPath_RelativePath = relative(resolvedConfigDir, subdirPath);
+
+    if (
+      relativePath === ''
+      || relativePath.startsWith('..') === true
+      || isAbsolute(relativePath) === true
+      || dirname(subdirPath) !== resolvedConfigDir
+    ) {
+      throw new Error(`Configuration subdirectory "${subdirName}" escapes "${resolvedConfigDir}".`);
+    }
+
+    let existingStats: Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ExistingStats = undefined;
+
+    try {
+      existingStats = lstatSync(subdirPath);
+    } catch (error) {
+      const errorCode: Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ErrorCode = (
+        error instanceof Error
+        && 'code' in error
+        && typeof error.code === 'string'
+      ) ? error.code : undefined;
+
+      if (errorCode !== 'ENOENT') {
+        throw error;
+      }
+    }
+
+    if (
+      existingStats !== undefined
+      && (
+        existingStats.isSymbolicLink() === true
+        || existingStats.isDirectory() === false
+      )
+    ) {
+      throw new Error(`Configuration subdirectory "${subdirName}" exists as a symlink or non-directory.`);
+    }
+
+    return subdirPath;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Migrate Root Config To Subdir.
+   *
+   * Moves legacy root-level configuration files into a named subdirectory.
+   * Preserves existing destination entries without clobbering them, and avoids
+   * creating an empty subdirectory when no legacy entries exist on disk.
+   *
+   * @param {Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_AppName}      appName      - App name.
+   * @param {Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_TargetSubdir} targetSubdir - Target subdir.
+   * @param {Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Entries}      entries      - Entries.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Returns}
+   *
+   * @since 0.64.0
+   */
+  public static migrateRootConfigToSubdir(appName: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_AppName, targetSubdir: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_TargetSubdir, entries: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Entries): Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Returns {
+    const targetPath: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_TargetPath = Runner.getConfigSubdirPath(appName, targetSubdir);
+    const configDir: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_ConfigDir = Runner.#getConfigDirPath(appName);
+    const resolvedConfigDir: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_ResolvedConfigDir = resolve(configDir);
+    const uniqueEntries: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_UniqueEntries = [];
+
+    for (const entry of entries) {
+      if (uniqueEntries.includes(entry) === false) {
+        uniqueEntries.push(entry);
+      }
+    }
+
+    for (const entry of uniqueEntries) {
+      if (
+        entry === ''
+        || entry === '.'
+        || entry === '..'
+        || entry.includes('/') === true
+        || entry.includes('\\') === true
+        || entry.includes('\0') === true
+        || basename(entry) !== entry
+      ) {
+        throw new Error(`Invalid configuration entry name "${entry}". Expected a single basename without path separators.`);
+      }
+
+      if (entry.toLowerCase() === targetSubdir.toLowerCase()) {
+        throw new Error(`Cannot migrate configuration entry "${entry}" into target subdirectory "${targetSubdir}".`);
+      }
+
+      const candidatePath: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_CandidatePath = resolve(resolvedConfigDir, entry);
+      const candidateRelativePath: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_CandidateRelativePath = relative(resolvedConfigDir, candidatePath);
+
+      if (
+        candidateRelativePath === ''
+        || candidateRelativePath.startsWith('..') === true
+        || isAbsolute(candidateRelativePath) === true
+        || dirname(candidatePath) !== resolvedConfigDir
+      ) {
+        throw new Error(`Configuration entry "${entry}" escapes "${resolvedConfigDir}".`);
+      }
+    }
+
+    if (existsSync(resolvedConfigDir) === false) {
+      return {
+        targetPath,
+        moved: [],
+        skipped: [],
+        missing: uniqueEntries,
+      };
+    }
+
+    const realConfigDir: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealConfigDir = realpathSync(resolvedConfigDir);
+    const entriesToMove: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_EntriesToMove = [];
+    const skipped: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Skipped = [];
+    const missing: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Missing = [];
+
+    for (const entry of uniqueEntries) {
+      const sourcePath: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourcePath = resolve(resolvedConfigDir, entry);
+      let sourceStats: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourceStats = undefined;
+
+      try {
+        sourceStats = lstatSync(sourcePath);
+      } catch (error) {
+        const sourceErrorCode: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourceErrorCode = (
+          error instanceof Error
+          && 'code' in error
+          && typeof error.code === 'string'
+        ) ? error.code : undefined;
+
+        if (sourceErrorCode !== 'ENOENT') {
+          throw error;
+        }
+      }
+
+      if (sourceStats === undefined) {
+        missing.push(entry);
+
+        continue;
+      }
+
+      if (sourceStats.isSymbolicLink() === true) {
+        let realSourcePath: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealSourcePath = '';
+
+        try {
+          realSourcePath = realpathSync(sourcePath);
+        } catch {
+          throw new Error(`Configuration entry "${entry}" is a broken or escaping symlink.`);
+        }
+
+        const realRelativePath: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealRelativePath = relative(realConfigDir, realSourcePath);
+
+        if (
+          realRelativePath === ''
+          || realRelativePath.startsWith('..') === true
+          || isAbsolute(realRelativePath) === true
+        ) {
+          throw new Error(`Configuration entry "${entry}" is a symlink that escapes "${resolvedConfigDir}".`);
+        }
+      }
+
+      const destPath: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestPath = resolve(targetPath, entry);
+      let destExists: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestExists = false;
+
+      try {
+        lstatSync(destPath);
+        destExists = true;
+      } catch (error) {
+        const destErrorCode: Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestErrorCode = (
+          error instanceof Error
+          && 'code' in error
+          && typeof error.code === 'string'
+        ) ? error.code : undefined;
+
+        if (destErrorCode !== 'ENOENT') {
+          throw error;
+        }
+      }
+
+      if (destExists === true) {
+        skipped.push(entry);
+      } else {
+        entriesToMove.push(entry);
+      }
+    }
+
+    if (entriesToMove.length > 0) {
+      if (existsSync(targetPath) === false) {
+        mkdirSync(targetPath, { recursive: true });
+      }
+
+      for (const entry of entriesToMove) {
+        renameSync(resolve(resolvedConfigDir, entry), resolve(targetPath, entry));
+      }
+    }
+
+    return {
+      targetPath,
+      moved: entriesToMove,
+      skipped,
+      missing,
+    };
+  }
+
+  /**
+   * Toolkit - Bootstrap - Rename Config Subdir.
+   *
+   * Validates both names and renames an existing configuration subdirectory.
+   * Rejects missing sources, existing destinations, and symlinks so the rename
+   * stays atomic inside the application's config root.
+   *
+   * @param {Toolkit_Bootstrap_Runner_RenameConfigSubdir_AppName} appName - App name.
+   * @param {Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldName} oldName - Old name.
+   * @param {Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewName} newName - New name.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_RenameConfigSubdir_Returns}
+   *
+   * @since 0.64.0
+   */
+  public static renameConfigSubdir(appName: Toolkit_Bootstrap_Runner_RenameConfigSubdir_AppName, oldName: Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldName, newName: Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewName): Toolkit_Bootstrap_Runner_RenameConfigSubdir_Returns {
+    const oldPath: Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldPath = Runner.getConfigSubdirPath(appName, oldName);
+    const newPath: Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewPath = Runner.getConfigSubdirPath(appName, newName);
+
+    try {
+      lstatSync(oldPath);
+    } catch (error) {
+      const oldErrorCode: Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldErrorCode = (
+        error instanceof Error
+        && 'code' in error
+        && typeof error.code === 'string'
+      ) ? error.code : undefined;
+
+      if (oldErrorCode === 'ENOENT') {
+        throw new Error(`Configuration subdirectory "${oldName}" does not exist.`);
+      }
+
+      throw error;
+    }
+
+    if (oldName === newName) {
+      throw new Error(`Configuration subdirectory "${oldName}" cannot be renamed to the same name.`);
+    }
+
+    let newExists: Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewExists = false;
+
+    try {
+      lstatSync(newPath);
+      newExists = true;
+    } catch (error) {
+      const newErrorCode: Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewErrorCode = (
+        error instanceof Error
+        && 'code' in error
+        && typeof error.code === 'string'
+      ) ? error.code : undefined;
+
+      if (newErrorCode !== 'ENOENT') {
+        throw error;
+      }
+    }
+
+    if (newExists === true) {
+      throw new Error(`Configuration subdirectory "${newName}" already exists.`);
+    }
+
+    renameSync(oldPath, newPath);
+
+    return newPath;
+  }
+
+  /**
+   * Toolkit - Bootstrap - Delete Config Subdir.
+   *
+   * Validates the subdirectory name, confirms the target is an existing real
+   * directory inside the application's config root, and removes it recursively
+   * without following symlinks outside the config directory.
+   *
+   * @param {Toolkit_Bootstrap_Runner_DeleteConfigSubdir_AppName}    appName    - App name.
+   * @param {Toolkit_Bootstrap_Runner_DeleteConfigSubdir_SubdirName} subdirName - Subdir name.
+   *
+   * @returns {Toolkit_Bootstrap_Runner_DeleteConfigSubdir_Returns}
+   *
+   * @since 0.64.0
+   */
+  public static deleteConfigSubdir(appName: Toolkit_Bootstrap_Runner_DeleteConfigSubdir_AppName, subdirName: Toolkit_Bootstrap_Runner_DeleteConfigSubdir_SubdirName): Toolkit_Bootstrap_Runner_DeleteConfigSubdir_Returns {
+    const subdirPath: Toolkit_Bootstrap_Runner_DeleteConfigSubdir_SubdirPath = Runner.getConfigSubdirPath(appName, subdirName);
+
+    try {
+      lstatSync(subdirPath);
+    } catch (error) {
+      const errorCode: Toolkit_Bootstrap_Runner_DeleteConfigSubdir_ErrorCode = (
+        error instanceof Error
+        && 'code' in error
+        && typeof error.code === 'string'
+      ) ? error.code : undefined;
+
+      if (errorCode === 'ENOENT') {
+        throw new Error(`Configuration subdirectory "${subdirName}" does not exist.`);
+      }
+
+      throw error;
+    }
+
+    rmSync(subdirPath, {
+      recursive: true,
+      force: false,
+    });
+
+    return;
   }
 
   /**

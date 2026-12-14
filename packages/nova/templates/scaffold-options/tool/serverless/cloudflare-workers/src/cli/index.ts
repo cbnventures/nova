@@ -1,18 +1,22 @@
 #!/usr/bin/env node
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { Logger } from '@cbnventures/nova/toolkit';
+import { Bootstrap, Logger } from '@cbnventures/nova/toolkit';
 import { Command } from 'commander';
+import prompts from 'prompts';
 
-import { APP_NAME } from '../lib/item.js';
+import { APP_NAME, DEFAULT_WORKER_FOLDER } from '../lib/item.js';
 import { getPackageVersion } from '../lib/package-runtime.js';
 import {
   createWorkerFolder,
+  deleteWorkerFolder,
   discoverConfigDirs,
   listWorkerFolders,
   loadEnvForConfig,
+  migrateLegacyRootConfig,
+  renameWorkerFolder,
   resolveActiveConfigPath,
 } from './commands/config-io.js';
 import { deploy } from './commands/deploy.js';
@@ -22,10 +26,13 @@ import { interactiveMenu } from './menu/interactive.js';
 
 import type {
   Cli_Index_Boolean,
+  Cli_Index_CancelState,
   Cli_Index_Command,
+  Cli_Index_MigrateResult,
   Cli_Index_OptionalString,
   Cli_Index_OptionsRecord,
   Cli_Index_Program,
+  Cli_Index_PromptResult,
   Cli_Index_String,
   Cli_Index_StringList,
   Cli_Index_VoidPromise,
@@ -102,6 +109,100 @@ export function createProgram(): Cli_Index_Program {
         const configPath: Cli_Index_String = createWorkerFolder(name);
 
         Logger.info(`Created worker folder "${name}" at "${configPath}".`);
+      } catch (error) {
+        Logger.error((error instanceof Error) ? error['message'] : String(error));
+        process.exitCode = 1;
+      }
+
+      return;
+    });
+
+  workerCommand
+    .command('migrate [target]')
+    .description(`Migrate legacy root config files into a named XDG worker folder (default: "${DEFAULT_WORKER_FOLDER}")`)
+    .action((target?: Cli_Index_OptionalString) => {
+      try {
+        const targetFolder: Cli_Index_String = (target !== undefined && target.trim() !== '') ? target.trim() : DEFAULT_WORKER_FOLDER;
+        const result: Cli_Index_MigrateResult = migrateLegacyRootConfig(targetFolder);
+
+        if (result['moved'].length > 0) {
+          Logger.info(`Migrated ${result['moved'].join(', ')} into "${result['targetPath']}".`);
+        }
+
+        if (result['skipped'].length > 0) {
+          Logger.warn(`Skipped existing entries in "${result['targetPath']}": ${result['skipped'].join(', ')}.`);
+        }
+
+        if (result['moved'].length === 0 && result['skipped'].length === 0) {
+          Logger.info('No legacy root config files found to migrate.');
+        }
+      } catch (error) {
+        Logger.error((error instanceof Error) ? error['message'] : String(error));
+        process.exitCode = 1;
+      }
+
+      return;
+    });
+
+  workerCommand
+    .command('rename <old> <new>')
+    .description('Rename an existing named XDG worker folder')
+    .action((oldName: Cli_Index_String, newName: Cli_Index_String) => {
+      try {
+        const newDir: Cli_Index_String = renameWorkerFolder(oldName, newName);
+
+        Logger.info(`Renamed worker folder "${oldName}" to "${newName}" at "${newDir}".`);
+      } catch (error) {
+        Logger.error((error instanceof Error) ? error['message'] : String(error));
+        process.exitCode = 1;
+      }
+
+      return;
+    });
+
+  workerCommand
+    .command('delete <name>')
+    .description('Delete an existing named XDG worker folder')
+    .option('-y, --yes', 'Skip confirmation prompt')
+    .action(async (name: Cli_Index_String, options: Cli_Index_OptionsRecord) => {
+      try {
+        const targetDir: Cli_Index_String = Bootstrap.getConfigSubdirPath(APP_NAME, name);
+
+        if (existsSync(targetDir) === false) {
+          throw new Error(`Configuration subdirectory "${name}" does not exist.`);
+        }
+
+        const confirmed: Cli_Index_Boolean = options['yes'] === true;
+
+        if (confirmed === false) {
+          if (process.stdin.isTTY !== true) {
+            throw new Error(`Refusing to delete worker folder "${name}" without "--yes" in non-interactive mode.`);
+          }
+
+          const cancelState: Cli_Index_CancelState = { cancelled: false };
+          const answer: Cli_Index_PromptResult = await prompts({
+            type: 'confirm',
+            name: 'confirmed',
+            message: `Delete worker folder "${name}" and all files inside it?`,
+            initial: false,
+          }, {
+            onCancel: () => {
+              Reflect.set(cancelState, 'cancelled', true);
+
+              return false;
+            },
+          });
+
+          if (cancelState['cancelled'] === true || answer['confirmed'] !== true) {
+            Logger.warn('Deletion cancelled.');
+
+            return;
+          }
+        }
+
+        deleteWorkerFolder(name);
+
+        Logger.info(`Deleted worker folder "${name}".`);
       } catch (error) {
         Logger.error((error instanceof Error) ? error['message'] : String(error));
         process.exitCode = 1;

@@ -68,6 +68,51 @@ export type Cli_Commands_ConfigIo_CreateWorkerFolder_Returns = string;
  *
  * @since 0.0.0
  */
+export type Cli_Commands_ConfigIo_HasLegacyRootConfig_ConfigDir = string;
+
+export type Cli_Commands_ConfigIo_HasLegacyRootConfig_Returns = boolean;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder = string;
+
+export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Result = {
+  targetPath: string;
+  moved: string[];
+  skipped: string[];
+  missing: string[];
+};
+
+export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns = Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Result;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_RenameWorkerFolder_OldName = string;
+
+export type Cli_Commands_ConfigIo_RenameWorkerFolder_NewName = string;
+
+export type Cli_Commands_ConfigIo_RenameWorkerFolder_Returns = string;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_DeleteWorkerFolder_FolderName = string;
+
+export type Cli_Commands_ConfigIo_DeleteWorkerFolder_Returns = void;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
 export type Cli_Commands_ConfigIo_ResolveEnvDirForConfig_ConfigDir = string;
 
 export type Cli_Commands_ConfigIo_ResolveEnvDirForConfig_Returns = string | undefined;

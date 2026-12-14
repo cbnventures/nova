@@ -77,8 +77,6 @@ export type Cli_Commands_Deploy_ResolveApiToken_PromptResult = Record<string, un
 
 export type Cli_Commands_Deploy_ResolveApiToken_Token = string;
 
-export type Cli_Commands_Deploy_ResolveApiToken_TargetDir = string;
-
 export type Cli_Commands_Deploy_ResolveApiToken_Returns = Promise<string | undefined>;
 
 /**

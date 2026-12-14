@@ -21,6 +21,13 @@ export type Cli_Menu_Interactive_CancelState = {
   cancelled: boolean;
 };
 
+export type Cli_Menu_Interactive_MigrateResult = {
+  targetPath: string;
+  moved: string[];
+  skipped: string[];
+  missing: string[];
+};
+
 export type Cli_Menu_Interactive_PromptQuestions = PromptObject | PromptObject[];
 
 export type Cli_Menu_Interactive_PromptResult = Record<string, unknown>;

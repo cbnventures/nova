@@ -25,7 +25,7 @@
     "node": "[__SCAFFOLD_VERSION_NODE_ENGINE__]"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.63.0",
+    "@cbnventures/nova": "0.64.0",
     "discord.js": "[__SCAFFOLD_VERSION_DISCORD_JS__]"
   },
   "devDependencies": {

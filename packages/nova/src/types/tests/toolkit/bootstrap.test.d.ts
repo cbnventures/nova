@@ -1,4 +1,4 @@
-import type { Shared_BootstrapEnvConfig } from '../../shared.d.ts';
+import type { Shared_BootstrapEnvConfig, Shared_BootstrapMigrateRootConfigResult } from '../../shared.d.ts';
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap ConfigSubdirs Discovery.
@@ -62,6 +62,50 @@ export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_StaysReadOnl
 export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SupportsPerFolderEnvOverrideWithSharedRootFallback_RootConfigDir = string;
 
 export type Tests_Toolkit_Bootstrap_BootstrapConfigSubdirsDiscovery_SupportsPerFolderEnvOverrideWithSharedRootFallback_WorkConfigDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap DeleteConfigSubdir.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_SandboxDir = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_OriginalXdgConfigHome = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_TempDirPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap DeleteConfigSubdir - Deletes An Existing Subdirectory And Its Nested Contents Cleanly.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_DeletesAnExistingSubdirectoryAndItsNestedContentsCleanly_SubdirPath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_DeletesAnExistingSubdirectoryAndItsNestedContentsCleanly_OutsideFile = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_DeletesAnExistingSubdirectoryAndItsNestedContentsCleanly_NestedDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap DeleteConfigSubdir - Throws On Invalid Subdirectory Names Including Traversal And Windows Reserved Names.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_ThrowsOnInvalidSubdirectoryNamesIncludingTraversalAndWindowsReservedNames_InvalidNames = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap DeleteConfigSubdir - Throws When Subdirectory Does Not Exist Is A Symlink Or Is A Regular File.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_ThrowsWhenSubdirectoryDoesNotExistIsASymlinkOrIsARegularFile_AppConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_ThrowsWhenSubdirectoryDoesNotExistIsASymlinkOrIsARegularFile_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_ThrowsWhenSubdirectoryDoesNotExistIsASymlinkOrIsARegularFile_OutsideDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_ThrowsWhenSubdirectoryDoesNotExistIsASymlinkOrIsARegularFile_OutsideFile = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapDeleteConfigSubdir_ThrowsWhenSubdirectoryDoesNotExistIsASymlinkOrIsARegularFile_PlainFile = string;
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap Env Mismatch.
@@ -223,6 +267,57 @@ export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirect
 export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_OutsideDir = string;
 
 export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsWhenSubdirectoryPathExistsAsASymlinkOrRegularFile_InsideDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdirPath.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_SandboxDir = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_OriginalXdgConfigHome = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_TempDirPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdirPath - Returns The Absolute Subdirectory Path Without Creating Directories.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ReturnsTheAbsoluteSubdirectoryPathWithoutCreatingDirectories_Result = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ReturnsTheAbsoluteSubdirectoryPathWithoutCreatingDirectories_ExpectedPath = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ReturnsTheAbsoluteSubdirectoryPathWithoutCreatingDirectories_AppConfigDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdirPath - Returns The Path When The Subdirectory Already Exists As A Real Directory.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ReturnsThePathWhenTheSubdirectoryAlreadyExistsAsARealDirectory_ExistingDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ReturnsThePathWhenTheSubdirectoryAlreadyExistsAsARealDirectory_Result = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdirPath - Throws On Invalid Subdirectory Names Including Traversal And Windows Reserved Names.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ThrowsOnInvalidSubdirectoryNamesIncludingTraversalAndWindowsReservedNames_InvalidNames = string[];
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ThrowsOnInvalidSubdirectoryNamesIncludingTraversalAndWindowsReservedNames_AppConfigDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdirPath - Throws When The Target Exists As A Symlink Or Regular File.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ThrowsWhenTheTargetExistsAsASymlinkOrRegularFile_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ThrowsWhenTheTargetExistsAsASymlinkOrRegularFile_OutsideDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdirPath_ThrowsWhenTheTargetExistsAsASymlinkOrRegularFile_InsideDir = string;
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap GetDataDir - Creates Directory.
@@ -396,6 +491,67 @@ export type Tests_Toolkit_Bootstrap_BootstrapLoadEnv_LoadsKEYValue_EnvFilePath =
 export type Tests_Toolkit_Bootstrap_BootstrapLoadEnv_LoadsSingleQuotedValue_EnvFilePath = string;
 
 /**
+ * Tests - Toolkit - Bootstrap - Bootstrap MigrateRootConfigToSubdir.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_SandboxDir = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_OriginalXdgConfigHome = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_TempDirPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap MigrateRootConfigToSubdir - Does Not Create Target Subdir When No Legacy Root Entries Exist.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_DoesNotCreateTargetSubdirWhenNoLegacyRootEntriesExist_AppConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_DoesNotCreateTargetSubdirWhenNoLegacyRootEntriesExist_ExpectedTarget = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_DoesNotCreateTargetSubdirWhenNoLegacyRootEntriesExist_MissingRootResult = Shared_BootstrapMigrateRootConfigResult;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_DoesNotCreateTargetSubdirWhenNoLegacyRootEntriesExist_EmptyRootResult = Shared_BootstrapMigrateRootConfigResult;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap MigrateRootConfigToSubdir - Moves Existing Legacy Root Files And Directories Into Target Subdir.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_MovesExistingLegacyRootFilesAndDirectoriesIntoTargetSubdir_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_MovesExistingLegacyRootFilesAndDirectoriesIntoTargetSubdir_WranglerDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_MovesExistingLegacyRootFilesAndDirectoriesIntoTargetSubdir_Result = Shared_BootstrapMigrateRootConfigResult;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_MovesExistingLegacyRootFilesAndDirectoriesIntoTargetSubdir_TargetDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap MigrateRootConfigToSubdir - Never Clobbers Existing Destination Entries And Reports Them As Skipped.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_NeverClobbersExistingDestinationEntriesAndReportsThemAsSkipped_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_NeverClobbersExistingDestinationEntriesAndReportsThemAsSkipped_TargetDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_NeverClobbersExistingDestinationEntriesAndReportsThemAsSkipped_Result = Shared_BootstrapMigrateRootConfigResult;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap MigrateRootConfigToSubdir - Rejects Invalid Target Subdir Invalid Entry Names Self Move And Escaping Symlinks Before Moving Anything.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_RejectsInvalidTargetSubdirInvalidEntryNamesSelfMoveAndEscapingSymlinksBeforeMovingAnything_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_RejectsInvalidTargetSubdirInvalidEntryNamesSelfMoveAndEscapingSymlinksBeforeMovingAnything_OutsideFile = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_RejectsInvalidTargetSubdirInvalidEntryNamesSelfMoveAndEscapingSymlinksBeforeMovingAnything_InvalidTargets = string[];
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_RejectsInvalidTargetSubdirInvalidEntryNamesSelfMoveAndEscapingSymlinksBeforeMovingAnything_InvalidEntries = string[];
+
+/**
  * Tests - Toolkit - Bootstrap - Bootstrap Profile Env.
  *
  * @since 0.42.0
@@ -538,6 +694,57 @@ export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlK
 export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_OriginalControls = Record<string, string | undefined>;
 
 export type Tests_Toolkit_Bootstrap_BootstrapProfileEnv_SkipsUnsetRunnerControlKeysWhenTheProfileFileDeclaresThem_OriginalControl = string | undefined;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap RenameConfigSubdir.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_SandboxDir = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_OriginalXdgConfigHome = string | undefined;
+
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_TempDirPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap RenameConfigSubdir - Atomically Renames An Existing Subdirectory And Preserves Nested Contents.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_AtomicallyRenamesAnExistingSubdirectoryAndPreservesNestedContents_OldDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_AtomicallyRenamesAnExistingSubdirectoryAndPreservesNestedContents_NestedDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_AtomicallyRenamesAnExistingSubdirectoryAndPreservesNestedContents_Result = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_AtomicallyRenamesAnExistingSubdirectoryAndPreservesNestedContents_ExpectedNewDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap RenameConfigSubdir - Throws On Invalid Old Or New Subdirectory Names.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_ThrowsOnInvalidOldOrNewSubdirectoryNames_InvalidNames = string[];
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap RenameConfigSubdir - Throws When Destination Already Exists Or Matches Old Name.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_ThrowsWhenDestinationAlreadyExistsOrMatchesOldName_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_ThrowsWhenDestinationAlreadyExistsOrMatchesOldName_SourceDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_ThrowsWhenDestinationAlreadyExistsOrMatchesOldName_ExistingDestDir = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap RenameConfigSubdir - Throws When Source Does Not Exist Is A Symlink Or Is A Regular File.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_ThrowsWhenSourceDoesNotExistIsASymlinkOrIsARegularFile_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapRenameConfigSubdir_ThrowsWhenSourceDoesNotExistIsASymlinkOrIsARegularFile_OutsideDir = string;
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap ResolveFileDir.

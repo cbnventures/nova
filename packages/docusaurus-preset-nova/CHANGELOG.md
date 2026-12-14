@@ -1,5 +1,9 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.64.0 - 2026-12-14
+
+No changes.
+
 ## 0.63.0 - 2026-12-13
 
 ### ADDED

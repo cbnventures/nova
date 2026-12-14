@@ -1,5 +1,13 @@
 # @cbnventures/nova
 
+## 0.64.0 - 2026-12-14
+
+### UPDATED
+- Cloudflare Workers serverless scaffold now includes `worker migrate`, `worker rename`, and `worker delete` CLI commands and an interactive Manage Worker Folders menu for migrating legacy root config files and renaming or deleting named XDG worker folders.
+
+### ADDED
+- Toolkit `Bootstrap` helpers (`getConfigSubdirPath`, `migrateRootConfigToSubdir`, `renameConfigSubdir`, and `deleteConfigSubdir`) for resolving, migrating legacy root config files into, renaming, and deleting named configuration subdirectories.
+
 ## 0.63.0 - 2026-12-13
 
 ### UPDATED

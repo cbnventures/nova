@@ -204,6 +204,25 @@ export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_Vali
 export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_ValidatesDryRunWithoutWriting_Exists = boolean;
 
 /**
+ * Tests - CLI - Scaffold - Tool - Serverless - Run - Wires Namespaced Default Seeding Worker Scoped Env Non Creating Validators And Worker Folder Management.
+ *
+ * @since 0.64.0
+ */
+export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_OutputPath = string;
+
+export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_WorkspacePath = string;
+
+export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_ItemSource = string;
+
+export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_ConfigIoSource = string;
+
+export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_DeploySource = string;
+
+export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_CliIndexSource = string;
+
+export type Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_InteractiveSource = string;
+
+/**
  * Tests - CLI - Scaffold - Tool - Serverless - Prompts Mock Module.
  *
  * @since 0.32.0

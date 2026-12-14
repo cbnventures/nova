@@ -7,13 +7,26 @@ import type { Command } from 'commander';
  */
 export type Cli_Index_Boolean = boolean;
 
+export type Cli_Index_CancelState = {
+  cancelled: boolean;
+};
+
 export type Cli_Index_Command = Command;
+
+export type Cli_Index_MigrateResult = {
+  targetPath: string;
+  moved: string[];
+  skipped: string[];
+  missing: string[];
+};
 
 export type Cli_Index_OptionalString = string | undefined;
 
 export type Cli_Index_OptionsRecord = Record<string, unknown>;
 
 export type Cli_Index_Program = Command;
+
+export type Cli_Index_PromptResult = Record<string, unknown>;
 
 export type Cli_Index_String = string;
 

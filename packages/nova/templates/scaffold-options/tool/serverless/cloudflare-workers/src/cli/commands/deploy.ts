@@ -7,16 +7,14 @@ import {
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-import { Bootstrap, Logger } from '@cbnventures/nova/toolkit';
+import { Logger } from '@cbnventures/nova/toolkit';
 import prompts from 'prompts';
 
 import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
-import { APP_NAME } from '../../lib/item.js';
 import { Runner as WranglerAdapter } from '../../lib/wrangler.js';
 import {
   loadConfigSync,
   loadEnvForConfig,
-  resolveEnvDirForConfig,
   resolveEnvDirsForConfig,
 } from './config-io.js';
 import { generateWranglerToml, getWranglerTomlPath } from './generate.js';
@@ -57,7 +55,6 @@ import type {
   Cli_Commands_Deploy_ResolveApiToken_Interactive,
   Cli_Commands_Deploy_ResolveApiToken_PromptResult,
   Cli_Commands_Deploy_ResolveApiToken_Returns,
-  Cli_Commands_Deploy_ResolveApiToken_TargetDir,
   Cli_Commands_Deploy_ResolveApiToken_Token,
   Cli_Commands_Deploy_VerifyPermissions_BaseDomain,
   Cli_Commands_Deploy_VerifyPermissions_CancelState,
@@ -295,11 +292,9 @@ async function resolveApiToken(
     throw new Error('Cloudflare API token is invalid. Check the token and try again.');
   }
 
-  const targetDir: Cli_Commands_Deploy_ResolveApiToken_TargetDir = resolveEnvDirForConfig(configDir) ?? Bootstrap.getConfigDir(APP_NAME);
+  writeEnvValue(ENV_CLOUDFLARE_TOKEN_KEY, token, configDir);
 
-  writeEnvValue(ENV_CLOUDFLARE_TOKEN_KEY, token, targetDir);
-
-  Logger.info(`Saved CLOUDFLARE_API_TOKEN to "${join(targetDir, '.env')}".`);
+  Logger.info(`Saved CLOUDFLARE_API_TOKEN to "${join(configDir, '.env')}".`);
 
   return token;
 }

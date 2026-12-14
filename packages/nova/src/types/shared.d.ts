@@ -2986,6 +2986,29 @@ export type Shared_BootstrapEnvConfig = {
 };
 
 /**
+ * Shared - Bootstrap Migrate Root Config Result.
+ *
+ * Structured summary returned when migrating legacy root configuration entries
+ * into a named configuration subdirectory, separating moved, skipped, and missing items.
+ *
+ * @since 0.64.0
+ */
+export type Shared_BootstrapMigrateRootConfigResult_TargetPath = string;
+
+export type Shared_BootstrapMigrateRootConfigResult_Moved = string[];
+
+export type Shared_BootstrapMigrateRootConfigResult_Skipped = string[];
+
+export type Shared_BootstrapMigrateRootConfigResult_Missing = string[];
+
+export type Shared_BootstrapMigrateRootConfigResult = {
+  targetPath: Shared_BootstrapMigrateRootConfigResult_TargetPath;
+  moved: Shared_BootstrapMigrateRootConfigResult_Moved;
+  skipped: Shared_BootstrapMigrateRootConfigResult_Skipped;
+  missing: Shared_BootstrapMigrateRootConfigResult_Missing;
+};
+
+/**
  * Shared - Blueprint Profiled Names.
  *
  * The GitHub namespace and the staging and production names of one profile-isolated

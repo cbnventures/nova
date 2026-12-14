@@ -1,5 +1,10 @@
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import {
+  basename,
+  dirname,
+  join,
+  resolve,
+} from 'node:path';
 
 import {
   Bootstrap,
@@ -9,12 +14,21 @@ import {
 import chalk from 'chalk';
 import prompts from 'prompts';
 
-import { APP_NAME, CONFIG_FILE_NAME } from '../../lib/item.js';
+import {
+  APP_NAME,
+  CONFIG_FILE_NAME,
+  DEFAULT_WORKER_FOLDER,
+} from '../../lib/item.js';
 import { getPackageVersion } from '../../lib/package-runtime.js';
 import {
   createWorkerFolder,
+  deleteWorkerFolder,
   discoverConfigDirs,
+  hasLegacyRootConfig,
+  listWorkerFolders,
   loadEnvForConfig,
+  migrateLegacyRootConfig,
+  renameWorkerFolder,
   resolveActiveConfigPath,
 } from '../commands/config-io.js';
 import { deploy } from '../commands/deploy.js';
@@ -24,6 +38,7 @@ import { validateConfig } from '../commands/validate.js';
 import type {
   Cli_Menu_Interactive_Boolean,
   Cli_Menu_Interactive_CancelState,
+  Cli_Menu_Interactive_MigrateResult,
   Cli_Menu_Interactive_OptionalPromptResult,
   Cli_Menu_Interactive_OptionalPromptResultPromise,
   Cli_Menu_Interactive_OptionalString,
@@ -111,10 +126,14 @@ async function pickOrCreateWorkerConfig(configDirs: Cli_Menu_Interactive_StringL
         return 'Use lowercase letters, digits, hyphens, or underscores starting with a letter or digit.';
       }
 
-      const candidateConfig: Cli_Menu_Interactive_String = join(Bootstrap.getConfigSubdir(APP_NAME, value.trim()), CONFIG_FILE_NAME);
+      try {
+        const candidateConfig: Cli_Menu_Interactive_String = join(Bootstrap.getConfigSubdirPath(APP_NAME, value.trim()), CONFIG_FILE_NAME);
 
-      if (existsSync(candidateConfig) === true) {
-        return `Worker folder "${value.trim()}" already exists.`;
+        if (existsSync(candidateConfig) === true) {
+          return `Worker folder "${value.trim()}" already exists.`;
+        }
+      } catch (error) {
+        return (error instanceof Error) ? error['message'] : String(error);
       }
 
       return true;
@@ -136,6 +155,246 @@ async function pickOrCreateWorkerConfig(configDirs: Cli_Menu_Interactive_StringL
 
     return undefined;
   }
+}
+
+/**
+ * Interactive - Manage Worker Folders.
+ *
+ * Opens the worker folder management submenu for migrating legacy root config
+ * files, renaming a worker folder, or deleting a folder with confirmation.
+ *
+ * @param {Cli_Menu_Interactive_String} activeConfigPath - Active config path.
+ *
+ * @returns {Cli_Menu_Interactive_OptionalStringPromise}
+ *
+ * @since 0.0.0
+ */
+async function manageWorkerFolders(activeConfigPath: Cli_Menu_Interactive_String): Cli_Menu_Interactive_OptionalStringPromise {
+  const legacyPresent: Cli_Menu_Interactive_Boolean = hasLegacyRootConfig();
+  const actionChoice: Cli_Menu_Interactive_OptionalPromptResult = await askPrompts({
+    type: 'select',
+    name: 'action',
+    message: 'Manage Worker Folders',
+    choices: [
+      {
+        title: (legacyPresent === true) ? 'Migrate Legacy Root Config (legacy files detected)' : 'Migrate Legacy Root Config',
+        value: 'migrate',
+      },
+      {
+        title: 'Rename Worker Folder',
+        value: 'rename',
+      },
+      {
+        title: 'Delete Worker Folder',
+        value: 'delete',
+      },
+      {
+        title: 'Back',
+        value: 'back',
+      },
+    ],
+  });
+
+  if (
+    actionChoice === undefined
+    || typeof actionChoice['action'] !== 'string'
+    || actionChoice['action'] === 'back'
+  ) {
+    return undefined;
+  }
+
+  const action: Cli_Menu_Interactive_String = actionChoice['action'];
+
+  if (action === 'migrate') {
+    if (legacyPresent === false) {
+      Logger.info('No legacy root config files found to migrate.');
+
+      return undefined;
+    }
+
+    const targetAnswer: Cli_Menu_Interactive_OptionalPromptResult = await askPrompts({
+      type: 'text',
+      name: 'targetFolder',
+      message: 'Target worker folder name:',
+      initial: DEFAULT_WORKER_FOLDER,
+      validate: (value) => {
+        if (typeof value !== 'string' || Bootstrap.isValidConfigSubdirName(value.trim()) === false) {
+          return 'Use lowercase letters, digits, hyphens, or underscores starting with a letter or digit.';
+        }
+
+        try {
+          Bootstrap.getConfigSubdirPath(APP_NAME, value.trim());
+        } catch (error) {
+          return (error instanceof Error) ? error['message'] : String(error);
+        }
+
+        return true;
+      },
+    });
+
+    if (targetAnswer === undefined || typeof targetAnswer['targetFolder'] !== 'string') {
+      return undefined;
+    }
+
+    try {
+      const result: Cli_Menu_Interactive_MigrateResult = migrateLegacyRootConfig(targetAnswer['targetFolder'].trim());
+
+      if (result['moved'].length > 0) {
+        Logger.info(`Migrated ${result['moved'].join(', ')} into "${result['targetPath']}".`);
+      }
+
+      if (result['skipped'].length > 0) {
+        Logger.warn(`Skipped existing entries in "${result['targetPath']}": ${result['skipped'].join(', ')}.`);
+      }
+
+      if (result['moved'].length === 0 && result['skipped'].length === 0) {
+        Logger.info('No legacy root config files found to migrate.');
+
+        return undefined;
+      }
+
+      const migratedConfig: Cli_Menu_Interactive_String = join(result['targetPath'], CONFIG_FILE_NAME);
+
+      return (existsSync(migratedConfig) === true) ? migratedConfig : undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  const folders: Cli_Menu_Interactive_StringList = listWorkerFolders();
+
+  if (folders.length === 0) {
+    Logger.info('No named worker folders found.');
+
+    return undefined;
+  }
+
+  if (action === 'rename') {
+    const pickFolder: Cli_Menu_Interactive_OptionalPromptResult = await askPrompts({
+      type: 'select',
+      name: 'folderDir',
+      message: 'Select a worker folder to rename',
+      choices: folders.map((folderDir) => ({
+        title: `${basename(folderDir)} (${folderDir})`,
+        value: folderDir,
+      })),
+    });
+
+    if (pickFolder === undefined || typeof pickFolder['folderDir'] !== 'string') {
+      return undefined;
+    }
+
+    const oldFolderDir: Cli_Menu_Interactive_String = pickFolder['folderDir'];
+    const oldName: Cli_Menu_Interactive_String = basename(oldFolderDir);
+    const newNameAnswer: Cli_Menu_Interactive_OptionalPromptResult = await askPrompts({
+      type: 'text',
+      name: 'newName',
+      message: `New name for "${oldName}":`,
+      validate: (value) => {
+        if (typeof value !== 'string' || Bootstrap.isValidConfigSubdirName(value.trim()) === false) {
+          return 'Use lowercase letters, digits, hyphens, or underscores starting with a letter or digit.';
+        }
+
+        if (value.trim() === oldName) {
+          return `Folder is already named "${oldName}".`;
+        }
+
+        try {
+          const candidateDir: Cli_Menu_Interactive_String = Bootstrap.getConfigSubdirPath(APP_NAME, value.trim());
+
+          if (existsSync(candidateDir) === true) {
+            return `Worker folder "${value.trim()}" already exists.`;
+          }
+        } catch (error) {
+          return (error instanceof Error) ? error['message'] : String(error);
+        }
+
+        return true;
+      },
+    });
+
+    if (newNameAnswer === undefined || typeof newNameAnswer['newName'] !== 'string') {
+      return undefined;
+    }
+
+    const newName: Cli_Menu_Interactive_String = newNameAnswer['newName'].trim();
+
+    try {
+      const newDir: Cli_Menu_Interactive_String = renameWorkerFolder(oldName, newName);
+
+      Logger.info(`Renamed worker folder "${oldName}" to "${newName}" at "${newDir}".`);
+
+      if (dirname(resolve(activeConfigPath)) === resolve(oldFolderDir)) {
+        return join(newDir, CONFIG_FILE_NAME);
+      }
+
+      return undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  if (action === 'delete') {
+    const pickFolder: Cli_Menu_Interactive_OptionalPromptResult = await askPrompts({
+      type: 'select',
+      name: 'folderDir',
+      message: 'Select a worker folder to delete',
+      choices: folders.map((folderDir) => ({
+        title: `${basename(folderDir)} (${folderDir})`,
+        value: folderDir,
+      })),
+    });
+
+    if (pickFolder === undefined || typeof pickFolder['folderDir'] !== 'string') {
+      return undefined;
+    }
+
+    const targetFolderDir: Cli_Menu_Interactive_String = pickFolder['folderDir'];
+    const targetName: Cli_Menu_Interactive_String = basename(targetFolderDir);
+    const confirmAnswer: Cli_Menu_Interactive_OptionalPromptResult = await askPrompts({
+      type: 'confirm',
+      name: 'confirmed',
+      message: `Delete worker folder "${targetName}" and all files inside it?`,
+      initial: false,
+    });
+
+    if (confirmAnswer === undefined || confirmAnswer['confirmed'] !== true) {
+      Logger.warn('Deletion cancelled.');
+
+      return undefined;
+    }
+
+    try {
+      deleteWorkerFolder(targetName);
+
+      Logger.info(`Deleted worker folder "${targetName}".`);
+
+      if (dirname(resolve(activeConfigPath)) === resolve(targetFolderDir)) {
+        const remainingConfigs: Cli_Menu_Interactive_StringList = discoverConfigDirs();
+        const nextConfigPath: Cli_Menu_Interactive_String = resolveActiveConfigPath();
+
+        if (remainingConfigs.length === 0) {
+          Logger.info(`No configs remaining. Created a fresh "${DEFAULT_WORKER_FOLDER}" config at "${nextConfigPath}".`);
+        } else {
+          Logger.info(`Switched active worker config to "${nextConfigPath}".`);
+        }
+
+        return nextConfigPath;
+      }
+
+      return undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  return undefined;
 }
 
 /**
@@ -212,6 +471,10 @@ export async function interactiveMenu(options: Cli_Menu_Interactive_Options = {}
           value: 'switch-worker',
         },
         {
+          title: 'Manage Worker Folders',
+          value: 'manage-workers',
+        },
+        {
           title: 'Exit',
           value: 'exit',
         },
@@ -254,6 +517,13 @@ export async function interactiveMenu(options: Cli_Menu_Interactive_Options = {}
       }
     } else if (section === 'switch-worker') {
       const nextPath: Cli_Menu_Interactive_OptionalString = await pickOrCreateWorkerConfig(discoverConfigDirs());
+
+      if (nextPath !== undefined) {
+        configPath = nextPath;
+        loadEnvForConfig(dirname(resolve(configPath)));
+      }
+    } else if (section === 'manage-workers') {
+      const nextPath: Cli_Menu_Interactive_OptionalString = await manageWorkerFolders(configPath);
 
       if (nextPath !== undefined) {
         configPath = nextPath;

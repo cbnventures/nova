@@ -86,6 +86,13 @@ import type {
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_UsesTheConfiguredRepositoryOnTheHomepage_ProjectDirectory,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_ValidatesDryRunWithoutWriting_Exists,
   Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_ValidatesDryRunWithoutWriting_OutputPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_CliIndexSource,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_ConfigIoSource,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_DeploySource,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_InteractiveSource,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_ItemSource,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_OutputPath,
+  Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_WorkspacePath,
   Tests_Cli_Scaffold_Tool_Serverless_Prompts_MockModule,
 } from '../../../../types/tests/cli/scaffold/tool/serverless.test.d.ts';
 
@@ -546,6 +553,71 @@ describe.sequential('CliScaffoldToolServerless.run', async () => {
 
     strictEqual(process.exitCode, undefined);
     strictEqual(exists, false);
+
+    return;
+  });
+
+  it('wires namespaced default seeding, worker-scoped env, non-creating validators, and worker folder management', async () => {
+    const outputPath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_OutputPath = join(sandboxRoot, 'cloudflare-worker-management');
+
+    process.chdir(sandboxRoot);
+
+    await CliScaffoldToolServerless.run({
+      install: false,
+      name: 'cloudflare-worker-management',
+      nonInteractive: true,
+      output: outputPath,
+      target: 'cloudflare-workers',
+      workspaceName: 'gateway',
+    });
+
+    const workspacePath: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_WorkspacePath = join(outputPath, 'packages', 'gateway');
+    const itemSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_ItemSource = await readFile(join(workspacePath, 'src', 'lib', 'item.ts'), 'utf-8');
+    const configIoSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_ConfigIoSource = await readFile(join(workspacePath, 'src', 'cli', 'commands', 'config-io.ts'), 'utf-8');
+    const deploySource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_DeploySource = await readFile(join(workspacePath, 'src', 'cli', 'commands', 'deploy.ts'), 'utf-8');
+    const cliIndexSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_CliIndexSource = await readFile(join(workspacePath, 'src', 'cli', 'index.ts'), 'utf-8');
+    const interactiveSource: Tests_Cli_Scaffold_Tool_Serverless_CliScaffoldToolServerlessRun_WiresNamespacedDefaultSeedingWorkerScopedEnvNonCreatingValidatorsAndWorkerFolderManagement_InteractiveSource = await readFile(join(workspacePath, 'src', 'cli', 'menu', 'interactive.ts'), 'utf-8');
+
+    // 1. Default namespaced first-run seeding + legacy root entries constant
+    strictEqual(itemSource.includes('DEFAULT_WORKER_FOLDER'), true);
+    strictEqual(itemSource.includes('\'default\''), true);
+    strictEqual(itemSource.includes('legacyRootConfigEntries'), true);
+    strictEqual(configIoSource.includes('Bootstrap.getConfigSubdir(APP_NAME, DEFAULT_WORKER_FOLDER)'), true);
+    strictEqual(configIoSource.includes('Bootstrap.getConfigDir(APP_NAME)'), false);
+    strictEqual(configIoSource.includes('Bootstrap.getConfigSubdirPath(APP_NAME, workerFolder)'), true);
+    strictEqual(configIoSource.includes('Bootstrap.migrateRootConfigToSubdir'), true);
+    strictEqual(configIoSource.includes('Bootstrap.renameConfigSubdir'), true);
+    strictEqual(configIoSource.includes('Bootstrap.deleteConfigSubdir'), true);
+
+    // 2. Active worker .env placement (never falls back to un-namespaced root)
+    strictEqual(deploySource.includes('Bootstrap.getConfigDir(APP_NAME)'), false);
+    strictEqual(deploySource.includes('writeEnvValue(ENV_CLOUDFLARE_TOKEN_KEY, token, configDir)'), true);
+
+    // 3. Non-creating prompt validators in interactive.ts
+    strictEqual(interactiveSource.includes('Bootstrap.getConfigSubdirPath(APP_NAME,'), true);
+    strictEqual(interactiveSource.includes('Bootstrap.getConfigSubdir('), false);
+
+    // 4. CLI worker migrate/rename/delete commands
+    strictEqual(cliIndexSource.includes('.command(\'migrate [target]\')'), true);
+    strictEqual(cliIndexSource.includes('.command(\'rename <old> <new>\')'), true);
+    strictEqual(cliIndexSource.includes('.command(\'delete <name>\')'), true);
+    strictEqual(cliIndexSource.includes('-y, --yes'), true);
+
+    // 5. Interactive TUI worker folder management & explicit delete confirmation
+    strictEqual(interactiveSource.includes('Manage Worker Folders'), true);
+    strictEqual(interactiveSource.includes('Migrate Legacy Root Config'), true);
+    strictEqual(interactiveSource.includes('Rename Worker Folder'), true);
+    strictEqual(interactiveSource.includes('Delete Worker Folder'), true);
+    strictEqual(interactiveSource.includes('initial: false'), true);
+
+    // 6. UX guards: pre-delete validation before --yes/prompt, migrate short-circuit, post-delete status log
+    strictEqual(cliIndexSource.includes('Bootstrap.getConfigSubdirPath(APP_NAME, name)'), true);
+    strictEqual(cliIndexSource.indexOf('Bootstrap.getConfigSubdirPath(APP_NAME, name)') < cliIndexSource.indexOf('Refusing to delete worker folder'), true);
+    strictEqual(interactiveSource.includes('if (legacyPresent === false)'), true);
+    strictEqual(interactiveSource.indexOf('if (legacyPresent === false)') < interactiveSource.indexOf('Target worker folder name:'), true);
+    strictEqual(interactiveSource.includes('const remainingConfigs: Cli_Menu_Interactive_StringList = discoverConfigDirs();'), true);
+    strictEqual(interactiveSource.includes('No configs remaining. Created a fresh'), true);
+    strictEqual(interactiveSource.includes('Switched active worker config to'), true);
 
     return;
   });

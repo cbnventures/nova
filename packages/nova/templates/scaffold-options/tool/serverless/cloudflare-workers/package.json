@@ -47,7 +47,7 @@
     "node": "[__SCAFFOLD_VERSION_NODE_ENGINE__]"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.63.0",
+    "@cbnventures/nova": "0.64.0",
     "chalk": "[__SCAFFOLD_VERSION_CHALK__]",
     "commander": "[__SCAFFOLD_VERSION_COMMANDER__]",
     "prompts": "[__SCAFFOLD_VERSION_PROMPTS__]",

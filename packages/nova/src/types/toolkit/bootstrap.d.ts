@@ -1,6 +1,21 @@
 import type { Dirent, Stats } from 'node:fs';
 
-import type { Shared_BootstrapEnvConfig, Shared_NovaConfigEnvironmentProfile } from '../shared.d.ts';
+import type { Shared_BootstrapEnvConfig, Shared_BootstrapMigrateRootConfigResult, Shared_NovaConfigEnvironmentProfile } from '../shared.d.ts';
+
+/**
+ * Toolkit - Bootstrap - Delete Config Subdir.
+ *
+ * @since 0.64.0
+ */
+export type Toolkit_Bootstrap_Runner_DeleteConfigSubdir_AppName = string;
+
+export type Toolkit_Bootstrap_Runner_DeleteConfigSubdir_SubdirName = string;
+
+export type Toolkit_Bootstrap_Runner_DeleteConfigSubdir_Returns = void;
+
+export type Toolkit_Bootstrap_Runner_DeleteConfigSubdir_SubdirPath = string;
+
+export type Toolkit_Bootstrap_Runner_DeleteConfigSubdir_ErrorCode = string | undefined;
 
 /**
  * Toolkit - Bootstrap - Describe Env Mismatches.
@@ -111,6 +126,29 @@ export type Toolkit_Bootstrap_Runner_GetConfigSubdir_RelativePath = string;
 export type Toolkit_Bootstrap_Runner_GetConfigSubdir_ExistingStats = Stats | undefined;
 
 export type Toolkit_Bootstrap_Runner_GetConfigSubdir_ErrorCode = string | undefined;
+
+/**
+ * Toolkit - Bootstrap - Get Config Subdir Path.
+ *
+ * @since 0.64.0
+ */
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_AppName = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_SubdirName = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_Returns = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ConfigDir = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ResolvedConfigDir = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_SubdirPath = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_RelativePath = string;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ExistingStats = Stats | undefined;
+
+export type Toolkit_Bootstrap_Runner_GetConfigSubdirPath_ErrorCode = string | undefined;
 
 /**
  * Toolkit - Bootstrap - Get Data Dir.
@@ -271,6 +309,55 @@ export type Toolkit_Bootstrap_Runner_LoadEnv_ControlKeys = readonly string[];
 export type Toolkit_Bootstrap_Runner_LoadEnv_InheritedValue = string | undefined;
 
 /**
+ * Toolkit - Bootstrap - Migrate Root Config To Subdir.
+ *
+ * @since 0.64.0
+ */
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_AppName = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_TargetSubdir = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Entries = string[];
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Returns = Shared_BootstrapMigrateRootConfigResult;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_TargetPath = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_ConfigDir = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_ResolvedConfigDir = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_UniqueEntries = string[];
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_CandidatePath = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_CandidateRelativePath = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealConfigDir = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_EntriesToMove = string[];
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Skipped = string[];
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_Missing = string[];
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourcePath = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourceStats = Stats | undefined;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_SourceErrorCode = string | undefined;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealSourcePath = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_RealRelativePath = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestPath = string;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestExists = boolean;
+
+export type Toolkit_Bootstrap_Runner_MigrateRootConfigToSubdir_DestErrorCode = string | undefined;
+
+/**
  * Toolkit - Bootstrap - Parse Env Value.
  *
  * @since 0.59.0
@@ -288,6 +375,29 @@ export type Toolkit_Bootstrap_Runner_ParseEnvValue_Result = string;
 export type Toolkit_Bootstrap_Runner_ParseEnvValue_Escaped = boolean;
 
 export type Toolkit_Bootstrap_Runner_ParseEnvValue_Position = number;
+
+/**
+ * Toolkit - Bootstrap - Rename Config Subdir.
+ *
+ * @since 0.64.0
+ */
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_AppName = string;
+
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldName = string;
+
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewName = string;
+
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_Returns = string;
+
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldPath = string;
+
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewPath = string;
+
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_OldErrorCode = string | undefined;
+
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewExists = boolean;
+
+export type Toolkit_Bootstrap_Runner_RenameConfigSubdir_NewErrorCode = string | undefined;
 
 /**
  * Toolkit - Bootstrap - Resolve Dir.
