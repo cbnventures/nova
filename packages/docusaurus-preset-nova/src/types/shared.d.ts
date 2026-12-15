@@ -5,6 +5,86 @@ import type {
 import type { ComponentType } from 'react';
 
 /**
+ * Shared - Analytics Consent Tracker.
+ *
+ * @since 0.65.0
+ */
+export type Shared_AnalyticsConsentTracker_Kind = 'googleAnalytics' | 'metaPixel' | 'clarity';
+
+export type Shared_AnalyticsConsentTracker_Id = string;
+
+export type Shared_AnalyticsConsentTracker_Tag = string;
+
+export type Shared_AnalyticsConsentTracker = {
+  kind: Shared_AnalyticsConsentTracker_Kind;
+  id: Shared_AnalyticsConsentTracker_Id;
+  tag: Shared_AnalyticsConsentTracker_Tag;
+};
+
+/**
+ * Shared - Analytics Consent Entry.
+ *
+ * @since 0.65.0
+ */
+export type Shared_AnalyticsConsentEntry_Tag = string;
+
+export type Shared_AnalyticsConsentEntry_Tracker_Load = () => Promise<boolean>;
+
+export type Shared_AnalyticsConsentEntry_Tracker_Start = () => undefined;
+
+export type Shared_AnalyticsConsentEntry_Tracker_Stop = () => undefined;
+
+export type Shared_AnalyticsConsentEntry_Tracker = {
+  load: Shared_AnalyticsConsentEntry_Tracker_Load;
+  start: Shared_AnalyticsConsentEntry_Tracker_Start;
+  stop: Shared_AnalyticsConsentEntry_Tracker_Stop;
+};
+
+export type Shared_AnalyticsConsentEntry_Active = boolean;
+
+export type Shared_AnalyticsConsentEntry_Generation = number;
+
+export type Shared_AnalyticsConsentEntry = {
+  tag: Shared_AnalyticsConsentEntry_Tag;
+  tracker: Shared_AnalyticsConsentEntry_Tracker;
+  active: Shared_AnalyticsConsentEntry_Active;
+  generation: Shared_AnalyticsConsentEntry_Generation;
+};
+
+/**
+ * Shared - Cookie Gate Api.
+ *
+ * The parts of `window.CookieGate` the preset uses. Every member is optional
+ * because the banner script may be missing, older, or still loading.
+ *
+ * @since 0.65.0
+ */
+export type Shared_CookieGateApi_Cleanup = () => void;
+
+export type Shared_CookieGateApi_Start = () => Shared_CookieGateApi_Cleanup;
+
+export type Shared_CookieGateApi_OnConsent = (tag: string, start: Shared_CookieGateApi_Start) => void;
+
+export type Shared_CookieGateApi_HasConsent = (tag: string) => boolean;
+
+export type Shared_CookieGateApi_State_Status = string;
+
+export type Shared_CookieGateApi_State = {
+  status: Shared_CookieGateApi_State_Status;
+};
+
+export type Shared_CookieGateApi_GetState = () => Shared_CookieGateApi_State;
+
+export type Shared_CookieGateApi_OpenPreferences = () => void;
+
+export type Shared_CookieGateApi = {
+  onConsent?: Shared_CookieGateApi_OnConsent;
+  hasConsent?: Shared_CookieGateApi_HasConsent;
+  getState?: Shared_CookieGateApi_GetState;
+  openPreferences?: Shared_CookieGateApi_OpenPreferences;
+};
+
+/**
  * Shared - Block Playground Entry.
  *
  * @since 0.50.0
@@ -1347,4 +1427,379 @@ export type Shared_I18nCoverageReport_Locales = Shared_I18nCoverageLocale[];
 
 export type Shared_I18nCoverageReport = {
   locales: Shared_I18nCoverageReport_Locales;
+};
+
+/**
+ * Shared - Cookie Gate Demo Fake Event.
+ *
+ * @since 0.65.0
+ */
+export type Shared_CookieGateDemoFakeEvent_Target = Shared_CookieGateDemoFakeNode | undefined;
+
+export type Shared_CookieGateDemoFakeEvent_PreventDefault = () => void;
+
+export type Shared_CookieGateDemoFakeEvent = {
+  target?: Shared_CookieGateDemoFakeEvent_Target;
+  preventDefault?: Shared_CookieGateDemoFakeEvent_PreventDefault;
+};
+
+/**
+ * Shared - Cookie Gate Demo Fake Listener.
+ *
+ * @since 0.65.0
+ */
+export type Shared_CookieGateDemoFakeListener = (this: Shared_CookieGateDemoFakeNode, event?: Shared_CookieGateDemoFakeEvent) => void;
+
+/**
+ * Shared - Cookie Gate Demo Fake Node.
+ *
+ * @since 0.65.0
+ */
+export type Shared_CookieGateDemoFakeNode_TagName = string;
+
+export type Shared_CookieGateDemoFakeNode_Attributes = Record<string, string>;
+
+export type Shared_CookieGateDemoFakeNode_Children = Shared_CookieGateDemoFakeNode[];
+
+export type Shared_CookieGateDemoFakeNode_Listeners = Record<string, Shared_CookieGateDemoFakeListener[]>;
+
+export type Shared_CookieGateDemoFakeNode_Text = string;
+
+export type Shared_CookieGateDemoFakeNode_Checked = boolean;
+
+export type Shared_CookieGateDemoFakeNode_Disabled = boolean;
+
+export type Shared_CookieGateDemoFakeNode_Open = boolean;
+
+export type Shared_CookieGateDemoFakeNode_Focused = boolean;
+
+export type Shared_CookieGateDemoFakeNode_Shadow = Shared_CookieGateDemoFakeNode | undefined;
+
+export type Shared_CookieGateDemoFakeNode_ParentNode = Shared_CookieGateDemoFakeNode | null;
+
+export type Shared_CookieGateDemoFakeNode_FirstChild = Shared_CookieGateDemoFakeNode | null;
+
+export type Shared_CookieGateDemoFakeNode_TextContent = string;
+
+export type Shared_CookieGateDemoFakeNode_Name = string;
+
+export type Shared_CookieGateDemoFakeNode_SetAttribute = (key: string, value: string) => void;
+
+export type Shared_CookieGateDemoFakeNode_GetAttribute = (key: string) => string | null;
+
+export type Shared_CookieGateDemoFakeNode_AppendChild = (child: Shared_CookieGateDemoFakeNode) => Shared_CookieGateDemoFakeNode;
+
+export type Shared_CookieGateDemoFakeNode_RemoveChild = (child: Shared_CookieGateDemoFakeNode) => Shared_CookieGateDemoFakeNode;
+
+export type Shared_CookieGateDemoFakeNode_AddEventListener = (type: string, listener: Shared_CookieGateDemoFakeListener) => void;
+
+export type Shared_CookieGateDemoFakeNode_Dispatch = (type: string, event?: Shared_CookieGateDemoFakeEvent) => void;
+
+export type Shared_CookieGateDemoFakeNode_Click = () => void;
+
+export type Shared_CookieGateDemoFakeNode_Focus = () => void;
+
+export type Shared_CookieGateDemoFakeNode_AttachShadow = () => Shared_CookieGateDemoFakeNode;
+
+export type Shared_CookieGateDemoFakeNode_ShowModal = () => void;
+
+export type Shared_CookieGateDemoFakeNode_Close = () => void;
+
+export type Shared_CookieGateDemoFakeNode = {
+  tagName: Shared_CookieGateDemoFakeNode_TagName;
+  attributes: Shared_CookieGateDemoFakeNode_Attributes;
+  children: Shared_CookieGateDemoFakeNode_Children;
+  listeners: Shared_CookieGateDemoFakeNode_Listeners;
+  text: Shared_CookieGateDemoFakeNode_Text;
+  checked: Shared_CookieGateDemoFakeNode_Checked;
+  disabled: Shared_CookieGateDemoFakeNode_Disabled;
+  open: Shared_CookieGateDemoFakeNode_Open;
+  focused: Shared_CookieGateDemoFakeNode_Focused;
+  shadow: Shared_CookieGateDemoFakeNode_Shadow;
+  parentNode: Shared_CookieGateDemoFakeNode_ParentNode;
+  readonly firstChild: Shared_CookieGateDemoFakeNode_FirstChild;
+  textContent: Shared_CookieGateDemoFakeNode_TextContent;
+  name: Shared_CookieGateDemoFakeNode_Name;
+  setAttribute: Shared_CookieGateDemoFakeNode_SetAttribute;
+  getAttribute: Shared_CookieGateDemoFakeNode_GetAttribute;
+  appendChild: Shared_CookieGateDemoFakeNode_AppendChild;
+  removeChild: Shared_CookieGateDemoFakeNode_RemoveChild;
+  addEventListener: Shared_CookieGateDemoFakeNode_AddEventListener;
+  dispatch: Shared_CookieGateDemoFakeNode_Dispatch;
+  click: Shared_CookieGateDemoFakeNode_Click;
+  focus: Shared_CookieGateDemoFakeNode_Focus;
+  attachShadow: Shared_CookieGateDemoFakeNode_AttachShadow;
+  showModal: Shared_CookieGateDemoFakeNode_ShowModal;
+  close: Shared_CookieGateDemoFakeNode_Close;
+};
+
+/**
+ * Shared - Cookie Gate Demo Fake Api.
+ *
+ * @since 0.65.0
+ */
+export type Shared_CookieGateDemoFakeApi_GetState = () => Record<string, unknown>;
+
+export type Shared_CookieGateDemoFakeApi_OpenPreferences = () => void;
+
+export type Shared_CookieGateDemoFakeApi = {
+  getState: Shared_CookieGateDemoFakeApi_GetState;
+  openPreferences: Shared_CookieGateDemoFakeApi_OpenPreferences;
+};
+
+/**
+ * Shared - Cookie Gate Demo Fake Browser.
+ *
+ * @since 0.65.0
+ */
+export type Shared_CookieGateDemoFakeBrowser_Observers = (() => void)[];
+
+export type Shared_CookieGateDemoFakeBrowser_MediaListeners = (() => void)[];
+
+export type Shared_CookieGateDemoFakeBrowser_DarkScheme = boolean;
+
+export type Shared_CookieGateDemoFakeBrowser_Document_ReadyState = string;
+
+export type Shared_CookieGateDemoFakeBrowser_Document_DocumentElement = Shared_CookieGateDemoFakeNode;
+
+export type Shared_CookieGateDemoFakeBrowser_Document_Body = Shared_CookieGateDemoFakeNode;
+
+export type Shared_CookieGateDemoFakeBrowser_Document_CreateElement = (tagName: string) => Shared_CookieGateDemoFakeNode;
+
+export type Shared_CookieGateDemoFakeBrowser_Document_CreateTextNode = (text: string) => Shared_CookieGateDemoFakeNode;
+
+export type Shared_CookieGateDemoFakeBrowser_Document_AddEventListener = Shared_CookieGateDemoFakeSpy;
+
+export type Shared_CookieGateDemoFakeBrowser_Document = {
+  readyState: Shared_CookieGateDemoFakeBrowser_Document_ReadyState;
+  documentElement: Shared_CookieGateDemoFakeBrowser_Document_DocumentElement;
+  body: Shared_CookieGateDemoFakeBrowser_Document_Body;
+  createElement: Shared_CookieGateDemoFakeBrowser_Document_CreateElement;
+  createTextNode: Shared_CookieGateDemoFakeBrowser_Document_CreateTextNode;
+  addEventListener: Shared_CookieGateDemoFakeBrowser_Document_AddEventListener;
+};
+
+export type Shared_CookieGateDemoFakeBrowser_Navigator_GlobalPrivacyControl = boolean;
+
+export type Shared_CookieGateDemoFakeBrowser_Navigator = {
+  globalPrivacyControl: Shared_CookieGateDemoFakeBrowser_Navigator_GlobalPrivacyControl;
+};
+
+export type Shared_CookieGateDemoFakeBrowser_Fetch = Shared_CookieGateDemoFakeSpy;
+
+export type Shared_CookieGateDemoFakeBrowser_LocalStorage_GetItem = Shared_CookieGateDemoFakeSpy;
+
+export type Shared_CookieGateDemoFakeBrowser_LocalStorage_SetItem = Shared_CookieGateDemoFakeSpy;
+
+export type Shared_CookieGateDemoFakeBrowser_LocalStorage_RemoveItem = Shared_CookieGateDemoFakeSpy;
+
+export type Shared_CookieGateDemoFakeBrowser_LocalStorage = {
+  getItem: Shared_CookieGateDemoFakeBrowser_LocalStorage_GetItem;
+  setItem: Shared_CookieGateDemoFakeBrowser_LocalStorage_SetItem;
+  removeItem: Shared_CookieGateDemoFakeBrowser_LocalStorage_RemoveItem;
+};
+
+export type Shared_CookieGateDemoFakeBrowser_MatchMedia = () => Shared_CookieGateDemoFakeMediaQuery;
+
+export type Shared_CookieGateDemoFakeBrowser_MutationObserver = Shared_CookieGateDemoFakeSpy;
+
+export type Shared_CookieGateDemoFakeBrowser_CookieGate = Shared_CookieGateDemoFakeApi | undefined;
+
+export type Shared_CookieGateDemoFakeBrowser = {
+  observers: Shared_CookieGateDemoFakeBrowser_Observers;
+  mediaListeners: Shared_CookieGateDemoFakeBrowser_MediaListeners;
+  darkScheme: Shared_CookieGateDemoFakeBrowser_DarkScheme;
+  document: Shared_CookieGateDemoFakeBrowser_Document;
+  navigator: Shared_CookieGateDemoFakeBrowser_Navigator;
+  fetch: Shared_CookieGateDemoFakeBrowser_Fetch;
+  localStorage: Shared_CookieGateDemoFakeBrowser_LocalStorage;
+  matchMedia: Shared_CookieGateDemoFakeBrowser_MatchMedia;
+  MutationObserver: Shared_CookieGateDemoFakeBrowser_MutationObserver;
+  CookieGate: Shared_CookieGateDemoFakeBrowser_CookieGate;
+};
+
+/**
+ * Shared - Cookie Gate Demo Fake Media Query.
+ *
+ * @since 0.65.0
+ */
+export type Shared_CookieGateDemoFakeMediaQuery_Matches = boolean;
+
+export type Shared_CookieGateDemoFakeMediaQuery_AddEventListener = (type: string, listener: () => void) => void;
+
+export type Shared_CookieGateDemoFakeMediaQuery = {
+  matches: Shared_CookieGateDemoFakeMediaQuery_Matches;
+  addEventListener: Shared_CookieGateDemoFakeMediaQuery_AddEventListener;
+};
+
+/**
+ * Shared - Cookie Gate Demo Fake Spy.
+ *
+ * @since 0.65.0
+ */
+export type Shared_CookieGateDemoFakeSpy_Mock_Calls = unknown[][];
+
+export type Shared_CookieGateDemoFakeSpy_Mock = {
+  calls: Shared_CookieGateDemoFakeSpy_Mock_Calls;
+};
+
+export type Shared_CookieGateDemoFakeSpy = {
+  mock: Shared_CookieGateDemoFakeSpy_Mock;
+};
+
+/**
+ * Shared - Analytics Consent Fake Listener.
+ *
+ * @since 0.65.0
+ */
+export type Shared_AnalyticsConsentFakeListener_Type = string;
+
+export type Shared_AnalyticsConsentFakeListener_Listener = () => void;
+
+export type Shared_AnalyticsConsentFakeListener = {
+  type: Shared_AnalyticsConsentFakeListener_Type;
+  listener: Shared_AnalyticsConsentFakeListener_Listener;
+};
+
+/**
+ * Shared - Analytics Consent Fake Script.
+ *
+ * @since 0.65.0
+ */
+export type Shared_AnalyticsConsentFakeScript_TagName = string;
+
+export type Shared_AnalyticsConsentFakeScript_Src = string;
+
+export type Shared_AnalyticsConsentFakeScript_Async = boolean;
+
+export type Shared_AnalyticsConsentFakeScript_Text = string;
+
+export type Shared_AnalyticsConsentFakeScript_Listeners = Shared_AnalyticsConsentFakeListener[];
+
+export type Shared_AnalyticsConsentFakeScript_AddEventListener = (this: Shared_AnalyticsConsentFakeScript, type: string, listener: () => void) => void;
+
+export type Shared_AnalyticsConsentFakeScript = {
+  tagName: Shared_AnalyticsConsentFakeScript_TagName;
+  src: Shared_AnalyticsConsentFakeScript_Src;
+  async: Shared_AnalyticsConsentFakeScript_Async;
+  text: Shared_AnalyticsConsentFakeScript_Text;
+  listeners: Shared_AnalyticsConsentFakeScript_Listeners;
+  addEventListener: Shared_AnalyticsConsentFakeScript_AddEventListener;
+};
+
+/**
+ * Shared - Analytics Consent Fake Gate Listener.
+ *
+ * @since 0.65.0
+ */
+export type Shared_AnalyticsConsentFakeGateListener_Tag = string;
+
+export type Shared_AnalyticsConsentFakeGateListener_Start = () => () => void;
+
+export type Shared_AnalyticsConsentFakeGateListener_Active = boolean;
+
+export type Shared_AnalyticsConsentFakeGateListener_Stop = (() => void) | undefined;
+
+export type Shared_AnalyticsConsentFakeGateListener = {
+  tag: Shared_AnalyticsConsentFakeGateListener_Tag;
+  start: Shared_AnalyticsConsentFakeGateListener_Start;
+  active: Shared_AnalyticsConsentFakeGateListener_Active;
+  stop: Shared_AnalyticsConsentFakeGateListener_Stop;
+};
+
+/**
+ * Shared - Analytics Consent Fake Gate.
+ *
+ * @since 0.65.0
+ */
+export type Shared_AnalyticsConsentFakeGate_Granted = Record<string, boolean>;
+
+export type Shared_AnalyticsConsentFakeGate_Listeners = Shared_AnalyticsConsentFakeGateListener[];
+
+export type Shared_AnalyticsConsentFakeGate_OnConsent = (this: Shared_AnalyticsConsentFakeGate, tag: string, start: Shared_AnalyticsConsentFakeGateListener_Start) => void;
+
+export type Shared_AnalyticsConsentFakeGate_HasConsent = (this: Shared_AnalyticsConsentFakeGate, tag: string) => boolean;
+
+export type Shared_AnalyticsConsentFakeGate_Notify = (this: Shared_AnalyticsConsentFakeGate) => void;
+
+export type Shared_AnalyticsConsentFakeGate_Set = (this: Shared_AnalyticsConsentFakeGate, tag: string, value: boolean) => void;
+
+export type Shared_AnalyticsConsentFakeGate = {
+  granted: Shared_AnalyticsConsentFakeGate_Granted;
+  listeners: Shared_AnalyticsConsentFakeGate_Listeners;
+  onConsent: Shared_AnalyticsConsentFakeGate_OnConsent;
+  hasConsent: Shared_AnalyticsConsentFakeGate_HasConsent;
+  notify: Shared_AnalyticsConsentFakeGate_Notify;
+  set: Shared_AnalyticsConsentFakeGate_Set;
+};
+
+/**
+ * Shared - Analytics Consent Fake Browser.
+ *
+ * @since 0.65.0
+ */
+export type Shared_AnalyticsConsentFakeBrowser_CookieGate = Shared_AnalyticsConsentFakeGate;
+
+export type Shared_AnalyticsConsentFakeBrowser_Calls = unknown[][];
+
+export type Shared_AnalyticsConsentFakeBrowser_Scripts = Shared_AnalyticsConsentFakeScript[];
+
+export type Shared_AnalyticsConsentFakeBrowser_Timers = (() => void)[];
+
+export type Shared_AnalyticsConsentFakeBrowser_WindowListeners = Shared_AnalyticsConsentFakeListener[];
+
+export type Shared_AnalyticsConsentFakeBrowser_DocumentListeners = Shared_AnalyticsConsentFakeListener[];
+
+export type Shared_AnalyticsConsentFakeBrowser_Location_Hostname = string;
+
+export type Shared_AnalyticsConsentFakeBrowser_Location_Href = string;
+
+export type Shared_AnalyticsConsentFakeBrowser_Location = {
+  hostname: Shared_AnalyticsConsentFakeBrowser_Location_Hostname;
+  href: Shared_AnalyticsConsentFakeBrowser_Location_Href;
+};
+
+export type Shared_AnalyticsConsentFakeBrowser_Document_ReadyState = string;
+
+export type Shared_AnalyticsConsentFakeBrowser_Document_Title = string;
+
+export type Shared_AnalyticsConsentFakeBrowser_Document_CookieWrites = string[];
+
+export type Shared_AnalyticsConsentFakeBrowser_Document_Cookie = string;
+
+export type Shared_AnalyticsConsentFakeBrowser_Document_CreateElement = (tagName: string) => Shared_AnalyticsConsentFakeScript;
+
+export type Shared_AnalyticsConsentFakeBrowser_Document_Head_AppendChild = (script: Shared_AnalyticsConsentFakeScript) => Shared_AnalyticsConsentFakeScript;
+
+export type Shared_AnalyticsConsentFakeBrowser_Document_Head = {
+  appendChild: Shared_AnalyticsConsentFakeBrowser_Document_Head_AppendChild;
+};
+
+export type Shared_AnalyticsConsentFakeBrowser_Document_AddEventListener = (type: string, listener: () => void) => void;
+
+export type Shared_AnalyticsConsentFakeBrowser_Document = {
+  readyState: Shared_AnalyticsConsentFakeBrowser_Document_ReadyState;
+  title: Shared_AnalyticsConsentFakeBrowser_Document_Title;
+  cookieWrites: Shared_AnalyticsConsentFakeBrowser_Document_CookieWrites;
+  cookie: Shared_AnalyticsConsentFakeBrowser_Document_Cookie;
+  createElement: Shared_AnalyticsConsentFakeBrowser_Document_CreateElement;
+  head: Shared_AnalyticsConsentFakeBrowser_Document_Head;
+  addEventListener: Shared_AnalyticsConsentFakeBrowser_Document_AddEventListener;
+};
+
+export type Shared_AnalyticsConsentFakeBrowser_AddEventListener = (type: string, listener: () => void) => void;
+
+export type Shared_AnalyticsConsentFakeBrowser_SetTimeout = (callback: () => void) => number;
+
+export type Shared_AnalyticsConsentFakeBrowser = {
+  CookieGate: Shared_AnalyticsConsentFakeBrowser_CookieGate;
+  calls: Shared_AnalyticsConsentFakeBrowser_Calls;
+  scripts: Shared_AnalyticsConsentFakeBrowser_Scripts;
+  timers: Shared_AnalyticsConsentFakeBrowser_Timers;
+  windowListeners: Shared_AnalyticsConsentFakeBrowser_WindowListeners;
+  documentListeners: Shared_AnalyticsConsentFakeBrowser_DocumentListeners;
+  location: Shared_AnalyticsConsentFakeBrowser_Location;
+  document: Shared_AnalyticsConsentFakeBrowser_Document;
+  addEventListener: Shared_AnalyticsConsentFakeBrowser_AddEventListener;
+  setTimeout: Shared_AnalyticsConsentFakeBrowser_SetTimeout;
 };

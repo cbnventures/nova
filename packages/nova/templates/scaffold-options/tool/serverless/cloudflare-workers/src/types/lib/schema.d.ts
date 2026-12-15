@@ -24,21 +24,49 @@ export type Lib_Schema_ConfigSchema = z.ZodObject<{
 }>;
 
 export type Lib_Schema_CloudflareError = {
+  code?: number | undefined;
   message: string;
+};
+
+export type Lib_Schema_CloudflareResultInfo = {
+  total_pages?: number | undefined;
 };
 
 export type Lib_Schema_CloudflareEnvelope = {
   success: boolean;
   errors: Lib_Schema_CloudflareError[];
   result?: unknown;
+  result_info?: Lib_Schema_CloudflareResultInfo | undefined;
 };
 
 export type Lib_Schema_CloudflareEnvelopeSchema = z.ZodObject<{
   success: z.ZodBoolean;
   errors: z.ZodDefault<z.ZodArray<z.ZodObject<{
+    code: z.ZodOptional<z.ZodNumber>;
     message: z.ZodString;
   }>>>;
   result: z.ZodOptional<z.ZodUnknown>;
+  result_info: z.ZodOptional<z.ZodObject<{
+    total_pages: z.ZodOptional<z.ZodNumber>;
+  }>>;
+}>;
+
+export type Lib_Schema_CloudflareAccount = {
+  id: string;
+  name: string;
+};
+
+export type Lib_Schema_CloudflareAccountsSchema = z.ZodArray<z.ZodObject<{
+  id: z.ZodString;
+  name: z.ZodString;
+}>>;
+
+export type Lib_Schema_CloudflareWorkersSubdomain = {
+  subdomain: string;
+};
+
+export type Lib_Schema_CloudflareWorkersSubdomainSchema = z.ZodObject<{
+  subdomain: z.ZodString;
 }>;
 
 export type Lib_Schema_CloudflareZone = {
@@ -56,6 +84,14 @@ export type Lib_Schema_CloudflareZonesSchema = z.ZodArray<z.ZodObject<{
     id: z.ZodString;
   }>;
 }>>;
+
+export type Lib_Schema_CloudflareTokenVerify = {
+  status: string;
+};
+
+export type Lib_Schema_CloudflareTokenVerifySchema = z.ZodObject<{
+  status: z.ZodString;
+}>;
 
 export type Lib_Schema_CloudflareWorkerDomain = {
   hostname: string;

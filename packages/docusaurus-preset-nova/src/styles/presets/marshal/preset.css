@@ -185,6 +185,12 @@ body {
   background-color: var(--nova-marshal-bg);
 }
 
+/*
+ * The grain uses no blend mode. Inside the body's stacking context it had nothing
+ * to blend with, so it looked the same, and a blend mode there stops Chrome from
+ * painting backdrop blur, such as the frosted-glass cookie banner's.
+ */
+
 body::before {
   content: "";
   position: fixed;
@@ -192,7 +198,6 @@ body::before {
   background-image: var(--nova-marshal-grain);
   pointer-events: none;
   z-index: -1;
-  mix-blend-mode: multiply;
   opacity: 0.6;
 }
 
@@ -203,7 +208,6 @@ main,
 }
 
 [data-theme="dark"] body::before {
-  mix-blend-mode: overlay;
   opacity: 0.55;
 }
 

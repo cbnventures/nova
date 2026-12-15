@@ -1,5 +1,6 @@
 import type { TranslationFile } from '@docusaurus/types';
 
+import type { NovaPresetCookieGateDemo } from '../../nova-config.d.ts';
 import type {
   Lib_WebpackCache_ConfigureWebpackCache_Cache,
   Lib_WebpackCache_ConfigureWebpackCache_MergeStrategy,
@@ -176,6 +177,8 @@ export type Index_Runner_Default_CssPresetDirectory = string;
 
 export type Index_Runner_Default_CssPresetPath = string;
 
+export type Index_Runner_Default_CssPresetCookieGatePath = string;
+
 export type Index_Runner_Default_CssPresetBlocksDirectory = string;
 
 export type Index_Runner_Default_CssPresetBlockFiles = string[];
@@ -250,6 +253,21 @@ export type Index_Runner_Default_GeneratedProgressBarPath = string;
 export type Index_Runner_Default_SearchConfig = Options_PluginOptions_Search | undefined;
 
 export type Index_Runner_Default_GeneratedProgressBar = string;
+
+export type Index_Runner_Default_CookieGateServer_Endpoint = string;
+
+export type Index_Runner_Default_CookieGateServer_BannerId = string;
+
+export type Index_Runner_Default_CookieGateServer = {
+  endpoint: Index_Runner_Default_CookieGateServer_Endpoint;
+  bannerId: Index_Runner_Default_CookieGateServer_BannerId;
+} | undefined;
+
+export type Index_Runner_Default_CookieGateDemo = NovaPresetCookieGateDemo | undefined;
+
+export type Index_Runner_Default_GeneratedCookieGateDemoPath = string;
+
+export type Index_Runner_Default_GeneratedCookieGateDemo = string;
 
 export type Index_Runner_Default_ReturnsConfigureWebpackReturns = {
   cache?: Index_Runner_Default_ReturnsConfigureWebpackReturns_Cache;

@@ -1,4 +1,4 @@
-import type { Lib_Cloudflare_ZoneInfo } from '../../lib/cloudflare.d.ts';
+import type { Lib_Cloudflare_Account, Lib_Cloudflare_ZoneInfo } from '../../lib/cloudflare.d.ts';
 import type { Lib_Schema_Config, Lib_Schema_Settings } from '../../lib/schema.d.ts';
 
 /**
@@ -7,6 +7,8 @@ import type { Lib_Schema_Config, Lib_Schema_Settings } from '../../lib/schema.d.
  * @since 0.0.0
  */
 export type Cli_Commands_Deploy_EnvKey = string;
+
+export type Cli_Commands_Deploy_PermissionsFailedHeading = string;
 
 /**
  * Deploy.
@@ -164,6 +166,31 @@ export type Cli_Commands_Deploy_GetZoneInfo_Returns = Promise<Lib_Cloudflare_Zon
  *
  * @since 0.0.0
  */
+export type Cli_Commands_Deploy_EnsurePermissions_Token = string;
+
+export type Cli_Commands_Deploy_EnsurePermissions_ZoneId = string | undefined;
+
+export type Cli_Commands_Deploy_EnsurePermissions_AccountId = string;
+
+export type Cli_Commands_Deploy_EnsurePermissions_Interactive = boolean;
+
+export type Cli_Commands_Deploy_EnsurePermissions_Missing = string[];
+
+export type Cli_Commands_Deploy_EnsurePermissions_MissingMessage = string;
+
+export type Cli_Commands_Deploy_EnsurePermissions_CancelState = {
+  cancelled: boolean;
+};
+
+export type Cli_Commands_Deploy_EnsurePermissions_PromptResult = Record<string, unknown>;
+
+export type Cli_Commands_Deploy_EnsurePermissions_Returns = Promise<boolean>;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
 export type Cli_Commands_Deploy_VerifyPermissions_Token = string;
 
 export type Cli_Commands_Deploy_VerifyPermissions_BaseDomain = string;
@@ -172,17 +199,51 @@ export type Cli_Commands_Deploy_VerifyPermissions_Interactive = boolean;
 
 export type Cli_Commands_Deploy_VerifyPermissions_ZoneInfo = Lib_Cloudflare_ZoneInfo;
 
-export type Cli_Commands_Deploy_VerifyPermissions_Missing = string[];
+export type Cli_Commands_Deploy_VerifyPermissions_Granted = boolean;
 
-export type Cli_Commands_Deploy_VerifyPermissions_MissingMessage = string;
+export type Cli_Commands_Deploy_VerifyPermissions_Returns = Promise<Lib_Cloudflare_ZoneInfo | undefined>;
 
-export type Cli_Commands_Deploy_VerifyPermissions_CancelState = {
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_ResolveAccountId_Token = string;
+
+export type Cli_Commands_Deploy_ResolveAccountId_ConfigDir = string;
+
+export type Cli_Commands_Deploy_ResolveAccountId_Interactive = boolean;
+
+export type Cli_Commands_Deploy_ResolveAccountId_Accounts = Lib_Cloudflare_Account[];
+
+export type Cli_Commands_Deploy_ResolveAccountId_ConfiguredId = string | undefined;
+
+export type Cli_Commands_Deploy_ResolveAccountId_ConfiguredAccount = Lib_Cloudflare_Account | undefined;
+
+export type Cli_Commands_Deploy_ResolveAccountId_OnlyAccount = Lib_Cloudflare_Account | undefined;
+
+export type Cli_Commands_Deploy_ResolveAccountId_CancelState = {
   cancelled: boolean;
 };
 
-export type Cli_Commands_Deploy_VerifyPermissions_PromptResult = Record<string, unknown>;
+export type Cli_Commands_Deploy_ResolveAccountId_PromptResult = Record<string, unknown>;
 
-export type Cli_Commands_Deploy_VerifyPermissions_Returns = Promise<Lib_Cloudflare_ZoneInfo | undefined>;
+export type Cli_Commands_Deploy_ResolveAccountId_Returns = Promise<string | undefined>;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_GetWorkersDevUrl_Token = string;
+
+export type Cli_Commands_Deploy_GetWorkersDevUrl_AccountId = string;
+
+export type Cli_Commands_Deploy_GetWorkersDevUrl_WorkerName = string;
+
+export type Cli_Commands_Deploy_GetWorkersDevUrl_Subdomain = string | undefined;
+
+export type Cli_Commands_Deploy_GetWorkersDevUrl_Returns = Promise<string | undefined>;
 
 /**
  * Deploy.
@@ -201,9 +262,15 @@ export type Cli_Commands_Deploy_Deploy_Settings = Lib_Schema_Settings;
 
 export type Cli_Commands_Deploy_Deploy_Token = string | undefined;
 
-export type Cli_Commands_Deploy_Deploy_ZoneInfo = Lib_Cloudflare_ZoneInfo | undefined;
+export type Cli_Commands_Deploy_Deploy_WorkersDev = boolean;
 
 export type Cli_Commands_Deploy_Deploy_AccountId = string | undefined;
+
+export type Cli_Commands_Deploy_Deploy_WorkersDevUrl = string | undefined;
+
+export type Cli_Commands_Deploy_Deploy_ZoneInfo = Lib_Cloudflare_ZoneInfo | undefined;
+
+export type Cli_Commands_Deploy_Deploy_Granted = boolean;
 
 export type Cli_Commands_Deploy_Deploy_WranglerTomlPath = string;
 

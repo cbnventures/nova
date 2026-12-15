@@ -130,7 +130,7 @@ npm install @node-rs/jieba
 ## Activation at a Glance
 
 - **Automatic:** docs, blog, pages, sitemap, SVGR, Shiki, icon scanning, theme infrastructure, bundle-size checking, and locale-aware RTL processing.
-- **CookieGate** uses the [`cookieGate` preset option](/docs/facades/docusaurus-preset/reference/preset-options#cookiegate) to load a consent banner and add a footer privacy choices button. It disables Nova's direct analytics integrations.
+- **CookieGate** uses the [`cookieGate` preset option](/docs/facades/docusaurus-preset/reference/preset-options#cookiegate) to load a consent banner styled to match the active preset and add a footer privacy choices button. With `demo: true`, it shows a local demo banner that saves and sends nothing instead. With a real banner, preset analytics load only after the visitor allows them; with the demo banner, they never load.
 - **Nova preset option:** Google Analytics, Meta Pixel, and Microsoft Clarity through `analytics.googleAnalytics`, `analytics.metaPixel`, and `analytics.clarity`; search through `search`, route progress through `progressBar`, and dynamic icons through `iconSafelist`.
 - **Root Docusaurus option:** Mermaid parsing through `markdown.mermaid: true`.
 - **Optional site install:** `@node-rs/jieba` only for Chinese search.

@@ -1,8 +1,13 @@
 import { z } from 'zod';
 
+import { cloudflareAccountIdPattern, cloudflareZoneIdPattern, dnsLabelPattern } from './regex.js';
+
 import type {
+  Lib_Schema_CloudflareAccountsSchema,
   Lib_Schema_CloudflareEnvelopeSchema,
+  Lib_Schema_CloudflareTokenVerifySchema,
   Lib_Schema_CloudflareWorkerDomainsSchema,
+  Lib_Schema_CloudflareWorkersSubdomainSchema,
   Lib_Schema_CloudflareZonesSchema,
   Lib_Schema_ConfigSchema,
   Lib_Schema_CreateDefaultConfig_Returns,
@@ -47,9 +52,38 @@ const configSchema: Lib_Schema_ConfigSchema = z.object({
 const cloudflareEnvelopeSchema: Lib_Schema_CloudflareEnvelopeSchema = z.object({
   success: z.boolean(),
   errors: z.array(z.object({
+    code: z.number().optional(),
     message: z.string(),
   })).default([]),
   result: z.unknown().optional(),
+  result_info: z.object({
+    total_pages: z.number().int().optional(),
+  }).optional(),
+});
+
+/**
+ * Schema - Cloudflare Accounts Schema.
+ *
+ * Validates one page of the account list returned by Cloudflare's GET
+ * /accounts endpoint, used when no custom domain zone names the account.
+ *
+ * @since 0.0.0
+ */
+const cloudflareAccountsSchema: Lib_Schema_CloudflareAccountsSchema = z.array(z.object({
+  id: z.string().regex(cloudflareAccountIdPattern),
+  name: z.string(),
+}));
+
+/**
+ * Schema - Cloudflare Workers Subdomain Schema.
+ *
+ * Validates the account subdomain returned by Cloudflare's GET
+ * /accounts/{account_id}/workers/subdomain endpoint as one DNS label.
+ *
+ * @since 0.0.0
+ */
+const cloudflareWorkersSubdomainSchema: Lib_Schema_CloudflareWorkersSubdomainSchema = z.object({
+  subdomain: z.string().regex(dnsLabelPattern),
 });
 
 /**
@@ -61,12 +95,24 @@ const cloudflareEnvelopeSchema: Lib_Schema_CloudflareEnvelopeSchema = z.object({
  * @since 0.0.0
  */
 const cloudflareZonesSchema: Lib_Schema_CloudflareZonesSchema = z.array(z.object({
-  id: z.string(),
+  id: z.string().regex(cloudflareZoneIdPattern),
   name: z.string(),
   account: z.object({
-    id: z.string(),
+    id: z.string().regex(cloudflareAccountIdPattern),
   }),
 }));
+
+/**
+ * Schema - Cloudflare Token Verify Schema.
+ *
+ * Validates the result of Cloudflare's GET /user/tokens/verify and
+ * /accounts/{account_id}/tokens/verify endpoints, which report the token status.
+ *
+ * @since 0.0.0
+ */
+const cloudflareTokenVerifySchema: Lib_Schema_CloudflareTokenVerifySchema = z.object({
+  status: z.string(),
+});
 
 /**
  * Schema - Cloudflare Worker Domains Schema.
@@ -117,8 +163,11 @@ function createDefaultConfig(): Lib_Schema_CreateDefaultConfig_Returns {
 }
 
 export {
+  cloudflareAccountsSchema,
   cloudflareEnvelopeSchema,
+  cloudflareTokenVerifySchema,
   cloudflareWorkerDomainsSchema,
+  cloudflareWorkersSubdomainSchema,
   cloudflareZonesSchema,
   configSchema,
   createDefaultConfig,

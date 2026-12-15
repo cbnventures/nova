@@ -1,5 +1,15 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.65.0 - 2026-12-15
+
+### UPDATED
+- With `cookieGate` set, the preset's Google Analytics, Meta Pixel, and Microsoft Clarity now run after CookieGate consent instead of staying off. Nothing is added to the page head before consent. Each tracker loads only after the visitor allows its CookieGate tag (`google_analytics`, `meta_pixel`, or `microsoft_clarity` by default, changeable with `cookieGate.tags`) and stops, with its cookies deleted, when the visitor takes that back. Google Analytics counts page changes through its own history tracking, as it does without CookieGate.
+
+### ADDED
+- Set `cookieGate: { demo: true }` to show a demo CookieGate banner without a CookieGate server. It looks like the default CookieGate banner, uses the preset styling, lists two sample analytics categories instead of real vendors, and says it is a demo powered by CookieGate. Its buttons, preferences panel, and footer **Your Privacy Choices** button work, but choices stay in the open page: nothing is saved or sent, no CookieGate script loads, and no analytics run.
+- CookieGate banners now match the active preset automatically. When `cookieGate` is set, Nova loads a small stylesheet for that preset that maps its colors, fonts, corners, and shadows to the CookieGate `--cg-*` style variables and restyles the banner title, buttons, and preference rows, in light and dark mode. Each preset has its own look for every CookieGate design (`docs-native`, `minimal-bar`, `floating-card`, and `frosted-glass`), and the design you pick in CookieGate decides which one shows. Real banners need CookieGate v1.1.0 or later for these looks; older versions show the default look. Accept and reject keep one shared button style, and sites without `cookieGate` load nothing extra.
+- The CookieGate demo banner can show any CookieGate design and position. Set `design` (`docs-native`, `minimal-bar`, `floating-card`, or `frosted-glass`) and `position` (`bottom-right`, `bottom-left`, or `bottom-bar`) next to `demo: true`. Any other value stops the build with an error that lists the allowed values. Without them, the demo shows the `docs-native` banner in the bottom-right corner.
+
 ## 0.64.1 - 2026-12-15
 
 No changes.

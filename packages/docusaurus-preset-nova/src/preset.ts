@@ -1,6 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { cookieGateTagDefaults } from './lib/cookie-gate.js';
 import { resolveModulePathForSite } from './lib/module-loader.js';
 import { rehypeShiki } from './lib/rehype-shiki.js';
 import { getShikiThemes } from './lib/shiki-themes.js';
@@ -8,10 +9,14 @@ import { getShikiThemes } from './lib/shiki-themes.js';
 import type {
   Preset_Preset_AnalyticsOptions,
   Preset_Preset_AnalyticsPlugin,
+  Preset_Preset_AnalyticsPluginOptions,
   Preset_Preset_BlogPlugin,
   Preset_Preset_BlogRehypePlugins,
   Preset_Preset_BundleGuardPlugin,
   Preset_Preset_Context,
+  Preset_Preset_CookieGate,
+  Preset_Preset_CookieGateServer,
+  Preset_Preset_CookieGateTags,
   Preset_Preset_CurrentDirectory,
   Preset_Preset_CurrentFilePath,
   Preset_Preset_DocsPlugin,
@@ -59,8 +64,10 @@ function preset(context: Preset_Preset_Context, options: Preset_Preset_Options):
   const themes: Preset_Preset_Themes = [];
   const pluginOptions: Preset_Preset_PluginOptions = options['plugins'] ?? {};
 
-  // Until consent categories are mapped, never register direct trackers with CookieGate.
-  const analyticsOptions: Preset_Preset_AnalyticsOptions = (options['cookieGate'] === undefined) ? (options['analytics'] ?? {}) : {};
+  // A real CookieGate banner gates the trackers by consent. The demo banner never grants consent, so it gets none.
+  const cookieGate: Preset_Preset_CookieGate = options['cookieGate'];
+  const cookieGateServer: Preset_Preset_CookieGateServer = (cookieGate !== undefined && 'endpoint' in cookieGate) ? cookieGate : undefined;
+  const analyticsOptions: Preset_Preset_AnalyticsOptions = (cookieGate === undefined || cookieGateServer !== undefined) ? (options['analytics'] ?? {}) : {};
 
   // Resolve the directory of this compiled preset module so local plugin and
   // theme paths can be constructed without a runtime file-existence check that
@@ -183,13 +190,25 @@ function preset(context: Preset_Preset_Context, options: Preset_Preset_Options):
     || analyticsOptions['metaPixel'] !== undefined
     || analyticsOptions['clarity'] !== undefined
   ) {
+    const analyticsPluginOptions: Preset_Preset_AnalyticsPluginOptions = {
+      googleAnalytics: analyticsOptions['googleAnalytics'],
+      metaPixel: analyticsOptions['metaPixel'],
+      clarity: analyticsOptions['clarity'],
+    };
+
+    if (cookieGateServer !== undefined) {
+      const cookieGateTags: Preset_Preset_CookieGateTags = cookieGateServer['tags'] ?? {};
+
+      Reflect.set(analyticsPluginOptions, 'cookieGateTags', {
+        googleAnalytics: cookieGateTags['googleAnalytics'] ?? cookieGateTagDefaults['googleAnalytics'],
+        metaPixel: cookieGateTags['metaPixel'] ?? cookieGateTagDefaults['metaPixel'],
+        clarity: cookieGateTags['clarity'] ?? cookieGateTagDefaults['clarity'],
+      });
+    }
+
     const analyticsPlugin: Preset_Preset_AnalyticsPlugin = [
       resolve(currentDirectory, 'plugins/analytics/index.js'),
-      {
-        googleAnalytics: analyticsOptions['googleAnalytics'],
-        metaPixel: analyticsOptions['metaPixel'],
-        clarity: analyticsOptions['clarity'],
-      },
+      analyticsPluginOptions,
     ];
 
     plugins.push(analyticsPlugin);

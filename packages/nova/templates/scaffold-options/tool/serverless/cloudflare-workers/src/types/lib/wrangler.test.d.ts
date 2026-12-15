@@ -15,6 +15,8 @@ export type Lib_WranglerTest_SpawnStatus = number | null;
 
 export type Lib_WranglerTest_OriginalToken = string | undefined;
 
+export type Lib_WranglerTest_OriginalAccountId = string | undefined;
+
 export type Lib_WranglerTest_Deployed = boolean;
 
 export type Lib_WranglerTest_SpawnArguments = unknown[];

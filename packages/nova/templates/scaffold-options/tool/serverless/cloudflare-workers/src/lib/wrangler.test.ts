@@ -12,6 +12,7 @@ import { Runner as WranglerAdapter } from './wrangler.js';
 
 import type {
   Lib_WranglerTest_Deployed,
+  Lib_WranglerTest_OriginalAccountId,
   Lib_WranglerTest_OriginalToken,
   Lib_WranglerTest_SpawnArguments,
   Lib_WranglerTest_SpawnOptions,
@@ -59,6 +60,7 @@ function spawnResult(status: Lib_WranglerTest_SpawnStatus): Lib_WranglerTest_Spa
 
 describe('Wrangler adapter', () => {
   const originalToken: Lib_WranglerTest_OriginalToken = process.env['CLOUDFLARE_API_TOKEN'];
+  const originalAccountId: Lib_WranglerTest_OriginalAccountId = process.env['CLOUDFLARE_ACCOUNT_ID'];
 
   afterEach(() => {
     vi.mocked(spawnSync).mockReset();
@@ -67,6 +69,12 @@ describe('Wrangler adapter', () => {
       Reflect.deleteProperty(process.env, 'CLOUDFLARE_API_TOKEN');
     } else {
       Reflect.set(process.env, 'CLOUDFLARE_API_TOKEN', originalToken);
+    }
+
+    if (originalAccountId === undefined) {
+      Reflect.deleteProperty(process.env, 'CLOUDFLARE_ACCOUNT_ID');
+    } else {
+      Reflect.set(process.env, 'CLOUDFLARE_ACCOUNT_ID', originalAccountId);
     }
 
     return;
@@ -112,6 +120,26 @@ describe('Wrangler adapter', () => {
     const spawnOptions: Lib_WranglerTest_SpawnOptions = (spawnArguments[2] ?? {}) as Lib_WranglerTest_SpawnOptions;
 
     expect(spawnOptions['cwd']).toBe('/workers/worker-a');
+
+    return;
+  });
+
+  it('passes the account ID to the Wrangler subprocess only', () => {
+    Reflect.set(process.env, 'CLOUDFLARE_ACCOUNT_ID', 'shell-account');
+
+    vi.mocked(spawnSync).mockReturnValueOnce(spawnResult(0));
+
+    WranglerAdapter.deploy('/workers/worker-a/wrangler.toml', 'worker-a-token', 'account-123');
+
+    const spawnArguments: Lib_WranglerTest_SpawnArguments = vi.mocked(spawnSync).mock.calls[0] ?? [];
+    const spawnOptions: Lib_WranglerTest_SpawnOptions = (spawnArguments[2] ?? {}) as Lib_WranglerTest_SpawnOptions;
+
+    expect(spawnOptions['env']).toEqual(expect.objectContaining({
+      CLOUDFLARE_ACCOUNT_ID: 'account-123',
+      CLOUDFLARE_API_TOKEN: 'worker-a-token',
+    }));
+
+    expect(process.env['CLOUDFLARE_ACCOUNT_ID']).toBe('shell-account');
 
     return;
   });

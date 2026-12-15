@@ -207,7 +207,7 @@ describe.sequential('CliScaffoldToolServerless.run', async () => {
     strictEqual(configIoSource.includes('worker create <name>'), true);
     strictEqual(deploySource.includes('onCancel'), true);
     strictEqual(deploySource.includes('Logger.warn(\'Deployment cancelled.\')'), true);
-    strictEqual(deploySource.includes('Logger.warn(\'Update your token at https://dash.cloudflare.com/profile/api-tokens\')'), true);
+    strictEqual(deploySource.includes('Logger.warn(\'Update your user API token at https://dash.cloudflare.com/profile/api-tokens, or your account API token under Manage account > Account API tokens.\')'), true);
     strictEqual(deploySource.includes('".env" or the environment'), true);
     strictEqual(interactiveSource.includes('Bootstrap.isValidConfigSubdirName'), true);
     strictEqual(workerSource.includes('export function createWorker'), true);

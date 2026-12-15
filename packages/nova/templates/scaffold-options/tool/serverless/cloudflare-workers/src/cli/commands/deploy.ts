@@ -6,6 +6,8 @@ import prompts from 'prompts';
 
 import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
 import { APP_NAME, DEFAULT_WORKER_FOLDER } from '../../lib/item.js';
+import { cloudflareAccountIdPattern } from '../../lib/regex.js';
+import { removeControlCharacters } from '../../lib/text.js';
 import { Runner as WranglerAdapter } from '../../lib/wrangler.js';
 import {
   loadConfigSync,
@@ -20,13 +22,30 @@ import type {
   Cli_Commands_Deploy_Deploy_ConfigDir,
   Cli_Commands_Deploy_Deploy_ConfigPath,
   Cli_Commands_Deploy_Deploy_Deployed,
+  Cli_Commands_Deploy_Deploy_Granted,
   Cli_Commands_Deploy_Deploy_Interactive,
   Cli_Commands_Deploy_Deploy_Returns,
   Cli_Commands_Deploy_Deploy_Settings,
   Cli_Commands_Deploy_Deploy_Token,
+  Cli_Commands_Deploy_Deploy_WorkersDev,
+  Cli_Commands_Deploy_Deploy_WorkersDevUrl,
   Cli_Commands_Deploy_Deploy_WranglerTomlPath,
   Cli_Commands_Deploy_Deploy_ZoneInfo,
+  Cli_Commands_Deploy_EnsurePermissions_AccountId,
+  Cli_Commands_Deploy_EnsurePermissions_CancelState,
+  Cli_Commands_Deploy_EnsurePermissions_Interactive,
+  Cli_Commands_Deploy_EnsurePermissions_Missing,
+  Cli_Commands_Deploy_EnsurePermissions_MissingMessage,
+  Cli_Commands_Deploy_EnsurePermissions_PromptResult,
+  Cli_Commands_Deploy_EnsurePermissions_Returns,
+  Cli_Commands_Deploy_EnsurePermissions_Token,
+  Cli_Commands_Deploy_EnsurePermissions_ZoneId,
   Cli_Commands_Deploy_EnvKey,
+  Cli_Commands_Deploy_GetWorkersDevUrl_AccountId,
+  Cli_Commands_Deploy_GetWorkersDevUrl_Returns,
+  Cli_Commands_Deploy_GetWorkersDevUrl_Subdomain,
+  Cli_Commands_Deploy_GetWorkersDevUrl_Token,
+  Cli_Commands_Deploy_GetWorkersDevUrl_WorkerName,
   Cli_Commands_Deploy_GetZoneInfo_BaseDomain,
   Cli_Commands_Deploy_GetZoneInfo_Candidates,
   Cli_Commands_Deploy_GetZoneInfo_Parts,
@@ -43,6 +62,7 @@ import type {
   Cli_Commands_Deploy_ParseEnvValue_Result,
   Cli_Commands_Deploy_ParseEnvValue_Returns,
   Cli_Commands_Deploy_ParseEnvValue_TrimmedValue,
+  Cli_Commands_Deploy_PermissionsFailedHeading,
   Cli_Commands_Deploy_ReadEnvFileValue_Content,
   Cli_Commands_Deploy_ReadEnvFileValue_EnvPath,
   Cli_Commands_Deploy_ReadEnvFileValue_Key,
@@ -57,6 +77,16 @@ import type {
   Cli_Commands_Deploy_ReadEnvValue_Key,
   Cli_Commands_Deploy_ReadEnvValue_ProcessValue,
   Cli_Commands_Deploy_ReadEnvValue_Returns,
+  Cli_Commands_Deploy_ResolveAccountId_Accounts,
+  Cli_Commands_Deploy_ResolveAccountId_CancelState,
+  Cli_Commands_Deploy_ResolveAccountId_ConfigDir,
+  Cli_Commands_Deploy_ResolveAccountId_ConfiguredAccount,
+  Cli_Commands_Deploy_ResolveAccountId_ConfiguredId,
+  Cli_Commands_Deploy_ResolveAccountId_Interactive,
+  Cli_Commands_Deploy_ResolveAccountId_OnlyAccount,
+  Cli_Commands_Deploy_ResolveAccountId_PromptResult,
+  Cli_Commands_Deploy_ResolveAccountId_Returns,
+  Cli_Commands_Deploy_ResolveAccountId_Token,
   Cli_Commands_Deploy_ResolveApiToken_CancelState,
   Cli_Commands_Deploy_ResolveApiToken_ConfigDir,
   Cli_Commands_Deploy_ResolveApiToken_EnvToken,
@@ -65,11 +95,8 @@ import type {
   Cli_Commands_Deploy_ResolveApiToken_Returns,
   Cli_Commands_Deploy_ResolveApiToken_Token,
   Cli_Commands_Deploy_VerifyPermissions_BaseDomain,
-  Cli_Commands_Deploy_VerifyPermissions_CancelState,
+  Cli_Commands_Deploy_VerifyPermissions_Granted,
   Cli_Commands_Deploy_VerifyPermissions_Interactive,
-  Cli_Commands_Deploy_VerifyPermissions_Missing,
-  Cli_Commands_Deploy_VerifyPermissions_MissingMessage,
-  Cli_Commands_Deploy_VerifyPermissions_PromptResult,
   Cli_Commands_Deploy_VerifyPermissions_Returns,
   Cli_Commands_Deploy_VerifyPermissions_Token,
   Cli_Commands_Deploy_VerifyPermissions_ZoneInfo,
@@ -99,6 +126,26 @@ import type {
  * @since 0.0.0
  */
 const ENV_CLOUDFLARE_TOKEN_KEY: Cli_Commands_Deploy_EnvKey = 'CLOUDFLARE_API_TOKEN';
+
+/**
+ * Deploy - Env Cloudflare Account ID Key.
+ *
+ * Environment variable naming the Cloudflare account for a workers.dev deploy
+ * when the API token can reach more than one account.
+ *
+ * @since 0.0.0
+ */
+const ENV_CLOUDFLARE_ACCOUNT_ID_KEY: Cli_Commands_Deploy_EnvKey = 'CLOUDFLARE_ACCOUNT_ID';
+
+/**
+ * Deploy - Permissions Failed Heading.
+ *
+ * First line shown above the failed permission labels, in both the
+ * non-interactive error and the interactive warning.
+ *
+ * @since 0.0.0
+ */
+const PERMISSIONS_FAILED_HEADING: Cli_Commands_Deploy_PermissionsFailedHeading = 'Cloudflare API token needs these permissions:';
 
 /**
  * Deploy - Is Env Value Tail.
@@ -395,7 +442,7 @@ async function resolveApiToken(
       throw new Error('No Cloudflare API token found. Set CLOUDFLARE_API_TOKEN in ".env" or the environment, or run interactive mode.');
     }
 
-    Logger.warn('No Cloudflare API token found. Create a custom token at https://dash.cloudflare.com/profile/api-tokens.');
+    Logger.warn('No Cloudflare API token found. Create a user API token at https://dash.cloudflare.com/profile/api-tokens, or an account API token under Manage account > Account API tokens.');
   }
 
   const cancelState: Cli_Commands_Deploy_ResolveApiToken_CancelState = { cancelled: false };
@@ -471,6 +518,74 @@ async function getZoneInfo(
 }
 
 /**
+ * Deploy - Ensure Permissions.
+ *
+ * Verifies that the token has Workers Scripts permission on the account, plus
+ * Workers Routes on the zone when a custom domain zone is given. Interactive
+ * mode lets the user fix the token and retry; false means the user cancelled.
+ *
+ * @param {Cli_Commands_Deploy_EnsurePermissions_Token}       token       - Token.
+ * @param {Cli_Commands_Deploy_EnsurePermissions_ZoneId}      zoneId      - Zone id.
+ * @param {Cli_Commands_Deploy_EnsurePermissions_AccountId}   accountId   - Account id.
+ * @param {Cli_Commands_Deploy_EnsurePermissions_Interactive} interactive - Interactive.
+ *
+ * @returns {Cli_Commands_Deploy_EnsurePermissions_Returns}
+ *
+ * @since 0.0.0
+ */
+async function ensurePermissions(
+  token: Cli_Commands_Deploy_EnsurePermissions_Token,
+  zoneId: Cli_Commands_Deploy_EnsurePermissions_ZoneId,
+  accountId: Cli_Commands_Deploy_EnsurePermissions_AccountId,
+  interactive: Cli_Commands_Deploy_EnsurePermissions_Interactive,
+): Cli_Commands_Deploy_EnsurePermissions_Returns {
+  const missing: Cli_Commands_Deploy_EnsurePermissions_Missing = await CloudflareClient.findMissingPermissions(token, zoneId, accountId);
+
+  if (missing.length === 0) {
+    return true;
+  }
+
+  if (interactive === false) {
+    const missingMessage: Cli_Commands_Deploy_EnsurePermissions_MissingMessage = [
+      PERMISSIONS_FAILED_HEADING,
+      ...missing.map((permission) => `  - ${permission}`),
+      '',
+      'Update your user API token at https://dash.cloudflare.com/profile/api-tokens, or your account API token under Manage account > Account API tokens.',
+    ].join('\n');
+
+    throw new Error(missingMessage);
+  }
+
+  Logger.warn(PERMISSIONS_FAILED_HEADING);
+
+  for (const permission of missing) {
+    Logger.warn(`  - ${permission}`);
+  }
+
+  Logger.warn('Update your user API token at https://dash.cloudflare.com/profile/api-tokens, or your account API token under Manage account > Account API tokens.');
+
+  const cancelState: Cli_Commands_Deploy_EnsurePermissions_CancelState = { cancelled: false };
+  const promptResult: Cli_Commands_Deploy_EnsurePermissions_PromptResult = await prompts({
+    type: 'confirm',
+    name: 'ready',
+    message: 'Permissions updated? Press Enter to retry.',
+    initial: true,
+  }, {
+    onCancel: () => {
+      Reflect.set(cancelState, 'cancelled', true);
+
+      return false;
+    },
+  });
+
+  if (cancelState['cancelled'] === true || promptResult['ready'] !== true) {
+    return false;
+  }
+
+  return ensurePermissions(token, zoneId, accountId, interactive);
+}
+
+/**
  * Deploy - Verify Permissions.
  *
  * Resolves the Cloudflare zone for base_domain and verifies that the token
@@ -490,37 +605,72 @@ async function verifyPermissions(
   interactive: Cli_Commands_Deploy_VerifyPermissions_Interactive,
 ): Cli_Commands_Deploy_VerifyPermissions_Returns {
   const zoneInfo: Cli_Commands_Deploy_VerifyPermissions_ZoneInfo = await getZoneInfo(token, baseDomain);
-  const missing: Cli_Commands_Deploy_VerifyPermissions_Missing = await CloudflareClient.findMissingPermissions(token, zoneInfo['zoneId'], zoneInfo['accountId']);
+  const granted: Cli_Commands_Deploy_VerifyPermissions_Granted = await ensurePermissions(token, zoneInfo['zoneId'], zoneInfo['accountId'], interactive);
 
-  if (missing.length === 0) {
-    return zoneInfo;
+  return (granted === true) ? zoneInfo : undefined;
+}
+
+/**
+ * Deploy - Resolve Account ID.
+ *
+ * Picks the workers.dev account: CLOUDFLARE_ACCOUNT_ID (from the .env beside
+ * config.json, then the shell) when the token reaches it, else the only account,
+ * else an interactive choice. Returns undefined when the user cancels the choice.
+ *
+ * @param {Cli_Commands_Deploy_ResolveAccountId_Token}       token       - Token.
+ * @param {Cli_Commands_Deploy_ResolveAccountId_ConfigDir}   configDir   - Config dir.
+ * @param {Cli_Commands_Deploy_ResolveAccountId_Interactive} interactive - Interactive.
+ *
+ * @returns {Cli_Commands_Deploy_ResolveAccountId_Returns}
+ *
+ * @since 0.0.0
+ */
+export async function resolveAccountId(
+  token: Cli_Commands_Deploy_ResolveAccountId_Token,
+  configDir: Cli_Commands_Deploy_ResolveAccountId_ConfigDir,
+  interactive: Cli_Commands_Deploy_ResolveAccountId_Interactive,
+): Cli_Commands_Deploy_ResolveAccountId_Returns {
+  const accounts: Cli_Commands_Deploy_ResolveAccountId_Accounts = await CloudflareClient.listAccounts(token);
+
+  if (accounts.length === 0) {
+    throw new Error('This API token can\'t reach any Cloudflare account. Give it access to the account that should run the Worker at https://dash.cloudflare.com/profile/api-tokens.');
+  }
+
+  const configuredId: Cli_Commands_Deploy_ResolveAccountId_ConfiguredId = readEnvValue(ENV_CLOUDFLARE_ACCOUNT_ID_KEY, configDir);
+
+  if (configuredId !== undefined) {
+    if (cloudflareAccountIdPattern.test(configuredId) === false) {
+      throw new Error('CLOUDFLARE_ACCOUNT_ID in ".env" or the environment is not a valid account ID. An account ID is 32 characters long and uses only 0-9 and a-f.');
+    }
+
+    const configuredAccount: Cli_Commands_Deploy_ResolveAccountId_ConfiguredAccount = accounts.find((account) => account['id'].toLowerCase() === configuredId.toLowerCase());
+
+    if (configuredAccount === undefined) {
+      throw new Error(`CLOUDFLARE_ACCOUNT_ID ending in "${configuredId.slice(-4)}" is not an account this API token can reach. Check the account ID in ".env" or the environment.`);
+    }
+
+    return configuredAccount['id'];
+  }
+
+  const onlyAccount: Cli_Commands_Deploy_ResolveAccountId_OnlyAccount = (accounts.length === 1) ? accounts[0] : undefined;
+
+  if (onlyAccount !== undefined) {
+    return onlyAccount['id'];
   }
 
   if (interactive === false) {
-    const missingMessage: Cli_Commands_Deploy_VerifyPermissions_MissingMessage = [
-      'Cloudflare API token is missing required permissions:',
-      ...missing.map((permission) => `  - ${permission}`),
-      '',
-      'Update your token at https://dash.cloudflare.com/profile/api-tokens',
-    ].join('\n');
-
-    throw new Error(missingMessage);
+    throw new Error('This API token can reach more than one Cloudflare account. Set CLOUDFLARE_ACCOUNT_ID in ".env" or the environment, or run interactive mode.');
   }
 
-  Logger.warn('Cloudflare API token is missing the following permissions:');
-
-  for (const permission of missing) {
-    Logger.warn(`  - ${permission}`);
-  }
-
-  Logger.warn('Update your token at https://dash.cloudflare.com/profile/api-tokens');
-
-  const cancelState: Cli_Commands_Deploy_VerifyPermissions_CancelState = { cancelled: false };
-  const promptResult: Cli_Commands_Deploy_VerifyPermissions_PromptResult = await prompts({
-    type: 'confirm',
-    name: 'ready',
-    message: 'Permissions updated? Press Enter to retry.',
-    initial: true,
+  const cancelState: Cli_Commands_Deploy_ResolveAccountId_CancelState = { cancelled: false };
+  const promptResult: Cli_Commands_Deploy_ResolveAccountId_PromptResult = await prompts({
+    type: 'select',
+    name: 'accountId',
+    message: 'Which Cloudflare account should run this Worker?',
+    choices: accounts.map((account) => ({
+      title: `${removeControlCharacters(account['name'])} (${account['id']})`,
+      value: account['id'],
+    })),
   }, {
     onCancel: () => {
       Reflect.set(cancelState, 'cancelled', true);
@@ -529,19 +679,45 @@ async function verifyPermissions(
     },
   });
 
-  if (cancelState['cancelled'] === true || promptResult['ready'] !== true) {
+  if (cancelState['cancelled'] === true || typeof promptResult['accountId'] !== 'string') {
     return undefined;
   }
 
-  return verifyPermissions(token, baseDomain, interactive);
+  Logger.info(`Set CLOUDFLARE_ACCOUNT_ID=${promptResult['accountId']} in "${join(configDir, '.env')}" to skip this question next time.`);
+
+  return promptResult['accountId'];
+}
+
+/**
+ * Deploy - Get Workers Dev URL.
+ *
+ * Builds the https://<worker_name>.<subdomain>.workers.dev address from the
+ * account's workers.dev subdomain, or returns undefined when none is registered.
+ *
+ * @param {Cli_Commands_Deploy_GetWorkersDevUrl_Token}      token      - Token.
+ * @param {Cli_Commands_Deploy_GetWorkersDevUrl_AccountId}  accountId  - Account id.
+ * @param {Cli_Commands_Deploy_GetWorkersDevUrl_WorkerName} workerName - Worker name.
+ *
+ * @returns {Cli_Commands_Deploy_GetWorkersDevUrl_Returns}
+ *
+ * @since 0.0.0
+ */
+export async function getWorkersDevUrl(
+  token: Cli_Commands_Deploy_GetWorkersDevUrl_Token,
+  accountId: Cli_Commands_Deploy_GetWorkersDevUrl_AccountId,
+  workerName: Cli_Commands_Deploy_GetWorkersDevUrl_WorkerName,
+): Cli_Commands_Deploy_GetWorkersDevUrl_Returns {
+  const subdomain: Cli_Commands_Deploy_GetWorkersDevUrl_Subdomain = await CloudflareClient.getWorkersSubdomain(token, accountId);
+
+  return (subdomain !== undefined) ? `https://${workerName}.${subdomain}.workers.dev` : undefined;
 }
 
 /**
  * Deploy - Deploy.
  *
- * Loads .env, validates config.json, verifies the Cloudflare API token and
- * optional custom-domain zone permissions, generates wrangler.toml, and runs
- * the packaged Wrangler deploy command.
+ * Validates config.json and the API token, finds the account (from the domain
+ * zone, or for workers.dev with its subdomain), checks permissions, generates
+ * wrangler.toml, runs Wrangler, and prints the workers.dev URL when there is one.
  *
  * @param {Cli_Commands_Deploy_Deploy_ConfigPath}  configPath    - Config path.
  * @param {Cli_Commands_Deploy_Deploy_Interactive} [interactive] - Interactive.
@@ -573,9 +749,11 @@ export async function deploy(
     return;
   }
 
+  const workersDev: Cli_Commands_Deploy_Deploy_WorkersDev = settings['base_domain'] === '';
   let accountId: Cli_Commands_Deploy_Deploy_AccountId = undefined;
+  let workersDevUrl: Cli_Commands_Deploy_Deploy_WorkersDevUrl = undefined;
 
-  if (settings['base_domain'] !== '') {
+  if (workersDev === false) {
     Logger.info('Verifying Cloudflare zone and API token permissions...');
 
     const zoneInfo: Cli_Commands_Deploy_Deploy_ZoneInfo = await verifyPermissions(token, settings['base_domain'], interactive);
@@ -587,6 +765,35 @@ export async function deploy(
     }
 
     accountId = zoneInfo['accountId'];
+  } else {
+    Logger.info('No custom domain set. Finding the Cloudflare account for workers.dev...');
+
+    accountId = await resolveAccountId(token, configDir, interactive);
+
+    if (accountId === undefined) {
+      Logger.warn('Deployment cancelled.');
+
+      return;
+    }
+
+    Logger.info('Verifying API token permissions...');
+
+    const granted: Cli_Commands_Deploy_Deploy_Granted = await ensurePermissions(token, undefined, accountId, interactive);
+
+    if (granted === false) {
+      Logger.warn('Deployment cancelled.');
+
+      return;
+    }
+
+    Logger.info('Looking up the workers.dev subdomain...');
+
+    // Wrangler only checks the subdomain after uploading, so stop here first when there is none.
+    workersDevUrl = await getWorkersDevUrl(token, accountId, settings['worker_name']);
+
+    if (workersDevUrl === undefined) {
+      throw new Error(`This Cloudflare account has no workers.dev subdomain yet, so the Worker would have no public address. Register one at https://dash.cloudflare.com/${encodeURIComponent(accountId)}/workers/onboarding, then run deploy again.`);
+    }
   }
 
   Logger.info('Generating "wrangler.toml" and staged Worker bundle...');
@@ -597,13 +804,17 @@ export async function deploy(
 
   Logger.info('Deploying Worker via Wrangler...');
 
-  const deployed: Cli_Commands_Deploy_Deploy_Deployed = WranglerAdapter.deploy(wranglerTomlPath, token);
+  const deployed: Cli_Commands_Deploy_Deploy_Deployed = WranglerAdapter.deploy(wranglerTomlPath, token, accountId);
 
   if (deployed === false) {
     throw new Error('Wrangler deployment failed.');
   }
 
   Logger.info(`Deploy complete for "${settings['worker_name']}".`);
+
+  if (workersDevUrl !== undefined) {
+    Logger.info(`Worker URL: ${workersDevUrl}`);
+  }
 
   return;
 }

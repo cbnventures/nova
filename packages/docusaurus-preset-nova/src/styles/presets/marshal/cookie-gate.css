@@ -1,0 +1,183 @@
+/**
+ * Marshal - CookieGate banner styles.
+ *
+ * Loaded only when the `cookieGate` option is set. Maps marshal's ledger,
+ * ink, shape, and depth tokens to the CookieGate `--cg-*` style contract,
+ * then restyles the banner's shadow parts so it reads as a marshal ledger
+ * sheet: 4px ledger corners, flat depth, IBM Plex Serif title, and the
+ * uppercase monospace secondary-CTA button with sharp corners. Accept and
+ * reject share one button style so neither choice stands out.
+ *
+ * @since 0.65.0
+ */
+
+/* ============================
+ * 1. Style Contract
+ * ============================ */
+
+[id="cookiegate-root"] {
+  --cg-bg: var(--nova-marshal-bg);
+  --cg-surface: var(--nova-color-surface-raised);
+  --cg-fg: var(--nova-marshal-ink);
+  --cg-muted: color-mix(in srgb, var(--cg-fg) 72%, var(--cg-bg));
+  --cg-accent: var(--nova-color-primary-700);
+  --cg-accent-fg: var(--nova-marshal-bg);
+  --cg-border: var(--nova-marshal-border);
+  --cg-radius: var(--nova-marshal-radius-ledger);
+  --cg-shadow: var(--nova-depth-card-shadow);
+  --cg-font: var(--nova-font-body);
+  --cg-mask-bg: color-mix(in srgb, var(--nova-color-primary-950), transparent 40%);
+  --cg-glass-bg: color-mix(in srgb, var(--nova-marshal-bg), transparent 12%);
+  --cg-btn-bg: transparent;
+  --cg-btn-hover: transparent;
+  --cg-btn-border: var(--nova-marshal-border);
+  --cg-focus: var(--nova-color-accent-600);
+}
+
+[data-theme="dark"] [id="cookiegate-root"] {
+  --cg-accent: var(--nova-color-primary-300);
+  --cg-focus: var(--nova-color-accent-500);
+}
+
+/* ============================
+ * 2. Title
+ * ============================ */
+
+[id="cookiegate-root"]::part(title),
+[id="cookiegate-root"]::part(modal-header) {
+  font-family: var(--nova-font-display);
+}
+
+/* ============================
+ * 3. Buttons
+ * ============================ */
+
+[id="cookiegate-root"]::part(button) {
+  font-family: var(--nova-font-code);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--nova-color-primary-700);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  border-radius: var(--nova-marshal-radius-sharp);
+
+  transition: border-color var(--nova-marshal-transition), color var(--nova-marshal-transition);
+}
+
+[id="cookiegate-root"]::part(button):enabled:hover,
+[id="cookiegate-root"]::part(button):enabled:focus-visible {
+  color: var(--nova-color-primary-800);
+
+  border-color: var(--nova-color-primary-700);
+}
+
+[data-theme="dark"] [id="cookiegate-root"]::part(button) {
+  color: var(--nova-color-primary-300);
+}
+
+[data-theme="dark"] [id="cookiegate-root"]::part(button):enabled:hover,
+[data-theme="dark"] [id="cookiegate-root"]::part(button):enabled:focus-visible {
+  color: var(--nova-color-primary-200);
+
+  border-color: var(--nova-color-primary-400);
+}
+
+/* ============================
+ * 4. Preference Rows
+ * ============================ */
+
+[id="cookiegate-root"]::part(tag) {
+  border-radius: var(--nova-marshal-radius-sharp);
+}
+
+[id="cookiegate-root"]::part(toggle) {
+  background: color-mix(in srgb, var(--cg-fg) 30%, var(--cg-bg));
+  border-color: var(--cg-muted);
+}
+
+[data-theme="dark"] [id="cookiegate-root"]::part(toggle) {
+  background: color-mix(in srgb, var(--cg-fg) 45%, var(--cg-bg));
+}
+
+[id="cookiegate-root"]::part(toggle):checked {
+  background: var(--cg-accent);
+  border-color: var(--cg-accent);
+}
+
+/* ============================
+ * 5. Designs
+ * ============================ */
+
+/*
+ * One look per CookieGate design, picked by the `data-cg-design` attribute
+ * CookieGate sets on the banner host. `docs-native` keeps the styles above;
+ * the other designs keep marshal's colors, fonts, and focus ring.
+ */
+
+/*
+ * CookieGate's own `.cg-design-minimal-bar .cg-card` already squares the bar and
+ * sets its shadow, so these two only flatten the preferences pop-up to match.
+ */
+
+[id="cookiegate-root"][data-cg-design="minimal-bar"] {
+  --cg-radius: 0;
+  --cg-shadow: none;
+}
+
+[id="cookiegate-root"][data-cg-design="minimal-bar"]::part(button) {
+  padding: 0.5rem 0.875rem;
+
+  border-radius: calc(var(--nova-marshal-radius-sharp) / 2);
+}
+
+[id="cookiegate-root"][data-cg-design="floating-card"] {
+  --cg-radius: calc(var(--nova-marshal-radius-ledger) + 6px);
+  --cg-shadow: 0 4px 12px color-mix(in srgb, var(--nova-color-primary-950), transparent 88%),
+    0 20px 48px color-mix(in srgb, var(--nova-color-primary-950), transparent 78%);
+}
+
+/*
+ * A dark shadow disappears on a near-black page, so dark mode lifts the card with a light
+ * ring and glow. Marshal's dark primary needs lighter shades (300/400) and a stronger
+ * glow (66%) to show.
+ */
+
+[data-theme="dark"] [id="cookiegate-root"][data-cg-design="floating-card"] {
+  --cg-shadow: 0 0 0 1px color-mix(in srgb, var(--nova-color-primary-300), transparent 40%),
+    0 0 56px 8px color-mix(in srgb, var(--nova-color-primary-400), transparent 66%);
+}
+
+[id="cookiegate-root"][data-cg-design="frosted-glass"] {
+  --cg-radius: calc(var(--nova-marshal-radius-ledger) + 12px);
+  --cg-shadow: 0 8px 32px color-mix(in srgb, var(--nova-color-primary-950), transparent 86%);
+  --cg-glass-bg: color-mix(in srgb, var(--cg-surface), transparent 12%);
+  --cg-border: color-mix(in srgb, var(--cg-fg), transparent 80%);
+
+  /*
+   * The glass lets the page through and text can't rely on the blur, so the glass is 88%
+   * solid, body text is stronger than the 72% base, and light mode links go one shade
+   * darker, to keep 4.5:1 over the darkest or lightest page.
+   */
+  --cg-muted: color-mix(in srgb, var(--cg-fg) 85%, var(--cg-bg));
+  --cg-accent: var(--nova-color-primary-800);
+}
+
+[data-theme="dark"] [id="cookiegate-root"][data-cg-design="frosted-glass"] {
+  --cg-shadow: 0 8px 32px color-mix(in srgb, var(--nova-color-primary-950), transparent 55%);
+  --cg-accent: var(--nova-color-primary-300);
+}
+
+/* Buttons take the frosted link shade so their labels stay readable on the glass too. */
+
+[id="cookiegate-root"][data-cg-design="frosted-glass"]::part(button) {
+  color: var(--cg-accent);
+
+  border-radius: 9999px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [id="cookiegate-root"][data-cg-design="frosted-glass"] {
+    --cg-glass-bg: var(--cg-bg);
+  }
+}

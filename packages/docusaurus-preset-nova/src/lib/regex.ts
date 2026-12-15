@@ -29,6 +29,196 @@ export const LIB_REGEX_COOKIE_GATE_ORIGIN = /^https:\/\/[^@/?#\\\s]+\/?$/;
 export const LIB_REGEX_COOKIE_GATE_BANNER_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 /**
+ * Lib - Regex - Cookie Gate Tag Key.
+ *
+ * Matches a CookieGate tag key: a lowercase letter, then lowercase letters,
+ * digits, hyphens or underscores, up to 64 characters.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_TAG_KEY = /^[a-z][a-z0-9_-]{0,63}$/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Light Block.
+ *
+ * Captures the body of the top-level `[id="cookiegate-root"]` rule in a
+ * preset's `cookie-gate.css`. Use with the `m` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_LIGHT_BLOCK = /^\[id="cookiegate-root"\] \{([^}]*)\}/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Dark Block.
+ *
+ * Captures the body of the `[data-theme="dark"] [id="cookiegate-root"]`
+ * rule in a preset's `cookie-gate.css`. Use with the `m` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_DARK_BLOCK = /^\[data-theme="dark"\] \[id="cookiegate-root"\] \{([^}]*)\}/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Accent Declaration.
+ *
+ * Matches a `--cg-accent` declaration that points at a token. Use with the
+ * `m` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_ACCENT_DECLARATION = /^\s*--cg-accent: var\(/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Raw Color.
+ *
+ * Matches a hex, color function, or named color literal so banner styles stay
+ * on preset tokens. Strip comments first and use with the `i` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_RAW_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|(?<![-\w])(?:aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)(?![-\w])/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Nova Token.
+ *
+ * Matches a `var(--nova-*)` reference and captures the token name. Use with
+ * the `g` flag to list every token a stylesheet reads.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_NOVA_TOKEN = /var\((--nova-[a-z0-9-]+)\)/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Token Definition.
+ *
+ * Matches a `--nova-*` custom property declaration and captures its name. Use
+ * with the `g` flag on preset or generated CSS.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_TOKEN_DEFINITION = /(--nova-[a-z0-9-]+)\s*:/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Part.
+ *
+ * Matches a `::part()` selector and captures the part name. Use with the `g`
+ * flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_PART = /::part\(([a-z-]+)\)/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Button State.
+ *
+ * Matches a hover or focus state on the button part and captures what comes
+ * before it, so tests can require `:enabled`. Use with the `g` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_BUTTON_STATE = /::part\(button\)((?::[a-z-]+)*?):(?:hover|focus-visible)/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Muted Declaration.
+ *
+ * Matches the `--cg-muted` declaration and captures its value. Use with the
+ * `m` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_MUTED_DECLARATION = /^\s*--cg-muted: (.+);$/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Toggle Rule.
+ *
+ * Matches the light rule for the toggle part's off state and captures its
+ * body. Use with the `m` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_TOGGLE_RULE = /^\[id="cookiegate-root"\]::part\(toggle\) \{([^}]*)\}/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Dark Toggle Rule.
+ *
+ * Matches the dark rule for the toggle part's off state and captures its
+ * body. Use with the `m` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_DARK_TOGGLE_RULE = /^\[data-theme="dark"\] \[id="cookiegate-root"\]::part\(toggle\) \{([^}]*)\}/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Button Rule.
+ *
+ * Matches a button part rule and captures the dark prefix, the state and the
+ * body. Use with the `g` and `m` flags.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_BUTTON_RULE = /^(\[data-theme="dark"\] )?\[id="cookiegate-root"\]::part\(button\)((?::[a-z-]+)*)[^{]*\{([^}]*)\}/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Primary Shade.
+ *
+ * Matches a label color on the primary scale and captures the shade number.
+ * Use with the `m` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_PRIMARY_SHADE = /^\s*color: var\(--nova-color-primary-(\d+)\);/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Label Color.
+ *
+ * Matches a label color that points at a token and captures the token. Use
+ * with the `m` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_LABEL_COLOR = /^\s*color: var\((--nova-[a-z0-9-]+)\);/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Choice Part.
+ *
+ * Matches a `::part()` selector aimed only at the accept or reject button,
+ * which would style one consent choice differently from the other.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_CHOICE_PART = /::part\((?:button-accept|button-reject)\)/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Part Rule.
+ *
+ * Matches one rule whose selector targets a banner `::part()` and captures its
+ * declarations. Use with the `g` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_PART_RULE = /::part\([a-z-]+\)[^{]*\{([^}]*)\}/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Hidden Declaration.
+ *
+ * Matches a declaration that hides an element: `display: none`, `visibility:
+ * hidden` or zero opacity. Use with the `i` and `m` flags.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_HIDDEN_DECLARATION = /(?:^|[\s;{])(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?\s*(?:!important\s*)?(?:;|$))/;
+
+/**
+ * Lib - Regex - Cookie Gate Styles Variable.
+ *
+ * Matches a public `--cg-*` custom property name, skipping the private
+ * `--_cg-*` ones. Use with the `g` flag.
+ *
+ * @since 0.65.0
+ */
+export const LIB_REGEX_COOKIE_GATE_STYLES_VARIABLE = /--cg-[a-z-]+/;
+
+/**
  * Lib - Regex - Hex Color.
  *
  * Validates a six-digit hexadecimal color string with a leading hash

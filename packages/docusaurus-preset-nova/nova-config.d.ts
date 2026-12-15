@@ -697,10 +697,38 @@ export type NovaPresetCookieGateEndpoint = string;
 
 export type NovaPresetCookieGateBannerId = string;
 
-export type NovaPresetCookieGate = {
+// CookieGate tag key that must be granted before a preset tracker starts (e.g., "google_analytics").
+export type NovaPresetCookieGateTagsKey = string;
+
+// CookieGate tag keys for the preset trackers. Defaults to "google_analytics", "meta_pixel" and "microsoft_clarity".
+export type NovaPresetCookieGateTags = {
+  googleAnalytics?: NovaPresetCookieGateTagsKey;
+  metaPixel?: NovaPresetCookieGateTagsKey;
+  clarity?: NovaPresetCookieGateTagsKey;
+};
+
+export type NovaPresetCookieGateServer = {
   endpoint: NovaPresetCookieGateEndpoint;
   bannerId: NovaPresetCookieGateBannerId;
+  tags?: NovaPresetCookieGateTags;
 };
+
+// Front-end-only demo banner that looks like CookieGate but saves and sends nothing.
+export type NovaPresetCookieGateDemoFlag = true;
+
+// CookieGate banner design for the demo banner. Defaults to "docs-native".
+export type NovaPresetCookieGateDemoDesign = 'minimal-bar' | 'floating-card' | 'frosted-glass' | 'docs-native';
+
+// CookieGate banner position for the demo banner. Defaults to "bottom-right".
+export type NovaPresetCookieGateDemoPosition = 'bottom-bar' | 'bottom-left' | 'bottom-right';
+
+export type NovaPresetCookieGateDemo = {
+  demo: NovaPresetCookieGateDemoFlag;
+  design?: NovaPresetCookieGateDemoDesign;
+  position?: NovaPresetCookieGateDemoPosition;
+};
+
+export type NovaPresetCookieGate = NovaPresetCookieGateServer | NovaPresetCookieGateDemo;
 
 export type NovaPresetOptionsCookieGate = NovaPresetCookieGate | undefined;
 

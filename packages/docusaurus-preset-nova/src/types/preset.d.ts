@@ -109,6 +109,14 @@ export type Preset_Preset_Themes = Preset_Preset_Theme[];
 
 export type Preset_Preset_PluginOptions = Preset_Preset_OptionsPlugins;
 
+export type Preset_Preset_CookieGate = Preset_Preset_OptionsCookieGate;
+
+export type Preset_Preset_CookieGateServerValue = Extract<Preset_Preset_OptionsCookieGate, {
+  endpoint: string;
+}>;
+
+export type Preset_Preset_CookieGateServer = Preset_Preset_CookieGateServerValue | undefined;
+
 export type Preset_Preset_AnalyticsOptions = Preset_Preset_OptionsAnalytics;
 
 export type Preset_Preset_CurrentFilePath = string;
@@ -161,6 +169,10 @@ export type Preset_Preset_MermaidTooltipPlugin = string;
 export type Preset_Preset_IconsPlugin = Preset_Preset_Plugin;
 
 export type Preset_Preset_BundleGuardPlugin = Preset_Preset_Plugin;
+
+export type Preset_Preset_AnalyticsPluginOptions = Record<string, unknown>;
+
+export type Preset_Preset_CookieGateTags = NonNullable<Preset_Preset_CookieGateServerValue['tags']>;
 
 export type Preset_Preset_AnalyticsPlugin = Preset_Preset_Plugin;
 

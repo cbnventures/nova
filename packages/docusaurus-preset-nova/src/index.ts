@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { readDefaultCodeTranslationMessages } from '@docusaurus/theme-translations';
 
 import { comparePresetThemeFiles } from './lib/compare-preset-theme-files.js';
+import { generateCookieGateDemoClientModule } from './lib/cookie-gate-demo-module.js';
 import { Runner as LibCssGenerator } from './lib/css-generator.js';
 import { filterPresetThemeFile } from './lib/filter-preset-theme-file.js';
 import { buildGoogleFontsUrl } from './lib/google-fonts-url.js';
@@ -80,6 +81,8 @@ import type {
   Index_Runner_Default_ContentLoaded_Actions,
   Index_Runner_Default_ContentLoaded_Args,
   Index_Runner_Default_Context,
+  Index_Runner_Default_CookieGateDemo,
+  Index_Runner_Default_CookieGateServer,
   Index_Runner_Default_CssAccessibilityPath,
   Index_Runner_Default_CssBlockFiles,
   Index_Runner_Default_CssBlocksDirectory,
@@ -87,6 +90,7 @@ import type {
   Index_Runner_Default_CssGridPath,
   Index_Runner_Default_CssPresetBlockFiles,
   Index_Runner_Default_CssPresetBlocksDirectory,
+  Index_Runner_Default_CssPresetCookieGatePath,
   Index_Runner_Default_CssPresetDirectory,
   Index_Runner_Default_CssPresetPath,
   Index_Runner_Default_CssPresetThemeDirectory,
@@ -98,6 +102,8 @@ import type {
   Index_Runner_Default_CurrentDirectory,
   Index_Runner_Default_CurrentFilePath,
   Index_Runner_Default_CurrentLocale,
+  Index_Runner_Default_GeneratedCookieGateDemo,
+  Index_Runner_Default_GeneratedCookieGateDemoPath,
   Index_Runner_Default_GeneratedCss,
   Index_Runner_Default_GeneratedCssDirectory,
   Index_Runner_Default_GeneratedCssPath,
@@ -242,6 +248,7 @@ export class Runner {
     // Preset CSS files.
     const cssPresetDirectory: Index_Runner_Default_CssPresetDirectory = resolve(currentDirectory, `styles/presets/${presetName}`);
     const cssPresetPath: Index_Runner_Default_CssPresetPath = resolve(cssPresetDirectory, 'preset.css');
+    const cssPresetCookieGatePath: Index_Runner_Default_CssPresetCookieGatePath = resolve(cssPresetDirectory, 'cookie-gate.css');
     const cssPresetBlocksDirectory: Index_Runner_Default_CssPresetBlocksDirectory = resolve(cssPresetDirectory, 'blocks');
     const cssPresetBlockFiles: Index_Runner_Default_CssPresetBlockFiles = readdirSync(cssPresetBlocksDirectory, { recursive: true }).map((fileName) => toPosixPath(String(fileName))).filter((fileName) => fileName.endsWith('style.css')).sort().map((fileName) => resolve(cssPresetBlocksDirectory, fileName));
     const cssPresetThemeDirectory: Index_Runner_Default_CssPresetThemeDirectory = resolve(cssPresetDirectory, 'theme');
@@ -280,6 +287,22 @@ export class Runner {
       });
 
       writeFileSync(generatedProgressBarPath, generatedProgressBar, 'utf-8');
+    }
+
+    // The demo banner replaces the CookieGate script with a local copy that saves and sends nothing.
+    const cookieGateServer: Index_Runner_Default_CookieGateServer = (options['cookieGate'] !== undefined && 'endpoint' in options['cookieGate']) ? options['cookieGate'] : undefined;
+    const cookieGateDemo: Index_Runner_Default_CookieGateDemo = (options['cookieGate'] !== undefined && 'demo' in options['cookieGate']) ? options['cookieGate'] : undefined;
+    const generatedCookieGateDemoPath: Index_Runner_Default_GeneratedCookieGateDemoPath = resolve(generatedCssDirectory, 'nova-cookie-gate-demo.js');
+
+    if (cookieGateDemo !== undefined) {
+      const generatedCookieGateDemo: Index_Runner_Default_GeneratedCookieGateDemo = generateCookieGateDemoClientModule({
+        entityName: (typeof siteConfig['title'] === 'string') ? siteConfig['title'] : '',
+        runtimePath: toPosixPath(resolve(currentDirectory, 'lib/cookie-gate-demo.js')),
+        design: cookieGateDemo['design'],
+        position: cookieGateDemo['position'],
+      });
+
+      writeFileSync(generatedCookieGateDemoPath, generatedCookieGateDemo, 'utf-8');
     }
 
     return {
@@ -331,9 +354,9 @@ export class Runner {
       /**
        * Index - Docusaurus Theme Nova - Default - Get Client Modules.
        *
-       * Returns the list of CSS asset paths that Docusaurus injects as client
-       * modules including global resets, shared block and theme styles, preset
-       * identity and overrides, and optionally the NProgress progress bar stylesheet.
+       * Returns the CSS and script paths Docusaurus injects as client modules:
+       * global, block, theme, and preset styles, the preset's CookieGate banner
+       * styles when `cookieGate` is set, and the optional NProgress progress bar.
        *
        * @returns {string[]}
        *
@@ -356,6 +379,15 @@ export class Runner {
           ...cssPresetThemeFiles,
           stickyLayoutPath,
         ];
+
+        // Sites without CookieGate never download the banner styles. The demo banner uses the same file.
+        if (options['cookieGate'] !== undefined) {
+          clientModules.push(cssPresetCookieGatePath);
+        }
+
+        if (cookieGateDemo !== undefined) {
+          clientModules.push(generatedCookieGateDemoPath);
+        }
 
         if (progressBarConfig !== false) {
           const nprogressCssModule: Index_Runner_Default_GetClientModules_NprogressCssModule = resolve(nprogressCssPath);
@@ -406,12 +438,12 @@ export class Runner {
           },
         ];
 
-        if (options['cookieGate'] !== undefined) {
+        if (cookieGateServer !== undefined) {
           headTags.push({
             tagName: 'script',
             attributes: {
-              'src': `${options['cookieGate']['endpoint']}/v1/banner.js`,
-              'data-banner-id': options['cookieGate']['bannerId'],
+              'src': `${cookieGateServer['endpoint']}/v1/banner.js`,
+              'data-banner-id': cookieGateServer['bannerId'],
               'referrerpolicy': 'no-referrer',
               'defer': true,
             },

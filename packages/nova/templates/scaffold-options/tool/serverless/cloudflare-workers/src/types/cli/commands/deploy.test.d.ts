@@ -1,3 +1,5 @@
+import type prompts from 'prompts';
+import type { PromptObject } from 'prompts';
 import type { Mock, MockInstance } from 'vitest';
 
 /**
@@ -48,3 +50,19 @@ export type Cli_Commands_DeployTest_FileTime = Date;
 export type Cli_Commands_DeployTest_StderrSpy = MockInstance;
 
 export type Cli_Commands_DeployTest_Warnings = string[];
+
+export type Cli_Commands_DeployTest_Spy = MockInstance;
+
+export type Cli_Commands_DeployTest_Rejection = Promise<unknown>;
+
+export type Cli_Commands_DeployTest_TomlContent = string;
+
+export type Cli_Commands_DeployTest_PromptCall = Parameters<typeof prompts> | undefined;
+
+export type Cli_Commands_DeployTest_CancelPrompt_Questions = Parameters<typeof prompts>[0];
+
+export type Cli_Commands_DeployTest_CancelPrompt_Options = Parameters<typeof prompts>[1];
+
+export type Cli_Commands_DeployTest_CancelPrompt_Returns = Promise<Record<string, never>>;
+
+export type Cli_Commands_DeployTest_PromptQuestion = PromptObject | PromptObject[] | undefined;

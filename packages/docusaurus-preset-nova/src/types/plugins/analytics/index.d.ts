@@ -1,11 +1,17 @@
 import type { HtmlTagObject, LoadContext, Plugin } from '@docusaurus/types';
 
+import type { Shared_AnalyticsConsentTracker } from '../../shared.d.ts';
+
 /**
  * Plugins - Analytics - Index - Analytics.
  *
  * @since 0.51.0
  */
-export type Plugins_Analytics_Index_Analytics_Context = LoadContext | Record<string, never>;
+export type Plugins_Analytics_Index_Analytics_ContextSiteDir = string;
+
+export type Plugins_Analytics_Index_Analytics_Context = LoadContext | {
+  siteDir: Plugins_Analytics_Index_Analytics_ContextSiteDir;
+};
 
 export type Plugins_Analytics_Index_Analytics_Options_GoogleAnalytics_Value_MeasurementId = string;
 
@@ -31,10 +37,21 @@ export type Plugins_Analytics_Index_Analytics_Options_Clarity_Value = {
 
 export type Plugins_Analytics_Index_Analytics_Options_Clarity = Plugins_Analytics_Index_Analytics_Options_Clarity_Value | undefined;
 
+export type Plugins_Analytics_Index_Analytics_Options_CookieGateTags_Value_Key = string;
+
+export type Plugins_Analytics_Index_Analytics_Options_CookieGateTags_Value = {
+  googleAnalytics: Plugins_Analytics_Index_Analytics_Options_CookieGateTags_Value_Key;
+  metaPixel: Plugins_Analytics_Index_Analytics_Options_CookieGateTags_Value_Key;
+  clarity: Plugins_Analytics_Index_Analytics_Options_CookieGateTags_Value_Key;
+};
+
+export type Plugins_Analytics_Index_Analytics_Options_CookieGateTags = Plugins_Analytics_Index_Analytics_Options_CookieGateTags_Value | undefined;
+
 export type Plugins_Analytics_Index_Analytics_Options = {
   googleAnalytics?: Plugins_Analytics_Index_Analytics_Options_GoogleAnalytics;
   metaPixel?: Plugins_Analytics_Index_Analytics_Options_MetaPixel;
   clarity?: Plugins_Analytics_Index_Analytics_Options_Clarity;
+  cookieGateTags?: Plugins_Analytics_Index_Analytics_Options_CookieGateTags;
 };
 
 export type Plugins_Analytics_Index_Analytics_ReturnsName = string;
@@ -47,10 +64,32 @@ export type Plugins_Analytics_Index_Analytics_ReturnsInjectHtmlTagsResult = {
 
 export type Plugins_Analytics_Index_Analytics_ReturnsInjectHtmlTags = () => Plugins_Analytics_Index_Analytics_ReturnsInjectHtmlTagsResult;
 
+export type Plugins_Analytics_Index_Analytics_ReturnsGetClientModules = () => string[];
+
 export type Plugins_Analytics_Index_Analytics_Returns = Plugin & {
   name: Plugins_Analytics_Index_Analytics_ReturnsName;
   injectHtmlTags: Plugins_Analytics_Index_Analytics_ReturnsInjectHtmlTags;
+  getClientModules?: Plugins_Analytics_Index_Analytics_ReturnsGetClientModules;
 };
+
+export type Plugins_Analytics_Index_Analytics_CookieGateTags = Plugins_Analytics_Index_Analytics_Options_CookieGateTags;
+
+export type Plugins_Analytics_Index_Analytics_Trackers = Shared_AnalyticsConsentTracker[];
+
+export type Plugins_Analytics_Index_Analytics_SiteDirectory = string;
+
+export type Plugins_Analytics_Index_Analytics_GeneratedDirectory = string;
+
+export type Plugins_Analytics_Index_Analytics_GeneratedPath = string;
+
+export type Plugins_Analytics_Index_Analytics_RuntimePath = string;
+
+/**
+ * Plugins - Analytics - Index - Analytics - Get Client Modules.
+ *
+ * @since 0.65.0
+ */
+export type Plugins_Analytics_Index_Analytics_GetClientModules_Returns = string[];
 
 /**
  * Plugins - Analytics - Index - Analytics - Inject Html Tags.

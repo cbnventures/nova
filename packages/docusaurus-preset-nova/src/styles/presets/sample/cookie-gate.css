@@ -1,0 +1,162 @@
+/**
+ * Sample - Reference scaffold for cookie-gate.css.
+ *
+ * @internal Not user-selectable. Copy this file into a new preset next to
+ *           its preset.css and rename `sample` to the preset name. The
+ *           runtime loads it only when the `cookieGate` option is set.
+ *
+ * CookieGate draws its banner inside a Shadow DOM. Two hooks reach it:
+ *
+ *   1. `--cg-*` custom properties set on the host element inherit into the
+ *      banner. Map every one of them to this preset's tokens, and re-point
+ *      the ones that use different tokens in dark mode under
+ *      [data-theme="dark"].
+ *   2. `::part(...)` rules restyle banner elements that the variables do not
+ *      reach (fonts, letter spacing, corner shapes). Copy the preset's
+ *      secondary CTA so the banner buttons match the site.
+ *
+ * Accept and reject must share one button style. Style the shared
+ * `button` part only, never the accept or reject part on its own.
+ *
+ * @since 0.65.0
+ */
+
+/* ============================
+ * 1. Style Contract
+ * ============================ */
+
+[id="cookiegate-root"] {
+  --cg-bg: var(--nova-sample-bg);
+  --cg-surface: var(--nova-sample-surface-raised);
+  --cg-fg: var(--nova-sample-text);
+  --cg-muted: color-mix(in srgb, var(--cg-fg) 72%, var(--cg-bg));
+  /* One shade darker than the site's primary-600 link, which is under 4.5:1 on the banner. */
+  --cg-accent: var(--nova-color-primary-700);
+  --cg-accent-fg: var(--nova-sample-bg);
+  --cg-border: var(--nova-sample-border);
+  --cg-radius: var(--nova-shape-radius);
+  --cg-shadow: var(--nova-depth-card-shadow);
+  --cg-font: var(--nova-font-body);
+  --cg-mask-bg: color-mix(in srgb, var(--nova-color-primary-950), transparent 40%);
+  --cg-glass-bg: var(--nova-sample-surface-overlay);
+  --cg-btn-bg: transparent;
+  --cg-btn-hover: var(--nova-sample-surface-raised);
+  --cg-btn-border: var(--nova-sample-border);
+  --cg-focus: var(--nova-color-primary-600);
+}
+
+[data-theme="dark"] [id="cookiegate-root"] {
+  --cg-accent: var(--nova-color-primary-400);
+  --cg-focus: var(--nova-color-primary-400);
+}
+
+/* ============================
+ * 2. Title
+ * ============================ */
+
+[id="cookiegate-root"]::part(title),
+[id="cookiegate-root"]::part(modal-header) {
+  font-family: var(--nova-font-display);
+}
+
+/* ============================
+ * 3. Buttons
+ * ============================ */
+
+[id="cookiegate-root"]::part(button) {
+  font-family: var(--nova-font-body);
+  font-weight: 600;
+
+  border-radius: var(--nova-shape-radius);
+}
+
+/* ============================
+ * 4. Preference Rows
+ * ============================ */
+
+[id="cookiegate-root"]::part(tag) {
+  border-radius: var(--nova-shape-radius);
+}
+
+[id="cookiegate-root"]::part(toggle) {
+  background: color-mix(in srgb, var(--cg-fg) 30%, var(--cg-bg));
+  border-color: var(--cg-muted);
+}
+
+[data-theme="dark"] [id="cookiegate-root"]::part(toggle) {
+  background: color-mix(in srgb, var(--cg-fg) 45%, var(--cg-bg));
+}
+
+[id="cookiegate-root"]::part(toggle):checked {
+  background: var(--cg-accent);
+  border-color: var(--cg-accent);
+}
+
+/* ============================
+ * 5. Designs
+ * ============================ */
+
+/*
+ * One look per CookieGate design, picked by the `data-cg-design` attribute
+ * CookieGate sets on the banner host. `docs-native` keeps the styles above;
+ * the other designs keep the preset's colors, fonts, and focus ring.
+ */
+
+/*
+ * CookieGate's own `.cg-design-minimal-bar .cg-card` already squares the bar and
+ * sets its shadow, so these two only flatten the preferences pop-up to match.
+ */
+
+[id="cookiegate-root"][data-cg-design="minimal-bar"] {
+  --cg-radius: 0;
+  --cg-shadow: none;
+}
+
+[id="cookiegate-root"][data-cg-design="minimal-bar"]::part(button) {
+  padding: 0.5rem 0.875rem;
+
+  border-radius: calc(var(--nova-shape-radius) / 2);
+}
+
+[id="cookiegate-root"][data-cg-design="floating-card"] {
+  --cg-radius: calc(var(--nova-shape-radius) + 6px);
+  --cg-shadow: 0 4px 12px color-mix(in srgb, var(--nova-color-primary-950), transparent 88%),
+    0 20px 48px color-mix(in srgb, var(--nova-color-primary-950), transparent 78%);
+}
+
+/* A dark shadow disappears on a near-black page, so dark mode lifts the card with a light ring and glow. */
+
+[data-theme="dark"] [id="cookiegate-root"][data-cg-design="floating-card"] {
+  --cg-shadow: 0 0 0 1px color-mix(in srgb, var(--nova-color-primary-400), transparent 40%),
+    0 0 56px 8px color-mix(in srgb, var(--nova-color-primary-500), transparent 70%);
+}
+
+[id="cookiegate-root"][data-cg-design="frosted-glass"] {
+  --cg-radius: calc(var(--nova-shape-radius) + 12px);
+  --cg-shadow: 0 8px 32px color-mix(in srgb, var(--nova-color-primary-950), transparent 86%);
+  --cg-glass-bg: color-mix(in srgb, var(--cg-surface), transparent 12%);
+  --cg-border: color-mix(in srgb, var(--cg-fg), transparent 80%);
+
+  /*
+   * The glass lets the page through and text can't rely on the blur, so the glass is 88%
+   * solid, body text is stronger than the 72% base, and light mode links go one shade
+   * darker, to keep 4.5:1 over the darkest or lightest page.
+   */
+  --cg-muted: color-mix(in srgb, var(--cg-fg) 85%, var(--cg-bg));
+  --cg-accent: var(--nova-color-primary-800);
+}
+
+[data-theme="dark"] [id="cookiegate-root"][data-cg-design="frosted-glass"] {
+  --cg-shadow: 0 8px 32px color-mix(in srgb, var(--nova-color-primary-950), transparent 55%);
+  --cg-accent: var(--nova-color-primary-400);
+}
+
+[id="cookiegate-root"][data-cg-design="frosted-glass"]::part(button) {
+  border-radius: 9999px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [id="cookiegate-root"][data-cg-design="frosted-glass"] {
+    --cg-glass-bg: var(--cg-bg);
+  }
+}

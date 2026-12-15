@@ -30,6 +30,7 @@ import type {
   Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryImportPath,
   Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryPath,
   Cli_Commands_Generate_GenerateWranglerToml_WorkerEntryRelativePath,
+  Cli_Commands_Generate_GenerateWranglerToml_WorkersDev,
   Cli_Commands_Generate_GetWranglerTomlPath_ConfigPath,
   Cli_Commands_Generate_GetWranglerTomlPath_Returns,
 } from '../../types/cli/commands/generate.d.ts';
@@ -65,6 +66,7 @@ export function getWranglerTomlPath(configPath: Cli_Commands_Generate_GetWrangle
  *
  * Emits a gitignored wrangler.toml beside config.json along with the staged
  * .wrangler/<pkg>/{worker.js, config.json} files calling createWorker(config).
+ * Turns workers.dev on only when settings.base_domain is empty.
  *
  * @param {Cli_Commands_Generate_GenerateWranglerToml_ConfigPath} configPath   - Config path.
  * @param {Cli_Commands_Generate_GenerateWranglerToml_OutputPath} [outputPath] - Output path.
@@ -81,6 +83,7 @@ export function generateWranglerToml(
 ): Cli_Commands_Generate_GenerateWranglerToml_Returns {
   const config: Cli_Commands_Generate_GenerateWranglerToml_Config = loadConfigSync(configPath);
   const settings: Cli_Commands_Generate_GenerateWranglerToml_Settings = config['settings'];
+  const workersDev: Cli_Commands_Generate_GenerateWranglerToml_WorkersDev = settings['base_domain'] === '';
   const compatibilityDate: Cli_Commands_Generate_GenerateWranglerToml_CompatibilityDate = '[__SCAFFOLD_VERSION_CLOUDFLARE_COMPATIBILITY_DATE__]';
   const outputDir: Cli_Commands_Generate_GenerateWranglerToml_OutputDir = dirname(outputPath);
   const bundleDir: Cli_Commands_Generate_GenerateWranglerToml_BundleDir = resolve(outputDir, bundleDirectory);
@@ -111,9 +114,12 @@ export function generateWranglerToml(
     `main = ${JSON.stringify(`${bundleDirectory}/worker.js`)}`,
     `compatibility_date = ${JSON.stringify(compatibilityDate)}`,
     ...((accountId !== undefined) ? [`account_id = ${JSON.stringify(accountId)}`] : []),
+
+    // Without a custom domain the Worker is served at <worker_name>.<account subdomain>.workers.dev; with one, that address stays off.
+    `workers_dev = ${String(workersDev)}`,
   ];
 
-  if (settings['base_domain'] !== '') {
+  if (workersDev === false) {
     lines.push('');
     lines.push('################');
     lines.push('#### Routes ####');

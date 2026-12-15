@@ -31,6 +31,8 @@ export type Cli_Commands_Generate_GenerateWranglerToml_Config = Lib_Schema_Confi
 
 export type Cli_Commands_Generate_GenerateWranglerToml_Settings = Lib_Schema_Settings;
 
+export type Cli_Commands_Generate_GenerateWranglerToml_WorkersDev = boolean;
+
 export type Cli_Commands_Generate_GenerateWranglerToml_CompatibilityDate = string;
 
 export type Cli_Commands_Generate_GenerateWranglerToml_OutputDir = string;

@@ -1,5 +1,11 @@
 # @cbnventures/nova
 
+## 0.65.0 - 2026-12-15
+
+### FIXED
+- Cloudflare Workers serverless scaffold deploys now work on workers.dev when `base_domain` is empty. Deploy finds the Cloudflare account through the API (it uses `CLOUDFLARE_ACCOUNT_ID` from the worker `.env` or the shell when set, otherwise the only account the token reaches, or asks in interactive mode), checks that the token can read Workers Scripts, and stops before uploading with a link to register a workers.dev subdomain when the account has none. It then writes `workers_dev = true` to `wrangler.toml`, passes the account ID to Wrangler, and prints the `https://<worker_name>.<subdomain>.workers.dev` address. Tools with a custom domain now set `workers_dev = false` in `wrangler.toml`, which matches Wrangler's default, so they still answer only on their custom domain.
+- Cloudflare Workers serverless scaffold deploys now accept account API tokens. Previously, the CLI checked tokens only at Cloudflare's user token endpoint, so a valid account token was rejected as invalid. When that check fails, the CLI now checks the token against each account it can reach and accepts it if any account confirms it. The token messages now say that account API tokens, created under Manage account > Account API tokens, also work.
+
 ## 0.64.1 - 2026-12-15
 
 ### FIXED

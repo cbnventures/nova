@@ -47,18 +47,18 @@ presets: [[
 ]],
 ```
 
-| Option              | Type                                                                       | Nova default | Description                                                                      |
-|---------------------|----------------------------------------------------------------------------|--------------|----------------------------------------------------------------------------------|
-| `preset`            | `'envoy' \| 'foundry' \| 'lantern' \| 'marshal' \| 'sentinel' \| 'signal'` | —            | Select the visual preset. Required.                                              |
-| `overrides`         | `object`                                                                   | `{}`         | Override individual preset values. See Overrides below.                          |
-| `plugins`           | `object`                                                                   | `{}`         | Configure the included Docusaurus content plugins. See Plugin Options.           |
-| `cookieGate`        | `object`                                                                   | `undefined`  | Enable the CookieGate banner and footer privacy choices button.                  |
-| `analytics`         | `object`                                                                   | `{}`         | Configure conditional analytics integrations. See Analytics below.               |
-| `persistentCache`   | `boolean`                                                                  | `false`      | Choose whether webpack may retain filesystem caches.                             |
-| `search`            | `object \| false`                                                          | `false`      | Configure Nova local search. `false` disables indexing and the search interface. |
-| `progressBar`       | `boolean \| object`                                                        | `false`      | Configure the route-transition progress bar.                                     |
-| `iconSafelist`      | `string[]`                                                                 | `[]`         | Bundle dynamically constructed Iconify identifiers.                              |
-| `maxBundleFileSize` | `number \| false`                                                          | `3`          | Set the maximum emitted JavaScript file size in MiB, or disable the guard.       |
+| Option              | Type                                                                       | Nova default | Description                                                                                                                     |
+|---------------------|----------------------------------------------------------------------------|--------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `preset`            | `'envoy' \| 'foundry' \| 'lantern' \| 'marshal' \| 'sentinel' \| 'signal'` | —            | Select the visual preset. Required.                                                                                             |
+| `overrides`         | `object`                                                                   | `{}`         | Override individual preset values. See Overrides below.                                                                         |
+| `plugins`           | `object`                                                                   | `{}`         | Configure the included Docusaurus content plugins. See Plugin Options.                                                          |
+| `cookieGate`        | `object`                                                                   | `undefined`  | Enable the CookieGate banner and footer privacy choices button, or a local demo banner with `demo: true`. See CookieGate below. |
+| `analytics`         | `object`                                                                   | `{}`         | Configure conditional analytics integrations. See Analytics below.                                                              |
+| `persistentCache`   | `boolean`                                                                  | `false`      | Choose whether webpack may retain filesystem caches.                                                                            |
+| `search`            | `object \| false`                                                          | `false`      | Configure Nova local search. `false` disables indexing and the search interface.                                                |
+| `progressBar`       | `boolean \| object`                                                        | `false`      | Configure the route-transition progress bar.                                                                                    |
+| `iconSafelist`      | `string[]`                                                                 | `[]`         | Bundle dynamically constructed Iconify identifiers.                                                                             |
+| `maxBundleFileSize` | `number \| false`                                                          | `3`          | Set the maximum emitted JavaScript file size in MiB, or disable the guard.                                                      |
 
 ## Overrides
 
@@ -108,6 +108,18 @@ The `primary` and `secondary` colors expand to 11-level shade scales (50 through
 
 Set `cookieGate` alongside `preset` in your preset options. Replace the example values with your CookieGate worker's HTTPS origin and the ID of a banner configured for your site.
 
+| Option                            | Type                                                                   | Default               | Description                                                                         |
+|-----------------------------------|------------------------------------------------------------------------|-----------------------|-------------------------------------------------------------------------------------|
+| `cookieGate.endpoint`             | `string`                                                               | —                     | HTTPS origin of your CookieGate worker. Required unless `demo` is set.              |
+| `cookieGate.bannerId`             | `string`                                                               | —                     | ID of the CookieGate banner to show. Required unless `demo` is set.                 |
+| `cookieGate.tags`                 | `object \| undefined`                                                  | `undefined`           | CookieGate tag keys that gate each preset tracker. See Analytics with CookieGate.   |
+| `cookieGate.tags.googleAnalytics` | `string \| undefined`                                                  | `'google_analytics'`  | Tag key that must be allowed before Google Analytics starts.                        |
+| `cookieGate.tags.metaPixel`       | `string \| undefined`                                                  | `'meta_pixel'`        | Tag key that must be allowed before Meta Pixel starts.                              |
+| `cookieGate.tags.clarity`         | `string \| undefined`                                                  | `'microsoft_clarity'` | Tag key that must be allowed before Microsoft Clarity starts.                       |
+| `cookieGate.demo`                 | `true`                                                                 | —                     | Show a local demo banner instead. Use it without `endpoint`, `bannerId`, or `tags`. |
+| `cookieGate.design`               | `'docs-native' \| 'minimal-bar' \| 'floating-card' \| 'frosted-glass'` | `'docs-native'`       | Demo banner design. Only with `demo`.                                               |
+| `cookieGate.position`             | `'bottom-right' \| 'bottom-left' \| 'bottom-bar'`                      | `'bottom-right'`      | Demo banner position. Only with `demo`.                                             |
+
 ```ts title="docusaurus.config.ts"
 cookieGate: {
   endpoint: 'https://consent.example.org',
@@ -119,7 +131,77 @@ Use an origin without credentials, a path, a query, or a fragment. A trailing sl
 
 Nova loads one deferred `/v1/banner.js` script with `data-banner-id`. Omit any manual copy of the script. Each enabled footer includes a **Your Privacy Choices** button in its legal bar. If the banner is unavailable, the button reports the problem and lets visitors retry. Disabling the footer removes the button.
 
-With `cookieGate` enabled, Nova leaves all preset analytics off, even after consent. The preset has no mapping between consent categories and trackers. Scripts you add outside the preset remain your responsibility.
+The banner takes on your preset's look automatically, with no extra CSS. Nova adds a small stylesheet for the active preset only when `cookieGate` is set. It maps the preset's colors, fonts, corners, and shadows to CookieGate's `--cg-*` style variables and restyles the banner's title, buttons, and preference rows; the buttons copy the preset's secondary button. It follows light and dark mode when the banner theme in CookieGate is set to `auto`. Each preset also has its own look for every CookieGate design (`docs-native`, `minimal-bar`, `floating-card`, and `frosted-glass`), and the design you pick in CookieGate decides which one shows. Real banners need CookieGate v1.1.0 or later for these looks; older versions show the default look. Accept and reject always share one button style, and the styles never change what the banner asks or records. To change a detail, add your own `#cookiegate-root` rule (a `--cg-*` variable or a `::part(...)` rule) to your site CSS; it wins over the preset's rules.
+
+### Demo Banner
+
+To show what the banner looks like without running a CookieGate server, set `demo: true` instead of `endpoint` and `bannerId`:
+
+```ts title="docusaurus.config.ts"
+cookieGate: {
+  demo: true,
+},
+```
+
+Nova then draws its own copy of the banner as CookieGate shows it by default: the `docs-native` design in the bottom-right corner (unless you set `design` or `position`), following light and dark mode, with the standard text and two sample analytics categories that name no real vendor. It uses your site title as the company name and picks up your preset's styling like the real banner. The banner shows "Powered by CookieGate · Demo: choices aren't saved or sent." Every button, the preferences panel, and the footer **Your Privacy Choices** button work, but choices stay in the open page only. Nothing is saved, nothing is sent, no CookieGate script loads, and no analytics run, even when analytics options are set. Use it for theme demos and previews, not for a live site.
+
+To preview another CookieGate design or position, add `design` and `position` next to `demo: true`:
+
+```ts title="docusaurus.config.ts"
+cookieGate: {
+  demo: true,
+  design: 'frosted-glass',
+  position: 'bottom-left',
+},
+```
+
+They take the same values as a CookieGate banner. Any other value stops the build with an error. A real banner gets its design and position from its CookieGate settings, so these two options work only with `demo`.
+
+You can set either `demo: true` or `endpoint` with `bannerId`, not both. `demo: false` is not accepted; remove `cookieGate` instead.
+
+### Analytics with CookieGate
+
+With a real banner (`endpoint` and `bannerId`), Nova loads each tracker from the [analytics options](#analytics) only after the visitor allows its CookieGate category, and stops it when they take that back. Nothing is added to the page head before consent, and no tracker script loads before the visitor allows it, not even a cookieless ping. If the banner script fails to load, every tracker stays off.
+
+Each tracker waits for one CookieGate tag key:
+
+| Tracker           | Default tag key     |
+|-------------------|---------------------|
+| `googleAnalytics` | `google_analytics`  |
+| `metaPixel`       | `meta_pixel`        |
+| `clarity`         | `microsoft_clarity` |
+
+Your CookieGate banner needs a tag with each key you use. CookieGate's default banner has `google_analytics` and `microsoft_clarity`, so add `meta_pixel` yourself if you use Meta Pixel. To use other keys, set `tags`:
+
+```ts title="docusaurus.config.ts"
+cookieGate: {
+  endpoint: 'https://consent.example.org',
+  bannerId: 'docs',
+  tags: {
+    googleAnalytics: 'analytics',
+    metaPixel: 'advertising',
+    clarity: 'session_replay',
+  },
+},
+```
+
+Tag keys start with a lowercase letter and have up to 64 lowercase letters, digits, hyphens, or underscores.
+
+When a visitor turns a tracker off:
+
+- **Google Analytics** gets Google's opt-out flag and a denied analytics storage update, and Nova deletes the `_ga` and `_ga_<ID>` cookies.
+- **Meta Pixel** gets a consent revoke, and Nova deletes the `_fbp` and `_fbc` cookies.
+- **Microsoft Clarity** gets a consent withdrawal, which stops tracking until the visitor allows it again, and Nova deletes the `_clck` and `_clsk` cookies.
+
+Tracker code that already ran stays in the page until the page reloads, and data already sent can't be recalled. Your site can't remove cookies that Google, Meta, or Microsoft set on their own domains.
+
+Page changes inside the site are counted the same way as without CookieGate: Google Analytics counts them only when **Page changes based on browser history events** is on under **Page views** in [enhanced measurement](https://support.google.com/analytics/answer/9216061?hl=en). Nova sends no page views of its own, so nothing is counted twice, and Google's opt-out flag stops these page views while Google Analytics isn't allowed. Meta Pixel and Microsoft Clarity follow page changes themselves.
+
+Nova turns off Meta Pixel's automatic configuration in the page. Also turn off **Automatic advanced matching** for the pixel in Meta Events Manager.
+
+Nova follows what CookieGate reports as allowed and makes no regional or Global Privacy Control decisions of its own; those come from your banner's CookieGate settings. When your banner turns optional tags on by default for a visitor's region, CookieGate reports them as allowed before the visitor chooses, so those trackers start right away and stop as soon as the visitor turns them off.
+
+With `demo: true`, preset analytics never load. The demo banner can't allow anything, so configured trackers stay off. Scripts you add outside the preset remain your responsibility.
 
 ## Analytics
 

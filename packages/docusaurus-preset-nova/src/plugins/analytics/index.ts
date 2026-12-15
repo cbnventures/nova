@@ -1,5 +1,16 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { generateAnalyticsConsentClientModule } from '../../lib/analytics-consent-module.js';
+import { toPosixPath } from '../../lib/posix-path.js';
+
 import type {
   Plugins_Analytics_Index_Analytics_Context,
+  Plugins_Analytics_Index_Analytics_CookieGateTags,
+  Plugins_Analytics_Index_Analytics_GeneratedDirectory,
+  Plugins_Analytics_Index_Analytics_GeneratedPath,
+  Plugins_Analytics_Index_Analytics_GetClientModules_Returns,
   Plugins_Analytics_Index_Analytics_InjectHtmlTags_Clarity,
   Plugins_Analytics_Index_Analytics_InjectHtmlTags_GoogleAnalytics,
   Plugins_Analytics_Index_Analytics_InjectHtmlTags_HeadTags,
@@ -7,6 +18,9 @@ import type {
   Plugins_Analytics_Index_Analytics_InjectHtmlTags_Returns,
   Plugins_Analytics_Index_Analytics_Options,
   Plugins_Analytics_Index_Analytics_Returns,
+  Plugins_Analytics_Index_Analytics_RuntimePath,
+  Plugins_Analytics_Index_Analytics_SiteDirectory,
+  Plugins_Analytics_Index_Analytics_Trackers,
   Plugins_Analytics_Index_ClarityTags_ProjectId,
   Plugins_Analytics_Index_ClarityTags_Returns,
   Plugins_Analytics_Index_GoogleAnalyticsTags_MeasurementId,
@@ -42,7 +56,7 @@ export function googleAnalyticsTags(measurementId: Plugins_Analytics_Index_Googl
         'window.dataLayer = window.dataLayer || [];',
         'function gtag(){dataLayer.push(arguments);}',
         'gtag(\'js\', new Date());',
-        `gtag('config', ${JSON.stringify(measurementId)});`,
+        `gtag('config', ${JSON.stringify(measurementId).replaceAll('<', '\\u003c')});`,
       ].join(''),
     },
   ];
@@ -71,7 +85,7 @@ export function metaPixelTags(pixelId: Plugins_Analytics_Index_MetaPixelTags_Pix
       't.src=v;s=b.getElementsByTagName(e)[0];',
       's.parentNode.insertBefore(t,s)}(window, document,\'script\',',
       '\'https://connect.facebook.net/en_US/fbevents.js\');',
-      `fbq('init', ${JSON.stringify(pixelId)});`,
+      `fbq('init', ${JSON.stringify(pixelId).replaceAll('<', '\\u003c')});`,
       'fbq(\'track\', \'PageView\');',
     ].join(''),
   }];
@@ -106,16 +120,69 @@ export function clarityTags(projectId: Plugins_Analytics_Index_ClarityTags_Proje
  * Plugins - Analytics - Analytics.
  *
  * Docusaurus plugin that adds Google Analytics, Meta Pixel and Microsoft Clarity to every
- * page's head, each one only when its id is configured.
+ * page's head, each one only when its id is configured. With CookieGate tags, it adds no
+ * tracker code to the head and ships a client module that starts each tracker on consent.
  *
- * @param {Plugins_Analytics_Index_Analytics_Context} _context - Context.
- * @param {Plugins_Analytics_Index_Analytics_Options} options  - Options.
+ * @param {Plugins_Analytics_Index_Analytics_Context} context - Context.
+ * @param {Plugins_Analytics_Index_Analytics_Options} options - Options.
  *
  * @returns {Plugins_Analytics_Index_Analytics_Returns}
  *
  * @since 0.51.0
  */
-export function analytics(_context: Plugins_Analytics_Index_Analytics_Context, options: Plugins_Analytics_Index_Analytics_Options): Plugins_Analytics_Index_Analytics_Returns {
+export function analytics(context: Plugins_Analytics_Index_Analytics_Context, options: Plugins_Analytics_Index_Analytics_Options): Plugins_Analytics_Index_Analytics_Returns {
+  const cookieGateTags: Plugins_Analytics_Index_Analytics_CookieGateTags = options['cookieGateTags'];
+
+  if (cookieGateTags !== undefined) {
+    const trackers: Plugins_Analytics_Index_Analytics_Trackers = [];
+    const siteDirectory: Plugins_Analytics_Index_Analytics_SiteDirectory = context['siteDir'];
+    const generatedDirectory: Plugins_Analytics_Index_Analytics_GeneratedDirectory = resolve(siteDirectory, '.docusaurus/docusaurus-preset-nova-analytics');
+    const generatedPath: Plugins_Analytics_Index_Analytics_GeneratedPath = resolve(generatedDirectory, 'nova-analytics-consent.js');
+    const runtimePath: Plugins_Analytics_Index_Analytics_RuntimePath = toPosixPath(resolve(dirname(fileURLToPath(import.meta.url)), '../../lib/analytics-consent.js'));
+
+    if (options['googleAnalytics'] !== undefined) {
+      trackers.push({
+        kind: 'googleAnalytics',
+        id: options['googleAnalytics']['measurementId'],
+        tag: cookieGateTags['googleAnalytics'],
+      });
+    }
+
+    if (options['metaPixel'] !== undefined) {
+      trackers.push({
+        kind: 'metaPixel',
+        id: options['metaPixel']['pixelId'],
+        tag: cookieGateTags['metaPixel'],
+      });
+    }
+
+    if (options['clarity'] !== undefined) {
+      trackers.push({
+        kind: 'clarity',
+        id: options['clarity']['projectId'],
+        tag: cookieGateTags['clarity'],
+      });
+    }
+
+    mkdirSync(generatedDirectory, { recursive: true });
+    writeFileSync(generatedPath, generateAnalyticsConsentClientModule({
+      runtimePath,
+      trackers,
+    }), 'utf-8');
+
+    return {
+      name: '@cbnventures/docusaurus-preset-nova-analytics',
+      injectHtmlTags(): Plugins_Analytics_Index_Analytics_InjectHtmlTags_Returns {
+        return {
+          headTags: [],
+        };
+      },
+      getClientModules(): Plugins_Analytics_Index_Analytics_GetClientModules_Returns {
+        return [generatedPath];
+      },
+    };
+  }
+
   return {
     name: '@cbnventures/docusaurus-preset-nova-analytics',
     injectHtmlTags(): Plugins_Analytics_Index_Analytics_InjectHtmlTags_Returns {

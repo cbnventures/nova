@@ -57,6 +57,18 @@ export default [
   },
   ...novaRules,
   {
+    name: 'custom-nova-rules',
+    rules: {
+      '@cbnventures/nova/no-regex-literals': [
+        'error',
+        {
+          ignoreFiles: [],
+          regexFile: './src/lib/regex.ts',
+        },
+      ],
+    },
+  },
+  {
     name: 'source-entrypoint-overrides',
     files: ['src/cli/index.ts'],
     rules: {

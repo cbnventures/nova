@@ -82,5 +82,63 @@ describe('generateWranglerToml', () => {
     return;
   });
 
+  it('turns off the workers.dev address when a custom domain is set', () => {
+    const tempDir: Cli_Commands_GenerateTest_TempDir = mkdtempSync(join(tmpdir(), `${APP_NAME}-generate-test-`));
+
+    tempDirs.push(tempDir);
+
+    const configPath: Cli_Commands_GenerateTest_ConfigPath = join(tempDir, 'config.json');
+
+    writeFileSync(configPath, `${JSON.stringify({
+      settings: {
+        worker_name: 'custom-domain-worker',
+        base_domain: 'service.example.com',
+      },
+    }, null, 2)}\n`, 'utf-8');
+
+    generateWranglerToml(configPath, getWranglerTomlPath(configPath), 'account-123');
+
+    const tomlContent: Cli_Commands_GenerateTest_TomlContent = readFileSync(getWranglerTomlPath(configPath), 'utf-8');
+
+    expect(tomlContent).toContain('account_id = "account-123"');
+
+    expect(tomlContent).toContain('workers_dev = false');
+
+    expect(tomlContent).not.toContain('workers_dev = true');
+
+    expect(tomlContent).toContain('{ pattern = "service.example.com", custom_domain = true },');
+
+    return;
+  });
+
+  it('turns on the workers.dev address and writes no routes when no custom domain is set', () => {
+    const tempDir: Cli_Commands_GenerateTest_TempDir = mkdtempSync(join(tmpdir(), `${APP_NAME}-generate-test-`));
+
+    tempDirs.push(tempDir);
+
+    const configPath: Cli_Commands_GenerateTest_ConfigPath = join(tempDir, 'config.json');
+
+    writeFileSync(configPath, `${JSON.stringify({
+      settings: {
+        worker_name: 'workers-dev-worker',
+        base_domain: '',
+      },
+    }, null, 2)}\n`, 'utf-8');
+
+    generateWranglerToml(configPath, getWranglerTomlPath(configPath), 'account-123');
+
+    const tomlContent: Cli_Commands_GenerateTest_TomlContent = readFileSync(getWranglerTomlPath(configPath), 'utf-8');
+
+    expect(tomlContent).toContain('account_id = "account-123"');
+
+    expect(tomlContent).toContain('workers_dev = true');
+
+    expect(tomlContent).not.toContain('workers_dev = false');
+
+    expect(tomlContent).not.toContain('routes');
+
+    return;
+  });
+
   return;
 });

@@ -1,3 +1,4 @@
+import { cookieGateDemoContractDesigns, cookieGateDemoContractPositions } from './lib/cookie-gate-demo-contract.js';
 import {
   joi,
   normalizePluginOptions,
@@ -7,6 +8,7 @@ import { progressBarDefaults } from './lib/progress-bar.js';
 import {
   LIB_REGEX_COOKIE_GATE_BANNER_ID,
   LIB_REGEX_COOKIE_GATE_ORIGIN,
+  LIB_REGEX_COOKIE_GATE_TAG_KEY,
   LIB_REGEX_HEX_COLOR,
 } from './lib/regex.js';
 import { presetsIndexNames, presetsIndexPresets } from './presets/index.js';
@@ -105,14 +107,28 @@ export const pluginOptionsSchema = joi.object({
       .try(joi.boolean().valid(false), joi.object().unknown(true))
       .optional(),
   }).default(),
-  cookieGate: joi.object({
-    endpoint: joi.string()
-      .uri({ scheme: ['https'] })
-      .pattern(LIB_REGEX_COOKIE_GATE_ORIGIN)
-      .custom((value) => new URL(value).origin)
-      .required(),
-    bannerId: joi.string().pattern(LIB_REGEX_COOKIE_GATE_BANNER_ID).required(),
-  }).unknown(false).optional(),
+
+  // A `demo` key picks the demo schema, so a bad demo `design` or `position` reports its own error.
+  cookieGate: joi.alternatives().conditional(joi.object({ demo: joi.exist() }).unknown(true), {
+    then: joi.object({
+      demo: joi.boolean().strict().valid(true).required(),
+      design: joi.string().valid(...cookieGateDemoContractDesigns).optional(),
+      position: joi.string().valid(...cookieGateDemoContractPositions).optional(),
+    }).unknown(false),
+    otherwise: joi.object({
+      endpoint: joi.string()
+        .uri({ scheme: ['https'] })
+        .pattern(LIB_REGEX_COOKIE_GATE_ORIGIN)
+        .custom((value) => new URL(value).origin)
+        .required(),
+      bannerId: joi.string().pattern(LIB_REGEX_COOKIE_GATE_BANNER_ID).required(),
+      tags: joi.object({
+        googleAnalytics: joi.string().pattern(LIB_REGEX_COOKIE_GATE_TAG_KEY).invalid('constructor', 'prototype').optional(),
+        metaPixel: joi.string().pattern(LIB_REGEX_COOKIE_GATE_TAG_KEY).invalid('constructor', 'prototype').optional(),
+        clarity: joi.string().pattern(LIB_REGEX_COOKIE_GATE_TAG_KEY).invalid('constructor', 'prototype').optional(),
+      }).unknown(false).optional(),
+    }).unknown(false),
+  }).optional(),
   analytics: joi.object({
     googleAnalytics: joi.object({
       measurementId: joi.string().required(),
