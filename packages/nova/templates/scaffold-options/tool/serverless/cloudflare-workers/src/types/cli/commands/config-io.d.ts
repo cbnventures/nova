@@ -84,9 +84,115 @@ export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Result = {
   moved: string[];
   skipped: string[];
   missing: string[];
+  takenEntries: string[];
 };
 
+export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetPath = string;
+
+export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TakenEntries = string[];
+
+export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_RootDir = string;
+
 export type Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns = Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Result;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_PrivateFolderMode = number;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_MakeWorkerFolderPrivate_FolderDir = string;
+
+export type Cli_Commands_ConfigIo_MakeWorkerFolderPrivate_Returns = void;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_FolderName = string;
+
+export type Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_InUse = boolean;
+
+export type Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_InUseNote = string;
+
+export type Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_Returns = string;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_IsOwnTemporaryFileName_FileName = string;
+
+export type Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Stem = string;
+
+export type Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Suffix = string;
+
+export type Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Returns = boolean;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_StaleTemporaryFileAge = number;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_FolderDir = string;
+
+export type Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_Cutoff = number;
+
+export type Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_EntryPath = string;
+
+export type Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_Returns = void;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_WriteSecretFileSync_TargetPath = string;
+
+export type Cli_Commands_ConfigIo_WriteSecretFileSync_Content = string;
+
+export type Cli_Commands_ConfigIo_WriteSecretFileSync_FolderDir = string;
+
+export type Cli_Commands_ConfigIo_WriteSecretFileSync_FileName = string;
+
+export type Cli_Commands_ConfigIo_WriteSecretFileSync_HiddenName = string;
+
+export type Cli_Commands_ConfigIo_WriteSecretFileSync_TemporaryPath = string;
+
+export type Cli_Commands_ConfigIo_WriteSecretFileSync_Returns = void;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_PairedConfigEntries = string[];
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Result = Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Result;
+
+export type Cli_Commands_ConfigIo_GetMigrateSkippedMessage_LeftNames = string;
+
+export type Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Returns = string;
 
 /**
  * Config IO.
@@ -113,29 +219,42 @@ export type Cli_Commands_ConfigIo_DeleteWorkerFolder_Returns = void;
  *
  * @since 0.0.0
  */
-export type Cli_Commands_ConfigIo_ResolveEnvDirForConfig_ConfigDir = string;
-
-export type Cli_Commands_ConfigIo_ResolveEnvDirForConfig_Returns = string | undefined;
-
-/**
- * Config IO.
- *
- * @since 0.0.0
- */
-export type Cli_Commands_ConfigIo_ResolveEnvDirsForConfig_ConfigDir = string;
-
-export type Cli_Commands_ConfigIo_ResolveEnvDirsForConfig_Returns = string[];
-
-/**
- * Config IO.
- *
- * @since 0.0.0
- */
 export type Cli_Commands_ConfigIo_LoadEnvForConfig_ConfigDir = string;
 
-export type Cli_Commands_ConfigIo_LoadEnvForConfig_EnvDir = string | undefined;
+export type Cli_Commands_ConfigIo_LoadEnvForConfig_EnvFilePath = string;
 
-export type Cli_Commands_ConfigIo_LoadEnvForConfig_Returns = string | undefined;
+export type Cli_Commands_ConfigIo_LoadEnvForConfig_BeforeEnv = Record<string, string | undefined>;
+
+export type Cli_Commands_ConfigIo_LoadEnvForConfig_BlockedKeys = string[];
+
+export type Cli_Commands_ConfigIo_LoadEnvForConfig_EnvKey = string;
+
+export type Cli_Commands_ConfigIo_LoadEnvForConfig_EnvValue = string | undefined;
+
+export type Cli_Commands_ConfigIo_LoadEnvForConfig_Returns = void;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_LoadedEnvEntry = {
+  originalValue: string | undefined;
+  loadedValue: string | undefined;
+};
+
+export type Cli_Commands_ConfigIo_LoadedEnvEntries = Map<string, Cli_Commands_ConfigIo_LoadedEnvEntry>;
+
+/**
+ * Config IO.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_ConfigIo_RestoreLoadedEnv_Key = string;
+
+export type Cli_Commands_ConfigIo_RestoreLoadedEnv_Entry = Cli_Commands_ConfigIo_LoadedEnvEntry;
+
+export type Cli_Commands_ConfigIo_RestoreLoadedEnv_Returns = void;
 
 /**
  * Config IO.

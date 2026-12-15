@@ -13,23 +13,86 @@ export type Cli_Commands_Deploy_EnvKey = string;
  *
  * @since 0.0.0
  */
+export type Cli_Commands_Deploy_IsEnvValueTail_Tail = string;
+
+export type Cli_Commands_Deploy_IsEnvValueTail_TrimmedTail = string;
+
+export type Cli_Commands_Deploy_IsEnvValueTail_Returns = boolean;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_ParseEnvValue_RawValue = string;
+
+export type Cli_Commands_Deploy_ParseEnvValue_TrimmedValue = string;
+
+export type Cli_Commands_Deploy_ParseEnvValue_ClosingIndex = number;
+
+export type Cli_Commands_Deploy_ParseEnvValue_Result = string;
+
+export type Cli_Commands_Deploy_ParseEnvValue_Escaped = boolean;
+
+export type Cli_Commands_Deploy_ParseEnvValue_Position = number;
+
+export type Cli_Commands_Deploy_ParseEnvValue_Returns = string | undefined;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_ReadEnvFileValue_EnvPath = string;
+
+export type Cli_Commands_Deploy_ReadEnvFileValue_Key = string;
+
+export type Cli_Commands_Deploy_ReadEnvFileValue_Content = string;
+
+export type Cli_Commands_Deploy_ReadEnvFileValue_Lines = string[];
+
+export type Cli_Commands_Deploy_ReadEnvFileValue_Prefix = string;
+
+export type Cli_Commands_Deploy_ReadEnvFileValue_Trimmed = string;
+
+export type Cli_Commands_Deploy_ReadEnvFileValue_Parsed = string | undefined;
+
+export type Cli_Commands_Deploy_ReadEnvFileValue_Returns = string | undefined;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_WarnedSharedRootKeys = Set<string>;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
+export type Cli_Commands_Deploy_WarnAboutSharedRootKey_EnvFilePath = string;
+
+export type Cli_Commands_Deploy_WarnAboutSharedRootKey_Key = string;
+
+export type Cli_Commands_Deploy_WarnAboutSharedRootKey_SharedEnvPath = string;
+
+export type Cli_Commands_Deploy_WarnAboutSharedRootKey_WarningKey = string;
+
+export type Cli_Commands_Deploy_WarnAboutSharedRootKey_Returns = void;
+
+/**
+ * Deploy.
+ *
+ * @since 0.0.0
+ */
 export type Cli_Commands_Deploy_ReadEnvValue_Key = string;
 
 export type Cli_Commands_Deploy_ReadEnvValue_ConfigDir = string;
 
-export type Cli_Commands_Deploy_ReadEnvValue_EnvDirs = string[];
-
 export type Cli_Commands_Deploy_ReadEnvValue_EnvPath = string;
 
-export type Cli_Commands_Deploy_ReadEnvValue_Content = string;
-
-export type Cli_Commands_Deploy_ReadEnvValue_Lines = string[];
-
-export type Cli_Commands_Deploy_ReadEnvValue_Prefix = string;
-
-export type Cli_Commands_Deploy_ReadEnvValue_RawValue = string;
-
-export type Cli_Commands_Deploy_ReadEnvValue_Trimmed = string;
+export type Cli_Commands_Deploy_ReadEnvValue_FileValue = string | undefined;
 
 export type Cli_Commands_Deploy_ReadEnvValue_ProcessValue = string | undefined;
 

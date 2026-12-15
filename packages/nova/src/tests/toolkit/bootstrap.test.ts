@@ -2,10 +2,10 @@ import {
   deepStrictEqual, doesNotThrow, ok, strictEqual, throws,
 } from 'node:assert/strict';
 import {
-  existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync,
+  existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 
 import {
   afterEach, beforeEach, describe, it,
@@ -72,6 +72,7 @@ import type {
   Tests_Toolkit_Bootstrap_BootstrapGetCacheDir_ResultIncludesAppName_Result,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_CreatesDirectory_DirectoryExists,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_CreatesDirectory_Result,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_CreatesTheDirectoryReadableOnlyByTheCurrentUser_Result,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_OriginalXdgConfigHome,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_ResultIncludesAppName_IncludesAppName,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_ResultIncludesAppName_Result,
@@ -80,6 +81,7 @@ import type {
   Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_TempTmpDir,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_ExpectedPath,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_Result,
+  Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesTheSubdirectoryAndItsAppFolderReadableOnlyByTheCurrentUser_Result,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_OriginalXdgConfigHome,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_SandboxDir,
   Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_TempDirPath,
@@ -139,6 +141,8 @@ import type {
   Tests_Toolkit_Bootstrap_BootstrapLoadEnv_TempDir,
   Tests_Toolkit_Bootstrap_BootstrapLoadEnv_TempDirPath,
   Tests_Toolkit_Bootstrap_BootstrapLoadEnv_TempTmpDir,
+  Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_CreatesTheTargetSubdirectoryReadableOnlyByTheCurrentUser_ConfigDir,
+  Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_CreatesTheTargetSubdirectoryReadableOnlyByTheCurrentUser_Result,
   Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_DoesNotCreateTargetSubdirWhenNoLegacyRootEntriesExist_AppConfigDir,
   Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_DoesNotCreateTargetSubdirWhenNoLegacyRootEntriesExist_EmptyRootResult,
   Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_DoesNotCreateTargetSubdirWhenNoLegacyRootEntriesExist_ExpectedTarget,
@@ -273,6 +277,14 @@ describe('Bootstrap getConfigDir', async () => {
     const directoryExists: Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_CreatesDirectory_DirectoryExists = existsSync(result);
 
     ok(directoryExists);
+
+    return;
+  });
+
+  it('creates the directory readable only by the current user', () => {
+    const result: Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_CreatesTheDirectoryReadableOnlyByTheCurrentUser_Result = Bootstrap.getConfigDir('nova-test-app');
+
+    strictEqual(statSync(result).mode.toString(8).slice(-3), '700');
 
     return;
   });
@@ -1292,6 +1304,15 @@ describe('Bootstrap getConfigSubdir', async () => {
     return;
   });
 
+  it('creates the subdirectory and its app folder readable only by the current user', () => {
+    const result: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesTheSubdirectoryAndItsAppFolderReadableOnlyByTheCurrentUser_Result = Bootstrap.getConfigSubdir('nova-test-app', 'work');
+
+    strictEqual(statSync(result).mode.toString(8).slice(-3), '700');
+    strictEqual(statSync(dirname(result)).mode.toString(8).slice(-3), '700');
+
+    return;
+  });
+
   it('throws on invalid subdirectory names without creating directories', () => {
     const invalidNames: Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_ThrowsOnInvalidSubdirectoryNamesWithoutCreatingDirectories_InvalidNames = [
       '',
@@ -1929,6 +1950,20 @@ describe('Bootstrap migrateRootConfigToSubdir', async () => {
 
     strictEqual(existsSync(join(configDir, '.env')), true);
     strictEqual(existsSync(join(configDir, 'default')), false);
+
+    return;
+  });
+
+  it('creates the target subdirectory readable only by the current user', () => {
+    const configDir: Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_CreatesTheTargetSubdirectoryReadableOnlyByTheCurrentUser_ConfigDir = join(sandboxDir!, 'nova-test-app');
+
+    mkdirSync(configDir, { recursive: true });
+    writeFileSync(join(configDir, 'config.json'), '{}');
+
+    const result: Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_CreatesTheTargetSubdirectoryReadableOnlyByTheCurrentUser_Result = Bootstrap.migrateRootConfigToSubdir('nova-test-app', 'default', ['config.json']);
+
+    strictEqual(result['moved'].join(','), 'config.json');
+    strictEqual(statSync(result['targetPath']).mode.toString(8).slice(-3), '700');
 
     return;
   });

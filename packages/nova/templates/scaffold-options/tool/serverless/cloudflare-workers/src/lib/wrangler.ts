@@ -1,10 +1,12 @@
 import { spawnSync } from 'node:child_process';
+import { dirname } from 'node:path';
 
 import { getWranglerCliPath } from './package-runtime.js';
 
 import type {
   Lib_Wrangler_Runner_Deploy_Result,
   Lib_Wrangler_Runner_Deploy_Returns,
+  Lib_Wrangler_Runner_Deploy_Token,
   Lib_Wrangler_Runner_Deploy_TomlPath,
 } from '../types/lib/wrangler.d.ts';
 
@@ -21,15 +23,17 @@ export class Runner {
    * Wrangler - Deploy.
    *
    * Runs "wrangler deploy --config <tomlPath>" using the packaged Wrangler CLI
-   * and returns whether Wrangler exited with status code 0.
+   * in the wrangler.toml folder and returns whether it exited with status code 0.
+   * The API token goes only to the Wrangler subprocess, never into process.env.
    *
    * @param {Lib_Wrangler_Runner_Deploy_TomlPath} tomlPath - Toml path.
+   * @param {Lib_Wrangler_Runner_Deploy_Token}    token    - Token.
    *
    * @returns {Lib_Wrangler_Runner_Deploy_Returns}
    *
    * @since 0.0.0
    */
-  public static deploy(tomlPath: Lib_Wrangler_Runner_Deploy_TomlPath): Lib_Wrangler_Runner_Deploy_Returns {
+  public static deploy(tomlPath: Lib_Wrangler_Runner_Deploy_TomlPath, token: Lib_Wrangler_Runner_Deploy_Token): Lib_Wrangler_Runner_Deploy_Returns {
     const result: Lib_Wrangler_Runner_Deploy_Result = spawnSync(process.execPath, [
       getWranglerCliPath(),
       'deploy',
@@ -38,6 +42,13 @@ export class Runner {
     ], {
       encoding: 'utf-8',
       stdio: 'inherit',
+
+      // Wrangler reads .env and .env.local from its working folder, so run it in the worker folder, never the user's.
+      cwd: dirname(tomlPath),
+      env: {
+        ...process.env,
+        CLOUDFLARE_API_TOKEN: token,
+      },
     });
 
     return result['status'] === 0;

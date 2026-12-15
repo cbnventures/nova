@@ -18,6 +18,7 @@ export type Cli_Index_MigrateResult = {
   moved: string[];
   skipped: string[];
   missing: string[];
+  takenEntries: string[];
 };
 
 export type Cli_Index_OptionalString = string | undefined;

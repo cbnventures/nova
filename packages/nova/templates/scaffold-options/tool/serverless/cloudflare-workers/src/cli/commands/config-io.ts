@@ -1,11 +1,21 @@
+import { randomBytes } from 'node:crypto';
 import {
-  copyFileSync,
+  chmodSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import {
+  basename,
+  dirname,
+  join,
+  resolve,
+} from 'node:path';
 
 import { Bootstrap } from '@cbnventures/nova/toolkit';
 import { ZodError } from 'zod';
@@ -36,22 +46,45 @@ import type {
   Cli_Commands_ConfigIo_FormatZodError_IssuePath,
   Cli_Commands_ConfigIo_FormatZodError_Lines,
   Cli_Commands_ConfigIo_FormatZodError_Returns,
+  Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_FolderName,
+  Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_InUse,
+  Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_InUseNote,
+  Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_Returns,
+  Cli_Commands_ConfigIo_GetMigrateSkippedMessage_LeftNames,
+  Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Result,
+  Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Returns,
   Cli_Commands_ConfigIo_HasLegacyRootConfig_ConfigDir,
   Cli_Commands_ConfigIo_HasLegacyRootConfig_Returns,
+  Cli_Commands_ConfigIo_IsOwnTemporaryFileName_FileName,
+  Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Returns,
+  Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Stem,
+  Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Suffix,
   Cli_Commands_ConfigIo_ListWorkerFolders_Returns,
   Cli_Commands_ConfigIo_LoadConfigSync_ConfigPath,
   Cli_Commands_ConfigIo_LoadConfigSync_Parsed,
   Cli_Commands_ConfigIo_LoadConfigSync_RawContent,
   Cli_Commands_ConfigIo_LoadConfigSync_ResolvedPath,
   Cli_Commands_ConfigIo_LoadConfigSync_Returns,
+  Cli_Commands_ConfigIo_LoadedEnvEntries,
+  Cli_Commands_ConfigIo_LoadEnvForConfig_BeforeEnv,
+  Cli_Commands_ConfigIo_LoadEnvForConfig_BlockedKeys,
   Cli_Commands_ConfigIo_LoadEnvForConfig_ConfigDir,
-  Cli_Commands_ConfigIo_LoadEnvForConfig_EnvDir,
+  Cli_Commands_ConfigIo_LoadEnvForConfig_EnvFilePath,
+  Cli_Commands_ConfigIo_LoadEnvForConfig_EnvKey,
+  Cli_Commands_ConfigIo_LoadEnvForConfig_EnvValue,
   Cli_Commands_ConfigIo_LoadEnvForConfig_Returns,
+  Cli_Commands_ConfigIo_MakeWorkerFolderPrivate_FolderDir,
+  Cli_Commands_ConfigIo_MakeWorkerFolderPrivate_Returns,
   Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns,
+  Cli_Commands_ConfigIo_MigrateLegacyRootConfig_RootDir,
+  Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TakenEntries,
   Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder,
+  Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetPath,
+  Cli_Commands_ConfigIo_PairedConfigEntries,
   Cli_Commands_ConfigIo_ParseConfigOrThrow_ConfigPath,
   Cli_Commands_ConfigIo_ParseConfigOrThrow_Input,
   Cli_Commands_ConfigIo_ParseConfigOrThrow_Returns,
+  Cli_Commands_ConfigIo_PrivateFolderMode,
   Cli_Commands_ConfigIo_RenameWorkerFolder_NewName,
   Cli_Commands_ConfigIo_RenameWorkerFolder_OldName,
   Cli_Commands_ConfigIo_RenameWorkerFolder_Returns,
@@ -63,16 +96,92 @@ import type {
   Cli_Commands_ConfigIo_ResolveActiveConfigPath_Returns,
   Cli_Commands_ConfigIo_ResolveActiveConfigPath_SamplePath,
   Cli_Commands_ConfigIo_ResolveActiveConfigPath_WorkerFolder,
-  Cli_Commands_ConfigIo_ResolveEnvDirForConfig_ConfigDir,
-  Cli_Commands_ConfigIo_ResolveEnvDirForConfig_Returns,
-  Cli_Commands_ConfigIo_ResolveEnvDirsForConfig_ConfigDir,
-  Cli_Commands_ConfigIo_ResolveEnvDirsForConfig_Returns,
+  Cli_Commands_ConfigIo_RestoreLoadedEnv_Entry,
+  Cli_Commands_ConfigIo_RestoreLoadedEnv_Key,
+  Cli_Commands_ConfigIo_RestoreLoadedEnv_Returns,
   Cli_Commands_ConfigIo_SaveConfigSync_Config,
   Cli_Commands_ConfigIo_SaveConfigSync_ConfigPath,
   Cli_Commands_ConfigIo_SaveConfigSync_Normalized,
   Cli_Commands_ConfigIo_SaveConfigSync_Returns,
   Cli_Commands_ConfigIo_SaveConfigSync_Validated,
+  Cli_Commands_ConfigIo_StaleTemporaryFileAge,
+  Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_Cutoff,
+  Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_EntryPath,
+  Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_FolderDir,
+  Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_Returns,
+  Cli_Commands_ConfigIo_WriteSecretFileSync_Content,
+  Cli_Commands_ConfigIo_WriteSecretFileSync_FileName,
+  Cli_Commands_ConfigIo_WriteSecretFileSync_FolderDir,
+  Cli_Commands_ConfigIo_WriteSecretFileSync_HiddenName,
+  Cli_Commands_ConfigIo_WriteSecretFileSync_Returns,
+  Cli_Commands_ConfigIo_WriteSecretFileSync_TargetPath,
+  Cli_Commands_ConfigIo_WriteSecretFileSync_TemporaryPath,
 } from '../../types/cli/commands/config-io.d.ts';
+
+/**
+ * Config IO - Loaded Env Entries.
+ *
+ * Keys the last .env load added or changed, with their previous values, so
+ * switching worker folders never leaves the previous worker's secrets behind.
+ *
+ * @since 0.0.0
+ */
+const loadedEnvEntries: Cli_Commands_ConfigIo_LoadedEnvEntries = new Map();
+
+/**
+ * Config IO - Private Folder Mode.
+ *
+ * Owner-only mode for the config root and worker folders, which hold the
+ * .env secrets for each Worker.
+ *
+ * @since 0.0.0
+ */
+const privateFolderMode: Cli_Commands_ConfigIo_PrivateFolderMode = Number.parseInt('700', 8);
+
+/**
+ * Config IO - Make Worker Folder Private.
+ *
+ * Limits a worker folder and the config root above it to the current user, so
+ * folders created by an older release are tightened the next time they are used.
+ *
+ * @param {Cli_Commands_ConfigIo_MakeWorkerFolderPrivate_FolderDir} folderDir - Folder dir.
+ *
+ * @returns {Cli_Commands_ConfigIo_MakeWorkerFolderPrivate_Returns}
+ *
+ * @since 0.0.0
+ */
+function makeWorkerFolderPrivate(folderDir: Cli_Commands_ConfigIo_MakeWorkerFolderPrivate_FolderDir): Cli_Commands_ConfigIo_MakeWorkerFolderPrivate_Returns {
+  chmodSync(dirname(folderDir), privateFolderMode);
+  chmodSync(folderDir, privateFolderMode);
+
+  return;
+}
+
+/**
+ * Config IO - Get Delete Worker Folder Prompt.
+ *
+ * Builds the delete confirmation, which says the folder's .env secrets go too
+ * and that the deployed Worker stays.
+ *
+ * @param {Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_FolderName} folderName - Folder name.
+ * @param {Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_InUse}      inUse      - In use.
+ *
+ * @returns {Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_Returns}
+ *
+ * @since 0.0.0
+ */
+export function getDeleteWorkerFolderPrompt(
+  folderName: Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_FolderName,
+  inUse: Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_InUse,
+): Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_Returns {
+  const inUseNote: Cli_Commands_ConfigIo_GetDeleteWorkerFolderPrompt_InUseNote = (inUse === true) ? ' (currently in use)' : '';
+
+  return [
+    `Delete worker folder "${folderName}"${inUseNote}?`,
+    'Its .env file goes too, with the Cloudflare API token and any other secrets in it.',
+    'The deployed Worker stays on Cloudflare.',
+  ].join(' ');
+}
 
 /**
  * Config IO - Format Zod Error.
@@ -200,6 +309,8 @@ export function createWorkerFolder(folderName: Cli_Commands_ConfigIo_CreateWorke
 
   saveConfigSync(configPath, starterConfig);
 
+  makeWorkerFolderPrivate(folderDir);
+
   return configPath;
 }
 
@@ -230,10 +341,24 @@ export function hasLegacyRootConfig(): Cli_Commands_ConfigIo_HasLegacyRootConfig
 }
 
 /**
+ * Config IO - Paired Config Entries.
+ *
+ * config.json and the .env holding its secrets, which always move together, so a
+ * migration never leaves a config without its .env or the other way round.
+ *
+ * @since 0.0.0
+ */
+const pairedConfigEntries: Cli_Commands_ConfigIo_PairedConfigEntries = [
+  CONFIG_FILE_NAME,
+  '.env',
+];
+
+/**
  * Config IO - Migrate Legacy Root Config.
  *
- * Safely moves legacy un-namespaced root config files and directories into a
- * named XDG worker folder without clobbering existing destination entries.
+ * Moves legacy root config files into a named worker folder. When the folder
+ * already has a config.json or .env, every old file stays at the root, so a
+ * config.json never ends up apart from its .env or the files built from it.
  *
  * @param {Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder} [targetFolder] - Target folder.
  *
@@ -242,7 +367,48 @@ export function hasLegacyRootConfig(): Cli_Commands_ConfigIo_HasLegacyRootConfig
  * @since 0.0.0
  */
 export function migrateLegacyRootConfig(targetFolder: Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetFolder = DEFAULT_WORKER_FOLDER): Cli_Commands_ConfigIo_MigrateLegacyRootConfig_Returns {
-  return Bootstrap.migrateRootConfigToSubdir(APP_NAME, targetFolder, [...legacyRootConfigEntries]);
+  const targetPath: Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TargetPath = Bootstrap.getConfigSubdirPath(APP_NAME, targetFolder);
+  const takenEntries: Cli_Commands_ConfigIo_MigrateLegacyRootConfig_TakenEntries = pairedConfigEntries.filter((entry) => existsSync(join(targetPath, entry)) === true);
+
+  if (takenEntries.length === 0) {
+    return {
+      ...Bootstrap.migrateRootConfigToSubdir(APP_NAME, targetFolder, [...legacyRootConfigEntries]),
+      takenEntries,
+    };
+  }
+
+  const rootDir: Cli_Commands_ConfigIo_MigrateLegacyRootConfig_RootDir = dirname(targetPath);
+
+  return {
+    targetPath,
+    moved: [],
+    skipped: legacyRootConfigEntries.filter((entry) => existsSync(join(rootDir, entry)) === true),
+    missing: legacyRootConfigEntries.filter((entry) => existsSync(join(rootDir, entry)) === false),
+    takenEntries,
+  };
+}
+
+/**
+ * Config IO - Get Migrate Skipped Message.
+ *
+ * The warning after a migration that skipped files. When the target already had a
+ * config.json or .env, it names the files left at the root and why.
+ *
+ * @param {Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Result} result - Result.
+ *
+ * @returns {Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Returns}
+ *
+ * @since 0.0.0
+ */
+export function getMigrateSkippedMessage(result: Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Result): Cli_Commands_ConfigIo_GetMigrateSkippedMessage_Returns {
+  if (result['takenEntries'].length === 0) {
+    return `Skipped existing entries in "${result['targetPath']}": ${result['skipped'].join(', ')}.`;
+  }
+
+  const lastSkipped: Cli_Commands_ConfigIo_GetMigrateSkippedMessage_LeftNames = result['skipped'][result['skipped'].length - 1] ?? '';
+  const leftNames: Cli_Commands_ConfigIo_GetMigrateSkippedMessage_LeftNames = (result['skipped'].length > 1) ? `${result['skipped'].slice(0, -1).join(', ')} and ${lastSkipped}` : lastSkipped;
+
+  return `Left ${leftNames} in "${dirname(result['targetPath'])}" because "${result['targetPath']}" already has a ${result['takenEntries'].join(' and a ')}.`;
 }
 
 /**
@@ -284,52 +450,42 @@ export function deleteWorkerFolder(folderName: Cli_Commands_ConfigIo_DeleteWorke
 }
 
 /**
- * Config IO - Resolve Env Dir For Config.
+ * Config IO - Restore Loaded Env.
  *
- * Resolves the highest-priority .env directory for a selected config folder so
- * per-folder overrides take priority before falling back to shared locations.
+ * Undoes the previous .env load: each key goes back to its earlier value, or
+ * is removed when it had none. Keys changed since that load are left alone.
  *
- * @param {Cli_Commands_ConfigIo_ResolveEnvDirForConfig_ConfigDir} configDir - Config dir.
- *
- * @returns {Cli_Commands_ConfigIo_ResolveEnvDirForConfig_Returns}
+ * @returns {Cli_Commands_ConfigIo_RestoreLoadedEnv_Returns}
  *
  * @since 0.0.0
  */
-export function resolveEnvDirForConfig(configDir: Cli_Commands_ConfigIo_ResolveEnvDirForConfig_ConfigDir): Cli_Commands_ConfigIo_ResolveEnvDirForConfig_Returns {
-  return Bootstrap.resolveFileDir(APP_NAME, '.env', [
-    configDir,
-    'cwd',
-    'project-root',
-    'config-dir',
-  ]);
-}
+function restoreLoadedEnv(): Cli_Commands_ConfigIo_RestoreLoadedEnv_Returns {
+  for (const loadedEnvPair of loadedEnvEntries) {
+    const key: Cli_Commands_ConfigIo_RestoreLoadedEnv_Key = loadedEnvPair[0];
+    const entry: Cli_Commands_ConfigIo_RestoreLoadedEnv_Entry = loadedEnvPair[1];
 
-/**
- * Config IO - Resolve Env Dirs For Config.
- *
- * Resolves all .env directories in priority order so per-folder overrides take
- * precedence while shared root .env files continue supplying fallback keys.
- *
- * @param {Cli_Commands_ConfigIo_ResolveEnvDirsForConfig_ConfigDir} configDir - Config dir.
- *
- * @returns {Cli_Commands_ConfigIo_ResolveEnvDirsForConfig_Returns}
- *
- * @since 0.0.0
- */
-export function resolveEnvDirsForConfig(configDir: Cli_Commands_ConfigIo_ResolveEnvDirsForConfig_ConfigDir): Cli_Commands_ConfigIo_ResolveEnvDirsForConfig_Returns {
-  return Bootstrap.resolveFileDirs(APP_NAME, '.env', [
-    configDir,
-    'cwd',
-    'project-root',
-    'config-dir',
-  ]);
+    if (process.env[key] !== entry['loadedValue']) {
+      continue;
+    }
+
+    if (entry['originalValue'] === undefined) {
+      Reflect.deleteProperty(process.env, key);
+    } else {
+      Reflect.set(process.env, key, entry['originalValue']);
+    }
+  }
+
+  loadedEnvEntries.clear();
+
+  return;
 }
 
 /**
  * Config IO - Load Env For Config.
  *
- * Finds the active .env directory for the selected config folder and loads it
- * through Nova Bootstrap.
+ * Releases the previous worker's .env keys, then loads only the .env beside the
+ * active config.json, recording keys even when the load fails partway and
+ * skipping NODE_* keys, which would change how Node.js and Wrangler run.
  *
  * @param {Cli_Commands_ConfigIo_LoadEnvForConfig_ConfigDir} configDir - Config dir.
  *
@@ -338,13 +494,49 @@ export function resolveEnvDirsForConfig(configDir: Cli_Commands_ConfigIo_Resolve
  * @since 0.0.0
  */
 export function loadEnvForConfig(configDir: Cli_Commands_ConfigIo_LoadEnvForConfig_ConfigDir): Cli_Commands_ConfigIo_LoadEnvForConfig_Returns {
-  const envDir: Cli_Commands_ConfigIo_LoadEnvForConfig_EnvDir = resolveEnvDirForConfig(configDir);
+  restoreLoadedEnv();
 
-  if (envDir !== undefined) {
-    Bootstrap.loadEnv(envDir);
+  const envFilePath: Cli_Commands_ConfigIo_LoadEnvForConfig_EnvFilePath = join(resolve(configDir), '.env');
+  const beforeEnv: Cli_Commands_ConfigIo_LoadEnvForConfig_BeforeEnv = { ...process.env };
+  const blockedKeys: Cli_Commands_ConfigIo_LoadEnvForConfig_BlockedKeys = [];
+
+  try {
+    Bootstrap.loadEnv(configDir);
+  } finally {
+    for (const envPair of Object.entries(process.env)) {
+      const key: Cli_Commands_ConfigIo_LoadEnvForConfig_EnvKey = envPair[0];
+      const value: Cli_Commands_ConfigIo_LoadEnvForConfig_EnvValue = envPair[1];
+
+      if (beforeEnv[key] === value) {
+        continue;
+      }
+
+      // NODE_OPTIONS and other NODE_* keys change how Node.js runs, including the Wrangler child process.
+      if (key.startsWith('NODE_') === true) {
+        if (beforeEnv[key] === undefined) {
+          Reflect.deleteProperty(process.env, key);
+        } else {
+          Reflect.set(process.env, key, beforeEnv[key]);
+        }
+
+        blockedKeys.push(key);
+
+        continue;
+      }
+
+      loadedEnvEntries.set(key, {
+        originalValue: beforeEnv[key],
+        loadedValue: value,
+      });
+    }
   }
 
-  return envDir;
+  for (const blockedKey of blockedKeys) {
+    // Only the key and path are printed, never the value.
+    process.stderr.write(`Skipped ${blockedKey} in "${envFilePath}". A worker .env can't set NODE_* keys, because they change how Node.js runs.\n`);
+  }
+
+  return;
 }
 
 /**
@@ -395,9 +587,10 @@ export function resolveActiveConfigPath(
   const samplePath: Cli_Commands_ConfigIo_ResolveActiveConfigPath_SamplePath = getConfigSamplePath();
 
   if (existsSync(configPath) === false) {
-    mkdirSync(dirname(configPath), { recursive: true });
-    copyFileSync(samplePath, configPath);
+    saveConfigSync(configPath, loadConfigSync(samplePath));
   }
+
+  makeWorkerFolderPrivate(defaultDir);
 
   return configPath;
 }
@@ -460,8 +653,126 @@ export function saveConfigSync(
     settings: validated['settings'],
   };
 
-  mkdirSync(dirname(resolvedPath), { recursive: true });
-  writeFileSync(resolvedPath, `${JSON.stringify(normalized, null, 2)}\n`, 'utf-8');
+  writeSecretFileSync(resolvedPath, `${JSON.stringify(normalized, null, 2)}\n`);
 
   return normalized;
+}
+
+/**
+ * Config IO - Is Own Temporary File Name.
+ *
+ * Whether a file name has the shape writeSecretFileSync gives its temp files,
+ * ".<name>.<12 lowercase hex>.tmp", so nothing else in the folder is ever swept.
+ *
+ * @param {Cli_Commands_ConfigIo_IsOwnTemporaryFileName_FileName} fileName - File name.
+ *
+ * @returns {Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Returns}
+ *
+ * @since 0.0.0
+ */
+function isOwnTemporaryFileName(fileName: Cli_Commands_ConfigIo_IsOwnTemporaryFileName_FileName): Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Returns {
+  const stem: Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Stem = fileName.slice(0, -'.tmp'.length);
+  const suffix: Cli_Commands_ConfigIo_IsOwnTemporaryFileName_Suffix = stem.slice(-12);
+
+  return (
+    fileName.startsWith('.') === true
+    && fileName.endsWith('.tmp') === true
+    && stem.length > 14
+    && stem.charAt(stem.length - 13) === '.'
+    && [...suffix].every((character) => '0123456789abcdef'.includes(character) === true)
+  );
+}
+
+/**
+ * Config IO - Stale Temporary File Age.
+ *
+ * How old, in milliseconds, a leftover temp file must be before it is swept, so a
+ * write still in progress in another process is never removed.
+ *
+ * @since 0.0.0
+ */
+const staleTemporaryFileAge: Cli_Commands_ConfigIo_StaleTemporaryFileAge = 60 * 1000;
+
+/**
+ * Config IO - Sweep Stale Temporary Files.
+ *
+ * Removes temp files left in a folder by earlier interrupted secret writes. Only
+ * names matching our own temp pattern and older than a minute are removed.
+ *
+ * @param {Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_FolderDir} folderDir - Folder dir.
+ *
+ * @returns {Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_Returns}
+ *
+ * @since 0.0.0
+ */
+function sweepStaleTemporaryFiles(folderDir: Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_FolderDir): Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_Returns {
+  const cutoff: Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_Cutoff = Date.now() - staleTemporaryFileAge;
+
+  for (const entry of readdirSync(folderDir, { withFileTypes: true })) {
+    if (entry.isFile() === false || isOwnTemporaryFileName(entry.name) === false) {
+      continue;
+    }
+
+    const entryPath: Cli_Commands_ConfigIo_SweepStaleTemporaryFiles_EntryPath = join(folderDir, entry.name);
+
+    try {
+      if (statSync(entryPath).mtimeMs < cutoff) {
+        rmSync(entryPath, { force: true });
+      }
+    } catch {
+      // Another process removed or renamed it first.
+    }
+  }
+
+  return;
+}
+
+/**
+ * Config IO - Write Secret File Sync.
+ *
+ * Writes content to a new 0600 temp file beside the target and renames it over
+ * the target, so the file is never half written, readable by others, or written
+ * through a symlink. Stale temp files from interrupted writes are swept first.
+ *
+ * @param {Cli_Commands_ConfigIo_WriteSecretFileSync_TargetPath} targetPath - Target path.
+ * @param {Cli_Commands_ConfigIo_WriteSecretFileSync_Content}    content    - Content.
+ *
+ * @returns {Cli_Commands_ConfigIo_WriteSecretFileSync_Returns}
+ *
+ * @since 0.0.0
+ */
+export function writeSecretFileSync(
+  targetPath: Cli_Commands_ConfigIo_WriteSecretFileSync_TargetPath,
+  content: Cli_Commands_ConfigIo_WriteSecretFileSync_Content,
+): Cli_Commands_ConfigIo_WriteSecretFileSync_Returns {
+  const folderDir: Cli_Commands_ConfigIo_WriteSecretFileSync_FolderDir = dirname(targetPath);
+  const fileName: Cli_Commands_ConfigIo_WriteSecretFileSync_FileName = basename(targetPath);
+
+  mkdirSync(folderDir, {
+    recursive: true,
+    mode: privateFolderMode,
+  });
+
+  sweepStaleTemporaryFiles(folderDir);
+
+  const hiddenName: Cli_Commands_ConfigIo_WriteSecretFileSync_HiddenName = (fileName.startsWith('.') === true) ? fileName : `.${fileName}`;
+  const temporaryPath: Cli_Commands_ConfigIo_WriteSecretFileSync_TemporaryPath = join(folderDir, `${hiddenName}.${randomBytes(6).toString('hex')}.tmp`);
+
+  try {
+    writeFileSync(temporaryPath, content, {
+      encoding: 'utf-8',
+      flag: 'wx',
+      mode: Number.parseInt('600', 8),
+    });
+
+    // Some filesystems and umasks ignore the create mode, so set 0600 explicitly before the rename.
+    chmodSync(temporaryPath, Number.parseInt('600', 8));
+    renameSync(temporaryPath, targetPath);
+  } catch (error) {
+    rmSync(temporaryPath, { force: true });
+
+    throw error;
+  }
+
+  return;
 }

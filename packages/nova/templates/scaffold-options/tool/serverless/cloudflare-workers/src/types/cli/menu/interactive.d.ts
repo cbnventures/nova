@@ -26,6 +26,7 @@ export type Cli_Menu_Interactive_MigrateResult = {
   moved: string[];
   skipped: string[];
   missing: string[];
+  takenEntries: string[];
 };
 
 export type Cli_Menu_Interactive_PromptQuestions = PromptObject | PromptObject[];

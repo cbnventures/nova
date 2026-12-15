@@ -335,6 +335,20 @@ export type Tests_Lib_Regex_LIBREGEXPATTERNINDEXSUFFIX_DoesNotMatchPathWithoutIn
 export type Tests_Lib_Regex_LIBREGEXPATTERNINDEXSUFFIX_MatchesIndexSuffix_Subject = string;
 
 /**
+ * Tests - Lib - Regex - LIBREGEXPATTERNINLINECODESPAN - DoesNotMatchTextWithoutBackticks.
+ *
+ * @since 0.64.1
+ */
+export type Tests_Lib_Regex_LIBREGEXPATTERNINLINECODESPAN_DoesNotMatchTextWithoutBackticks_Subject = string;
+
+/**
+ * Tests - Lib - Regex - LIBREGEXPATTERNINLINECODESPAN - MatchesInlineCodeWithAngleBrackets.
+ *
+ * @since 0.64.1
+ */
+export type Tests_Lib_Regex_LIBREGEXPATTERNINLINECODESPAN_MatchesInlineCodeWithAngleBrackets_Subject = string;
+
+/**
  * Tests - Lib - Regex - LIBREGEXPATTERNLEADINGNEWLINES - DoesNotMatchTextWithoutLeadingNewlines.
  *
  * @since 0.13.0

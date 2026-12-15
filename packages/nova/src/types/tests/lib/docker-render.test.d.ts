@@ -95,6 +95,25 @@ export type Tests_Lib_DockerRender_LibDockerRender_ExposesEveryServicePortAndMap
 export type Tests_Lib_DockerRender_LibDockerRender_ExposesEveryServicePortAndMapsThemInBridgeMode_Compose = string;
 
 /**
+ * Tests - Lib - Docker Render - Lib Docker Render - Ignores Unsafe Lockfile Paths Outside Node Modules.
+ *
+ * @since 0.64.1
+ */
+export type Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Dockerfile = string;
+
+export type Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Heredoc = string | undefined;
+
+export type Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Script = string | undefined;
+
+export type Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_TestRoot = string;
+
+export type Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_ProjectDirectory = string;
+
+export type Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_OutsideSecretPath = string;
+
+export type Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_OutsideAbsolutePath = string;
+
+/**
  * Tests - Lib - Docker Render - Lib Docker Render - Refuses To Replace Nova Runtime Environment And Compose Identity Keys.
  *
  * @since 0.49.0
@@ -107,6 +126,29 @@ export type Tests_Lib_DockerRender_LibDockerRender_RefusesToReplaceNovaRuntimeEn
  * @since 0.49.0
  */
 export type Tests_Lib_DockerRender_LibDockerRender_RejectsStageFragmentsWithoutTheirOwnStageAndStagesUsedBeforeTheyExist_Returns = void;
+
+/**
+ * Tests - Lib - Docker Render - Lib Docker Render - Removes Test Tooling That Only Optional Peers Keep After The Npm Prune.
+ *
+ * @since 0.64.1
+ */
+export type Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Dockerfile = string;
+
+export type Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Heredoc = string | undefined;
+
+export type Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Script = string | undefined;
+
+export type Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_ProjectDirectory = string;
+
+export type Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_LockfilePackages = Record<string, Record<string, unknown>>;
+
+export type Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Remaining = string[][];
+
+export type Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_LockfilePackageEntries = Record<string, unknown>;
+
+export type Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Lockfile = {
+  packages: Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_LockfilePackageEntries;
+};
 
 /**
  * Tests - Lib - Docker Render - Lib Docker Render - Renders Global And Runtime Build Arguments In Their Declared Format.

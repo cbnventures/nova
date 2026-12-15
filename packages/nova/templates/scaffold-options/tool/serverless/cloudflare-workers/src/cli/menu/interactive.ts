@@ -24,6 +24,8 @@ import {
   createWorkerFolder,
   deleteWorkerFolder,
   discoverConfigDirs,
+  getDeleteWorkerFolderPrompt,
+  getMigrateSkippedMessage,
   hasLegacyRootConfig,
   listWorkerFolders,
   loadEnvForConfig,
@@ -244,7 +246,7 @@ async function manageWorkerFolders(activeConfigPath: Cli_Menu_Interactive_String
       }
 
       if (result['skipped'].length > 0) {
-        Logger.warn(`Skipped existing entries in "${result['targetPath']}": ${result['skipped'].join(', ')}.`);
+        Logger.warn(getMigrateSkippedMessage(result));
       }
 
       if (result['moved'].length === 0 && result['skipped'].length === 0) {
@@ -358,7 +360,7 @@ async function manageWorkerFolders(activeConfigPath: Cli_Menu_Interactive_String
     const confirmAnswer: Cli_Menu_Interactive_OptionalPromptResult = await askPrompts({
       type: 'confirm',
       name: 'confirmed',
-      message: `Delete worker folder "${targetName}" and all files inside it?`,
+      message: getDeleteWorkerFolderPrompt(targetName, dirname(resolve(activeConfigPath)) === resolve(targetFolderDir)),
       initial: false,
     });
 

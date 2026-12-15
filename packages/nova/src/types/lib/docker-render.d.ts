@@ -50,6 +50,8 @@ export type Lib_DockerRender_ComposeIdentity = Shared_DockerPackagingStringMap;
 
 export type Lib_DockerRender_NodeProfiles = Shared_DockerImageProfile[];
 
+export type Lib_DockerRender_NpmOptionalPeerCleanup = string[];
+
 export type Lib_DockerRender_NovaStageNames = Shared_DockerPackagingStage_Before[];
 
 /**

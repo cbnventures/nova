@@ -1,5 +1,12 @@
 # @cbnventures/nova
 
+## 0.64.1 - 2026-12-15
+
+### FIXED
+- Cloudflare Workers serverless scaffold commands now read secrets only from the `.env` next to the active `config.json` (falling back to the shell), so a worker without a saved token can no longer use one from the folder the command runs in or from another worker. Deploys run Wrangler inside the worker folder so it can't pick up a `.env` from the folder the command runs in, and pass the Cloudflare API token only to the Wrangler process. Switching worker folders clears the previous folder's `.env` values (even after a failed load), the CLI skips `NODE_OPTIONS` and other `NODE_*` keys when it loads a worker `.env` (Wrangler still reads that file on its own), `.env` values are read the same way `Bootstrap.loadEnv` loads them, and a token left only in the shared root `.env` triggers a one-time warning instead of being used. Saved tokens and `config.json` (including the first-run copy from the sample) are written atomically, readable only by the current user (`0600`), with stale temp files from interrupted writes cleaned up, and `Bootstrap` and the scaffold now create config and worker folders readable only by the current user (`0700`). `worker migrate` keeps `config.json` and its `.env` paired by moving nothing when the target folder already has either file, and `worker delete` warns in both the CLI and the menu that the folder's `.env` secrets go too.
+- The docs link and terminology checks now compute heading anchors the same way Docusaurus does when a heading has text in angle brackets inside inline code (for example ``### `worker <command>` ``), so valid links to those sections are no longer reported as broken.
+- Docker images for npm projects no longer ship test tooling such as `vitest` and `happy-dom`. `npm prune --omit=dev` keeps a dev-only package when a production package lists it as an optional peer, so the generated `Dockerfile` now removes every package that production code can't reach through its dependencies, optional dependencies, or required peers. Optional dependencies (such as platform-specific binaries) stay. Run `nova recipe docker sync-image` to pick up the new `Dockerfile`.
+
 ## 0.64.0 - 2026-12-14
 
 ### UPDATED

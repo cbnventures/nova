@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@actions/core": "[__SCAFFOLD_VERSION_ACTIONS_CORE__]",
-    "@cbnventures/nova": "0.64.0"
+    "@cbnventures/nova": "0.64.1"
   },
   "devDependencies": {
     "@github/local-action": "[__SCAFFOLD_VERSION_GITHUB_LOCAL_ACTION__]",

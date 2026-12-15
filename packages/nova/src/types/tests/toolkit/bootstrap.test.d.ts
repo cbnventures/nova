@@ -220,6 +220,13 @@ export type Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_CreatesDirectory_Resul
 export type Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_CreatesDirectory_DirectoryExists = boolean;
 
 /**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigDir - Creates The Directory Readable Only By The Current User.
+ *
+ * @since 0.64.1
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigDir_CreatesTheDirectoryReadableOnlyByTheCurrentUser_Result = string;
+
+/**
  * Tests - Toolkit - Bootstrap - Bootstrap GetConfigDir - Result Includes App Name.
  *
  * @since 0.14.0
@@ -247,6 +254,13 @@ export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_TempDirPath = strin
 export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_Result = string;
 
 export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesAndReturnsTheAbsoluteSubdirectoryPath_ExpectedPath = string;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdir - Creates The Subdirectory And Its App Folder Readable Only By The Current User.
+ *
+ * @since 0.64.1
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapGetConfigSubdir_CreatesTheSubdirectoryAndItsAppFolderReadableOnlyByTheCurrentUser_Result = string;
 
 /**
  * Tests - Toolkit - Bootstrap - Bootstrap GetConfigSubdir - Throws On Invalid Subdirectory Names Without Creating Directories.
@@ -496,6 +510,15 @@ export type Tests_Toolkit_Bootstrap_BootstrapLoadEnv_LoadsSingleQuotedValue_EnvF
  * @since 0.64.0
  */
 export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_SandboxDir = string | undefined;
+
+/**
+ * Tests - Toolkit - Bootstrap - Bootstrap MigrateRootConfigToSubdir - Creates The Target Subdirectory Readable Only By The Current User.
+ *
+ * @since 0.64.1
+ */
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_CreatesTheTargetSubdirectoryReadableOnlyByTheCurrentUser_ConfigDir = string;
+
+export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_CreatesTheTargetSubdirectoryReadableOnlyByTheCurrentUser_Result = Shared_BootstrapMigrateRootConfigResult;
 
 export type Tests_Toolkit_Bootstrap_BootstrapMigrateRootConfigToSubdir_OriginalXdgConfigHome = string | undefined;
 

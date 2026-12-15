@@ -13,6 +13,8 @@ import {
   createWorkerFolder,
   deleteWorkerFolder,
   discoverConfigDirs,
+  getDeleteWorkerFolderPrompt,
+  getMigrateSkippedMessage,
   listWorkerFolders,
   loadEnvForConfig,
   migrateLegacyRootConfig,
@@ -42,7 +44,7 @@ import type {
  * Index - Resolve Command Config.
  *
  * Resolves the active config.json path from --config, --worker, or Bootstrap
- * discovery and loads the matching per-folder or shared .env file.
+ * discovery and loads only the .env beside that config.json.
  *
  * @param {Cli_Index_OptionsRecord} options - Options.
  *
@@ -130,7 +132,7 @@ export function createProgram(): Cli_Index_Program {
         }
 
         if (result['skipped'].length > 0) {
-          Logger.warn(`Skipped existing entries in "${result['targetPath']}": ${result['skipped'].join(', ')}.`);
+          Logger.warn(getMigrateSkippedMessage(result));
         }
 
         if (result['moved'].length === 0 && result['skipped'].length === 0) {
@@ -183,7 +185,7 @@ export function createProgram(): Cli_Index_Program {
           const answer: Cli_Index_PromptResult = await prompts({
             type: 'confirm',
             name: 'confirmed',
-            message: `Delete worker folder "${name}" and all files inside it?`,
+            message: getDeleteWorkerFolderPrompt(name, discoverConfigDirs()[0] === resolve(targetDir)),
             initial: false,
           }, {
             onCancel: () => {

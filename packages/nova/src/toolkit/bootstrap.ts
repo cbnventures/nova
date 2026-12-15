@@ -223,7 +223,11 @@ class Runner {
     const basePath: Toolkit_Bootstrap_Runner_GetConfigDir_BasePath = Runner.#getConfigDirPath(appName);
 
     if (existsSync(basePath) === false) {
-      mkdirSync(basePath, { recursive: true });
+      // Config folders can hold secrets such as .env files, so only the owner can read them.
+      mkdirSync(basePath, {
+        recursive: true,
+        mode: Number.parseInt('700', 8),
+      });
     }
 
     return basePath;
@@ -300,7 +304,10 @@ class Runner {
     }
 
     if (existingStats === undefined) {
-      mkdirSync(subdirPath, { recursive: true });
+      mkdirSync(subdirPath, {
+        recursive: true,
+        mode: Number.parseInt('700', 8),
+      });
     } else if (existingStats.isSymbolicLink() === true || existingStats.isDirectory() === false) {
       throw new Error(`Configuration subdirectory "${subdirName}" exists as a symlink or non-directory.`);
     }
@@ -512,7 +519,10 @@ class Runner {
 
     if (entriesToMove.length > 0) {
       if (existsSync(targetPath) === false) {
-        mkdirSync(targetPath, { recursive: true });
+        mkdirSync(targetPath, {
+          recursive: true,
+          mode: Number.parseInt('700', 8),
+        });
       }
 
       for (const entry of entriesToMove) {

@@ -7,6 +7,10 @@ export type Lib_MarkdownSlug_SlugifyHeading_Heading = string;
 
 export type Lib_MarkdownSlug_SlugifyHeading_Returns = string;
 
+export type Lib_MarkdownSlug_SlugifyHeading_Segments = string[];
+
+export type Lib_MarkdownSlug_SlugifyHeading_HeadingText = string;
+
 /**
  * Lib - Markdown Slug - Strip Code Fences.
  *

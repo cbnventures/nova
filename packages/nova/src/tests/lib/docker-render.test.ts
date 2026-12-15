@@ -1,4 +1,5 @@
-import { strictEqual, throws } from 'node:assert/strict';
+import { deepStrictEqual, strictEqual, throws } from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import {
   copyFile,
   mkdir,
@@ -6,6 +7,8 @@ import {
   readdir,
   readFile,
   rm,
+  symlink,
+  writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import {
@@ -40,8 +43,22 @@ import type {
   Tests_Lib_DockerRender_LibDockerRender_ExposesEveryServicePortAndMapsThemInBridgeMode_Compose,
   Tests_Lib_DockerRender_LibDockerRender_ExposesEveryServicePortAndMapsThemInBridgeMode_Dockerfile,
   Tests_Lib_DockerRender_LibDockerRender_ExposesEveryServicePortAndMapsThemInBridgeMode_ManifestInput,
+  Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Dockerfile,
+  Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Heredoc,
+  Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_OutsideAbsolutePath,
+  Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_OutsideSecretPath,
+  Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_ProjectDirectory,
+  Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Script,
+  Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_TestRoot,
   Tests_Lib_DockerRender_LibDockerRender_RefusesToReplaceNovaRuntimeEnvironmentAndComposeIdentityKeys_Returns,
   Tests_Lib_DockerRender_LibDockerRender_RejectsStageFragmentsWithoutTheirOwnStageAndStagesUsedBeforeTheyExist_Returns,
+  Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Dockerfile,
+  Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Heredoc,
+  Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Lockfile,
+  Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_LockfilePackages,
+  Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_ProjectDirectory,
+  Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Remaining,
+  Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Script,
   Tests_Lib_DockerRender_LibDockerRender_RendersGlobalAndRuntimeBuildArgumentsInTheirDeclaredFormat_Dockerfile,
   Tests_Lib_DockerRender_LibDockerRender_ReproducesTheDiscordStonkerBotFiles_AptPackageLines,
   Tests_Lib_DockerRender_LibDockerRender_ReproducesTheDiscordStonkerBotFiles_Rendered,
@@ -457,6 +474,207 @@ describe('LibDockerRender', async () => {
     return;
   });
 
+  it('removes test tooling that only optional peers keep after the npm prune', async () => {
+    const dockerfile: Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Dockerfile = LibDockerRender.renderDockerfile({
+      buildOrder: new Map(),
+      manifest: buildManifest({}),
+      novaConfig: {},
+      rootPackage: {},
+      stageFragments: new Map(),
+    });
+    const heredoc: Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Heredoc = dockerfile.split('\nRUN node <<\'EOF\'\n')[1];
+
+    strictEqual(typeof heredoc, 'string', 'Expected the npm build stage to remove packages that only optional peers keep');
+
+    const script: Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Script = (heredoc ?? '').split('\nEOF\n')[0];
+
+    const projectDirectory: Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_ProjectDirectory = await mkdtemp(join(sandboxRoot, 'optional-peers-'));
+
+    // Mirrors the flags npm writes after "npm prune --omit=dev": the test runner is kept because a production package lists it as an optional peer.
+    const lockfilePackages: Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_LockfilePackages = {
+      'apps/server': {
+        dependencies: { 'prod-tool': '1.0.0' },
+        devDependencies: {
+          'dom-shim': '1.0.0',
+          'test-runner': '1.0.0',
+        },
+        name: 'fixture-app-server',
+      },
+      'node_modules/@empty-scope/test-plugin': { devOptional: true },
+      'node_modules/@mixed-scope/prod-lib': {},
+      'node_modules/@mixed-scope/test-lib': { devOptional: true },
+      'node_modules/dom-shim': { devOptional: true },
+      'node_modules/peer-required': { peer: true },
+      'node_modules/prod-helper': {},
+      'node_modules/prod-native': { optional: true },
+      'node_modules/prod-tool': {
+        dependencies: {
+          '@mixed-scope/prod-lib': '1.0.0',
+          'nested-helper': '1.0.0',
+          'prod-helper': '1.0.0',
+        },
+        optionalDependencies: { 'prod-native': '1.0.0' },
+        peerDependencies: {
+          'peer-required': '1.0.0',
+          'test-runner': '1.0.0',
+        },
+        peerDependenciesMeta: { 'test-runner': { optional: true } },
+      },
+      'node_modules/prod-tool/node_modules/bundled-helper': { inBundle: true },
+      'node_modules/prod-tool/node_modules/bundled-helper/node_modules/bundled-nested': { inBundle: true },
+      'node_modules/prod-tool/node_modules/nested-helper': {},
+      'node_modules/test-runner': {
+        dependencies: {
+          '@empty-scope/test-plugin': '1.0.0',
+          '@mixed-scope/test-lib': '1.0.0',
+          'test-runner-helper': '1.0.0',
+        },
+        devOptional: true,
+        optionalDependencies: { 'test-runner-native': '1.0.0' },
+        peerDependencies: { 'dom-shim': '1.0.0' },
+        peerDependenciesMeta: { 'dom-shim': { optional: true } },
+      },
+      'node_modules/test-runner-helper': { devOptional: true },
+      'node_modules/test-runner-native': { optional: true },
+    };
+
+    await Promise.all(Object.keys(lockfilePackages).map(async (packagePath) => {
+      await mkdir(join(projectDirectory, packagePath), { recursive: true });
+
+      await writeFile(join(projectDirectory, packagePath, 'index.js'), '');
+
+      return;
+    }));
+
+    await Promise.all([
+      mkdir(join(projectDirectory, 'node_modules', '.bin'), { recursive: true }),
+      mkdir(join(projectDirectory, 'apps', 'server', 'node_modules', '.bin'), { recursive: true }),
+    ]);
+
+    await Promise.all([
+      writeFile(join(projectDirectory, 'package.json'), JSON.stringify({
+        name: 'fixture-root',
+        private: true,
+        workspaces: ['apps/server'],
+      })),
+      writeFile(join(projectDirectory, 'node_modules', '.package-lock.json'), JSON.stringify({
+        lockfileVersion: 3,
+        name: 'fixture-root',
+        packages: {
+          ...lockfilePackages,
+          'node_modules/fixture-app-server': {
+            link: true,
+            resolved: 'apps/server',
+          },
+        },
+        requires: true,
+      })),
+      symlink(join('..', 'apps', 'server'), join(projectDirectory, 'node_modules', 'fixture-app-server')),
+      symlink(join('..', 'prod-tool', 'index.js'), join(projectDirectory, 'node_modules', '.bin', 'prod-tool')),
+      symlink(join('..', 'test-runner', 'index.js'), join(projectDirectory, 'node_modules', '.bin', 'test-runner')),
+      symlink(join('..', '..', '..', '..', 'node_modules', 'prod-tool', 'index.js'), join(projectDirectory, 'apps', 'server', 'node_modules', '.bin', 'prod-tool')),
+      symlink(join('..', '..', '..', '..', 'node_modules', 'test-runner', 'index.js'), join(projectDirectory, 'apps', 'server', 'node_modules', '.bin', 'test-runner')),
+    ]);
+
+    execFileSync(process.execPath, [], {
+      cwd: projectDirectory,
+      input: script,
+    });
+
+    const remaining: Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Remaining = await Promise.all([
+      readdir(join(projectDirectory, 'node_modules')),
+      readdir(join(projectDirectory, 'node_modules', '.bin')),
+      readdir(join(projectDirectory, 'node_modules', '@mixed-scope')),
+      readdir(join(projectDirectory, 'node_modules', 'prod-tool', 'node_modules')),
+      readdir(join(projectDirectory, 'node_modules', 'prod-tool', 'node_modules', 'bundled-helper', 'node_modules')),
+      readdir(join(projectDirectory, 'apps', 'server', 'node_modules', '.bin')),
+    ]);
+    const lockfile: Tests_Lib_DockerRender_LibDockerRender_RemovesTestToolingThatOnlyOptionalPeersKeepAfterTheNpmPrune_Lockfile = JSON.parse(await readFile(join(projectDirectory, 'node_modules', '.package-lock.json'), 'utf-8'));
+
+    deepStrictEqual([...(remaining[0] ?? [])].sort(), [
+      '.bin',
+      '.package-lock.json',
+      '@mixed-scope',
+      'fixture-app-server',
+      'peer-required',
+      'prod-helper',
+      'prod-native',
+      'prod-tool',
+    ]);
+    deepStrictEqual(remaining[1], ['prod-tool']);
+    deepStrictEqual(remaining[2], ['prod-lib']);
+    deepStrictEqual([...(remaining[3] ?? [])].sort(), [
+      'bundled-helper',
+      'nested-helper',
+    ]);
+    deepStrictEqual(remaining[4], ['bundled-nested']);
+    deepStrictEqual(remaining[5], ['prod-tool']);
+    deepStrictEqual(Object.keys(lockfile['packages']).sort(), [
+      'apps/server',
+      'node_modules/@mixed-scope/prod-lib',
+      'node_modules/fixture-app-server',
+      'node_modules/peer-required',
+      'node_modules/prod-helper',
+      'node_modules/prod-native',
+      'node_modules/prod-tool',
+      'node_modules/prod-tool/node_modules/bundled-helper',
+      'node_modules/prod-tool/node_modules/bundled-helper/node_modules/bundled-nested',
+      'node_modules/prod-tool/node_modules/nested-helper',
+    ]);
+
+    return;
+  });
+
+  it('ignores unsafe lockfile paths outside node_modules', async () => {
+    const dockerfile: Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Dockerfile = LibDockerRender.renderDockerfile({
+      buildOrder: new Map(),
+      manifest: buildManifest({}),
+      novaConfig: {},
+      rootPackage: {},
+      stageFragments: new Map(),
+    });
+    const heredoc: Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Heredoc = dockerfile.split('\nRUN node <<\'EOF\'\n')[1];
+    const script: Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_Script = (heredoc ?? '').split('\nEOF\n')[0];
+
+    const testRoot: Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_TestRoot = await mkdtemp(join(sandboxRoot, 'unsafe-paths-'));
+    const projectDirectory: Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_ProjectDirectory = join(testRoot, 'project');
+    const outsideSecretPath: Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_OutsideSecretPath = join(testRoot, 'outside-secret.txt');
+    const outsideAbsolutePath: Tests_Lib_DockerRender_LibDockerRender_IgnoresUnsafeLockfilePathsOutsideNodeModules_OutsideAbsolutePath = join(testRoot, 'outside-absolute.txt');
+
+    await mkdir(join(projectDirectory, 'node_modules'), { recursive: true });
+
+    await Promise.all([
+      writeFile(outsideSecretPath, 'secret'),
+      writeFile(outsideAbsolutePath, 'absolute'),
+      writeFile(join(projectDirectory, 'package.json'), JSON.stringify({
+        name: 'fixture-root',
+        private: true,
+      })),
+      writeFile(join(projectDirectory, 'node_modules', '.package-lock.json'), JSON.stringify({
+        lockfileVersion: 3,
+        name: 'fixture-root',
+        packages: {
+          'node_modules/..': { devOptional: true },
+          'node_modules/../../outside-secret.txt': { devOptional: true },
+          [join(testRoot, 'node_modules', '..', 'outside-absolute.txt')]: { devOptional: true },
+          [outsideAbsolutePath]: { devOptional: true },
+        },
+        requires: true,
+      })),
+    ]);
+
+    execFileSync(process.execPath, [], {
+      cwd: projectDirectory,
+      input: script,
+    });
+
+    strictEqual(await readFile(outsideSecretPath, 'utf-8'), 'secret');
+    strictEqual(await readFile(outsideAbsolutePath, 'utf-8'), 'absolute');
+    strictEqual(JSON.parse(await readFile(join(projectDirectory, 'package.json'), 'utf-8'))['name'], 'fixture-root');
+
+    return;
+  });
+
   it('renders global and runtime build arguments in their declared format', () => {
     const dockerfile: Tests_Lib_DockerRender_LibDockerRender_RendersGlobalAndRuntimeBuildArgumentsInTheirDeclaredFormat_Dockerfile = LibDockerRender.renderDockerfile({
       buildOrder: new Map(),
@@ -604,8 +822,10 @@ describe('LibDockerRender', async () => {
     strictEqual(pnpmDockerfile.includes('COPY apps/web/src ./apps/web/src'), true);
     strictEqual(pnpmDockerfile.includes('COPY apps/web/index.html apps/web/vite.config.mts ./apps/web/'), true);
     strictEqual(pnpmDockerfile.includes('COPY ["apps/web","apps/web"]'), false);
+    strictEqual(pnpmDockerfile.includes('RUN node <<\'EOF\''), false);
     strictEqual(yarnDockerfile.includes('RUN --network=none yarn workspace \'fixture-app-web\' build:web'), true);
     strictEqual(yarnDockerfile.includes('COPY packages/docker/yarnrc.yml ./.yarnrc.yml'), true);
+    strictEqual(yarnDockerfile.includes('RUN node <<\'EOF\''), false);
 
     return;
   });

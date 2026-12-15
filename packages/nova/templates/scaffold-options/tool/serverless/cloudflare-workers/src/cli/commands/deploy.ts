@@ -1,21 +1,16 @@
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-import { Logger } from '@cbnventures/nova/toolkit';
+import { Bootstrap, Logger } from '@cbnventures/nova/toolkit';
 import prompts from 'prompts';
 
 import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
+import { APP_NAME, DEFAULT_WORKER_FOLDER } from '../../lib/item.js';
 import { Runner as WranglerAdapter } from '../../lib/wrangler.js';
 import {
   loadConfigSync,
   loadEnvForConfig,
-  resolveEnvDirsForConfig,
+  writeSecretFileSync,
 } from './config-io.js';
 import { generateWranglerToml, getWranglerTomlPath } from './generate.js';
 
@@ -38,17 +33,30 @@ import type {
   Cli_Commands_Deploy_GetZoneInfo_Returns,
   Cli_Commands_Deploy_GetZoneInfo_Token,
   Cli_Commands_Deploy_GetZoneInfo_Zone,
+  Cli_Commands_Deploy_IsEnvValueTail_Returns,
+  Cli_Commands_Deploy_IsEnvValueTail_Tail,
+  Cli_Commands_Deploy_IsEnvValueTail_TrimmedTail,
+  Cli_Commands_Deploy_ParseEnvValue_ClosingIndex,
+  Cli_Commands_Deploy_ParseEnvValue_Escaped,
+  Cli_Commands_Deploy_ParseEnvValue_Position,
+  Cli_Commands_Deploy_ParseEnvValue_RawValue,
+  Cli_Commands_Deploy_ParseEnvValue_Result,
+  Cli_Commands_Deploy_ParseEnvValue_Returns,
+  Cli_Commands_Deploy_ParseEnvValue_TrimmedValue,
+  Cli_Commands_Deploy_ReadEnvFileValue_Content,
+  Cli_Commands_Deploy_ReadEnvFileValue_EnvPath,
+  Cli_Commands_Deploy_ReadEnvFileValue_Key,
+  Cli_Commands_Deploy_ReadEnvFileValue_Lines,
+  Cli_Commands_Deploy_ReadEnvFileValue_Parsed,
+  Cli_Commands_Deploy_ReadEnvFileValue_Prefix,
+  Cli_Commands_Deploy_ReadEnvFileValue_Returns,
+  Cli_Commands_Deploy_ReadEnvFileValue_Trimmed,
   Cli_Commands_Deploy_ReadEnvValue_ConfigDir,
-  Cli_Commands_Deploy_ReadEnvValue_Content,
-  Cli_Commands_Deploy_ReadEnvValue_EnvDirs,
   Cli_Commands_Deploy_ReadEnvValue_EnvPath,
+  Cli_Commands_Deploy_ReadEnvValue_FileValue,
   Cli_Commands_Deploy_ReadEnvValue_Key,
-  Cli_Commands_Deploy_ReadEnvValue_Lines,
-  Cli_Commands_Deploy_ReadEnvValue_Prefix,
   Cli_Commands_Deploy_ReadEnvValue_ProcessValue,
-  Cli_Commands_Deploy_ReadEnvValue_RawValue,
   Cli_Commands_Deploy_ReadEnvValue_Returns,
-  Cli_Commands_Deploy_ReadEnvValue_Trimmed,
   Cli_Commands_Deploy_ResolveApiToken_CancelState,
   Cli_Commands_Deploy_ResolveApiToken_ConfigDir,
   Cli_Commands_Deploy_ResolveApiToken_EnvToken,
@@ -65,6 +73,12 @@ import type {
   Cli_Commands_Deploy_VerifyPermissions_Returns,
   Cli_Commands_Deploy_VerifyPermissions_Token,
   Cli_Commands_Deploy_VerifyPermissions_ZoneInfo,
+  Cli_Commands_Deploy_WarnAboutSharedRootKey_EnvFilePath,
+  Cli_Commands_Deploy_WarnAboutSharedRootKey_Key,
+  Cli_Commands_Deploy_WarnAboutSharedRootKey_Returns,
+  Cli_Commands_Deploy_WarnAboutSharedRootKey_SharedEnvPath,
+  Cli_Commands_Deploy_WarnAboutSharedRootKey_WarningKey,
+  Cli_Commands_Deploy_WarnedSharedRootKeys,
   Cli_Commands_Deploy_WriteEnvValue_Content,
   Cli_Commands_Deploy_WriteEnvValue_EnvPath,
   Cli_Commands_Deploy_WriteEnvValue_Key,
@@ -79,49 +93,194 @@ import type {
 /**
  * Deploy - Env Cloudflare Token Key.
  *
- * Environment variable holding the Cloudflare API token used by both the
- * Cloudflare adapter and the packaged Wrangler deploy subprocess.
+ * Environment variable holding the Cloudflare API token that deploy reads
+ * from .env or the shell and saves after an interactive prompt.
  *
  * @since 0.0.0
  */
 const ENV_CLOUDFLARE_TOKEN_KEY: Cli_Commands_Deploy_EnvKey = 'CLOUDFLARE_API_TOKEN';
 
 /**
- * Deploy - Strip Quotes.
+ * Deploy - Is Env Value Tail.
  *
- * Removes matching single or double quotes wrapping an env file value so
- * tokens saved by hand or by tooling are parsed identically.
+ * Whether the text after a closing quote is empty or a "#" comment, the only
+ * tails Nova's Bootstrap.loadEnv accepts.
  *
- * @param {Cli_Commands_Deploy_ReadEnvValue_RawValue} rawValue - Raw value.
+ * @param {Cli_Commands_Deploy_IsEnvValueTail_Tail} tail - Tail.
  *
- * @returns {Cli_Commands_Deploy_ReadEnvValue_Trimmed}
+ * @returns {Cli_Commands_Deploy_IsEnvValueTail_Returns}
  *
  * @since 0.0.0
  */
-function stripQuotes(rawValue: Cli_Commands_Deploy_ReadEnvValue_RawValue): Cli_Commands_Deploy_ReadEnvValue_Trimmed {
-  const trimmed: Cli_Commands_Deploy_ReadEnvValue_Trimmed = rawValue.trim();
+function isEnvValueTail(tail: Cli_Commands_Deploy_IsEnvValueTail_Tail): Cli_Commands_Deploy_IsEnvValueTail_Returns {
+  const trimmedTail: Cli_Commands_Deploy_IsEnvValueTail_TrimmedTail = tail.trim();
 
-  if (
-    (
-      trimmed.startsWith('"') === true
-      && trimmed.endsWith('"') === true
-    )
-    || (
-      trimmed.startsWith('\'') === true
-      && trimmed.endsWith('\'') === true
-    )
-  ) {
-    return trimmed.slice(1, -1).trim();
+  return trimmedTail === '' || trimmedTail.startsWith('#') === true;
+}
+
+/**
+ * Deploy - Parse Env Value.
+ *
+ * Parses a raw .env value exactly like Nova's Bootstrap.loadEnv: quoted values may hold "#"
+ * and end in a "# comment", an unquoted value is kept as written, and a bad or unclosed
+ * quote returns undefined, so the value read always equals the value loaded.
+ *
+ * @param {Cli_Commands_Deploy_ParseEnvValue_RawValue} rawValue - Raw value.
+ *
+ * @returns {Cli_Commands_Deploy_ParseEnvValue_Returns}
+ *
+ * @since 0.0.0
+ */
+function parseEnvValue(rawValue: Cli_Commands_Deploy_ParseEnvValue_RawValue): Cli_Commands_Deploy_ParseEnvValue_Returns {
+  const trimmedValue: Cli_Commands_Deploy_ParseEnvValue_TrimmedValue = rawValue.trim();
+
+  if (trimmedValue.startsWith('\'') === true) {
+    const closingIndex: Cli_Commands_Deploy_ParseEnvValue_ClosingIndex = trimmedValue.indexOf('\'', 1);
+
+    if (closingIndex < 0 || isEnvValueTail(trimmedValue.slice(closingIndex + 1)) === false) {
+      return undefined;
+    }
+
+    return trimmedValue.slice(1, closingIndex);
   }
 
-  return trimmed;
+  if (trimmedValue.startsWith('"') === false) {
+    return trimmedValue;
+  }
+
+  let result: Cli_Commands_Deploy_ParseEnvValue_Result = '';
+  let escaped: Cli_Commands_Deploy_ParseEnvValue_Escaped = false;
+  let position: Cli_Commands_Deploy_ParseEnvValue_Position = 1;
+
+  for (const character of trimmedValue.slice(1)) {
+    // Advance by UTF-16 code units so a surrogate pair keeps "slice" aligned.
+    position += character.length;
+
+    if (escaped === true) {
+      // Only an escaped backslash or double quote is unescaped; any other pair stays literal.
+      result += (character === '\\' || character === '"') ? character : `\\${character}`;
+      escaped = false;
+
+      continue;
+    }
+
+    if (character === '\\') {
+      escaped = true;
+
+      continue;
+    }
+
+    if (character === '"') {
+      return (isEnvValueTail(trimmedValue.slice(position)) === true) ? result : undefined;
+    }
+
+    result += character;
+  }
+
+  return undefined;
+}
+
+/**
+ * Deploy - Warned Shared Root Keys.
+ *
+ * Keys already reported by warnAboutSharedRootKey in this process, so a command
+ * that reads the same key more than once warns about it only once.
+ *
+ * @since 0.0.0
+ */
+const warnedSharedRootKeys: Cli_Commands_Deploy_WarnedSharedRootKeys = new Set();
+
+/**
+ * Deploy - Read Env File Value.
+ *
+ * Reads a key from one .env file the way Nova's Bootstrap.loadEnv would: only a whole
+ * "KEY=" line counts ("export KEY=" doesn't), the first accepted line wins, and an empty
+ * value counts as unset. Lines are trimmed, so CRLF files read the same as LF.
+ *
+ * @param {Cli_Commands_Deploy_ReadEnvFileValue_EnvPath} envPath - Env path.
+ * @param {Cli_Commands_Deploy_ReadEnvFileValue_Key}     key     - Key.
+ *
+ * @returns {Cli_Commands_Deploy_ReadEnvFileValue_Returns}
+ *
+ * @since 0.0.0
+ */
+function readEnvFileValue(
+  envPath: Cli_Commands_Deploy_ReadEnvFileValue_EnvPath,
+  key: Cli_Commands_Deploy_ReadEnvFileValue_Key,
+): Cli_Commands_Deploy_ReadEnvFileValue_Returns {
+  if (existsSync(envPath) === false) {
+    return undefined;
+  }
+
+  const content: Cli_Commands_Deploy_ReadEnvFileValue_Content = readFileSync(envPath, 'utf-8');
+  const lines: Cli_Commands_Deploy_ReadEnvFileValue_Lines = content.split('\n');
+  const prefix: Cli_Commands_Deploy_ReadEnvFileValue_Prefix = `${key}=`;
+
+  for (const line of lines) {
+    const trimmedLine: Cli_Commands_Deploy_ReadEnvFileValue_Trimmed = line.trim();
+
+    if (trimmedLine.startsWith(prefix) === false) {
+      continue;
+    }
+
+    const parsed: Cli_Commands_Deploy_ReadEnvFileValue_Parsed = parseEnvValue(trimmedLine.slice(prefix.length));
+
+    if (parsed !== undefined) {
+      return (parsed !== '') ? parsed : undefined;
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * Deploy - Warn About Shared Root Key.
+ *
+ * Writes one line to stderr when a key missing from the active .env is still in the
+ * shared root .env, which is no longer read for a worker, so the user can move it.
+ *
+ * @param {Cli_Commands_Deploy_WarnAboutSharedRootKey_EnvFilePath} envFilePath - Env file path.
+ * @param {Cli_Commands_Deploy_WarnAboutSharedRootKey_Key}         key         - Key.
+ *
+ * @returns {Cli_Commands_Deploy_WarnAboutSharedRootKey_Returns}
+ *
+ * @since 0.0.0
+ */
+function warnAboutSharedRootKey(
+  envFilePath: Cli_Commands_Deploy_WarnAboutSharedRootKey_EnvFilePath,
+  key: Cli_Commands_Deploy_WarnAboutSharedRootKey_Key,
+): Cli_Commands_Deploy_WarnAboutSharedRootKey_Returns {
+  let sharedEnvPath: Cli_Commands_Deploy_WarnAboutSharedRootKey_SharedEnvPath = '';
+
+  try {
+    sharedEnvPath = join(dirname(Bootstrap.getConfigSubdirPath(APP_NAME, DEFAULT_WORKER_FOLDER)), '.env');
+  } catch {
+    return;
+  }
+
+  const warningKey: Cli_Commands_Deploy_WarnAboutSharedRootKey_WarningKey = `${envFilePath}\0${key}`;
+
+  if (
+    resolve(sharedEnvPath) === resolve(envFilePath)
+    || warnedSharedRootKeys.has(warningKey) === true
+    || readEnvFileValue(sharedEnvPath, key) === undefined
+  ) {
+    return;
+  }
+
+  warnedSharedRootKeys.add(warningKey);
+
+  // stderr keeps command output clean for scripts.
+  process.stderr.write(`${key} is in "${sharedEnvPath}", which isn't read for this Worker anymore. Move it into "${envFilePath}".\n`);
+
+  return;
 }
 
 /**
  * Deploy - Read Env Value.
  *
- * Resolves a key from the active config folder's .env (with shared fallback
- * directories) first, then falls back to the current process environment.
+ * Reads a key from the .env beside the active config.json only, then falls
+ * back to the shell environment. No other folder's .env is ever consulted.
  *
  * @param {Cli_Commands_Deploy_ReadEnvValue_Key}       key       - Key.
  * @param {Cli_Commands_Deploy_ReadEnvValue_ConfigDir} configDir - Config dir.
@@ -134,31 +293,14 @@ export function readEnvValue(
   key: Cli_Commands_Deploy_ReadEnvValue_Key,
   configDir: Cli_Commands_Deploy_ReadEnvValue_ConfigDir,
 ): Cli_Commands_Deploy_ReadEnvValue_Returns {
-  const envDirs: Cli_Commands_Deploy_ReadEnvValue_EnvDirs = resolveEnvDirsForConfig(configDir);
+  const envPath: Cli_Commands_Deploy_ReadEnvValue_EnvPath = join(configDir, '.env');
+  const fileValue: Cli_Commands_Deploy_ReadEnvValue_FileValue = readEnvFileValue(envPath, key);
 
-  for (const envDir of envDirs) {
-    const envPath: Cli_Commands_Deploy_ReadEnvValue_EnvPath = join(envDir, '.env');
-
-    if (existsSync(envPath) === false) {
-      continue;
-    }
-
-    const content: Cli_Commands_Deploy_ReadEnvValue_Content = readFileSync(envPath, 'utf-8');
-    const lines: Cli_Commands_Deploy_ReadEnvValue_Lines = content.split('\n');
-    const prefix: Cli_Commands_Deploy_ReadEnvValue_Prefix = `${key}=`;
-
-    for (const line of lines) {
-      const trimmedLine: Cli_Commands_Deploy_ReadEnvValue_Trimmed = line.trim();
-
-      if (trimmedLine.startsWith(prefix) === true) {
-        const parsed: Cli_Commands_Deploy_ReadEnvValue_Trimmed = stripQuotes(trimmedLine.slice(prefix.length));
-
-        if (parsed !== '') {
-          return parsed;
-        }
-      }
-    }
+  if (fileValue !== undefined) {
+    return fileValue;
   }
+
+  warnAboutSharedRootKey(envPath, key);
 
   const processValue: Cli_Commands_Deploy_ReadEnvValue_ProcessValue = process.env[key];
 
@@ -168,8 +310,8 @@ export function readEnvValue(
 /**
  * Deploy - Write Env Value.
  *
- * Saves or updates one secret key in the target .env file with 0600 file
- * permissions so tokens stay readable only by the current user.
+ * Saves or updates one secret key in the target .env file through the shared
+ * atomic 0600 writer, which also sweeps stale temp files from that folder.
  *
  * @param {Cli_Commands_Deploy_WriteEnvValue_Key}       key       - Key.
  * @param {Cli_Commands_Deploy_WriteEnvValue_Value}     value     - Value.
@@ -184,10 +326,10 @@ function writeEnvValue(
   value: Cli_Commands_Deploy_WriteEnvValue_Value,
   targetDir: Cli_Commands_Deploy_WriteEnvValue_TargetDir,
 ): Cli_Commands_Deploy_WriteEnvValue_Returns {
-  mkdirSync(targetDir, { recursive: true });
-
   const envPath: Cli_Commands_Deploy_WriteEnvValue_EnvPath = resolve(targetDir, '.env');
   const prefix: Cli_Commands_Deploy_WriteEnvValue_Prefix = `${key}=`;
+
+  let nextContent: Cli_Commands_Deploy_WriteEnvValue_Content = `${key}=${value}\n`;
 
   if (existsSync(envPath) === true) {
     const content: Cli_Commands_Deploy_WriteEnvValue_Content = readFileSync(envPath, 'utf-8');
@@ -211,14 +353,10 @@ function writeEnvValue(
       nextLines.push(`${key}=${value}`);
     }
 
-    writeFileSync(envPath, `${nextLines.join('\n').trimEnd()}\n`, { mode: Number.parseInt('600', 8) });
-    chmodSync(envPath, Number.parseInt('600', 8));
-
-    return;
+    nextContent = `${nextLines.join('\n').trimEnd()}\n`;
   }
 
-  writeFileSync(envPath, `${key}=${value}\n`, { mode: Number.parseInt('600', 8) });
-  chmodSync(envPath, Number.parseInt('600', 8));
+  writeSecretFileSync(envPath, nextContent);
 
   return;
 }
@@ -226,8 +364,8 @@ function writeEnvValue(
 /**
  * Deploy - Resolve API Token.
  *
- * Reads CLOUDFLARE_API_TOKEN from the active config folder's .env (falling
- * back to shared locations) and prompts interactively when missing or expired.
+ * Reads CLOUDFLARE_API_TOKEN from the .env beside config.json (falling back
+ * to the shell) and prompts interactively when missing or expired.
  *
  * @param {Cli_Commands_Deploy_ResolveApiToken_ConfigDir}   configDir   - Config dir.
  * @param {Cli_Commands_Deploy_ResolveApiToken_Interactive} interactive - Interactive.
@@ -435,8 +573,6 @@ export async function deploy(
     return;
   }
 
-  Reflect.set(process.env, ENV_CLOUDFLARE_TOKEN_KEY, token);
-
   let accountId: Cli_Commands_Deploy_Deploy_AccountId = undefined;
 
   if (settings['base_domain'] !== '') {
@@ -461,7 +597,7 @@ export async function deploy(
 
   Logger.info('Deploying Worker via Wrangler...');
 
-  const deployed: Cli_Commands_Deploy_Deploy_Deployed = WranglerAdapter.deploy(wranglerTomlPath);
+  const deployed: Cli_Commands_Deploy_Deploy_Deployed = WranglerAdapter.deploy(wranglerTomlPath, token);
 
   if (deployed === false) {
     throw new Error('Wrangler deployment failed.');

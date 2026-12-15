@@ -7,6 +7,8 @@ import type { SpawnSyncReturns } from 'node:child_process';
  */
 export type Lib_Wrangler_Runner_Deploy_TomlPath = string;
 
+export type Lib_Wrangler_Runner_Deploy_Token = string;
+
 export type Lib_Wrangler_Runner_Deploy_Result = SpawnSyncReturns<string>;
 
 export type Lib_Wrangler_Runner_Deploy_Returns = boolean;

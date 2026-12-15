@@ -1,12 +1,15 @@
 import {
   LIB_REGEX_CHARACTER_SPACE,
   LIB_REGEX_PATTERN_HTML_TAGS,
+  LIB_REGEX_PATTERN_INLINE_CODE_SPAN,
   LIB_REGEX_PATTERN_NON_WORD_CHARS,
 } from './regex.js';
 
 import type {
   Lib_MarkdownSlug_SlugifyHeading_Heading,
+  Lib_MarkdownSlug_SlugifyHeading_HeadingText,
   Lib_MarkdownSlug_SlugifyHeading_Returns,
+  Lib_MarkdownSlug_SlugifyHeading_Segments,
   Lib_MarkdownSlug_StripCodeFences_Content,
   Lib_MarkdownSlug_StripCodeFences_InCodeBlock,
   Lib_MarkdownSlug_StripCodeFences_Lines,
@@ -17,9 +20,9 @@ import type {
 /**
  * Lib - Markdown Slug - Slugify Heading.
  *
- * Turns a heading string into a Docusaurus-style anchor slug used by
- * the link and terminology conformance suites: HTML tags are removed, the string is trimmed
- * and lowercased, non-word characters dropped, and each space replaced with a hyphen.
+ * Turns a heading into the Docusaurus anchor slug that the link and terminology
+ * suites check: HTML tags outside inline code go, the text is trimmed and lowercased,
+ * punctuation is dropped, and spaces become hyphens.
  *
  * @param {Lib_MarkdownSlug_SlugifyHeading_Heading} heading - Heading.
  *
@@ -28,8 +31,17 @@ import type {
  * @since 0.20.0
  */
 export function slugifyHeading(heading: Lib_MarkdownSlug_SlugifyHeading_Heading): Lib_MarkdownSlug_SlugifyHeading_Returns {
-  return heading
-    .replace(new RegExp(LIB_REGEX_PATTERN_HTML_TAGS, 'g'), '')
+  // Split keeps each inline code span at an odd index; only text outside code can hold HTML tags.
+  const segments: Lib_MarkdownSlug_SlugifyHeading_Segments = heading.split(LIB_REGEX_PATTERN_INLINE_CODE_SPAN);
+  const headingText: Lib_MarkdownSlug_SlugifyHeading_HeadingText = segments.map((segment, index) => {
+    if (index % 2 === 1) {
+      return segment.slice(1, -1);
+    }
+
+    return segment.replace(new RegExp(LIB_REGEX_PATTERN_HTML_TAGS, 'g'), '');
+  }).join('');
+
+  return headingText
     .trim()
     .toLowerCase()
     .replace(new RegExp(LIB_REGEX_PATTERN_NON_WORD_CHARS, 'g'), '')

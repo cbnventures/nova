@@ -29,6 +29,7 @@ import {
   LIB_REGEX_PATTERN_ID_LINE,
   LIB_REGEX_PATTERN_IMPORT_SPECIFIER,
   LIB_REGEX_PATTERN_INDEX_SUFFIX,
+  LIB_REGEX_PATTERN_INLINE_CODE_SPAN,
   LIB_REGEX_PATTERN_LEADING_NEWLINES,
   LIB_REGEX_PATTERN_LEADING_V,
   LIB_REGEX_PATTERN_MARKDOWN_LINK,
@@ -98,6 +99,8 @@ import type {
   Tests_Lib_Regex_LIBREGEXPATTERNIMPORTSPECIFIER_MatchesNovaImport_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNINDEXSUFFIX_DoesNotMatchPathWithoutIndex_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNINDEXSUFFIX_MatchesIndexSuffix_Subject,
+  Tests_Lib_Regex_LIBREGEXPATTERNINLINECODESPAN_DoesNotMatchTextWithoutBackticks_Subject,
+  Tests_Lib_Regex_LIBREGEXPATTERNINLINECODESPAN_MatchesInlineCodeWithAngleBrackets_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNEWLINES_DoesNotMatchTextWithoutLeadingNewlines_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNLEADINGNEWLINES_MatchesLeadingNewlines_Subject,
   Tests_Lib_Regex_LIBREGEXPATTERNLEADINGV_DoesNotMatchStringWithoutLeadingV_Subject,
@@ -1189,6 +1192,31 @@ describe('LIB_REGEX_PATTERN_INDEX_SUFFIX', async () => {
     const subject: Tests_Lib_Regex_LIBREGEXPATTERNINDEXSUFFIX_DoesNotMatchPathWithoutIndex_Subject = 'guides/getting-started';
 
     doesNotMatch(subject, LIB_REGEX_PATTERN_INDEX_SUFFIX);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Lib - Regex - Pattern Inline Code Span.
+ *
+ * @since 0.64.1
+ */
+describe('LIB_REGEX_PATTERN_INLINE_CODE_SPAN', async () => {
+  it('matches inline code with angle brackets', () => {
+    const subject: Tests_Lib_Regex_LIBREGEXPATTERNINLINECODESPAN_MatchesInlineCodeWithAngleBrackets_Subject = '`worker <command>` option';
+
+    match(subject, LIB_REGEX_PATTERN_INLINE_CODE_SPAN);
+
+    return;
+  });
+
+  it('does not match text without backticks', () => {
+    const subject: Tests_Lib_Regex_LIBREGEXPATTERNINLINECODESPAN_DoesNotMatchTextWithoutBackticks_Subject = 'worker <command>';
+
+    doesNotMatch(subject, LIB_REGEX_PATTERN_INLINE_CODE_SPAN);
 
     return;
   });

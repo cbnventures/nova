@@ -727,6 +727,16 @@ export const LIB_REGEX_PATTERN_IMPORT_TYPE_BLOCK = /^import type \{ (.+) \} from
 export const LIB_REGEX_PATTERN_INDEX_SUFFIX = /\/index$/;
 
 /**
+ * Lib - Regex - Pattern Inline Code Span.
+ *
+ * Captures each single-backtick inline code span so heading slugs keep text like
+ * `<command>` inside code instead of stripping it as an HTML tag, matching Docusaurus.
+ *
+ * @since 0.64.1
+ */
+export const LIB_REGEX_PATTERN_INLINE_CODE_SPAN = /(`[^`]*`)/;
+
+/**
  * Lib - Regex - Pattern JSDoc Content Star Prefix.
  *
  * Captures the leading whitespace and star of a content line (real text
