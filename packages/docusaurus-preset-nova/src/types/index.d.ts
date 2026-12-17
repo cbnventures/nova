@@ -1,6 +1,9 @@
 import type { TranslationFile } from '@docusaurus/types';
 
-import type { NovaPresetCookieGateDemo } from '../../nova-config.d.ts';
+import type {
+  NovaPresetCookieGateDemo,
+  NovaPresetCookieGateServer,
+} from '../../nova-config.d.ts';
 import type {
   Lib_WebpackCache_ConfigureWebpackCache_Cache,
   Lib_WebpackCache_ConfigureWebpackCache_MergeStrategy,
@@ -10,6 +13,7 @@ import type {
   Options_PluginOptions_Search,
 } from './options.d.ts';
 import type {
+  Shared_CookieGatePrivacyPolicyResult,
   Shared_PostCssRoot,
   Shared_Preset,
 } from './shared.d.ts';
@@ -197,15 +201,20 @@ export type Index_Runner_Default_CssPresetThemeFileName = string | Buffer;
 
 export type Index_Runner_Default_I18nConfig_CurrentLocale = string;
 
+export type Index_Runner_Default_I18nConfig_DefaultLocale = string | undefined;
+
 export type Index_Runner_Default_I18nConfig_LocaleConfigs = Record<string, unknown>;
 
 export type Index_Runner_Default_I18nConfig = {
   currentLocale: Index_Runner_Default_I18nConfig_CurrentLocale;
+  defaultLocale?: Index_Runner_Default_I18nConfig_DefaultLocale;
   localeConfigs: Index_Runner_Default_I18nConfig_LocaleConfigs;
   [key: string]: unknown;
 };
 
 export type Index_Runner_Default_CurrentLocale = string;
+
+export type Index_Runner_Default_DefaultLocale = string;
 
 export type Index_Runner_Default_LocaleConfigs = Record<string, unknown>;
 
@@ -254,16 +263,11 @@ export type Index_Runner_Default_SearchConfig = Options_PluginOptions_Search | u
 
 export type Index_Runner_Default_GeneratedProgressBar = string;
 
-export type Index_Runner_Default_CookieGateServer_Endpoint = string;
-
-export type Index_Runner_Default_CookieGateServer_BannerId = string;
-
-export type Index_Runner_Default_CookieGateServer = {
-  endpoint: Index_Runner_Default_CookieGateServer_Endpoint;
-  bannerId: Index_Runner_Default_CookieGateServer_BannerId;
-} | undefined;
+export type Index_Runner_Default_CookieGateServer = NovaPresetCookieGateServer | undefined;
 
 export type Index_Runner_Default_CookieGateDemo = NovaPresetCookieGateDemo | undefined;
+
+export type Index_Runner_Default_CookieGatePrivacyPolicy = Shared_CookieGatePrivacyPolicyResult | undefined;
 
 export type Index_Runner_Default_GeneratedCookieGateDemoPath = string;
 
@@ -582,6 +586,8 @@ export type Index_Runner_Default_InjectHtmlTags_HeadTags = Array<{
   attributes?: Record<string, string | boolean>;
   innerHTML?: string;
 }>;
+
+export type Index_Runner_Default_InjectHtmlTags_BannerScriptAttributes = Record<string, string | boolean>;
 
 export type Index_Runner_Default_InjectHtmlTags_ColorModeScript = string;
 

@@ -676,3 +676,174 @@ export const LIB_REGEX_PROSE_ARTICLE_TYPE_SELECTOR = /(?:^|[\s>+~(,])article(?![
  * @since 0.54.0
  */
 export const LIB_REGEX_GENERATED_STATE_COLOR_DECLARATION = /--nova-color-(?:warning|danger|success)-(?:500|400|bg)\s*:/;
+
+/**
+ * Lib - Regex - Iso Date.
+ *
+ * Matches a strict YYYY-MM-DD date string without time or timezone suffixes.
+ * Used to validate CookieGate privacy policy last-updated dates.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Lib - Regex - Iso Date Prefix.
+ *
+ * Captures a leading YYYY-MM-DD date from an ISO date or ISO datetime value
+ * in frontmatter or policy metadata.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_ISO_DATE_PREFIX = /^(\d{4}-\d{2}-\d{2})(?:$|T)/;
+
+/**
+ * Lib - Regex - Utf8 Bom.
+ *
+ * Matches a leading UTF-8 byte order mark at the start of a text file so the
+ * policy loader can strip it before frontmatter detection.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_UTF8_BOM = /^\uFEFF/;
+
+/**
+ * Lib - Regex - Windows Drive Prefix.
+ *
+ * Matches a Windows drive-letter prefix such as `C:` so relative policy path
+ * validation rejects absolute Windows paths on every platform.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_WINDOWS_DRIVE_PREFIX = /^[A-Za-z]:/;
+
+/**
+ * Lib - Regex - Leading Dot Slash.
+ *
+ * Matches one or more leading `./` path prefixes so relative policy paths
+ * normalize consistently before locale lookup.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_LEADING_DOT_SLASH = /^(?:\.\/)+/;
+
+/**
+ * Lib - Regex - Frontmatter Open.
+ *
+ * Matches the opening `---` delimiter line of a YAML frontmatter block at
+ * the start of a Markdown or MDX document.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_FRONTMATTER_OPEN = /^---[ \t]*\n/;
+
+/**
+ * Lib - Regex - Frontmatter Close.
+ *
+ * Matches the closing `---` or `...` delimiter line of a YAML frontmatter
+ * block.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_FRONTMATTER_CLOSE = /^(?:---|\.\.\.)[ \t]*$/;
+
+/**
+ * Lib - Regex - Frontmatter Key Value.
+ *
+ * Captures a top-level YAML key and its raw scalar value from a frontmatter
+ * line.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_FRONTMATTER_KEY_VALUE = /^([A-Za-z_][A-Za-z0-9_-]*)[ \t]*:[ \t]*(.*)$/;
+
+/**
+ * Lib - Regex - Frontmatter Nested Date.
+ *
+ * Captures an indented `date:` field inside a Docusaurus `last_update:` YAML
+ * frontmatter mapping.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_FRONTMATTER_NESTED_DATE = /^[ \t]+date[ \t]*:[ \t]*(.+)$/;
+
+/**
+ * Lib - Regex - Fence Marker.
+ *
+ * Matches the opening or closing fence of a fenced code block (three or more
+ * backticks or tildes) and captures the fence characters.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_FENCE_MARKER = /^[ \t]*(`{3,}|~{3,})/;
+
+/**
+ * Lib - Regex - MDX Import Start.
+ *
+ * Matches the start of a top-level ES module `import` statement in MDX while
+ * avoiding prose sentences beginning with the word "Import".
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_MDX_IMPORT_START = /^import(?:\s+(?:type\s+)?(?:[\w*$]|\{)|\s*['"])/;
+
+/**
+ * Lib - Regex - MDX Import End.
+ *
+ * Matches the terminating `from '...'` or side-effect `import '...'` clause
+ * of a single-line or multi-line MDX import statement.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_MDX_IMPORT_END = /(?:from\s*['"][^'"]+['"]|^import\s*['"][^'"]+['"])(?:[ \t]*;)?$/;
+
+/**
+ * Lib - Regex - MDX Export Start.
+ *
+ * Matches the start of a top-level ES module `export` statement in MDX while
+ * avoiding prose sentences beginning with the word "Export".
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_MDX_EXPORT_START = /^export\s+(?:default\b|const\b|let\b|var\b|function\b|async\s+function\b|class\b|type\b|interface\b|\{|\*)/;
+
+/**
+ * Lib - Regex - Leading H1.
+ *
+ * Matches a level-1 ATX Markdown heading and captures its text without
+ * trailing hash characters.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_LEADING_H1 = /^#[ \t]+(.+)$/;
+
+/**
+ * Lib - Regex - Policy Body Date Label.
+ *
+ * Matches a "Last Updated" or "Effective Date" line near the top of a privacy
+ * policy body, with optional Markdown emphasis, and captures the date text.
+ * Use with the `i` flag.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_POLICY_BODY_DATE_LABEL = /^(?:\*{1,2}|_)?(?:last\s+updated|effective\s+date)(?:\*{1,2}|_)?\s*:\s*(?:(?:\*{1,2}|_)\s*)?(.+)$/;
+
+/**
+ * Lib - Regex - English Month Day Year.
+ *
+ * Captures English month-first dates such as `October 16, 2026` or
+ * `Oct 16, 2026`. Use with the `i` flag.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_ENGLISH_MONTH_DAY_YEAR = /^(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2}),?\s+(\d{4})\b/;
+
+/**
+ * Lib - Regex - English Day Month Year.
+ *
+ * Captures English day-first dates such as `16 October 2026` or
+ * `16 Oct 2026`. Use with the `i` flag.
+ *
+ * @since 0.66.0
+ */
+export const LIB_REGEX_ENGLISH_DAY_MONTH_YEAR = /^(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{4})\b/;

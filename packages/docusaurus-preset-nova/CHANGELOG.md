@@ -1,5 +1,10 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.66.0 - 2026-12-17
+
+### ADDED
+- Automatic embedded privacy policy pass-through from `@cbnventures/docusaurus-preset-nova` into `cbnventures/cookiegate` v2.0.0+ via `<script id="cookiegate-policy" type="application/json">` and `data-policy-element="cookiegate-policy"`, with auto-detection of `src/pages/privacy-policy.{mdx,md}` and `src/pages/privacy.{mdx,md}`, explicit `cookieGate.privacyPolicy` (`false`, relative path string, or `{ path, title, lastUpdated }`), multi-locale resolution, and optional deterministic `lastUpdated` extraction.
+
 ## 0.65.1 - 2026-12-16
 
 No changes.

@@ -1,5 +1,9 @@
 import { cookieGateDemoContractDesigns, cookieGateDemoContractPositions } from './lib/cookie-gate-demo-contract.js';
 import {
+  isSafeRelativePolicyPath,
+  isValidIsoDate,
+} from './lib/cookie-gate-policy.js';
+import {
   joi,
   normalizePluginOptions,
   normalizeThemeConfig,
@@ -10,6 +14,7 @@ import {
   LIB_REGEX_COOKIE_GATE_ORIGIN,
   LIB_REGEX_COOKIE_GATE_TAG_KEY,
   LIB_REGEX_HEX_COLOR,
+  LIB_REGEX_ISO_DATE,
 } from './lib/regex.js';
 import { presetsIndexNames, presetsIndexPresets } from './presets/index.js';
 
@@ -127,6 +132,17 @@ export const pluginOptionsSchema = joi.object({
         metaPixel: joi.string().pattern(LIB_REGEX_COOKIE_GATE_TAG_KEY).invalid('constructor', 'prototype').optional(),
         clarity: joi.string().pattern(LIB_REGEX_COOKIE_GATE_TAG_KEY).invalid('constructor', 'prototype').optional(),
       }).unknown(false).optional(),
+      privacyPolicy: joi.alternatives()
+        .try(
+          joi.boolean().strict().valid(false),
+          joi.string().trim().min(1).custom((value, helpers) => ((isSafeRelativePolicyPath(value) === true) ? value : helpers.error('any.invalid'))),
+          joi.object({
+            path: joi.string().trim().min(1).custom((value, helpers) => ((isSafeRelativePolicyPath(value) === true) ? value : helpers.error('any.invalid'))).required(),
+            title: joi.string().trim().min(1).optional(),
+            lastUpdated: joi.string().pattern(LIB_REGEX_ISO_DATE).custom((value, helpers) => ((isValidIsoDate(value) === true) ? value : helpers.error('any.invalid'))).optional(),
+          }).unknown(false),
+        )
+        .optional(),
     }).unknown(false),
   }).optional(),
   analytics: joi.object({

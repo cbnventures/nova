@@ -85,6 +85,37 @@ export type Shared_CookieGateApi = {
 };
 
 /**
+ * Shared - Cookie Gate Privacy Policy.
+ *
+ * Embedded privacy policy payload and watched source file paths produced at
+ * build time for CookieGate v2.0.0+ pass-through.
+ *
+ * @since 0.66.0
+ */
+export type Shared_CookieGatePrivacyPolicy_Title = string;
+
+export type Shared_CookieGatePrivacyPolicy_Markdown = string;
+
+export type Shared_CookieGatePrivacyPolicy_LastUpdated = string;
+
+export type Shared_CookieGatePrivacyPolicy = {
+  title?: Shared_CookieGatePrivacyPolicy_Title;
+  markdown: Shared_CookieGatePrivacyPolicy_Markdown;
+  lastUpdated?: Shared_CookieGatePrivacyPolicy_LastUpdated;
+};
+
+export type Shared_CookieGatePrivacyPolicyResult_Policy = Shared_CookieGatePrivacyPolicy;
+
+export type Shared_CookieGatePrivacyPolicyResult_WatchedPath = string;
+
+export type Shared_CookieGatePrivacyPolicyResult_WatchedPaths = Shared_CookieGatePrivacyPolicyResult_WatchedPath[];
+
+export type Shared_CookieGatePrivacyPolicyResult = {
+  policy: Shared_CookieGatePrivacyPolicyResult_Policy;
+  watchedPaths: Shared_CookieGatePrivacyPolicyResult_WatchedPaths;
+};
+
+/**
  * Shared - Block Playground Entry.
  *
  * @since 0.50.0

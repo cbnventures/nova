@@ -108,17 +108,18 @@ The `primary` and `secondary` colors expand to 11-level shade scales (50 through
 
 Set `cookieGate` alongside `preset` in your preset options. Replace the example values with your CookieGate worker's HTTPS origin and the ID of a banner configured for your site.
 
-| Option                            | Type                                                                   | Default               | Description                                                                         |
-|-----------------------------------|------------------------------------------------------------------------|-----------------------|-------------------------------------------------------------------------------------|
-| `cookieGate.endpoint`             | `string`                                                               | —                     | HTTPS origin of your CookieGate worker. Required unless `demo` is set.              |
-| `cookieGate.bannerId`             | `string`                                                               | —                     | ID of the CookieGate banner to show. Required unless `demo` is set.                 |
-| `cookieGate.tags`                 | `object \| undefined`                                                  | `undefined`           | CookieGate tag keys that gate each preset tracker. See Analytics with CookieGate.   |
-| `cookieGate.tags.googleAnalytics` | `string \| undefined`                                                  | `'google_analytics'`  | Tag key that must be allowed before Google Analytics starts.                        |
-| `cookieGate.tags.metaPixel`       | `string \| undefined`                                                  | `'meta_pixel'`        | Tag key that must be allowed before Meta Pixel starts.                              |
-| `cookieGate.tags.clarity`         | `string \| undefined`                                                  | `'microsoft_clarity'` | Tag key that must be allowed before Microsoft Clarity starts.                       |
-| `cookieGate.demo`                 | `true`                                                                 | —                     | Show a local demo banner instead. Use it without `endpoint`, `bannerId`, or `tags`. |
-| `cookieGate.design`               | `'docs-native' \| 'minimal-bar' \| 'floating-card' \| 'frosted-glass'` | `'docs-native'`       | Demo banner design. Only with `demo`.                                               |
-| `cookieGate.position`             | `'bottom-right' \| 'bottom-left' \| 'bottom-bar'`                      | `'bottom-right'`      | Demo banner position. Only with `demo`.                                             |
+| Option                            | Type                                                                   | Default               | Description                                                                                          |
+|-----------------------------------|------------------------------------------------------------------------|-----------------------|------------------------------------------------------------------------------------------------------|
+| `cookieGate.endpoint`             | `string`                                                               | —                     | HTTPS origin of your CookieGate worker. Required unless `demo` is set.                               |
+| `cookieGate.bannerId`             | `string`                                                               | —                     | ID of the CookieGate banner to show. Required unless `demo` is set.                                  |
+| `cookieGate.tags`                 | `object \| undefined`                                                  | `undefined`           | CookieGate tag keys that gate each preset tracker. See Analytics with CookieGate.                    |
+| `cookieGate.tags.googleAnalytics` | `string \| undefined`                                                  | `'google_analytics'`  | Tag key that must be allowed before Google Analytics starts.                                         |
+| `cookieGate.tags.metaPixel`       | `string \| undefined`                                                  | `'meta_pixel'`        | Tag key that must be allowed before Meta Pixel starts.                                               |
+| `cookieGate.tags.clarity`         | `string \| undefined`                                                  | `'microsoft_clarity'` | Tag key that must be allowed before Microsoft Clarity starts.                                        |
+| `cookieGate.privacyPolicy`        | `false \| string \| object \| undefined`                               | Auto-detected         | Embedded privacy policy pass-through for CookieGate v2.0.0+. See Embedded Privacy Policy.            |
+| `cookieGate.demo`                 | `true`                                                                 | —                     | Show a local demo banner instead. Use it without `endpoint`, `bannerId`, `tags`, or `privacyPolicy`. |
+| `cookieGate.design`               | `'docs-native' \| 'minimal-bar' \| 'floating-card' \| 'frosted-glass'` | `'docs-native'`       | Demo banner design. Only with `demo`.                                                                |
+| `cookieGate.position`             | `'bottom-right' \| 'bottom-left' \| 'bottom-bar'`                      | `'bottom-right'`      | Demo banner position. Only with `demo`.                                                              |
 
 ```ts title="docusaurus.config.ts"
 cookieGate: {
@@ -202,6 +203,55 @@ Nova turns off Meta Pixel's automatic configuration in the page. Also turn off *
 Nova follows what CookieGate reports as allowed and makes no regional or Global Privacy Control decisions of its own; those come from your banner's CookieGate settings. When your banner turns optional tags on by default for a visitor's region, CookieGate reports them as allowed before the visitor chooses, so those trackers start right away and stop as soon as the visitor turns them off.
 
 With `demo: true`, preset analytics never load. The demo banner can't allow anything, so configured trackers stay off. Scripts you add outside the preset remain your responsibility.
+
+### Embedded Privacy Policy
+
+With a real banner (`endpoint` and `bannerId`), Nova can pass your site's privacy policy Markdown into CookieGate at build time so CookieGate renders it inside its in-banner modal. This requires CookieGate v2.0.0 or later; older workers ignore the embedded policy element and fall back to their own configuration.
+
+When `cookieGate.privacyPolicy` is omitted, Nova auto-detects the first existing page in this order:
+
+1. `src/pages/privacy-policy.mdx`
+2. `src/pages/privacy-policy.md`
+3. `src/pages/privacy.mdx`
+4. `src/pages/privacy.md`
+
+If none exist, or if an auto-detected file has no Markdown body, Nova omits the embedded policy without failing the build so CookieGate falls back to its worker configuration.
+
+To override the path, modal heading, or last-updated date, or to turn auto-detection off:
+
+```ts title="docusaurus.config.ts"
+cookieGate: {
+  endpoint: 'https://consent.example.org',
+  bannerId: 'docs',
+  // Disable auto-detection:
+  // privacyPolicy: false,
+  // Or point to a specific relative file:
+  // privacyPolicy: 'docs/legal/privacy.md',
+  // Or override title and lastUpdated:
+  privacyPolicy: {
+    path: 'docs/legal/privacy.md',
+    title: 'Privacy Notice',
+    lastUpdated: '2026-10-16',
+  },
+},
+```
+
+| Option                                 | Type                  | Default     | Description                                                                                                  |
+|----------------------------------------|-----------------------|-------------|--------------------------------------------------------------------------------------------------------------|
+| `cookieGate.privacyPolicy.path`        | `string`              | —           | Site-relative path to the Markdown or MDX file. Traversal (`..`) and absolute paths are rejected.            |
+| `cookieGate.privacyPolicy.title`       | `string \| undefined` | `undefined` | Heading override. Falls back to frontmatter `title`, the first leading `#` heading, or CookieGate's default. |
+| `cookieGate.privacyPolicy.lastUpdated` | `string \| undefined` | `undefined` | Strict calendar-valid `YYYY-MM-DD` date override.                                                            |
+
+When `lastUpdated` is not set explicitly, Nova checks in order:
+
+1. Frontmatter fields (`lastUpdated`, `last_updated`, `last_update.date`, `effectiveDate`, `effective_date`, `date`).
+2. A `Last Updated:` or `Effective Date:` line near the top of the document body (ISO `YYYY-MM-DD` or English dates such as `October 16, 2026`).
+3. For localized builds, the default-locale source file's extracted date when the translated file uses a non-English date label.
+4. The file's last Git commit date (`git log -1 --format=%cs`).
+
+If none of these yield a valid `YYYY-MM-DD` date, Nova omits `lastUpdated` from the embedded payload and CookieGate renders the privacy policy without a "Last updated" line.
+
+For non-default locales, paths under `src/pages/` check `i18n/<locale>/docusaurus-plugin-content-pages/` first and paths under `docs/` check `i18n/<locale>/docusaurus-plugin-content-docs/current/` first, falling back to the default-locale file.
 
 ## Analytics
 

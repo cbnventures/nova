@@ -707,10 +707,30 @@ export type NovaPresetCookieGateTags = {
   clarity?: NovaPresetCookieGateTagsKey;
 };
 
+// Relative path to a privacy policy Markdown or MDX file (e.g., "src/pages/privacy-policy.mdx").
+export type NovaPresetCookieGatePrivacyPolicyPath = string;
+
+// Modal heading override for the embedded privacy policy.
+export type NovaPresetCookieGatePrivacyPolicyTitle = string;
+
+// Strict calendar-valid ISO YYYY-MM-DD last-updated date override for the embedded privacy policy.
+export type NovaPresetCookieGatePrivacyPolicyLastUpdated = string;
+
+// Embedded privacy policy object configuration passed to CookieGate v2.0.0+.
+export type NovaPresetCookieGatePrivacyPolicy = {
+  path: NovaPresetCookieGatePrivacyPolicyPath;
+  title?: NovaPresetCookieGatePrivacyPolicyTitle;
+  lastUpdated?: NovaPresetCookieGatePrivacyPolicyLastUpdated;
+};
+
+// Embedded privacy policy option: false disables auto-detection, a string sets the file path, or an object sets path, title, and lastUpdated.
+export type NovaPresetCookieGateServerPrivacyPolicy = false | NovaPresetCookieGatePrivacyPolicyPath | NovaPresetCookieGatePrivacyPolicy;
+
 export type NovaPresetCookieGateServer = {
   endpoint: NovaPresetCookieGateEndpoint;
   bannerId: NovaPresetCookieGateBannerId;
   tags?: NovaPresetCookieGateTags;
+  privacyPolicy?: NovaPresetCookieGateServerPrivacyPolicy;
 };
 
 // Front-end-only demo banner that looks like CookieGate but saves and sends nothing.

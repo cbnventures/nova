@@ -11,6 +11,7 @@ import { readDefaultCodeTranslationMessages } from '@docusaurus/theme-translatio
 
 import { comparePresetThemeFiles } from './lib/compare-preset-theme-files.js';
 import { generateCookieGateDemoClientModule } from './lib/cookie-gate-demo-module.js';
+import { resolveCookieGatePrivacyPolicy } from './lib/cookie-gate-policy.js';
 import { Runner as LibCssGenerator } from './lib/css-generator.js';
 import { filterPresetThemeFile } from './lib/filter-preset-theme-file.js';
 import { buildGoogleFontsUrl } from './lib/google-fonts-url.js';
@@ -21,6 +22,7 @@ import {
 import { toPosixPath } from './lib/posix-path.js';
 import { generateProgressBarClientModule } from './lib/progress-bar.js';
 import { createProseShieldPlugin } from './lib/prose-shield.js';
+import { serializeJsonLd } from './lib/safe-json-ld.js';
 import { buildSearchIndex } from './lib/search/indexer.js';
 import { Runner as LibTranslations } from './lib/translations.js';
 import { configureWebpackCache } from './lib/webpack-cache.js';
@@ -82,6 +84,7 @@ import type {
   Index_Runner_Default_ContentLoaded_Args,
   Index_Runner_Default_Context,
   Index_Runner_Default_CookieGateDemo,
+  Index_Runner_Default_CookieGatePrivacyPolicy,
   Index_Runner_Default_CookieGateServer,
   Index_Runner_Default_CssAccessibilityPath,
   Index_Runner_Default_CssBlockFiles,
@@ -102,6 +105,7 @@ import type {
   Index_Runner_Default_CurrentDirectory,
   Index_Runner_Default_CurrentFilePath,
   Index_Runner_Default_CurrentLocale,
+  Index_Runner_Default_DefaultLocale,
   Index_Runner_Default_GeneratedCookieGateDemo,
   Index_Runner_Default_GeneratedCookieGateDemoPath,
   Index_Runner_Default_GeneratedCss,
@@ -119,6 +123,7 @@ import type {
   Index_Runner_Default_GoogleFontsUrl,
   Index_Runner_Default_I18nConfig,
   Index_Runner_Default_InjectHtmlTags_AnnouncementBarScript,
+  Index_Runner_Default_InjectHtmlTags_BannerScriptAttributes,
   Index_Runner_Default_InjectHtmlTags_ColorModeScript,
   Index_Runner_Default_InjectHtmlTags_HeadTags,
   Index_Runner_Default_InjectHtmlTags_PreBodyScriptEntries,
@@ -264,6 +269,7 @@ export class Runner {
 
     const i18nConfig: Index_Runner_Default_I18nConfig = context['i18n'] as Index_Runner_Default_I18nConfig;
     const currentLocale: Index_Runner_Default_CurrentLocale = i18nConfig['currentLocale'];
+    const defaultLocale: Index_Runner_Default_DefaultLocale = (typeof i18nConfig['defaultLocale'] === 'string') ? i18nConfig['defaultLocale'] : currentLocale;
     const localeConfigs: Index_Runner_Default_LocaleConfigs = i18nConfig['localeConfigs'];
     const localeConfig: Index_Runner_Default_LocaleConfig = localeConfigs[currentLocale] as Index_Runner_Default_LocaleConfig;
     const localeDirection: Index_Runner_Default_LocaleDirection = localeConfig['direction'];
@@ -292,6 +298,21 @@ export class Runner {
     // The demo banner replaces the CookieGate script with a local copy that saves and sends nothing.
     const cookieGateServer: Index_Runner_Default_CookieGateServer = (options['cookieGate'] !== undefined && 'endpoint' in options['cookieGate']) ? options['cookieGate'] : undefined;
     const cookieGateDemo: Index_Runner_Default_CookieGateDemo = (options['cookieGate'] !== undefined && 'demo' in options['cookieGate']) ? options['cookieGate'] : undefined;
+    const cookieGatePrivacyPolicy: Index_Runner_Default_CookieGatePrivacyPolicy = (cookieGateServer !== undefined) ? resolveCookieGatePrivacyPolicy({
+      siteDir: siteDirectory,
+      currentLocale,
+      defaultLocale,
+      privacyPolicy: cookieGateServer['privacyPolicy'],
+    }) : undefined;
+
+    if (cookieGatePrivacyPolicy !== undefined) {
+      for (const watchedPath of cookieGatePrivacyPolicy['watchedPaths']) {
+        if (pathsToWatch.includes(watchedPath) === false) {
+          pathsToWatch.push(watchedPath);
+        }
+      }
+    }
+
     const generatedCookieGateDemoPath: Index_Runner_Default_GeneratedCookieGateDemoPath = resolve(generatedCssDirectory, 'nova-cookie-gate-demo.js');
 
     if (cookieGateDemo !== undefined) {
@@ -439,14 +460,29 @@ export class Runner {
         ];
 
         if (cookieGateServer !== undefined) {
+          const bannerScriptAttributes: Index_Runner_Default_InjectHtmlTags_BannerScriptAttributes = {
+            'src': `${cookieGateServer['endpoint']}/v1/banner.js`,
+            'data-banner-id': cookieGateServer['bannerId'],
+            'referrerpolicy': 'no-referrer',
+            'defer': true,
+          };
+
+          if (cookieGatePrivacyPolicy !== undefined) {
+            headTags.push({
+              tagName: 'script',
+              attributes: {
+                id: 'cookiegate-policy',
+                type: 'application/json',
+              },
+              innerHTML: serializeJsonLd(cookieGatePrivacyPolicy['policy']),
+            });
+
+            Reflect.set(bannerScriptAttributes, 'data-policy-element', 'cookiegate-policy');
+          }
+
           headTags.push({
             tagName: 'script',
-            attributes: {
-              'src': `${cookieGateServer['endpoint']}/v1/banner.js`,
-              'data-banner-id': cookieGateServer['bannerId'],
-              'referrerpolicy': 'no-referrer',
-              'defer': true,
-            },
+            attributes: bannerScriptAttributes,
           });
         }
 
