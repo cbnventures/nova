@@ -120,20 +120,31 @@ Each version first discovered by a scheduled check raises one pfSense bell notic
 
 Installing or already running a version closes its notice. The About tab shows the latest check state and release version, offers **Check Now**, and displays **Update to &lt;version&gt;** when a newer package exists.
 
+When the saved check is more than 1 hour old, opening the About tab checks GitHub before the page loads, so a newer release shows up without waiting for the next scheduled check. This check waits about 10 seconds at most and files no notice.
+
+Unlike **Check Now**, it does not record the version as seen, so the next scheduled check still raises the bell notice and any remote notification for it. If the check is stopped after about 10 seconds, or another check or install is already running, the tab waits 15 minutes before checking again.
+
+If the request to GitHub fails, including when GitHub takes more than 6 seconds to answer, that error is saved as the latest check, so the tab waits an hour. Either way, the page still opens without an error, and a saved failure shows on the next load.
+
+The check is skipped while a self-update is running or finished less than an hour ago, and when update checks are set to Never. It also runs only when the browser reports that the tab was opened from pfSense itself or from a typed address or bookmark, so a link or image on another site can't start it. Browsers that don't send this report skip the check; **Check Now** and the scheduled check still work there. If a self-update stops partway, for example after a reboot, the About tab shows **Check Now** again, even when update checks are set to Never. It also shows "The update stopped before it finished." instead of the last progress message.
+
+Clicking **Check Now**, the next scheduled check, or the check when the About tab opens clears the stopped update. It counts as succeeded when pfSense already reports the new version, and as failed otherwise. After a failure, **Update to** is offered again so you can retry.
+
 Checks use a release-operation lock that stays independent from the package's background-task lock, so **Check Now** works while that task runs. An About-tab install takes the release lock first, shows that it is waiting when the package task is active, and waits up to 30 minutes for that task to finish before failing the queued job.
 
 ### Package Update CLI
 
 The installed package command uses these non-interactive options for scheduled and About-tab update work:
 
-| Flag                          | Description                                                                                |
-|-------------------------------|--------------------------------------------------------------------------------------------|
-| `--check-updates`             | Check GitHub and file the normal update notice when a scheduled check discovers a version. |
-| `--check-updates --no-notice` | Check GitHub for the About tab without filing a local or remote notice.                    |
-| `--self-update`               | Install the checked release after waiting for any running package task to finish.          |
-| `--help`                      | Show the package command's usage text.                                                     |
+| Flag                          | Description                                                                                                                              |
+|-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `--check-updates`             | Check GitHub and file the normal update notice when a scheduled check discovers a version.                                               |
+| `--check-updates --no-notice` | Check GitHub for the About tab without filing a local or remote notice.                                                                  |
+| `--check-updates --page-load` | Check GitHub when the About tab opens, without a notice or marking the version as seen, and skip if another check or install is running. |
+| `--self-update`               | Install the checked release after waiting for any running package task to finish.                                                        |
+| `--help`                      | Show the package command's usage text.                                                                                                   |
 
-`--no-notice` is valid only with `--check-updates`. Cron keeps using `--check-updates`, while **Check Now** uses the notice-free combination.
+`--no-notice` and `--page-load` are valid only with `--check-updates`. Cron keeps using `--check-updates`, **Check Now** uses `--no-notice`, and opening the About tab uses `--page-load`.
 
 Before `pkg add -f` runs, the updater:
 

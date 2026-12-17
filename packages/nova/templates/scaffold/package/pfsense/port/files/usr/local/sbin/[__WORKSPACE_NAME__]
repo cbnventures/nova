@@ -45,6 +45,7 @@ function pfsensePackage[__WORKSPACE_IDENTIFIER__]EnvironmentOverride(string $nam
  * @param string $releaseLockFile           - Release operation lock path.
  * @param int    $releaseLockTimeoutSeconds - Maximum release lock wait.
  * @param int    $packageLockTimeoutSeconds - Maximum package task lock wait.
+ * @param bool   $markNotified             - Whether a check that files no notice records the release as seen.
  *
  * @return int Process exit code.
  *
@@ -55,8 +56,9 @@ function pfsensePackage[__WORKSPACE_IDENTIFIER__]RunUpdateCommand(
     bool $fileNotice = true,
     string $packageLockFile = PackagePaths::LOCK_FILE,
     string $releaseLockFile = PackagePaths::RELEASE_LOCK_FILE,
-    int $releaseLockTimeoutSeconds = 30,
+    int $releaseLockTimeoutSeconds = UpdateManager::RELEASE_LOCK_WAIT_SECONDS,
     int $packageLockTimeoutSeconds = 30 * 60,
+    bool $markNotified = true,
 ): int {
     $releaseFileLock = new FileLock($releaseLockFile);
     $packageFileLock = null;
@@ -116,7 +118,7 @@ function pfsensePackage[__WORKSPACE_IDENTIFIER__]RunUpdateCommand(
         );
         $state = $selfUpdate
             ? $updateManager->selfUpdate($remoteNotifications)
-            : $updateManager->check($remoteNotifications, $fileNotice);
+            : $updateManager->check($remoteNotifications, $fileNotice, $markNotified);
 
         if ($selfUpdate === false) {
             fwrite(
@@ -207,9 +209,10 @@ function pfsensePackage[__WORKSPACE_IDENTIFIER__]Main(array $arguments): int
 {
     $checkUpdates = false;
     $noNotice = false;
+    $pageLoad = false;
     $selfUpdate = false;
     $showHelp = false;
-    $usage = gettext('Usage: [__WORKSPACE_NAME__] [--check-updates [--no-notice] | --self-update | --help]');
+    $usage = gettext('Usage: [__WORKSPACE_NAME__] [--check-updates [--no-notice | --page-load] | --self-update | --help]');
 
     foreach (array_slice($arguments, 1) as $argument) {
         switch ($argument) {
@@ -220,6 +223,13 @@ function pfsensePackage[__WORKSPACE_IDENTIFIER__]Main(array $arguments): int
 
             case '--no-notice': {
                 $noNotice = true;
+                break;
+            }
+
+            // The About tab's check when it opens files no notice, leaves the notified
+            // version for the scheduled check, and never waits for the release lock.
+            case '--page-load': {
+                $pageLoad = true;
                 break;
             }
 
@@ -248,9 +258,10 @@ function pfsensePackage[__WORKSPACE_IDENTIFIER__]Main(array $arguments): int
     }
 
     if (
-        $noNotice === true
+        ($noNotice === true || $pageLoad === true)
         && (
-            $checkUpdates === false
+            ($noNotice === true && $pageLoad === true)
+            || $checkUpdates === false
             || $selfUpdate === true
             || $showHelp === true
         )
@@ -272,7 +283,9 @@ function pfsensePackage[__WORKSPACE_IDENTIFIER__]Main(array $arguments): int
     if ($checkUpdates === true || $selfUpdate === true) {
         return pfsensePackage[__WORKSPACE_IDENTIFIER__]RunUpdateCommand(
             $selfUpdate,
-            $noNotice === false,
+            $noNotice === false && $pageLoad === false,
+            releaseLockTimeoutSeconds: UpdateManager::releaseLockWaitSeconds($pageLoad),
+            markNotified: $pageLoad === false,
         );
     }
 

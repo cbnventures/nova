@@ -23,6 +23,9 @@ final class PackagePaths
     /** Background self-update progress shown on the About tab. @since UNRELEASED */
     public const UPDATE_STATUS_FILE = self::DATA_DIRECTORY . '/update-status.json';
 
+    /** Start time of the About tab's last page-load recheck. @since UNRELEASED */
+    public const RECHECK_ATTEMPT_FILE = self::DATA_DIRECTORY . '/page-recheck.json';
+
     /** Single-run lock for the package's replaceable background task. @since UNRELEASED */
     public const LOCK_FILE = '/var/run/[__WORKSPACE_NAME__].lock';
 
@@ -37,6 +40,9 @@ final class PackagePaths
 
     /** Package command used by the About tab's notice-free update check. @since UNRELEASED */
     public const MANUAL_UPDATE_CHECK_COMMAND = self::UPDATE_CHECK_COMMAND . ' --no-notice';
+
+    /** Package command used by the About tab's check when the page opens. @since UNRELEASED */
+    public const PAGE_LOAD_UPDATE_CHECK_COMMAND = self::UPDATE_CHECK_COMMAND . ' --page-load';
 
     /** Package command launched in the background by the About tab. @since UNRELEASED */
     public const SELF_UPDATE_COMMAND = self::COMMAND . ' --self-update';

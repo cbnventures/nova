@@ -2222,6 +2222,63 @@ describe('scaffold output contract', async () => {
     strictEqual(aboutPageContent.includes('$escape($packageVersion)'), true);
     strictEqual(aboutPageContent.includes('if ($updatesAvailable):'), true);
     strictEqual(aboutPageContent.includes('PackagePaths::MANUAL_UPDATE_CHECK_COMMAND'), true);
+    strictEqual(aboutPageContent.includes('PackagePaths::PAGE_LOAD_UPDATE_CHECK_COMMAND'), true);
+    strictEqual(aboutPageContent.includes([
+      '$updateActionsNow = time();',
+      '$updateActions = UpdateManager::updateActions($updateStatus, $updateAvailable, $releaseLockFree, $updateActionsNow);',
+    ].join('\n')), true);
+    strictEqual(aboutPageContent.includes([
+      '$updateStatus = UpdateManager::statusForDisplay($updateStatus, $releaseLockFree, $updateActionsNow);',
+      '$updateJobState = is_array($updateStatus) ? ($updateStatus[\'state\'] ?? null) : null;',
+      '$updateJobMessage = is_array($updateStatus) ? ($updateStatus[\'message\'] ?? null) : null;',
+      '$updateJobRunning = $updateJobState === \'running\';',
+    ].join('\n')), true);
+    strictEqual(aboutPageContent.indexOf('UpdateManager::updateActions(') < aboutPageContent.indexOf('UpdateManager::statusForDisplay($updateStatus'), true);
+    strictEqual(aboutPageContent.indexOf('UpdateManager::statusForDisplay($updateStatus') < aboutPageContent.indexOf('$updateBarTone = match (true)'), true);
+    strictEqual(aboutPageContent.includes([
+      '$updateBarTone = match (true) {',
+      '    $updateJobState === \'failed\' => \'is-error\',',
+      '    $updateJobRunning => \'is-running\',',
+      '    $updateJobState === \'succeeded\' => \'is-success\',',
+      '    is_string($updateError) && $updateError !== \'\' => \'is-error\',',
+      '    $updateAvailable => \'is-success\',',
+    ].join('\n')), true);
+    strictEqual(aboutPageContent.includes([
+      '    header(\'Content-Type: application/json; charset=UTF-8\');',
+      '    header(\'Cache-Control: no-store\');',
+      '    header(\'X-Content-Type-Options: nosniff\');',
+    ].join('\n')), true);
+    strictEqual(aboutPageContent.includes('$requestFetchSite = $_SERVER[\'HTTP_SEC_FETCH_SITE\'] ?? null;'), true);
+    strictEqual(aboutPageContent.includes([
+      '        $requestMethod,',
+      '        $requestFetchSite,',
+    ].join('\n')), true);
+    strictEqual(updateManagerContent.includes('public static function isTrustedFetchSite(?string $fetchSite): bool'), true);
+    strictEqual(updateManagerContent.includes('&& self::isTrustedFetchSite($fetchSite)'), true);
+    strictEqual(aboutPageContent.includes([
+      'if ($updateJobRunning) {',
+      '    $releaseLockFree = UpdateManager::isReleaseLockFree();',
+      '}',
+    ].join('\n')), true);
+    strictEqual(aboutPageContent.includes([
+      '        if (($statusResponse[\'state\'] ?? null) === \'running\') {',
+      '            $statusReleaseLockFree = UpdateManager::isReleaseLockFree();',
+      '            $statusNow = time();',
+      '            $statusResponse = UpdateManager::statusForDisplay($statusResponse, $statusReleaseLockFree, $statusNow);',
+      '        }',
+    ].join('\n')), true);
+    strictEqual(aboutPageContent.includes('$recheckLastAttemptAt = UpdateManager::readRecheckAttempt();'), true);
+    strictEqual(aboutPageContent.includes('        $recheckLastAttemptAt,'), true);
+    strictEqual(aboutPageContent.includes('UpdateManager::readRecheckAttempt(),'), false);
+    strictEqual(aboutPageContent.includes('<?php if ($updateActions[\'updateTo\'] && is_string($latestVersion)): ?>'), true);
+    strictEqual(aboutPageContent.includes('<?php elseif ($updateActions[\'checkNow\']): ?>'), true);
+    strictEqual(aboutPageContent.indexOf('UpdateManager::statusForDisplay($statusResponse') < aboutPageContent.indexOf('$updateActionError = null;'), true);
+    strictEqual(aboutPageContent.includes('new FileLock('), false);
+    strictEqual(updateManagerContent.includes('public static function isReleaseLockFree(string $path = PackagePaths::RELEASE_LOCK_FILE): bool'), true);
+    strictEqual(updateManagerContent.includes('$releaseLockFree = $releaseLockProbe->acquire(0);'), true);
+    strictEqual(updateManagerContent.indexOf('$releaseLockFree = $releaseLockProbe->acquire(0);') < updateManagerContent.indexOf('$releaseLockProbe->release();'), true);
+    strictEqual(aboutPageContent.includes('UpdateManager::recordRecheckAttempt($recheckNow)'), true);
+    strictEqual(aboutPageContent.indexOf('UpdateManager::recordRecheckAttempt($recheckNow)') < aboutPageContent.indexOf('exec($recheckCommand'), true);
     strictEqual(aboutPageContent.includes('gettext(\'Another package operation is already running.\')'), true);
     strictEqual(aboutPageContent.includes('gettext(\'An update check or install is already running.\')'), true);
     strictEqual(aboutPageContent.includes('UpdateManager::queueSelfUpdate($queuedVersion)'), true);
@@ -2243,6 +2300,7 @@ describe('scaffold output contract', async () => {
     strictEqual(fileLockContent.includes('fchmod('), false);
     strictEqual(packagePathsContent.includes('RELEASE_LOCK_FILE = \'/var/run/[__WORKSPACE_NAME__]-release.lock\''), true);
     strictEqual(packagePathsContent.includes('MANUAL_UPDATE_CHECK_COMMAND = self::UPDATE_CHECK_COMMAND . \' --no-notice\''), true);
+    strictEqual(packagePathsContent.includes('PAGE_LOAD_UPDATE_CHECK_COMMAND = self::UPDATE_CHECK_COMMAND . \' --page-load\''), true);
     strictEqual(packagePathsContent.includes('UPDATE_SCHEDULE_PATH = \'installedpackages/[__PFSENSE_CONFIG_NAME__]/update_schedule\''), true);
     strictEqual(packagePathsContent.includes('RESTORE_HEAL_DIRECTORY = \'/conf/[__WORKSPACE_NAME__]/restore-heal\''), true);
     strictEqual(packagePathsContent.includes('PACKAGE_SYNC_FLAG = \'/conf/needs_package_sync\''), true);
@@ -2280,7 +2338,7 @@ describe('scaffold output contract', async () => {
     strictEqual(updateManagerContent.includes('64 * 1024'), true);
     strictEqual(updateManagerContent.includes('SSH_KEYGEN_COMMAND = \'/usr/bin/ssh-keygen\''), true);
     strictEqual(updateManagerContent.includes('private const PKG_COMMAND = \'/usr/local/sbin/pkg\''), true);
-    strictEqual(updateManagerContent.includes('public function check(bool $remoteNotifications, bool $fileNotice): array'), true);
+    strictEqual(updateManagerContent.includes('public function check(bool $remoteNotifications, bool $fileNotice, bool $markNotified = true): array'), true);
     strictEqual(updateManagerContent.includes('public static function markQueuedSelfUpdateWaitingForTask('), true);
     strictEqual(updateManagerContent.includes('Waiting for the package\\\'s running task to finish.'), true);
     strictEqual(updateManagerContent.includes('if ($fileNotice === false)'), true);
@@ -2294,11 +2352,15 @@ describe('scaffold output contract', async () => {
     strictEqual(packageScriptContent.includes('case \'--check-updates\''), true);
     strictEqual(packageScriptContent.includes('case \'--no-notice\''), true);
     strictEqual(packageScriptContent.includes('case \'--self-update\''), true);
-    strictEqual(packageScriptContent.includes('Usage: [__WORKSPACE_NAME__] [--check-updates [--no-notice] | --self-update | --help]'), true);
+    strictEqual(packageScriptContent.includes('case \'--page-load\''), true);
+    strictEqual(packageScriptContent.includes('releaseLockTimeoutSeconds: UpdateManager::releaseLockWaitSeconds($pageLoad)'), true);
+    strictEqual(packageScriptContent.includes('markNotified: $pageLoad === false'), true);
+    strictEqual(packageScriptContent.includes('Usage: [__WORKSPACE_NAME__] [--check-updates [--no-notice | --page-load] | --self-update | --help]'), true);
     strictEqual(packageScriptContent.includes([
-      '        $noNotice === true',
+      '        ($noNotice === true || $pageLoad === true)',
       '        && (',
-      '            $checkUpdates === false',
+      '            ($noNotice === true && $pageLoad === true)',
+      '            || $checkUpdates === false',
       '            || $selfUpdate === true',
       '            || $showHelp === true',
     ].join('\n')), true);

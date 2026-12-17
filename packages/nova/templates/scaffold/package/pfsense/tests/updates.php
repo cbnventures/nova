@@ -239,6 +239,21 @@ if (function_exists('log_error') === false) {
     }
 }
 
+if (function_exists('set_curlproxy') === false) {
+    /**
+     * Leaves one cURL handle without a proxy, as on a firewall with none set.
+     *
+     * @param mixed $curlHandle - cURL handle.
+     *
+     * @return void
+     *
+     * @since UNRELEASED
+     */
+    function set_curlproxy(mixed $curlHandle): void
+    {
+    }
+}
+
 /**
  * Asserts strict equality for update regression checks.
  *
@@ -407,6 +422,29 @@ function removeUpdateTestDirectory(string $directory): void
     }
 
     @rmdir($directory);
+}
+
+/**
+ * Builds one saved self-update status for the check cleanup tests.
+ *
+ * @param string      $state      - Status state.
+ * @param string      $updatedAt  - Last progress time.
+ * @param string|null $finishedAt - Finish time.
+ *
+ * @return string
+ *
+ * @since UNRELEASED
+ */
+function makeClearStatusContent(string $state, string $updatedAt, ?string $finishedAt): string
+{
+    return json_encode([
+        'state' => $state,
+        'message' => 'Installing version 2.1.0.',
+        'version' => '2.1.0',
+        'started_at' => $updatedAt,
+        'updated_at' => $updatedAt,
+        'finished_at' => $finishedAt,
+    ], JSON_THROW_ON_ERROR);
 }
 
 /**
@@ -638,6 +676,627 @@ assertUpdateSame(['17', '4', '*', '*', '2'], UpdateManager::cronFields('weekly',
 assertUpdateSame(['17', '4', '23', '*', '*'], UpdateManager::cronFields('monthly', $schedule), 'Monthly mapping must use the month day.');
 assertUpdateSame(null, UpdateManager::cronFields('never', $schedule), 'Never must remove the cron schedule.');
 
+$staleCheckNow = 1700000000;
+$staleCheckMaxAge = UpdateManager::RECHECK_MAX_AGE_SECONDS;
+
+assertUpdateSame(3600, $staleCheckMaxAge, 'The About tab must recheck once the saved check is more than one hour old.');
+assertUpdateSame(true, UpdateManager::isCheckStale(null, $staleCheckNow), 'A missing check time must be stale.');
+assertUpdateSame(true, UpdateManager::isCheckStale('', $staleCheckNow), 'An empty check time must be stale.');
+assertUpdateSame(true, UpdateManager::isCheckStale('not a date', $staleCheckNow), 'An unparseable check time must be stale.');
+assertUpdateSame(
+    false,
+    UpdateManager::isCheckStale(gmdate(DATE_ATOM, $staleCheckNow - 60), $staleCheckNow),
+    'A check from one minute ago must be fresh.',
+);
+assertUpdateSame(
+    false,
+    UpdateManager::isCheckStale(gmdate(DATE_ATOM, $staleCheckNow - $staleCheckMaxAge), $staleCheckNow),
+    'A check exactly at the maximum age must still be fresh.',
+);
+assertUpdateSame(
+    true,
+    UpdateManager::isCheckStale(gmdate(DATE_ATOM, $staleCheckNow - $staleCheckMaxAge - 1), $staleCheckNow),
+    'A check older than the maximum age must be stale.',
+);
+assertUpdateSame(
+    true,
+    UpdateManager::isCheckStale(gmdate(DATE_ATOM, $staleCheckNow + 3600), $staleCheckNow),
+    'A check time in the future must be stale so a clock correction cannot hide new releases.',
+);
+
+$fetchSiteCases = [
+    'the page itself' => ['fetchSite' => 'same-origin', 'expected' => true],
+    'a typed address, bookmark, or new tab' => ['fetchSite' => 'none', 'expected' => true],
+    'another site' => ['fetchSite' => 'cross-site', 'expected' => false],
+    'a sibling subdomain' => ['fetchSite' => 'same-site', 'expected' => false],
+    'a browser that sends no Sec-Fetch-Site header' => ['fetchSite' => null, 'expected' => false],
+    'an empty Sec-Fetch-Site header' => ['fetchSite' => '', 'expected' => false],
+    'an unknown Sec-Fetch-Site value' => ['fetchSite' => 'SAME-ORIGIN', 'expected' => false],
+];
+
+foreach ($fetchSiteCases as $fetchSiteReason => $fetchSiteCase) {
+    assertUpdateSame(
+        $fetchSiteCase['expected'],
+        UpdateManager::isTrustedFetchSite($fetchSiteCase['fetchSite']),
+        sprintf('A request from %s must %s.', $fetchSiteReason, $fetchSiteCase['expected'] ? 'count as trusted' : 'not count as trusted'),
+    );
+}
+
+$recheckStaleCheckedAt = gmdate(DATE_ATOM, $staleCheckNow - $staleCheckMaxAge - 1);
+$recheckArguments = [
+    'updatesAvailable' => true,
+    'requestMethod' => 'GET',
+    'fetchSite' => 'same-origin',
+    'actionError' => null,
+    'status' => null,
+    'checkFrequency' => 'weekly',
+    'checkedAt' => $recheckStaleCheckedAt,
+    'lastAttemptAt' => null,
+    'now' => $staleCheckNow,
+];
+
+assertUpdateSame(
+    true,
+    UpdateManager::shouldRecheckOnLoad(...$recheckArguments),
+    'A stale check on a plain page load must recheck.',
+);
+
+foreach (['daily', 'monthly'] as $recheckFrequency) {
+    assertUpdateSame(
+        true,
+        UpdateManager::shouldRecheckOnLoad(...(['checkFrequency' => $recheckFrequency] + $recheckArguments)),
+        sprintf('A stale check must recheck with %s update checks.', $recheckFrequency),
+    );
+}
+
+$recheckRecentFinish = gmdate(DATE_ATOM, $staleCheckNow - 60);
+$recheckOldFinish = gmdate(DATE_ATOM, $staleCheckNow - $staleCheckMaxAge - 1);
+$recheckRuns = [
+    'a failed self-update finished more than an hour ago' => ['status' => ['state' => 'failed', 'finished_at' => $recheckOldFinish]],
+    'a successful self-update finished more than an hour ago' => ['status' => ['state' => 'succeeded', 'finished_at' => $recheckOldFinish]],
+    'a finished self-update has no finish time' => ['status' => ['state' => 'failed', 'finished_at' => null, 'updated_at' => null]],
+    'a finished self-update has an unreadable finish time' => ['status' => ['state' => 'succeeded', 'finished_at' => 'not a date']],
+    'the last page-load attempt is just over 15 minutes old' => ['lastAttemptAt' => gmdate(DATE_ATOM, $staleCheckNow - 901)],
+    'the last page-load attempt time is unreadable' => ['lastAttemptAt' => 'not a date'],
+    'the last page-load attempt time is in the future' => ['lastAttemptAt' => gmdate(DATE_ATOM, $staleCheckNow + 60)],
+    'a running self-update stopped saving progress' => ['status' => ['state' => 'running', 'finished_at' => null, 'updated_at' => $recheckOldFinish]],
+    'a running self-update has no progress time' => ['status' => ['state' => 'running', 'finished_at' => null, 'updated_at' => null]],
+    'the tab was opened from a typed address or bookmark' => ['fetchSite' => 'none'],
+];
+
+foreach ($recheckRuns as $recheckRunReason => $recheckRunArguments) {
+    assertUpdateSame(
+        true,
+        UpdateManager::shouldRecheckOnLoad(...($recheckRunArguments + $recheckArguments)),
+        sprintf('A stale check must recheck when %s.', $recheckRunReason),
+    );
+}
+
+$recheckSkips = [
+    'updates are unavailable' => ['updatesAvailable' => false],
+    'the request is a POST' => ['requestMethod' => 'POST'],
+    'another site sent the request' => ['fetchSite' => 'cross-site'],
+    'a sibling subdomain sent the request' => ['fetchSite' => 'same-site'],
+    'the browser sent no Sec-Fetch-Site header' => ['fetchSite' => null],
+    'an update action already failed' => ['actionError' => 'The update check failed.'],
+    'update checks are set to Never' => ['checkFrequency' => 'never'],
+    'the saved check is fresh' => ['checkedAt' => gmdate(DATE_ATOM, $staleCheckNow - 60)],
+    'a self-update saved progress less than a minute ago' => ['status' => ['state' => 'running', 'finished_at' => null, 'updated_at' => gmdate(DATE_ATOM, $staleCheckNow - 30)]],
+    'a self-update status has an unknown state' => ['status' => ['state' => 'unknown', 'finished_at' => $recheckOldFinish]],
+    'a failed self-update finished less than an hour ago' => ['status' => ['state' => 'failed', 'finished_at' => $recheckRecentFinish]],
+    'a successful self-update finished less than an hour ago' => ['status' => ['state' => 'succeeded', 'finished_at' => $recheckRecentFinish]],
+    'a finished self-update has only a recent update time' => ['status' => ['state' => 'failed', 'finished_at' => null, 'updated_at' => $recheckRecentFinish]],
+    'the page tried a recheck one minute ago' => ['lastAttemptAt' => gmdate(DATE_ATOM, $staleCheckNow - 60)],
+    'the page tried a recheck just under 15 minutes ago' => ['lastAttemptAt' => gmdate(DATE_ATOM, $staleCheckNow - 899)],
+];
+
+foreach ($recheckSkips as $recheckSkipReason => $recheckSkipArguments) {
+    assertUpdateSame(
+        false,
+        UpdateManager::shouldRecheckOnLoad(...($recheckSkipArguments + $recheckArguments)),
+        sprintf('A page load must not recheck when %s.', $recheckSkipReason),
+    );
+}
+
+assertUpdateSame(
+    true,
+    UpdateManager::RELEASE_METADATA_TIMEOUT_SECONDS < UpdateManager::RECHECK_TIMEOUT_SECONDS,
+    'A release lookup must give up before the About tab stops its recheck, so the failure is saved.',
+);
+assertUpdateSame(
+    6,
+    UpdateManager::RELEASE_METADATA_TIMEOUT_SECONDS,
+    'A release lookup must give up after 6 seconds, leaving the 10-second About tab recheck time to save the failure.',
+);
+$actionStoppedStatus = ['state' => 'running', 'version' => '2.1.0', 'finished_at' => null, 'updated_at' => $recheckOldFinish];
+$actionCases = [
+    'an install stopped partway while a newer release is offered' => [
+        'status' => $actionStoppedStatus,
+        'updateAvailable' => true,
+        'expected' => ['updateTo' => false, 'checkNow' => true],
+    ],
+    'an install stopped partway and no newer release is known' => [
+        'status' => $actionStoppedStatus,
+        'updateAvailable' => false,
+        'expected' => ['updateTo' => false, 'checkNow' => true],
+    ],
+    'a live install is slow or waiting and still holds the release lock' => [
+        'status' => $actionStoppedStatus,
+        'updateAvailable' => true,
+        'releaseLockFree' => false,
+        'expected' => ['updateTo' => false, 'checkNow' => false],
+    ],
+    'a live install is slow or waiting, holds the release lock, and no newer release is known' => [
+        'status' => $actionStoppedStatus,
+        'updateAvailable' => false,
+        'releaseLockFree' => false,
+        'expected' => ['updateTo' => false, 'checkNow' => false],
+    ],
+    'an install saved progress less than a minute ago' => [
+        'status' => ['state' => 'running', 'version' => '2.1.0', 'finished_at' => null, 'updated_at' => gmdate(DATE_ATOM, $staleCheckNow - 30)],
+        'updateAvailable' => true,
+        'expected' => ['updateTo' => false, 'checkNow' => false],
+    ],
+    'no install has run and a newer release is offered' => [
+        'status' => null,
+        'updateAvailable' => true,
+        'expected' => ['updateTo' => true, 'checkNow' => false],
+    ],
+    'no install has run and the package is current' => [
+        'status' => null,
+        'updateAvailable' => false,
+        'expected' => ['updateTo' => false, 'checkNow' => true],
+    ],
+    'an install just succeeded' => [
+        'status' => ['state' => 'succeeded', 'finished_at' => $recheckRecentFinish],
+        'updateAvailable' => true,
+        'expected' => ['updateTo' => false, 'checkNow' => true],
+    ],
+    'an install failed' => [
+        'status' => ['state' => 'failed', 'finished_at' => $recheckRecentFinish],
+        'updateAvailable' => true,
+        'expected' => ['updateTo' => true, 'checkNow' => false],
+    ],
+];
+
+foreach ($actionCases as $actionReason => $actionCase) {
+    assertUpdateSame(
+        $actionCase['expected'],
+        UpdateManager::updateActions(
+            $actionCase['status'],
+            $actionCase['updateAvailable'],
+            $actionCase['releaseLockFree'] ?? true,
+            $staleCheckNow,
+        ),
+        sprintf('The About tab must show the right update buttons when %s.', $actionReason),
+    );
+}
+
+$displayStoppedStatus = $actionStoppedStatus + ['message' => 'Downloading version 2.1.0 and its checksum data.'];
+$displayFreshStatus = ['state' => 'running', 'version' => '2.1.0', 'finished_at' => null, 'updated_at' => gmdate(DATE_ATOM, $staleCheckNow - 30)];
+$displayFailedStatus = ['state' => 'failed', 'message' => 'The package checksum did not match.', 'finished_at' => $recheckOldFinish];
+$displayCases = [
+    'a stopped install no longer holds the release lock' => [
+        'status' => $displayStoppedStatus,
+        'releaseLockFree' => true,
+        'expected' => ['state' => 'failed', 'message' => 'The update stopped before it finished.'] + $displayStoppedStatus,
+    ],
+    'a live install that saved no recent progress still holds the release lock' => [
+        'status' => $displayStoppedStatus,
+        'releaseLockFree' => false,
+        'expected' => $displayStoppedStatus,
+    ],
+    'an install saved progress less than a minute ago' => [
+        'status' => $displayFreshStatus,
+        'releaseLockFree' => true,
+        'expected' => $displayFreshStatus,
+    ],
+    'an install already failed' => [
+        'status' => $displayFailedStatus,
+        'releaseLockFree' => true,
+        'expected' => $displayFailedStatus,
+    ],
+    'no install has run' => [
+        'status' => null,
+        'releaseLockFree' => true,
+        'expected' => null,
+    ],
+];
+
+foreach ($displayCases as $displayReason => $displayCase) {
+    assertUpdateSame(
+        $displayCase['expected'],
+        UpdateManager::statusForDisplay($displayCase['status'], $displayCase['releaseLockFree'], $staleCheckNow),
+        sprintf('The About tab must show the right install status when %s.', $displayReason),
+    );
+}
+
+// With update checks set to Never, no scheduled or page-load check runs, so
+// Check Now is the only way to clear an install that stopped partway.
+assertUpdateSame(
+    false,
+    UpdateManager::shouldRecheckOnLoad(...(['status' => $actionStoppedStatus, 'checkFrequency' => 'never'] + $recheckArguments)),
+    'With update checks set to Never, a page load must not recheck.',
+);
+assertUpdateSame(
+    true,
+    UpdateManager::updateActions($actionStoppedStatus, true, true, $staleCheckNow)['checkNow'],
+    'With update checks set to Never, a stopped install must still offer Check Now.',
+);
+assertUpdateSame(true, UpdateManager::isStaleRunningStatus($actionStoppedStatus, $staleCheckNow), 'A running status without progress for over a minute must count as stopped.');
+assertUpdateSame(0, UpdateManager::releaseLockWaitSeconds(true), 'A page-load check must not wait for another check or install.');
+assertUpdateSame(30, UpdateManager::releaseLockWaitSeconds(false), 'Scheduled checks and Check Now must keep waiting for the release lock.');
+
+$recheckAttemptDirectory = makeUpdateTestDirectory();
+
+try {
+    $recheckAttemptPath = $recheckAttemptDirectory . '/page-recheck.json';
+
+    assertUpdateSame(null, UpdateManager::readRecheckAttempt($recheckAttemptPath), 'A page that never rechecked must have no attempt time.');
+
+    UpdateManager::recordRecheckAttempt($staleCheckNow, $recheckAttemptPath);
+
+    $recordedAttempt = UpdateManager::readRecheckAttempt($recheckAttemptPath);
+
+    assertUpdateSame(gmdate(DATE_ATOM, $staleCheckNow), $recordedAttempt, 'A page-load attempt must save its start time.');
+    assertUpdateSame(
+        false,
+        UpdateManager::shouldRecheckOnLoad(...(['lastAttemptAt' => $recordedAttempt] + $recheckArguments)),
+        'A saved attempt must stop the next page load from rechecking right away.',
+    );
+
+    file_put_contents($recheckAttemptPath, 'not json');
+
+    assertUpdateSame(null, UpdateManager::readRecheckAttempt($recheckAttemptPath), 'An unreadable attempt file must count as no attempt.');
+} finally {
+    removeUpdateTestDirectory($recheckAttemptDirectory);
+}
+
+$temporaryCleanupDirectory = makeUpdateTestDirectory();
+$temporaryCleanupOutsideDirectory = makeUpdateTestDirectory();
+
+try {
+    $temporaryCleanupOldTime = time() - UpdateManager::TEMPORARY_FILE_MAX_AGE_SECONDS - 60;
+    $temporaryCleanupOld = $temporaryCleanupDirectory . '/.update-Ab12Cd';
+    $temporaryCleanupRecent = $temporaryCleanupDirectory . '/.update-Ef34Gh';
+    $temporaryCleanupLive = $temporaryCleanupDirectory . '/updates.json';
+    $temporaryCleanupUnrelated = $temporaryCleanupDirectory . '/notes.update-Ij56Kl';
+    $temporaryCleanupOddName = $temporaryCleanupDirectory . '/.update-old.json';
+    $temporaryCleanupFolder = $temporaryCleanupDirectory . '/.update-Mn78Op';
+    $temporaryCleanupLink = $temporaryCleanupDirectory . '/.update-Qr90St';
+    $temporaryCleanupLinkTarget = $temporaryCleanupOutsideDirectory . '/target.json';
+
+    foreach ([$temporaryCleanupOld, $temporaryCleanupRecent, $temporaryCleanupLive, $temporaryCleanupUnrelated, $temporaryCleanupOddName, $temporaryCleanupLinkTarget] as $temporaryCleanupFile) {
+        file_put_contents($temporaryCleanupFile, '{}');
+    }
+
+    mkdir($temporaryCleanupFolder, 0700);
+    symlink($temporaryCleanupLinkTarget, $temporaryCleanupLink);
+
+    foreach ([$temporaryCleanupOld, $temporaryCleanupLive, $temporaryCleanupUnrelated, $temporaryCleanupOddName, $temporaryCleanupFolder, $temporaryCleanupLinkTarget] as $temporaryCleanupOldPath) {
+        touch($temporaryCleanupOldPath, $temporaryCleanupOldTime);
+    }
+
+    UpdateManager::recordRecheckAttempt(time(), $temporaryCleanupDirectory . '/page-recheck.json');
+
+    assertUpdateSame(false, file_exists($temporaryCleanupOld), 'Saving update state must remove a temp file left for more than an hour.');
+    assertUpdateSame(true, file_exists($temporaryCleanupRecent), 'Saving update state must keep a recent temp file that another write may still use.');
+    assertUpdateSame(true, file_exists($temporaryCleanupLive), 'Saving update state must never remove a live update file.');
+    assertUpdateSame(true, file_exists($temporaryCleanupUnrelated), 'Saving update state must only remove files that start with the temp prefix.');
+    assertUpdateSame(true, file_exists($temporaryCleanupOddName), 'Saving update state must only remove names that match the temp file pattern.');
+    assertUpdateSame(true, is_dir($temporaryCleanupFolder), 'Saving update state must never remove a folder.');
+    assertUpdateSame(true, is_link($temporaryCleanupLink), 'Saving update state must never remove a link.');
+    assertUpdateSame(true, file_exists($temporaryCleanupLinkTarget), 'Saving update state must never remove a file outside its folder.');
+    assertUpdateSame(true, file_exists($temporaryCleanupDirectory . '/page-recheck.json'), 'Saving update state must still write its file.');
+} finally {
+    @unlink($temporaryCleanupDirectory . '/.update-Qr90St');
+    @rmdir($temporaryCleanupDirectory . '/.update-Mn78Op');
+    removeUpdateTestDirectory($temporaryCleanupDirectory);
+    removeUpdateTestDirectory($temporaryCleanupOutsideDirectory);
+}
+
+$pageLoadLockDirectory = makeUpdateTestDirectory();
+$pageLoadHeldLock = new FileLock($pageLoadLockDirectory . '/release.lock');
+$pageLoadWaitingLock = new FileLock($pageLoadLockDirectory . '/release.lock');
+
+try {
+    assertUpdateSame(true, $pageLoadHeldLock->acquire(), 'The simulated check must own the release lock.');
+
+    $pageLoadLockStartedAt = microtime(true);
+
+    assertUpdateSame(
+        false,
+        $pageLoadWaitingLock->acquire(UpdateManager::releaseLockWaitSeconds(true)),
+        'A page-load check must skip while another check holds the release lock.',
+    );
+    assertUpdateSame(
+        true,
+        microtime(true) - $pageLoadLockStartedAt < 1,
+        'A page-load check must give up on a held release lock at once.',
+    );
+} finally {
+    $pageLoadWaitingLock->release();
+    $pageLoadHeldLock->release();
+    removeUpdateTestDirectory($pageLoadLockDirectory);
+}
+
+$probeLockDirectory = makeUpdateTestDirectory();
+$probeLockPath = $probeLockDirectory . '/release.lock';
+$probeHeldLock = new FileLock($probeLockPath);
+
+try {
+    assertUpdateSame(true, UpdateManager::isReleaseLockFree($probeLockPath), 'The About tab must see a free release lock as free.');
+    assertUpdateSame(true, $probeHeldLock->acquire(), 'Checking the release lock must not keep it.');
+
+    $probeLockStartedAt = microtime(true);
+
+    assertUpdateSame(false, UpdateManager::isReleaseLockFree($probeLockPath), 'The About tab must see a release lock held by an install as held.');
+    assertUpdateSame(true, microtime(true) - $probeLockStartedAt < 1, 'Checking a held release lock must not wait.');
+    assertUpdateSame(
+        false,
+        @UpdateManager::isReleaseLockFree($probeLockDirectory . '/missing/release.lock'),
+        'A release lock that cannot be opened must count as held, so a live install is never shown as stopped.',
+    );
+} finally {
+    $probeHeldLock->release();
+    removeUpdateTestDirectory($probeLockDirectory);
+}
+
+$hungServer = stream_socket_server('tcp://127.0.0.1:0', $hungServerErrorCode, $hungServerErrorMessage);
+
+if ($hungServer === false) {
+    throw new RuntimeException(sprintf('Could not start the unresponsive release server: %s', $hungServerErrorMessage));
+}
+
+$hungServerAddress = stream_socket_get_name($hungServer, false);
+$hungCheckDirectory = makeUpdateTestDirectory();
+
+try {
+    $hungCheckManager = new UpdateManager(
+        installedVersion: '2.0.1',
+        releasesApi: sprintf('http://%s/releases/latest', $hungServerAddress),
+        updatesFile: $hungCheckDirectory . '/updates.json',
+        statusFile: $hungCheckDirectory . '/status.json',
+    );
+    $hungCheckStartedAt = microtime(true);
+    $hungCheckFailure = null;
+
+    try {
+        $hungCheckManager->check(false, false);
+    } catch (RuntimeException $runtimeException) {
+        $hungCheckFailure = $runtimeException;
+    }
+
+    $hungCheckElapsed = microtime(true) - $hungCheckStartedAt;
+    $hungCheckState = UpdateManager::readUpdatesState($hungCheckDirectory . '/updates.json');
+
+    assertUpdateSame(true, $hungCheckFailure instanceof RuntimeException, 'A release lookup that never answers must fail.');
+    assertUpdateSame(
+        true,
+        $hungCheckElapsed < UpdateManager::RECHECK_TIMEOUT_SECONDS,
+        sprintf('A release lookup that never answers must give up within the About tab limit, not after %.1f seconds.', $hungCheckElapsed),
+    );
+    assertUpdateSame(
+        true,
+        str_starts_with((string) $hungCheckState['last_error'], 'The update check could not connect to GitHub:'),
+        'A timed-out release lookup must save its error.',
+    );
+    assertUpdateSame(
+        false,
+        UpdateManager::isCheckStale($hungCheckState['checked_at'], time()),
+        'A timed-out release lookup must save its attempt time so page loads back off for an hour.',
+    );
+} finally {
+    fclose($hungServer);
+    removeUpdateTestDirectory($hungCheckDirectory);
+}
+
+$clearStatusServer = stream_socket_server('tcp://127.0.0.1:0', $clearStatusServerErrorCode, $clearStatusServerErrorMessage);
+
+if ($clearStatusServer === false) {
+    throw new RuntimeException(sprintf('Could not reserve a closed release port: %s', $clearStatusServerErrorMessage));
+}
+
+// The port is closed again at once, so each check fails fast without a network call.
+$clearStatusAddress = stream_socket_get_name($clearStatusServer, false);
+fclose($clearStatusServer);
+
+$clearStatusFreshTime = gmdate(DATE_ATOM, time());
+$clearStatusCases = [
+    'a running install that saved progress just now' => [
+        'content' => makeClearStatusContent('running', $clearStatusFreshTime, null),
+        'expectedState' => 'running',
+        'message' => 'A check must keep the status of an install that saved progress just now.',
+    ],
+    'a stopped install whose version pfSense already reports as installed' => [
+        'content' => makeClearStatusContent('running', $recheckOldFinish, null),
+        'installedVersion' => '2.1.0',
+        'expectedState' => null,
+        'message' => 'A check must not mark an update that finished installing as failed.',
+    ],
+    'a running install that stopped saving progress' => [
+        'content' => makeClearStatusContent('running', $recheckOldFinish, null),
+        'expectedState' => 'failed',
+        'message' => 'A check must settle a running status left by a crashed install as failed.',
+    ],
+    'a running install with no progress time' => [
+        'content' => json_encode(['state' => 'running', 'version' => '2.1.0'], JSON_THROW_ON_ERROR),
+        'expectedState' => 'failed',
+        'message' => 'A check must settle a running status without a progress time as failed.',
+    ],
+    'a succeeded install' => [
+        'content' => makeClearStatusContent('succeeded', $recheckOldFinish, $recheckOldFinish),
+        'expectedState' => null,
+        'message' => 'A check must remove a succeeded self-update status.',
+    ],
+    'a failed install' => [
+        'content' => makeClearStatusContent('failed', $recheckOldFinish, $recheckOldFinish),
+        'expectedState' => null,
+        'message' => 'A check must remove a failed self-update status.',
+    ],
+    'an unknown state' => [
+        'content' => makeClearStatusContent('paused', $recheckOldFinish, null),
+        'expectedState' => null,
+        'message' => 'A check must remove a self-update status with an unknown state.',
+    ],
+    'an unreadable file' => [
+        'content' => 'not json',
+        'expectedState' => null,
+        'message' => 'A check must remove an unreadable self-update status.',
+    ],
+];
+
+foreach ($clearStatusCases as $clearStatusCase) {
+    $clearStatusDirectory = makeUpdateTestDirectory();
+
+    try {
+        $clearStatusPath = $clearStatusDirectory . '/status.json';
+        $clearStatusManager = new UpdateManager(
+            installedVersion: $clearStatusCase['installedVersion'] ?? '2.0.1',
+            releasesApi: sprintf('http://%s/releases/latest', $clearStatusAddress),
+            updatesFile: $clearStatusDirectory . '/updates.json',
+            statusFile: $clearStatusPath,
+        );
+
+        file_put_contents($clearStatusPath, $clearStatusCase['content']);
+
+        try {
+            $clearStatusManager->check(false, false);
+        } catch (RuntimeException) {
+            // The closed port makes the check fail; only the status file matters here.
+        }
+
+        $clearStatusSaved = file_exists($clearStatusPath)
+            ? json_decode((string) file_get_contents($clearStatusPath), true)
+            : null;
+
+        assertUpdateSame(
+            $clearStatusCase['expectedState'],
+            is_array($clearStatusSaved) ? ($clearStatusSaved['state'] ?? null) : null,
+            $clearStatusCase['message'],
+        );
+
+        if ($clearStatusCase['expectedState'] === 'failed') {
+            assertUpdateSame(
+                'The update stopped before it finished.',
+                $clearStatusSaved['message'] ?? null,
+                'A settled crashed install must say plainly that it stopped.',
+            );
+            assertUpdateSame('2.1.0', $clearStatusSaved['version'] ?? null, 'A settled crashed install must keep its version.');
+            assertUpdateSame(true, is_string($clearStatusSaved['finished_at'] ?? null), 'A settled crashed install must record when it was settled.');
+
+            $clearStatusOriginal = json_decode($clearStatusCase['content'], true);
+
+            assertUpdateSame(
+                $clearStatusOriginal['started_at'] ?? $clearStatusSaved['finished_at'],
+                $clearStatusSaved['started_at'] ?? null,
+                'A settled crashed install must keep its original start time.',
+            );
+        }
+    } finally {
+        removeUpdateTestDirectory($clearStatusDirectory);
+    }
+}
+
+$recheckResultDirectory = makeUpdateTestDirectory();
+
+try {
+    $recheckUpdatesPath = $recheckResultDirectory . '/updates.json';
+    $recheckStatusPath = $recheckResultDirectory . '/status.json';
+    $recheckStaleStatus = [
+        'state' => 'failed',
+        'message' => 'Update failed.',
+        'version' => '2.1.0',
+        'started_at' => $recheckOldFinish,
+        'updated_at' => $recheckOldFinish,
+        'finished_at' => $recheckOldFinish,
+    ];
+    $recheckPreviousState = [
+        'checked_at' => $recheckOldFinish,
+        'latest_version' => '2.1.0',
+        'tag' => 'v2.1.0',
+        'release_url' => 'https://github.com/example/example/releases/tag/v2.1.0',
+        'published_at' => $recheckOldFinish,
+        'notified_version' => '2.1.0',
+        'last_error' => null,
+    ];
+    $recheckFreshState = [
+        'checked_at' => gmdate(DATE_ATOM, $staleCheckNow),
+        'latest_version' => '2.2.0',
+        'tag' => 'v2.2.0',
+        'release_url' => 'https://github.com/example/example/releases/tag/v2.2.0',
+        'published_at' => gmdate(DATE_ATOM, $staleCheckNow - 120),
+        'notified_version' => '2.2.0',
+        'last_error' => null,
+    ];
+
+    // A finished recheck has removed the old self-update status and saved a newer release.
+    file_put_contents($recheckUpdatesPath, json_encode($recheckFreshState, JSON_THROW_ON_ERROR));
+
+    $recheckSuccess = UpdateManager::readStateAfterRecheck(
+        0,
+        $recheckPreviousState,
+        $recheckUpdatesPath,
+        $recheckStatusPath,
+        '2.0.1',
+    );
+
+    assertUpdateSame('2.2.0', $recheckSuccess['state']['latest_version'], 'A successful recheck must replace the stale Update to version.');
+    assertUpdateSame(null, $recheckSuccess['status'], 'A recheck that removed the self-update status must stop showing the old update result.');
+
+    $recheckFailure = UpdateManager::readStateAfterRecheck(
+        124,
+        $recheckPreviousState,
+        $recheckUpdatesPath,
+        $recheckStatusPath,
+        '2.0.1',
+    );
+
+    assertUpdateSame($recheckPreviousState, $recheckFailure['state'], 'A failed or timed-out recheck must keep the state read before it.');
+    assertUpdateSame(null, $recheckFailure['status'], 'A failed recheck that removed the self-update status must stop showing the old update result.');
+
+    // A recheck stopped before it removed the status leaves the old result on disk.
+    file_put_contents($recheckStatusPath, json_encode($recheckStaleStatus, JSON_THROW_ON_ERROR));
+
+    $recheckKilled = UpdateManager::readStateAfterRecheck(
+        124,
+        $recheckPreviousState,
+        $recheckUpdatesPath,
+        $recheckStatusPath,
+        '2.0.1',
+    );
+
+    assertUpdateSame($recheckStaleStatus, $recheckKilled['status'], 'A recheck stopped before it removed the status must keep showing the saved update result.');
+
+    file_put_contents($recheckStatusPath, 'not json');
+
+    $recheckUnreadableStatus = UpdateManager::readStateAfterRecheck(
+        0,
+        $recheckPreviousState,
+        $recheckUpdatesPath,
+        $recheckStatusPath,
+        '2.0.1',
+    );
+
+    assertUpdateSame(null, $recheckUnreadableStatus['status'], 'An unreadable self-update status after a recheck must show no update result.');
+    assertUpdateSame('2.2.0', $recheckUnreadableStatus['state']['latest_version'], 'An unreadable self-update status must not hide the rechecked release.');
+
+    unlink($recheckStatusPath);
+    file_put_contents($recheckUpdatesPath, 'not json');
+
+    $recheckUnreadableState = UpdateManager::readStateAfterRecheck(
+        0,
+        $recheckPreviousState,
+        $recheckUpdatesPath,
+        $recheckStatusPath,
+        '2.0.1',
+    );
+
+    assertUpdateSame($recheckPreviousState, $recheckUnreadableState['state'], 'An unreadable update state after a recheck must keep the state read before it.');
+} finally {
+    removeUpdateTestDirectory($recheckResultDirectory);
+}
+
 $manualNoticeState = [
     'notified_version' => null,
 ];
@@ -697,6 +1356,31 @@ assertUpdateSame(
     $updateTestClosedNotices[array_key_last($updateTestClosedNotices)],
     'The notice must close when the installed version is current.',
 );
+
+$updateTestNotices = [];
+$updateTestNoticeLocalOnlyValues = [];
+$pageLoadNoticeState = [
+    'notified_version' => '2.0.9',
+];
+$pageLoadNoticeState = UpdateManager::synchronizeNotice(
+    $pageLoadNoticeState,
+    '2.0.1',
+    '2.4.0',
+    true,
+    false,
+    false,
+);
+
+assertUpdateSame('2.0.9', $pageLoadNoticeState['notified_version'], 'A page-load check must leave the notified version alone.');
+assertUpdateSame(0, count($updateTestNotices), 'A page-load check must file no notice.');
+
+$pageLoadNoticeState = UpdateManager::synchronizeNotice($pageLoadNoticeState, '2.0.1', '2.4.0', true, true);
+$pageLoadNoticeValues = array_values($updateTestNotices);
+
+assertUpdateSame(1, count($updateTestNotices), 'The scheduled check must still raise the bell for a version first seen on a page load.');
+assertUpdateSame('[__WORKSPACE_TITLE__] 2.4.0 is available.', $pageLoadNoticeValues[0]['notice'] ?? null, 'The scheduled notice must name the version first seen on a page load.');
+assertUpdateSame(false, $updateTestNoticeLocalOnlyValues[0] ?? null, 'The scheduled check must still send the remote notice for a version first seen on a page load.');
+assertUpdateSame('2.4.0', $pageLoadNoticeState['notified_version'], 'The scheduled check must then mark the version as notified.');
 
 $restoreInstalledPackages = [
     [
