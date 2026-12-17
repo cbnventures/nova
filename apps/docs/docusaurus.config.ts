@@ -264,6 +264,12 @@ const config: DocusaurusNovaConfig = {
         },
       },
 
+      // CookieGate.
+      cookieGate: {
+        endpoint: 'https://crumbs.cbnventures.io',
+        bannerId: 'nova',
+      },
+
       // Analytics.
       analytics: {
         googleAnalytics: {
