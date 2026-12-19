@@ -1,13 +1,15 @@
 ---
 id: "agent-conventions"
 title: "Agent Conventions"
-description: "Generate agent convention files for the AI tools you select, like Claude Code and Codex, so agents follow project-specific rules."
+description: "Generate agent convention files for the AI tools you select, like Antigravity, Claude Code, Codex, and Gemini, so agents follow project-specific rules."
 keywords:
   - "nova"
   - "nova generate"
   - "agent conventions"
+  - "antigravity"
   - "claude code"
   - "codex"
+  - "gemini"
   - "agents"
   - "project rules"
   - "vision"
@@ -29,16 +31,18 @@ The generator only emits files for the AI tools your repository selects. Selecti
 
 ```json
 {
-  "agents": ["claude-code", "codex"]
+  "agents": ["antigravity", "claude-code", "codex", "gemini"]
 }
 ```
 
-Each id maps to a single tool file:
+Each id maps to a tool file (`antigravity` and `gemini` share `GEMINI.md` and deduplicate cleanly when both are selected):
 
 | Agent id      | File emitted |
 |---------------|--------------|
+| `antigravity` | `GEMINI.md`  |
 | `claude-code` | `CLAUDE.md`  |
 | `codex`       | `AGENTS.md`  |
+| `gemini`      | `GEMINI.md`  |
 
 The shared files — `VISION.md`, `PROJECT_RULES.md`, and every `conventions/*.md` — are tool-agnostic and are written whenever at least one agent is selected.
 
@@ -53,7 +57,7 @@ When `agents` is absent or empty, the generator writes nothing and warns `No AI 
 ## Why Use This Command?
 
 - Gives coding assistants consistent instructions so generated code follows your project conventions.
-- Emits only the tool files you select — `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex — alongside the shared `VISION.md`, `PROJECT_RULES.md`, and `conventions/*.md`.
+- Emits only the tool files you select — `CLAUDE.md` for Claude Code, `AGENTS.md` for Codex, and `GEMINI.md` for Antigravity and Gemini — alongside the shared `VISION.md`, `PROJECT_RULES.md`, and `conventions/*.md`.
 - Convention files cover universal and Nova workflow rules, documentation style, plus per-language guides for C#, CSS, Docker, Go, Java, Kotlin, PHP, Python, Rust, Shell, Swift, and TypeScript / JavaScript.
 
 ## Requirements
@@ -99,10 +103,11 @@ When `agents` is absent or empty, the generator writes nothing and warns `No AI 
 
 The exact set depends on which agents you select. Each selected tool contributes its own file:
 
-| File        | Written when `agents` includes | Purpose                          |
-|-------------|--------------------------------|----------------------------------|
-| `CLAUDE.md` | `claude-code`                  | Claude Code project instructions |
-| `AGENTS.md` | `codex`                        | Codex project instructions       |
+| File        | Written when `agents` includes | Purpose                                     |
+|-------------|--------------------------------|---------------------------------------------|
+| `CLAUDE.md` | `claude-code`                  | Claude Code project instructions            |
+| `AGENTS.md` | `codex`                        | Codex project instructions                  |
+| `GEMINI.md` | `antigravity` or `gemini`      | Antigravity and Gemini project instructions |
 
 The following shared files are written whenever at least one agent is selected:
 
@@ -285,7 +290,7 @@ You are the orchestrator agent. Follow this pipeline exactly.
 ---
 
 Phase 1 — Load conventions
-- Read all agent and coding conventions from the project (AGENTS.md or CLAUDE.md).
+- Read all agent and coding conventions from the project (AGENTS.md, CLAUDE.md, or GEMINI.md).
 - Parse each rule as a discrete, individually-enforceable unit.
 - Output a numbered list of every rule you found before proceeding.
 

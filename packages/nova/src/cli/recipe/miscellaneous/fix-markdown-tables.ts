@@ -228,9 +228,11 @@ export class Runner {
   private static discoverFiles(rootDirectory: Cli_Recipe_Miscellaneous_FixMarkdownTables_Runner_DiscoverFiles_RootDirectory): Cli_Recipe_Miscellaneous_FixMarkdownTables_Runner_DiscoverFiles_Returns {
     const skipDirectories: Cli_Recipe_Miscellaneous_FixMarkdownTables_Runner_DiscoverFiles_SkipDirectories = new Set([
       '.agents',
+      '.antigravity',
       '.claude',
       '.codex',
       '.docusaurus',
+      '.gemini',
       '.git',
       '.next',
       ...libItemSkipDirectories,

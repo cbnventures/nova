@@ -68,6 +68,12 @@ import type {
   Tests_Cli_Utility_Configure_FindPlainSampleLeftovers_FlagsAPlainEnvSampleOnlyWhileProfilesAreEnabled_SandboxRoot,
   Tests_Cli_Utility_Configure_FindPlainSampleLeftovers_FlagsAPlainEnvSampleOnlyWhileProfilesAreEnabled_SiteDirectory,
   Tests_Cli_Utility_Configure_FindPlainSampleLeftovers_FlagsAPlainEnvSampleOnlyWhileProfilesAreEnabled_WorkerDirectory,
+  Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Choices,
+  Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Config,
+  Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_LastCall,
+  Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptAgents,
+  Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptCall,
+  Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Result,
   Tests_Cli_Utility_Configure_PromptAgents_RemovesTheOptionalFieldWhenNoToolsAreSelected_Config,
   Tests_Cli_Utility_Configure_PromptAgents_RemovesTheOptionalFieldWhenNoToolsAreSelected_PromptAgents,
   Tests_Cli_Utility_Configure_PromptAgents_RemovesTheOptionalFieldWhenNoToolsAreSelected_Result,
@@ -3589,6 +3595,56 @@ describe('prompt agents', () => {
 
     strictEqual(result, 'back');
     strictEqual('agents' in config, false);
+
+    return;
+  });
+
+  it('presents all supported ai tool choices and saves selection in canonical order', async () => {
+    vi.mocked(prompts).mockResolvedValue({
+      agents: [
+        'gemini',
+        'codex',
+        'antigravity',
+      ],
+    });
+
+    const config: Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Config = {
+      agents: ['claude-code'],
+    };
+    const promptAgents: Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptAgents = Reflect.get(CliUtilityConfigure, 'promptAgents') as Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptAgents;
+    const result: Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Result = await promptAgents(config);
+    const lastCall: Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_LastCall = vi.mocked(prompts).mock.calls.at(-1);
+    const promptCall: Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptCall = ((lastCall !== undefined) ? lastCall[0] : undefined) as Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptCall;
+    const choices: Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Choices = promptCall['choices'];
+
+    strictEqual(result, 'back');
+    deepStrictEqual(choices, [
+      {
+        title: 'Antigravity',
+        value: 'antigravity',
+        selected: false,
+      },
+      {
+        title: 'Claude Code',
+        value: 'claude-code',
+        selected: true,
+      },
+      {
+        title: 'Codex',
+        value: 'codex',
+        selected: false,
+      },
+      {
+        title: 'Gemini',
+        value: 'gemini',
+        selected: false,
+      },
+    ]);
+    deepStrictEqual(config['agents'], [
+      'antigravity',
+      'codex',
+      'gemini',
+    ]);
 
     return;
   });

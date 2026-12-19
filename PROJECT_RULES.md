@@ -11,7 +11,7 @@ than creating another second-level section. Do not hard-code tool, dependency, p
 release versions; point to the authoritative manifest or configuration instead.
 
 Follow the "Vision and Project Rules" section of conventions/nova.md: describe the present only,
-write no counts, do not restate rules owned by CLAUDE.md, AGENTS.md, or conventions/*.md, and
+write no counts, do not restate rules owned by CLAUDE.md, AGENTS.md, GEMINI.md, or conventions/*.md, and
 keep this guide comment under any section that has no content yet instead of writing filler.
 -->
 
@@ -314,7 +314,7 @@ Coverage minimum: `settings.coverage.minimum` in `nova.config.json`.
 
 ### Ownership and Maintenance
 
-- Nova-generated (regenerate, never hand-edit): root and package `README.md` (`nova generate must-haves read-me`), `.env.sample` (`dotenv`), `.editorconfig`, `.gitignore` and other ignore files, `.github/` funding, issue templates, and workflows (`nova generate github …`), `CLAUDE.md`, `AGENTS.md`, and `conventions/` (`agent-conventions`).
+- Nova-generated (regenerate, never hand-edit): root and package `README.md` (`nova generate must-haves read-me`), `.env.sample` (`dotenv`), `.editorconfig`, `.gitignore` and other ignore files, `.github/` funding, issue templates, and workflows (`nova generate github …`), `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and `conventions/` (`agent-conventions`).
 - `conventions/` in the repository root is generated from `packages/nova/templates/generators/must-haves/agent-conventions/conventions/`; edit the template, then regenerate.
 - `CHANGELOG.md` files are written by `nova utility changelog`; record fragments in `.changelog/`.
 - Edited directly: source, templates, `nova.config.json` (prefer `nova utility configure`), `VISION.md`, and `PROJECT_RULES.md`.

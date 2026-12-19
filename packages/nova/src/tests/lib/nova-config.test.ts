@@ -3432,9 +3432,11 @@ describe('Shared_NovaConfig agents', async () => {
     const configPath: Tests_Lib_NovaConfig_SharedNovaConfigAgents_ParsesAgentsAndDropsUnknownIds_ConfigPath = join(projectDirectory, 'nova.config.json');
     const configContents: Tests_Lib_NovaConfig_SharedNovaConfigAgents_ParsesAgentsAndDropsUnknownIds_ConfigContents = JSON.stringify({
       agents: [
+        'gemini',
         'codex',
         'cursor',
         'claude-code',
+        'antigravity',
       ],
     }, null, 2);
 
@@ -3446,8 +3448,10 @@ describe('Shared_NovaConfig agents', async () => {
     const loaded: Tests_Lib_NovaConfig_SharedNovaConfigAgents_ParsesAgentsAndDropsUnknownIds_Loaded = await config.load();
 
     deepStrictEqual(loaded['agents'], [
+      'antigravity',
       'claude-code',
       'codex',
+      'gemini',
     ]);
 
     return;

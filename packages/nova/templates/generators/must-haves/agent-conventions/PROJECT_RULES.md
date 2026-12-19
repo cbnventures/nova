@@ -11,7 +11,7 @@ than creating another second-level section. Do not hard-code tool, dependency, p
 release versions; point to the authoritative manifest or configuration instead.
 
 Follow the "Vision and Project Rules" section of conventions/nova.md: describe the present only,
-write no counts, do not restate rules owned by CLAUDE.md, AGENTS.md, or conventions/*.md, and
+write no counts, do not restate rules owned by CLAUDE.md, AGENTS.md, GEMINI.md, or conventions/*.md, and
 keep this guide comment under any section that has no content yet instead of writing filler.
 -->
 

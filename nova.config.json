@@ -427,6 +427,7 @@
     }
   },
   "agents": [
+    "antigravity",
     "claude-code",
     "codex"
   ],

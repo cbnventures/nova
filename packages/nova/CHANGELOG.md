@@ -1,5 +1,10 @@
 # @cbnventures/nova
 
+## 0.67.0 - 2026-12-19
+
+### ADDED
+- Support for "antigravity" and "gemini" agent targets in "nova.config.json", "nova utility configure", "nova generate must-haves agent-conventions" (emitting deduplicated "GEMINI.md"), and "fix-markdown-tables" directory exclusions.
+
 ## 0.66.0 - 2026-12-17
 
 No changes.

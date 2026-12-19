@@ -16,6 +16,7 @@ import {
 import { Logger } from '../../../toolkit/index.js';
 
 import type {
+  Cli_Generate_MustHaves_AgentConventions_Runner_Run_AgentFiles,
   Cli_Generate_MustHaves_AgentConventions_Runner_Run_Agents,
   Cli_Generate_MustHaves_AgentConventions_Runner_Run_Content,
   Cli_Generate_MustHaves_AgentConventions_Runner_Run_ConventionContent,
@@ -43,8 +44,8 @@ import type {
 /**
  * CLI - Generate - Must Haves - Agent Conventions.
  *
- * Generates agent coding convention files including CLAUDE.md, AGENTS.md, VISION.md,
- * PROJECT_RULES.md, and per-language convention files.
+ * Generates agent coding convention files including CLAUDE.md, AGENTS.md, GEMINI.md,
+ * VISION.md, PROJECT_RULES.md, and per-language convention files.
  *
  * @since 0.15.0
  */
@@ -104,13 +105,18 @@ export class Runner {
     }
 
     const templateDirectory: Cli_Generate_MustHaves_AgentConventions_Runner_Run_TemplateDirectory = resolveTemplatePath(import.meta.url, 'generators/must-haves/agent-conventions');
+    const agentFiles: Cli_Generate_MustHaves_AgentConventions_Runner_Run_AgentFiles = {
+      'antigravity': 'GEMINI.md',
+      'claude-code': 'CLAUDE.md',
+      'codex': 'AGENTS.md',
+      'gemini': 'GEMINI.md',
+    };
 
-    const rootFiles: Cli_Generate_MustHaves_AgentConventions_Runner_Run_RootFiles = [
-      ...(agents.includes('claude-code') === true) ? ['CLAUDE.md'] : [],
-      ...(agents.includes('codex') === true) ? ['AGENTS.md'] : [],
+    const rootFiles: Cli_Generate_MustHaves_AgentConventions_Runner_Run_RootFiles = [...new Set([
+      ...agents.map((agent) => agentFiles[agent]),
       'VISION.md',
       'PROJECT_RULES.md',
-    ];
+    ])];
     const userEditedFiles: Cli_Generate_MustHaves_AgentConventions_Runner_Run_UserEditedFiles = new Set([
       'VISION.md',
       'PROJECT_RULES.md',

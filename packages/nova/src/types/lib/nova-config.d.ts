@@ -913,7 +913,7 @@ export type Lib_NovaConfig_Runner_ParseAgents_Value = unknown;
 
 export type Lib_NovaConfig_Runner_ParseAgents_Returns = Shared_NovaConfig_Agents | undefined;
 
-export type Lib_NovaConfig_Runner_ParseAgents_Agents = ('claude-code' | 'codex')[];
+export type Lib_NovaConfig_Runner_ParseAgents_Agents = Shared_NovaConfig_Agents;
 
 /**
  * Lib - Nova Config - Parse Artifacts.

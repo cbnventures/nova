@@ -53,6 +53,17 @@ import type {
   Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_ReportsFormattingDriftWithoutWritingFiles_ReadMarkdownContents,
   Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SandboxDirectory,
   Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SandboxRoot,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_AntigravityContents,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_AntigravityDirectory,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_AntigravityPath,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_GeminiContents,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_GeminiDirectory,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_GeminiPath,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_PackageJsonContents,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_PackageJsonPath,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_ProjectDirectory,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_ReadAntigravityContents,
+  Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_ReadGeminiContents,
   Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_TemporaryDirectory,
   Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_TemporaryPrefix,
 } from '../../../../types/tests/cli/recipe/miscellaneous/fix-markdown-tables.test.d.ts';
@@ -297,6 +308,61 @@ describe('CliRecipeMiscellaneousFixMarkdownTables.run', async () => {
     await CliRecipeMiscellaneousFixMarkdownTables.run(options);
 
     strictEqual(process.exitCode, 1);
+
+    return;
+  });
+
+  it('skips antigravity and gemini directories', async () => {
+    const projectDirectory: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_ProjectDirectory = join(sandboxRoot, 'skip-agent-directories');
+    const antigravityDirectory: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_AntigravityDirectory = join(projectDirectory, '.antigravity');
+    const geminiDirectory: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_GeminiDirectory = join(projectDirectory, '.gemini');
+
+    await mkdir(antigravityDirectory, { recursive: true });
+    await mkdir(geminiDirectory, { recursive: true });
+
+    const packageJsonPath: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_PackageJsonPath = join(projectDirectory, 'package.json');
+    const packageJsonContents: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_PackageJsonContents = JSON.stringify({
+      name: 'fixture-project',
+      private: true,
+    });
+
+    await writeFile(packageJsonPath, packageJsonContents, 'utf-8');
+    await writeFile(join(projectDirectory, 'nova.config.json'), JSON.stringify({
+      recipes: {
+        miscellaneous: {
+          'fix-markdown-tables': { enabled: true },
+        },
+      },
+    }, null, 2), 'utf-8');
+
+    const antigravityPath: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_AntigravityPath = join(antigravityDirectory, 'notes.md');
+    const antigravityContents: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_AntigravityContents = [
+      '|A|B',
+      '|---|---',
+      '|1|2',
+      '',
+    ].join('\n');
+    const geminiPath: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_GeminiPath = join(geminiDirectory, 'notes.md');
+    const geminiContents: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_GeminiContents = [
+      '|A|B',
+      '|---|---',
+      '|1|2',
+      '',
+    ].join('\n');
+
+    await writeFile(antigravityPath, antigravityContents, 'utf-8');
+    await writeFile(geminiPath, geminiContents, 'utf-8');
+
+    process.chdir(projectDirectory);
+
+    await CliRecipeMiscellaneousFixMarkdownTables.run({});
+
+    const readAntigravityContents: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_ReadAntigravityContents = await readFile(antigravityPath, 'utf-8');
+    const readGeminiContents: Tests_Cli_Recipe_Miscellaneous_FixMarkdownTables_CliRecipeMiscellaneousFixMarkdownTablesRun_SkipsAntigravityAndGeminiDirectories_ReadGeminiContents = await readFile(geminiPath, 'utf-8');
+
+    strictEqual(readAntigravityContents, antigravityContents);
+    strictEqual(readGeminiContents, geminiContents);
+    strictEqual(process.exitCode, undefined);
 
     return;
   });

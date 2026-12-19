@@ -1,6 +1,7 @@
 import type {
   Shared_GeneratorRunResult,
   Shared_NovaConfig,
+  Shared_NovaConfigAgent,
 } from '../../../shared.d.ts';
 
 /**
@@ -31,9 +32,11 @@ export type Cli_Generate_MustHaves_AgentConventions_Runner_Run_ReplaceFileNotice
 
 export type Cli_Generate_MustHaves_AgentConventions_Runner_Run_WorkingFile = Shared_NovaConfig;
 
-export type Cli_Generate_MustHaves_AgentConventions_Runner_Run_Agents = ('claude-code' | 'codex')[];
+export type Cli_Generate_MustHaves_AgentConventions_Runner_Run_Agents = Shared_NovaConfigAgent[];
 
 export type Cli_Generate_MustHaves_AgentConventions_Runner_Run_TemplateDirectory = string;
+
+export type Cli_Generate_MustHaves_AgentConventions_Runner_Run_AgentFiles = Record<Shared_NovaConfigAgent, string>;
 
 export type Cli_Generate_MustHaves_AgentConventions_Runner_Run_RootFiles = string[];
 

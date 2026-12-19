@@ -313,6 +313,27 @@ export type Tests_Cli_Utility_Configure_FindPlainSampleLeftovers_FlagsAPlainEnvS
 export type Tests_Cli_Utility_Configure_FindPlainSampleLeftovers_FlagsAPlainEnvSampleOnlyWhileProfilesAreEnabled_PlainLeftovers = string[];
 
 /**
+ * Tests - CLI - Utility - Configure - Prompt Agents - Presents All Supported AI Tool Choices And Saves Selection In Canonical Order.
+ *
+ * @since 0.67.0
+ */
+export type Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Config = Shared_NovaConfig;
+
+export type Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptAgents = (config: Cli_Utility_Configure_Runner_PromptAgents_Config) => Cli_Utility_Configure_Runner_PromptAgents_Returns;
+
+export type Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Result = Awaited<Cli_Utility_Configure_Runner_PromptAgents_Returns>;
+
+export type Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_LastCall = unknown[] | undefined;
+
+export type Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptCall_Choices = Record<string, unknown>[];
+
+export type Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptCall = {
+  choices: Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_PromptCall_Choices;
+};
+
+export type Tests_Cli_Utility_Configure_PromptAgents_PresentsAllSupportedAiToolChoicesAndSavesSelectionInCanonicalOrder_Choices = Record<string, unknown>[];
+
+/**
  * Tests - CLI - Utility - Configure - Prompt Agents - Removes The Optional Field When No Tools Are Selected.
  *
  * @since 0.32.0

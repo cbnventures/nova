@@ -612,7 +612,9 @@ export type Cli_Utility_Configure_Runner_PromptAgents_Config = Shared_NovaConfig
 
 export type Cli_Utility_Configure_Runner_PromptAgents_Returns = Promise<Extract<Shared_DialogAction, 'back'>>;
 
-export type Cli_Utility_Configure_Runner_PromptAgents_Existing = ('claude-code' | 'codex')[];
+export type Cli_Utility_Configure_Runner_PromptAgents_Existing = Shared_NovaConfigAgent[];
+
+export type Cli_Utility_Configure_Runner_PromptAgents_AgentTitles = Record<Shared_NovaConfigAgent, string>;
 
 export type Cli_Utility_Configure_Runner_PromptAgents_Choice_Title = string;
 
@@ -630,13 +632,13 @@ export type Cli_Utility_Configure_Runner_PromptAgents_Choices = Cli_Utility_Conf
 
 export type Cli_Utility_Configure_Runner_PromptAgents_AgentsOutputKey = 'agents';
 
-export type Cli_Utility_Configure_Runner_PromptAgents_AgentsOutputResult = ('claude-code' | 'codex')[];
+export type Cli_Utility_Configure_Runner_PromptAgents_AgentsOutputResult = Shared_NovaConfigAgent[];
 
 export type Cli_Utility_Configure_Runner_PromptAgents_AgentsOutput = Shared_PromptWithCancelResolved<Cli_Utility_Configure_Runner_PromptAgents_AgentsOutputKey, Cli_Utility_Configure_Runner_PromptAgents_AgentsOutputResult> | Shared_PromptWithCancelReject;
 
-export type Cli_Utility_Configure_Runner_PromptAgents_AgentsInput = ('claude-code' | 'codex')[];
+export type Cli_Utility_Configure_Runner_PromptAgents_AgentsInput = Shared_NovaConfigAgent[];
 
-export type Cli_Utility_Configure_Runner_PromptAgents_Agents = ('claude-code' | 'codex')[];
+export type Cli_Utility_Configure_Runner_PromptAgents_Agents = Shared_NovaConfigAgent[];
 
 /**
  * CLI - Utility - Configure - Prompt Artifacts.
