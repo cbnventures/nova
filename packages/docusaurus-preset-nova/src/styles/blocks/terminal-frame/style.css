@@ -7,8 +7,8 @@
  * 890pt wide. Every size is in --nova-terminal-u, one point of that window,
  * so the window follows the frame's width. The unit is clamped: text never
  * grows past real size on wide pages and never drops below 0.7 of it, and
- * narrow frames wrap long lines instead. Set --nova-terminal-frame-width on
- * the block to use another reference width.
+ * narrow frames scroll horizontally instead of wrapping lines. Set
+ * --nova-terminal-frame-width on the block to use another reference width.
  */
 
 .nova-terminal-frame {
@@ -130,36 +130,38 @@
  */
 
 .nova-terminal-frame-body {
-  display: flex;
-  flex-direction: column;
+  display: block;
   margin: 0;
-  padding: calc(6 * var(--nova-terminal-u)) calc(12 * var(--nova-terminal-u)) calc(14 * var(--nova-terminal-u));
+  padding: 0;
 
   font-family: "SF Mono", ui-monospace, Menlo, Monaco, var(--nova-font-code), monospace;
   font-size: calc(18 * var(--nova-terminal-u));
   line-height: calc(23 * var(--nova-terminal-u));
   text-align: left;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-wrap: normal;
   color: #ffffff;
 
-  overflow-x: auto;
   background: transparent;
   border: 0;
   border-radius: 0;
+
+  color-scheme: dark;
+  overflow-x: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  scrollbar-width: thin;
 }
 
-.nova-terminal-frame-body > * {
+.nova-terminal-frame-content {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+  padding: calc(6 * var(--nova-terminal-u)) calc(12 * var(--nova-terminal-u)) calc(14 * var(--nova-terminal-u));
+}
+
+.nova-terminal-frame-content > * {
   min-height: calc(23 * var(--nova-terminal-u));
-}
-
-/* Wide frames keep real terminal lines; narrow ones wrap them instead of
-   scrolling sideways (see the base rule). */
-@container (min-width: 560px) {
-  .nova-terminal-frame-body {
-    white-space: pre;
-    overflow-wrap: normal;
-  }
 }
 
 /**

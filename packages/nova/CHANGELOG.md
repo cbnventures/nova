@@ -1,5 +1,10 @@
 # @cbnventures/nova
 
+## 0.68.0 - 2026-12-19
+
+### REMOVED
+- The "antigravity" agent target option from "nova.config.json", "nova utility configure", and "nova generate must-haves agent-conventions". Use "gemini" to generate "GEMINI.md" instead.
+
 ## 0.67.0 - 2026-12-19
 
 ### ADDED

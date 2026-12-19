@@ -18,56 +18,6 @@ export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAg
 export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_SandboxRoot = string;
 
 /**
- * Tests - CLI - Generate - Must Haves - Agent Conventions - Run - Deduplicates Gemini Md When Both Antigravity And Gemini Are Selected.
- *
- * @since 0.67.0
- */
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_ProjectDirectory = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_PackageJson = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_PackageJsonPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_ConfigPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_GeminiMdPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_GeminiMdContent = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_Entries = string[];
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_HasBackupFile = boolean;
-
-/**
- * Tests - CLI - Generate - Must Haves - Agent Conventions - Run - Generates Antigravity Only.
- *
- * @since 0.67.0
- */
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ProjectDirectory = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_PackageJson = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_PackageJsonPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ConfigPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_GeminiMdPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ClaudeMdPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_AgentsMdPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_VisionMdPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ProjectRulesMdPath = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_GeminiMdContent = string;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ClaudeMdExists = boolean;
-
-export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_AgentsMdExists = boolean;
-
-/**
  * Tests - CLI - Generate - Must Haves - Agent Conventions - Run - Generates Claude Code Only.
  *
  * @since 0.20.0
@@ -187,6 +137,23 @@ export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAg
 export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesGeminiOnly_ClaudeMdExists = boolean;
 
 export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesGeminiOnly_AgentsMdExists = boolean;
+
+/**
+ * Tests - CLI - Generate - Must Haves - Agent Conventions - Run - Ignores Removed Antigravity Agent Id.
+ *
+ * @since 0.68.0
+ */
+export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_ProjectDirectory = string;
+
+export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_PackageJson = string;
+
+export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_PackageJsonPath = string;
+
+export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_ConfigPath = string;
+
+export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_GeminiMdPath = string;
+
+export type Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_GeminiMdExists = boolean;
 
 /**
  * Tests - CLI - Generate - Must Haves - Agent Conventions - Run - Respects Dry Run.

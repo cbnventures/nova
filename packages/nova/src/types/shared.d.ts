@@ -3249,7 +3249,7 @@ export type Shared_NovaConfigEnvironment = {
   workflows?: Shared_NovaConfigEnvironment_Workflows;
 };
 
-export type Shared_NovaConfigAgent = 'antigravity' | 'claude-code' | 'codex' | 'gemini';
+export type Shared_NovaConfigAgent = 'claude-code' | 'codex' | 'gemini';
 
 export type Shared_NovaConfig_Agents = Shared_NovaConfigAgent[];
 

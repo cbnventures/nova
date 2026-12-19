@@ -3604,7 +3604,7 @@ describe('prompt agents', () => {
       agents: [
         'gemini',
         'codex',
-        'antigravity',
+        'claude-code',
       ],
     });
 
@@ -3619,11 +3619,6 @@ describe('prompt agents', () => {
 
     strictEqual(result, 'back');
     deepStrictEqual(choices, [
-      {
-        title: 'Antigravity',
-        value: 'antigravity',
-        selected: false,
-      },
       {
         title: 'Claude Code',
         value: 'claude-code',
@@ -3641,7 +3636,7 @@ describe('prompt agents', () => {
       },
     ]);
     deepStrictEqual(config['agents'], [
-      'antigravity',
+      'claude-code',
       'codex',
       'gemini',
     ]);

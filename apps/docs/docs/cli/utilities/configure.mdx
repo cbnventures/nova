@@ -201,7 +201,7 @@ If your repository already has a hand-maintained `.gitignore`, open the **Ignore
 
 ### AI Tools
 
-- **Purpose**: Select which AI tools the [agent-conventions generator](/docs/cli/generators/must-haves/agent-conventions) emits files for, saved under the top-level `agents` field. Claude Code writes `CLAUDE.md`, Codex writes `AGENTS.md`, and Antigravity and Gemini share `GEMINI.md`; all share `VISION.md`, `PROJECT_RULES.md`, and `conventions/*.md`.
+- **Purpose**: Select which AI tools the [agent-conventions generator](/docs/cli/generators/must-haves/agent-conventions) emits files for, saved under the top-level `agents` field. Claude Code writes `CLAUDE.md`, Codex writes `AGENTS.md`, and Gemini writes `GEMINI.md`; all share `VISION.md`, `PROJECT_RULES.md`, and `conventions/*.md`.
 - **Nice to know**: The category is a multiselect that pre-checks whatever is already stored, so reopening it shows your current selection.
 - **Things to watch**: Selecting no tools removes the optional `agents` field, which disables agent-convention output until a tool is selected again.
 
@@ -383,7 +383,7 @@ If your repository already has a hand-maintained `.gitignore`, open the **Ignore
       "patterns": []
     }
   },
-  "agents": ["antigravity", "claude-code", "codex", "gemini"],
+  "agents": ["claude-code", "codex", "gemini"],
   "recipes": {
     "docker-hub": {
       "sync-identity": { "enabled": true },

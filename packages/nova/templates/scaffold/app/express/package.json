@@ -25,7 +25,7 @@
     "node": "[__SCAFFOLD_VERSION_NODE_ENGINE__]"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.67.0",
+    "@cbnventures/nova": "0.68.0",
     "express": "[__SCAFFOLD_VERSION_EXPRESS__]"
   },
   "devDependencies": {

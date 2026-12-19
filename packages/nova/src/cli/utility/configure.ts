@@ -9258,7 +9258,7 @@ export class Runner {
   /**
    * CLI - Utility - Configure - Prompt Agents.
    *
-   * Multi-selects the AI tools (Antigravity, Claude Code, Codex, Gemini) used by
+   * Multi-selects the AI tools (Claude Code, Codex, Gemini) used by
    * the agent-conventions generator, stores them under the top-level "agents" field,
    * and removes the field when nothing is selected.
    *
@@ -9273,7 +9273,6 @@ export class Runner {
   private static async promptAgents(config: Cli_Utility_Configure_Runner_PromptAgents_Config): Cli_Utility_Configure_Runner_PromptAgents_Returns {
     const existing: Cli_Utility_Configure_Runner_PromptAgents_Existing = (Array.isArray(config['agents']) === true) ? config['agents'] : [];
     const agentTitles: Cli_Utility_Configure_Runner_PromptAgents_AgentTitles = {
-      'antigravity': 'Antigravity',
       'claude-code': 'Claude Code',
       'codex': 'Codex',
       'gemini': 'Gemini',

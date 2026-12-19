@@ -35,7 +35,9 @@ function BlocksTerminalFrame(props: Blocks_TerminalFrame_Index_BlocksTerminalFra
           <span className="nova-terminal-frame-title">{props['title']}</span>
         </div>
         <pre className="nova-terminal-frame-body" aria-label={props['label']}>
-          {props['children']}
+          <span className="nova-terminal-frame-content">
+            {props['children']}
+          </span>
         </pre>
       </div>
     </figure>

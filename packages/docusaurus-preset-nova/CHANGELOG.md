@@ -1,5 +1,10 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.68.0 - 2026-12-19
+
+### FIXED
+- TerminalFrame horizontal wrapping on narrow screens so terminal lines stay unwrapped (white-space: pre) and scroll horizontally without breaking Unicode box borders or CLI help columns.
+
 ## 0.67.0 - 2026-12-19
 
 No changes.

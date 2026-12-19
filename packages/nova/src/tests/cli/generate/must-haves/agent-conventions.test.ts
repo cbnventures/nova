@@ -3,7 +3,6 @@ import {
   access,
   mkdir,
   mkdtemp,
-  readdir,
   readFile,
   rm,
   writeFile,
@@ -23,26 +22,6 @@ import { novaRules } from '../../../../presets/eslint/index.js';
 import * as toolkit from '../../../../toolkit/index.js';
 
 import type {
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_ConfigPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_Entries,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_GeminiMdContent,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_GeminiMdPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_HasBackupFile,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_PackageJson,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_PackageJsonPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_ProjectDirectory,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_AgentsMdExists,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_AgentsMdPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ClaudeMdExists,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ClaudeMdPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ConfigPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_GeminiMdContent,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_GeminiMdPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_PackageJson,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_PackageJsonPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ProjectDirectory,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ProjectRulesMdPath,
-  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_VisionMdPath,
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesClaudeCodeOnly_AgentsMdExists,
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesClaudeCodeOnly_AgentsMdPath,
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesClaudeCodeOnly_ClaudeMdPath,
@@ -88,6 +67,12 @@ import type {
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesGeminiOnly_ProjectDirectory,
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesGeminiOnly_ProjectRulesMdPath,
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesGeminiOnly_VisionMdPath,
+  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_ConfigPath,
+  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_GeminiMdExists,
+  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_GeminiMdPath,
+  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_PackageJson,
+  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_PackageJsonPath,
+  Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_ProjectDirectory,
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_OriginalCwd,
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_RespectsDryRun_ClaudeMdPath,
   Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_RespectsDryRun_ConfigPath,
@@ -334,63 +319,6 @@ describe('CliGenerateMustHavesAgentConventions.run', async () => {
     return;
   });
 
-  it('generates antigravity only', async () => {
-    const projectDirectory: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ProjectDirectory = join(sandboxRoot, 'antigravity-only');
-
-    await mkdir(projectDirectory, { recursive: true });
-
-    const packageJson: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_PackageJson = JSON.stringify({ name: 'test' }, null, 2);
-    const packageJsonPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_PackageJsonPath = join(projectDirectory, 'package.json');
-
-    await writeFile(packageJsonPath, `${packageJson}\n`, 'utf-8');
-
-    const configPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ConfigPath = join(projectDirectory, 'nova.config.json');
-
-    await writeFile(configPath, `${JSON.stringify({ agents: ['antigravity'] }, null, 2)}\n`, 'utf-8');
-
-    process.chdir(projectDirectory);
-
-    await CliGenerateMustHavesAgentConventions.run({});
-
-    const geminiMdPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_GeminiMdPath = join(projectDirectory, 'GEMINI.md');
-    const claudeMdPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ClaudeMdPath = join(projectDirectory, 'CLAUDE.md');
-    const agentsMdPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_AgentsMdPath = join(projectDirectory, 'AGENTS.md');
-    const visionMdPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_VisionMdPath = join(projectDirectory, 'VISION.md');
-    const projectRulesMdPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ProjectRulesMdPath = join(projectDirectory, 'PROJECT_RULES.md');
-
-    await access(geminiMdPath);
-
-    await access(visionMdPath);
-
-    await access(projectRulesMdPath);
-
-    const geminiMdContent: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_GeminiMdContent = await readFile(geminiMdPath, 'utf-8');
-
-    strictEqual(geminiMdContent.startsWith('# GEMINI.md\n'), true);
-    strictEqual(geminiMdContent.includes('- `GEMINI.md`'), true);
-
-    let claudeMdExists: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_ClaudeMdExists = true;
-
-    try {
-      await access(claudeMdPath);
-    } catch {
-      claudeMdExists = false;
-    }
-
-    let agentsMdExists: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesAntigravityOnly_AgentsMdExists = true;
-
-    try {
-      await access(agentsMdPath);
-    } catch {
-      agentsMdExists = false;
-    }
-
-    strictEqual(claudeMdExists, false);
-    strictEqual(agentsMdExists, false);
-
-    return;
-  });
-
   it('generates gemini only', async () => {
     const projectDirectory: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesGeminiOnly_ProjectDirectory = join(sandboxRoot, 'gemini-only');
 
@@ -424,6 +352,7 @@ describe('CliGenerateMustHavesAgentConventions.run', async () => {
     const geminiMdContent: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesGeminiOnly_GeminiMdContent = await readFile(geminiMdPath, 'utf-8');
 
     strictEqual(geminiMdContent.startsWith('# GEMINI.md\n'), true);
+    strictEqual(geminiMdContent.includes('- `GEMINI.md`'), true);
 
     let claudeMdExists: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_GeneratesGeminiOnly_ClaudeMdExists = true;
 
@@ -447,36 +376,35 @@ describe('CliGenerateMustHavesAgentConventions.run', async () => {
     return;
   });
 
-  it('deduplicates gemini md when both antigravity and gemini are selected', async () => {
-    const projectDirectory: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_ProjectDirectory = join(sandboxRoot, 'antigravity-and-gemini');
+  it('ignores removed antigravity agent id', async () => {
+    const projectDirectory: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_ProjectDirectory = join(sandboxRoot, 'removed-antigravity');
 
     await mkdir(projectDirectory, { recursive: true });
 
-    const packageJson: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_PackageJson = JSON.stringify({ name: 'test' }, null, 2);
-    const packageJsonPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_PackageJsonPath = join(projectDirectory, 'package.json');
+    const packageJson: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_PackageJson = JSON.stringify({ name: 'test' }, null, 2);
+    const packageJsonPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_PackageJsonPath = join(projectDirectory, 'package.json');
 
     await writeFile(packageJsonPath, `${packageJson}\n`, 'utf-8');
 
-    const configPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_ConfigPath = join(projectDirectory, 'nova.config.json');
+    const configPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_ConfigPath = join(projectDirectory, 'nova.config.json');
 
-    await writeFile(configPath, `${JSON.stringify({
-      agents: [
-        'antigravity',
-        'gemini',
-      ],
-    }, null, 2)}\n`, 'utf-8');
+    await writeFile(configPath, `${JSON.stringify({ agents: ['antigravity'] }, null, 2)}\n`, 'utf-8');
 
     process.chdir(projectDirectory);
 
     await CliGenerateMustHavesAgentConventions.run({});
 
-    const geminiMdPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_GeminiMdPath = join(projectDirectory, 'GEMINI.md');
-    const geminiMdContent: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_GeminiMdContent = await readFile(geminiMdPath, 'utf-8');
-    const entries: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_Entries = await readdir(projectDirectory);
-    const hasBackupFile: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_DeduplicatesGeminiMdWhenBothAntigravityAndGeminiAreSelected_HasBackupFile = entries.some((entry) => entry.includes('.nova-backup') === true);
+    const geminiMdPath: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_GeminiMdPath = join(projectDirectory, 'GEMINI.md');
 
-    strictEqual(geminiMdContent.startsWith('# GEMINI.md\n'), true);
-    strictEqual(hasBackupFile, false);
+    let geminiMdExists: Tests_Cli_Generate_MustHaves_AgentConventions_CliGenerateMustHavesAgentConventionsRun_IgnoresRemovedAntigravityAgentId_GeminiMdExists = true;
+
+    try {
+      await access(geminiMdPath);
+    } catch {
+      geminiMdExists = false;
+    }
+
+    strictEqual(geminiMdExists, false);
 
     return;
   });

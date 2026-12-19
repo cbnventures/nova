@@ -3448,7 +3448,6 @@ describe('Shared_NovaConfig agents', async () => {
     const loaded: Tests_Lib_NovaConfig_SharedNovaConfigAgents_ParsesAgentsAndDropsUnknownIds_Loaded = await config.load();
 
     deepStrictEqual(loaded['agents'], [
-      'antigravity',
       'claude-code',
       'codex',
       'gemini',

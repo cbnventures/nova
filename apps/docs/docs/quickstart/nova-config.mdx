@@ -838,16 +838,15 @@ Selects the AI-tool entry files emitted by [`nova generate must-haves agent-conv
 
 | Value           | File emitted |
 |-----------------|--------------|
-| `"antigravity"` | `GEMINI.md`  |
 | `"claude-code"` | `CLAUDE.md`  |
 | `"codex"`       | `AGENTS.md`  |
 | `"gemini"`      | `GEMINI.md`  |
 
-The shared `VISION.md`, `PROJECT_RULES.md`, and `conventions/*.md` files are generated whenever at least one agent is selected. Selecting both `"antigravity"` and `"gemini"` writes `GEMINI.md` once. An empty array is valid and intentionally disables generation.
+The shared `VISION.md`, `PROJECT_RULES.md`, and `conventions/*.md` files are generated whenever at least one agent is selected. An empty array is valid and intentionally disables generation.
 
 ```json
 {
-  "agents": ["antigravity", "claude-code", "codex", "gemini"]
+  "agents": ["claude-code", "codex", "gemini"]
 }
 ```
 

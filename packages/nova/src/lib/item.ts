@@ -210,7 +210,6 @@ export const libItemAllowedRoles: Lib_Item_AllowedRoles = [
  * @since 0.20.0
  */
 export const libItemAllowedAgents: Lib_Item_AllowedAgents = [
-  'antigravity',
   'claude-code',
   'codex',
   'gemini',
