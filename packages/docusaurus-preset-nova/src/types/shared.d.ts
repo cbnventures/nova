@@ -1601,6 +1601,8 @@ export type Shared_CookieGateDemoFakeBrowser_Document_CreateTextNode = (text: st
 
 export type Shared_CookieGateDemoFakeBrowser_Document_AddEventListener = Shared_CookieGateDemoFakeSpy;
 
+export type Shared_CookieGateDemoFakeBrowser_Document_RemoveEventListener = Shared_CookieGateDemoFakeSpy;
+
 export type Shared_CookieGateDemoFakeBrowser_Document = {
   readyState: Shared_CookieGateDemoFakeBrowser_Document_ReadyState;
   documentElement: Shared_CookieGateDemoFakeBrowser_Document_DocumentElement;
@@ -1608,6 +1610,7 @@ export type Shared_CookieGateDemoFakeBrowser_Document = {
   createElement: Shared_CookieGateDemoFakeBrowser_Document_CreateElement;
   createTextNode: Shared_CookieGateDemoFakeBrowser_Document_CreateTextNode;
   addEventListener: Shared_CookieGateDemoFakeBrowser_Document_AddEventListener;
+  removeEventListener: Shared_CookieGateDemoFakeBrowser_Document_RemoveEventListener;
 };
 
 export type Shared_CookieGateDemoFakeBrowser_Navigator_GlobalPrivacyControl = boolean;

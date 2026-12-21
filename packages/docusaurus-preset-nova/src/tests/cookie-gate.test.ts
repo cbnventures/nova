@@ -19,6 +19,7 @@ import {
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import postcss from 'postcss';
 import { describe, it, vi } from 'vitest';
 
 import theme from '../index.js';
@@ -152,6 +153,21 @@ import type {
   Tests_CookieGate_CookieGate_RendersTheDemoBannerLocallyWithNoCookieGateScriptAndNoAnalytics_DemoPreset,
   Tests_CookieGate_CookieGate_RendersTheDemoBannerLocallyWithNoCookieGateScriptAndNoAnalytics_DemoSource,
   Tests_CookieGate_CookieGate_RendersTheDemoBannerLocallyWithNoCookieGateScriptAndNoAnalytics_SiteDir,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_CardRule,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_DarkHostRule,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_Declarations,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_HostRule,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_LightHostRule,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MaskRule,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MediaDeclarations,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MediaRules,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MobileCardRule,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MobileRootRule,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_Root,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_RootRule,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_StylesDirectory,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_StylesSource,
+  Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_TopLevelRules,
   Tests_CookieGate_CookieGate_StylesTheDemoBannerWithTheSamePresetStylesheetAsTheRealBanner_DemoModules,
   Tests_CookieGate_CookieGate_StylesTheDemoBannerWithTheSamePresetStylesheetAsTheRealBanner_DemoSource,
   Tests_CookieGate_CookieGate_StylesTheDemoBannerWithTheSamePresetStylesheetAsTheRealBanner_RealModules,
@@ -1133,6 +1149,111 @@ describe('CookieGate', () => {
     return;
   });
 
+  it('styles the centered modal position across every preset without double-dimming', () => {
+    const stylesDirectory: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_StylesDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'styles', 'presets');
+    const hostRule: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_HostRule = `[id="cookiegate-root"][${cookieGateDemoContractHostAttributes['position']}="center"]`;
+
+    for (const presetName of [
+      ...presetsIndexNames,
+      'sample',
+    ]) {
+      const stylesSource: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_StylesSource = readFileSync(join(stylesDirectory, presetName, 'cookie-gate.css'), 'utf-8');
+      const root: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_Root = postcss.parse(stylesSource);
+      const topLevelRules: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_TopLevelRules = new Map();
+      const mediaRules: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MediaRules = new Map();
+
+      root.each((node) => {
+        if (node['type'] === 'rule') {
+          const declarations: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_Declarations = new Map();
+
+          node.walkDecls((declaration) => {
+            declarations.set(declaration['prop'], declaration['value']);
+
+            return;
+          });
+
+          topLevelRules.set(node['selector'], declarations);
+        }
+
+        if (
+          node['type'] === 'atrule'
+          && node['name'] === 'media'
+          && node['params'] === '(max-width: 640px)'
+        ) {
+          node.walkRules((rule) => {
+            const mediaDeclarations: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MediaDeclarations = new Map();
+
+            rule.walkDecls((declaration) => {
+              mediaDeclarations.set(declaration['prop'], declaration['value']);
+
+              return;
+            });
+
+            mediaRules.set(rule['selector'], mediaDeclarations);
+
+            return;
+          });
+        }
+
+        return;
+      });
+
+      const lightHostRule: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_LightHostRule = topLevelRules.get(hostRule);
+      const darkHostRule: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_DarkHostRule = topLevelRules.get(`[data-theme="dark"] ${hostRule}`);
+      const rootRule: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_RootRule = topLevelRules.get(`${hostRule}::part(root)`);
+      const maskRule: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MaskRule = topLevelRules.get(`${hostRule}::part(mask)`);
+      const cardRule: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_CardRule = topLevelRules.get(`${hostRule}::part(card)`);
+      const mobileRootRule: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MobileRootRule = mediaRules.get(`${hostRule}::part(root)`);
+      const mobileCardRule: Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MobileCardRule = mediaRules.get(`${hostRule}::part(card)`);
+
+      if (lightHostRule === undefined) {
+        throw new Error(`${presetName} has no centered host rule`);
+      }
+
+      strictEqual(lightHostRule.get('--cg-center-max-width'), '36rem', `${presetName} centered max-width is not 36rem`);
+      strictEqual((lightHostRule.get('--cg-mask-bg') ?? '').startsWith('color-mix(in srgb,'), true, `${presetName} centered light mask-bg is missing`);
+      strictEqual((lightHostRule.get('--cg-shadow') ?? '').length > 0, true, `${presetName} centered light shadow is missing`);
+
+      if (darkHostRule === undefined) {
+        throw new Error(`${presetName} has no dark centered host rule`);
+      }
+
+      strictEqual((darkHostRule.get('--cg-mask-bg') ?? '').startsWith('color-mix(in srgb,'), true, `${presetName} centered dark mask-bg is missing`);
+      strictEqual((darkHostRule.get('--cg-shadow') ?? '').startsWith('0 0 0 1px color-mix(in srgb, var(--nova-color-primary-'), true, `${presetName} centered dark shadow has no light ring`);
+
+      // Never set `background` on `::part(root)` so CookieGate's mandatory `<dialog>::backdrop` never double-dims.
+      if (rootRule === undefined) {
+        throw new Error(`${presetName} has no centered ::part(root) rule`);
+      }
+
+      strictEqual(rootRule.has('background'), false, `${presetName} centered ::part(root) sets background and causes double-dimming`);
+      strictEqual(rootRule.has('background-color'), false, `${presetName} centered ::part(root) sets background-color and causes double-dimming`);
+      strictEqual(rootRule.get('backdrop-filter'), 'blur(4px)', `${presetName} centered ::part(root) has no backdrop blur`);
+      strictEqual(rootRule.get('padding'), '1.5rem', `${presetName} centered ::part(root) desktop padding is not 1.5rem`);
+
+      if (maskRule === undefined) {
+        throw new Error(`${presetName} has no centered ::part(mask) rule`);
+      }
+
+      strictEqual(maskRule.get('background'), 'transparent', `${presetName} centered ::part(mask) must stay transparent`);
+
+      if (cardRule === undefined) {
+        throw new Error(`${presetName} has no centered ::part(card) rule`);
+      }
+
+      strictEqual(cardRule.get('padding'), '1.5rem', `${presetName} centered ::part(card) desktop padding is not 1.5rem`);
+
+      if (mobileRootRule === undefined || mobileCardRule === undefined) {
+        throw new Error(`${presetName} has no mobile centered rules`);
+      }
+
+      strictEqual(mobileRootRule.get('padding'), '1rem', `${presetName} centered ::part(root) mobile padding is not 1rem`);
+      strictEqual(mobileCardRule.get('padding'), '1.125rem', `${presetName} centered ::part(card) mobile padding is not 1.125rem`);
+    }
+
+    return;
+  });
+
   it('keeps all frosted-glass text readable over a sharp black or white page', () => {
     const stylesDirectory: Tests_CookieGate_CookieGate_KeepsAllFrostedGlassTextReadableOverASharpBlackOrWhitePage_StylesDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'styles', 'presets');
     const failures: Tests_CookieGate_CookieGate_KeepsAllFrostedGlassTextReadableOverASharpBlackOrWhitePage_Failures = [];
@@ -1407,7 +1528,7 @@ describe('CookieGate', () => {
     }
 
     const designMessage: Tests_CookieGate_CookieGate_AcceptsEveryCookieGateDesignAndPositionOnTheDemoBannerAndRejectsAnythingElse_DesignMessage = '"cookieGate.design" must be one of [minimal-bar, floating-card, frosted-glass, docs-native]';
-    const positionMessage: Tests_CookieGate_CookieGate_AcceptsEveryCookieGateDesignAndPositionOnTheDemoBannerAndRejectsAnythingElse_PositionMessage = '"cookieGate.position" must be one of [bottom-bar, bottom-left, bottom-right]';
+    const positionMessage: Tests_CookieGate_CookieGate_AcceptsEveryCookieGateDesignAndPositionOnTheDemoBannerAndRejectsAnythingElse_PositionMessage = '"cookieGate.position" must be one of [bottom-bar, bottom-left, bottom-right, center]';
     const invalidCases: Tests_CookieGate_CookieGate_AcceptsEveryCookieGateDesignAndPositionOnTheDemoBannerAndRejectsAnythingElse_InvalidCases = [
       {
         cookieGate: {
@@ -1516,6 +1637,14 @@ describe('CookieGate', () => {
         },
         title: '</script><b>',
         mount: '(window, {"entityName":"\\u003c/script>\\u003cb>","position":"bottom-left"}).mount();',
+      },
+      {
+        cookieGate: {
+          demo: true,
+          position: 'center',
+        },
+        title: 'Example Docs',
+        mount: '(window, {"entityName":"Example Docs","position":"center"}).mount();',
       },
     ];
 

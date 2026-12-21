@@ -740,7 +740,7 @@ export type NovaPresetCookieGateDemoFlag = true;
 export type NovaPresetCookieGateDemoDesign = 'minimal-bar' | 'floating-card' | 'frosted-glass' | 'docs-native';
 
 // CookieGate banner position for the demo banner. Defaults to "bottom-right".
-export type NovaPresetCookieGateDemoPosition = 'bottom-bar' | 'bottom-left' | 'bottom-right';
+export type NovaPresetCookieGateDemoPosition = 'bottom-bar' | 'bottom-left' | 'bottom-right' | 'center';
 
 export type NovaPresetCookieGateDemo = {
   demo: NovaPresetCookieGateDemoFlag;

@@ -1,3 +1,5 @@
+import type { Root } from 'postcss';
+
 import type { NovaPresetCookieGate } from '../../../nova-config.d.ts';
 
 /**
@@ -316,6 +318,41 @@ export type Tests_CookieGate_CookieGate_RendersTheDemoBannerLocallyWithNoCookieG
 export type Tests_CookieGate_CookieGate_RendersTheDemoBannerLocallyWithNoCookieGateScriptAndNoAnalytics_DemoModule = string;
 
 export type Tests_CookieGate_CookieGate_RendersTheDemoBannerLocallyWithNoCookieGateScriptAndNoAnalytics_DemoSource = string;
+
+/**
+ * Tests - Cookie Gate - Cookie Gate - Styles The Centered Modal Position Across Every Preset Without Double Dimming.
+ *
+ * @since 0.69.0
+ */
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_StylesDirectory = string;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_HostRule = string;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_StylesSource = string;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_Root = Root;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_TopLevelRules = Map<string, Map<string, string>>;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MediaRules = Map<string, Map<string, string>>;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_Declarations = Map<string, string>;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MediaDeclarations = Map<string, string>;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_LightHostRule = Map<string, string> | undefined;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_DarkHostRule = Map<string, string> | undefined;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_RootRule = Map<string, string> | undefined;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MaskRule = Map<string, string> | undefined;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_CardRule = Map<string, string> | undefined;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MobileRootRule = Map<string, string> | undefined;
+
+export type Tests_CookieGate_CookieGate_StylesTheCenteredModalPositionAcrossEveryPresetWithoutDoubleDimming_MobileCardRule = Map<string, string> | undefined;
 
 /**
  * Tests - Cookie Gate - Cookie Gate - Styles The Demo Banner With The Same Preset Stylesheet As The Real Banner.

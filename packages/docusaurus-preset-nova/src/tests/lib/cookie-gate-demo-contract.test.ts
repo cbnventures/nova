@@ -98,6 +98,7 @@ describe('cookie gate demo contract', () => {
       'bottom-bar',
       'bottom-left',
       'bottom-right',
+      'center',
     ]);
 
     // The host attributes CookieGate's `applyLayout()` sets, which preset styles select on.
@@ -118,6 +119,7 @@ describe('cookie gate demo contract', () => {
       'bottom-bar': '.cg-wrap { position: fixed; z-index: 2147483647; left: 0; right: 0; bottom: 0;',
       'bottom-left': '.cg-wrap.cg-pos-bottom-left { right: auto; max-width: min(440px, 100%); }',
       'bottom-right': '.cg-wrap.cg-pos-bottom-right { left: auto; max-width: min(440px, 100%); }',
+      'center': '.cg-wrap.cg-pos-center { top: 0; right: 0; bottom: 0; left: 0;',
     };
 
     deepStrictEqual(Object.keys(designRules).sort(), [...cookieGateDemoContractDesigns].sort());
@@ -132,6 +134,9 @@ describe('cookie gate demo contract', () => {
 
     strictEqual(cookieGateDemoContractStyles.some((line) => line.includes('cg-pos-bottom-bar')), false);
     strictEqual(cookieGateDemoContractStyles.some((line) => line.startsWith('.cg-wrap.cg-design-minimal-bar { left: 0; right: 0; max-width: 100%; padding: 0; }')), true);
+    strictEqual(cookieGateDemoContractStyles.some((line) => line === '.cg-mask .cg-wrap.cg-pos-center { background: transparent; }'), true);
+    strictEqual(cookieGateDemoContractStyles.some((line) => line.startsWith('.cg-wrap.cg-pos-center .cg-card {')), true);
+    strictEqual(cookieGateDemoContractVariables.includes('--cg-center-max-width'), true);
 
     return;
   });

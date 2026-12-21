@@ -15,6 +15,7 @@ import type {
   Lib_CookieGateDemo_Design,
   Lib_CookieGateDemo_Dismissed,
   Lib_CookieGateDemo_EntityName,
+  Lib_CookieGateDemo_EscapeHandler,
   Lib_CookieGateDemo_Host,
   Lib_CookieGateDemo_PolicyDialog,
   Lib_CookieGateDemo_PolicyModalOpen,
@@ -330,6 +331,18 @@ export class Runner {
    * @since 0.65.0
    */
   #preferencesButton: Lib_CookieGateDemo_PreferencesButton = null;
+
+  /**
+   * Lib - Cookie Gate Demo - Escape Handler.
+   *
+   * Document keydown listener active while the centered banner is open so
+   * pressing Escape dismisses it like CookieGate's dismissible centered modal.
+   *
+   * @private
+   *
+   * @since 0.69.0
+   */
+  #escapeHandler: Lib_CookieGateDemo_EscapeHandler = null;
 
   /**
    * Lib - Cookie Gate Demo - Constructor.
@@ -718,6 +731,11 @@ export class Runner {
    * @since 0.65.0
    */
   private render(): Lib_CookieGateDemo_Runner_Render_Returns {
+    if (this.#escapeHandler !== null) {
+      this.#browser['document'].removeEventListener('keydown', this.#escapeHandler);
+      this.#escapeHandler = null;
+    }
+
     if (this.#policyDialog !== null) {
       this.#policyDialog.close();
     }
@@ -933,6 +951,30 @@ export class Runner {
     }
 
     wrap.appendChild(card);
+
+    if (this.#position === 'center') {
+      wrap.addEventListener('click', (event) => {
+        if (event['target'] === wrap) {
+          this.dismiss();
+        }
+
+        return undefined;
+      });
+
+      this.#escapeHandler = (event) => {
+        if (event['key'] === 'Escape' && this.#policyModalOpen === false) {
+          if (typeof event['preventDefault'] === 'function') {
+            event.preventDefault();
+          }
+
+          this.dismiss();
+        }
+
+        return undefined;
+      };
+
+      this.#browser['document'].addEventListener('keydown', this.#escapeHandler);
+    }
 
     shadow.appendChild(wrap);
 

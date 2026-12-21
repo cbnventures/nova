@@ -1,5 +1,9 @@
 # @cbnventures/nova
 
+## 0.69.0 - 2026-12-21
+
+No changes.
+
 ## 0.68.0 - 2026-12-19
 
 ### REMOVED

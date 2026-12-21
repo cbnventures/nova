@@ -50,6 +50,8 @@ export type Lib_CookieGateDemo_PolicyDialog = HTMLDialogElement | null;
 
 export type Lib_CookieGateDemo_PreferencesButton = HTMLElement | null;
 
+export type Lib_CookieGateDemo_EscapeHandler = ((event: KeyboardEvent) => void) | null;
+
 /**
  * Lib - Cookie Gate Demo - All Choices.
  *

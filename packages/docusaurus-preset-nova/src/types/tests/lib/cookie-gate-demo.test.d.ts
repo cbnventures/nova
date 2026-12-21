@@ -56,6 +56,21 @@ export type Tests_Lib_CookieGateDemo_Collect_Visit = (current: Shared_CookieGate
 export type Tests_Lib_CookieGateDemo_Collect_Visit_Returns = undefined;
 
 /**
+ * Tests - Lib - Cookie Gate Demo - Cookie Gate Demo - Dismisses The Centered Demo Banner On Backdrop Click And Escape Only When The Policy Modal Is Closed.
+ *
+ * @since 0.69.0
+ */
+export type Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Browser = Shared_CookieGateDemoFakeBrowser;
+
+export type Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Root = Shared_CookieGateDemoFakeNode;
+
+export type Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Card = Shared_CookieGateDemoFakeNode;
+
+export type Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_KeydownCall = unknown[] | undefined;
+
+export type Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Prevented = number;
+
+/**
  * Tests - Lib - Cookie Gate Demo - Cookie Gate Demo - Follows Global Privacy Control Like A Default Banner.
  *
  * @since 0.65.0

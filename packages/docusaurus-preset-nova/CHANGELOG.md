@@ -1,5 +1,10 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.69.0 - 2026-12-21
+
+### ADDED
+- Added centered-screen modal (`position: 'center'`) support and preset styling for CookieGate across all Nova presets (`envoy`, `foundry`, `lantern`, `marshal`, `sentinel`, `signal`, and `sample`), including `36rem` modal width, dimmed blurred backdrop without double-dimming across dismissible and mandatory modes, light/dark modal elevation, responsive mobile padding, and demo banner `position: 'center'` validation and Escape/backdrop dismiss support.
+
 ## 0.68.0 - 2026-12-19
 
 ### FIXED

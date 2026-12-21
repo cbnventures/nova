@@ -181,3 +181,51 @@
     --cg-glass-bg: var(--cg-bg);
   }
 }
+
+/* ============================
+ * 6. Positions
+ * ============================ */
+
+/*
+ * Centered modal polish for `position: 'center'`. Dimming stays on `--cg-mask-bg`
+ * so CookieGate's dismissible scrim and mandatory `<dialog>::backdrop` never
+ * double-dim, while `::part(root)` applies the subtle blur once in both modes.
+ */
+
+[id="cookiegate-root"][data-cg-position="center"] {
+  --cg-center-max-width: 36rem;
+  --cg-mask-bg: color-mix(in srgb, var(--nova-color-primary-950), transparent 32%);
+  --cg-shadow: 0 24px 60px color-mix(in srgb, var(--nova-color-primary-950), transparent 68%),
+    0 4px 16px color-mix(in srgb, var(--nova-color-primary-950), transparent 86%);
+}
+
+[data-theme="dark"] [id="cookiegate-root"][data-cg-position="center"] {
+  --cg-mask-bg: color-mix(in srgb, var(--nova-color-primary-950), transparent 22%);
+  --cg-shadow: 0 0 0 1px color-mix(in srgb, var(--nova-color-primary-400), transparent 55%),
+    0 24px 60px color-mix(in srgb, var(--nova-color-primary-950), transparent 35%);
+}
+
+[id="cookiegate-root"][data-cg-position="center"]::part(root) {
+  padding: 1.5rem;
+
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+[id="cookiegate-root"][data-cg-position="center"]::part(mask) {
+  background: transparent;
+}
+
+[id="cookiegate-root"][data-cg-position="center"]::part(card) {
+  padding: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  [id="cookiegate-root"][data-cg-position="center"]::part(root) {
+    padding: 1rem;
+  }
+
+  [id="cookiegate-root"][data-cg-position="center"]::part(card) {
+    padding: 1.125rem;
+  }
+}

@@ -29,6 +29,11 @@ import type {
   Tests_Lib_CookieGateDemo_Collect_Returns,
   Tests_Lib_CookieGateDemo_Collect_Values,
   Tests_Lib_CookieGateDemo_Collect_Visit,
+  Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Browser,
+  Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Card,
+  Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_KeydownCall,
+  Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Prevented,
+  Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Root,
   Tests_Lib_CookieGateDemo_CookieGateDemo_FollowsGlobalPrivacyControlLikeADefaultBanner_Browser,
   Tests_Lib_CookieGateDemo_CookieGateDemo_FollowsThePageThemeThenTheSystemColorSchemeAndUpdatesLive_Browser,
   Tests_Lib_CookieGateDemo_CookieGateDemo_KeepsChoicesInMemoryOnlyAndReopensThemThroughTheFooterLink_Browser,
@@ -217,6 +222,7 @@ function createBrowser(options: Tests_Lib_CookieGateDemo_CreateBrowser_Options):
         return textNode;
       },
       addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
     },
     navigator: { globalPrivacyControl: options['gpc'] ?? false },
     fetch: vi.fn(),
@@ -722,6 +728,67 @@ describe('cookie gate demo', () => {
     }
 
     strictEqual(shadow(browser)['children'].length > 0, true);
+
+    return;
+  });
+
+  it('dismisses the centered demo banner on backdrop click and Escape only when the policy modal is closed', () => {
+    const browser: Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Browser = createBrowser({});
+
+    new LibCookieGateDemo(asWindow(browser), { position: 'center' }).mount();
+
+    const root: Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Root = required(part(browser, 'root'), 'the root part');
+    const card: Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Card = required(part(browser, 'card'), 'the card part');
+
+    // Clicking inside the card keeps the centered banner open.
+    root.dispatch('click', { target: card });
+
+    strictEqual(shadow(browser)['children'].length > 0, true);
+
+    // Clicking the backdrop scrim directly dismisses the centered banner.
+    root.dispatch('click', { target: root });
+
+    strictEqual(shadow(browser)['children'].length, 0);
+    strictEqual(browser['document']['removeEventListener']['mock']['calls'].length > 0, true);
+
+    // Reopen through the footer API and test Escape while the policy modal is open vs closed.
+    api(browser).openPreferences();
+
+    action(browser, 'open-policy').click();
+
+    const keydownCall: Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_KeydownCall = [...browser['document']['addEventListener']['mock']['calls']].reverse().find((call) => call[0] === 'keydown');
+    let prevented: Tests_Lib_CookieGateDemo_CookieGateDemo_DismissesTheCenteredDemoBannerOnBackdropClickAndEscapeOnlyWhenThePolicyModalIsClosed_Prevented = 0;
+
+    if (keydownCall === undefined) {
+      throw new Error('Expected keydown listener');
+    }
+
+    Reflect.apply(Object(keydownCall[1]), undefined, [{
+      key: 'Escape',
+      preventDefault: () => {
+        prevented += 1;
+
+        return;
+      },
+    }]);
+
+    // While the policy modal is open, Escape must not dismiss the underlying banner.
+    strictEqual(prevented, 0);
+    strictEqual(shadow(browser)['children'].length > 0, true);
+
+    required(part(browser, 'button modal-close'), 'the Close button').click();
+
+    Reflect.apply(Object(keydownCall[1]), undefined, [{
+      key: 'Escape',
+      preventDefault: () => {
+        prevented += 1;
+
+        return;
+      },
+    }]);
+
+    strictEqual(prevented, 1);
+    strictEqual(shadow(browser)['children'].length, 0);
 
     return;
   });
