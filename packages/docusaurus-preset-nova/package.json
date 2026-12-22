@@ -144,7 +144,7 @@
     "glob": "15.0.3",
     "happy-dom": "21.0.4",
     "hastscript": "9.0.1",
-    "postcss": "8.5.32",
+    "postcss": "8.5.35",
     "postcss-nesting": "13.0.2",
     "shx": "0.4.0",
     "typescript": "6.0.3",

@@ -3,11 +3,16 @@ import { deepStrictEqual, ok } from 'node:assert/strict';
 import { describe, it } from 'vitest';
 
 import config from '@site/docusaurus.config.js';
+import { PATTERN_ISO_DATE } from '@site/src/lib/regex.js';
 
 import type {
+  Tests_SiteConfig_SiteConfig_CookieGate_CookieGate,
+  Tests_SiteConfig_SiteConfig_CookieGate_LastUpdated,
+  Tests_SiteConfig_SiteConfig_CookieGate_ParsedLastUpdated,
   Tests_SiteConfig_SiteConfig_CookieGate_PresetEntry,
   Tests_SiteConfig_SiteConfig_CookieGate_PresetOptions,
   Tests_SiteConfig_SiteConfig_CookieGate_Presets,
+  Tests_SiteConfig_SiteConfig_CookieGate_PrivacyPolicy,
 } from '@site/src/types/tests/site-config.test.d.ts';
 
 /**
@@ -26,15 +31,34 @@ describe('Site config', () => {
 
     ok(presetOptions !== undefined, 'Nova Docusaurus preset options were not found');
 
-    deepStrictEqual(presetOptions['cookieGate'], {
+    const cookieGate: Tests_SiteConfig_SiteConfig_CookieGate_CookieGate = presetOptions['cookieGate'];
+
+    ok(cookieGate !== undefined, 'CookieGate options were not found');
+    ok('privacyPolicy' in cookieGate, 'CookieGate privacy policy option was not found');
+
+    const privacyPolicy: Tests_SiteConfig_SiteConfig_CookieGate_PrivacyPolicy = cookieGate['privacyPolicy'];
+
+    ok(typeof privacyPolicy === 'object', 'CookieGate privacy policy options were not found');
+
+    const lastUpdated: Tests_SiteConfig_SiteConfig_CookieGate_LastUpdated = privacyPolicy['lastUpdated'];
+
+    // The release date changes every cycle, so only its shape and validity are checked below.
+    deepStrictEqual(cookieGate, {
       endpoint: 'https://crumbs.cbnventures.io',
       bannerId: 'nova',
       privacyPolicy: {
         path: 'src/pages/website-privacy.mdx',
         title: 'Website Privacy Addendum',
-        lastUpdated: '2026-12-22',
+        lastUpdated,
       },
     });
+
+    ok(lastUpdated !== undefined, 'CookieGate privacy policy lastUpdated was not set');
+    ok(PATTERN_ISO_DATE.test(lastUpdated) === true, `CookieGate privacy policy lastUpdated "${lastUpdated}" is not in YYYY-MM-DD format`);
+
+    const parsedLastUpdated: Tests_SiteConfig_SiteConfig_CookieGate_ParsedLastUpdated = new Date(`${lastUpdated}T00:00:00.000Z`);
+
+    ok(Number.isNaN(parsedLastUpdated.getTime()) === false && parsedLastUpdated.toISOString().slice(0, 10) === lastUpdated, `CookieGate privacy policy lastUpdated "${lastUpdated}" is not a real calendar date`);
 
     deepStrictEqual(presetOptions['analytics'], {
       googleAnalytics: {

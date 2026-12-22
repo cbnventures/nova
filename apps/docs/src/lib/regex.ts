@@ -39,6 +39,16 @@ export const PATTERN_IMPORT_SPECIFIER = /(?:from\s+['"]|require\s*\(\s*['"])(@cb
 export const PATTERN_WILDCARD_SUFFIX = /\*.*$/;
 
 /**
+ * Lib - Regex - Pattern Iso Date.
+ *
+ * Matches a strict YYYY-MM-DD date string so the site config test can check
+ * the CookieGate privacy policy last-updated date without pinning a value.
+ *
+ * @since 0.0.0
+ */
+export const PATTERN_ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
  * Lib - Regex - Pattern Nova Config Type Block.
  *
  * Captures the public Shared_NovaConfig object body so the documentation
