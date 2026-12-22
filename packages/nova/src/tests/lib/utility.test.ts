@@ -42,6 +42,7 @@ import {
   isCommandExists,
   isExecuteShellError,
   isFileIdentical,
+  isNpmDryRun,
   isPlainObject,
   isProjectRoot,
   loadWorkspaceManifests,
@@ -159,6 +160,8 @@ import type {
   Tests_Lib_Utility_IsFileIdentical_SandboxPrefix,
   Tests_Lib_Utility_IsFileIdentical_SandboxRoot,
   Tests_Lib_Utility_IsFileIdentical_TemporaryDirectory,
+  Tests_Lib_Utility_IsNpmDryRun_DetectsTheValueNpmSetsForDryRun_Result,
+  Tests_Lib_Utility_IsNpmDryRun_IgnoresUnsetAndFalseValues_Result,
   Tests_Lib_Utility_IsPlainObject_ReturnsFalseForArray_Result,
   Tests_Lib_Utility_IsPlainObject_ReturnsFalseForBoolean_Result,
   Tests_Lib_Utility_IsPlainObject_ReturnsFalseForClassInstance_Result,
@@ -778,6 +781,35 @@ describe('collectConsumerWorkspacePaths', () => {
     }, 'LICENSE');
 
     deepStrictEqual(paths, []);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Lib - Utility - Is npm Dry Run.
+ *
+ * @since 0.70.0
+ */
+describe('isNpmDryRun', () => {
+  it('detects the value npm sets for --dry-run', () => {
+    const result: Tests_Lib_Utility_IsNpmDryRun_DetectsTheValueNpmSetsForDryRun_Result = isNpmDryRun('true');
+
+    strictEqual(result, true);
+    strictEqual(isNpmDryRun('1'), true);
+
+    return;
+  });
+
+  it('ignores unset and false values', () => {
+    const result: Tests_Lib_Utility_IsNpmDryRun_IgnoresUnsetAndFalseValues_Result = isNpmDryRun(undefined);
+
+    strictEqual(result, false);
+    strictEqual(isNpmDryRun(''), false);
+    strictEqual(isNpmDryRun('false'), false);
+    strictEqual(isNpmDryRun('0'), false);
 
     return;
   });

@@ -206,6 +206,26 @@ export type Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_UsesARootBaseUrlForRo
 export type Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_UsesARootBaseUrlForRootDocumentation_BaseUrl = string | undefined;
 
 /**
+ * Tests - Toolkit - Nova Identity - NovaIdentity ForDocsWithDefaults - Fills Missing Fields With The Given Defaults.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_TemporaryDirectory = string;
+
+export type Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_Identity = NovaIdentity;
+
+export type Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_Title = string;
+
+/**
+ * Tests - Toolkit - Nova Identity - NovaIdentity ForDocsWithDefaults - Keeps Identity Values Over Defaults.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_KeepsIdentityValuesOverDefaults_TemporaryDirectory = string;
+
+export type Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_KeepsIdentityValuesOverDefaults_Identity = NovaIdentity;
+
+/**
  * Tests - Toolkit - Nova Identity - NovaIdentity GithubUserUrl - Builds The Profile Url.
  *
  * @since 0.21.0

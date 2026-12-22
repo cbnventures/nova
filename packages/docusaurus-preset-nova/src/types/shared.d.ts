@@ -1837,3 +1837,117 @@ export type Shared_AnalyticsConsentFakeBrowser = {
   addEventListener: Shared_AnalyticsConsentFakeBrowser_AddEventListener;
   setTimeout: Shared_AnalyticsConsentFakeBrowser_SetTimeout;
 };
+
+/**
+ * Shared - Font Weight.
+ *
+ * @since 0.70.0
+ */
+export type Shared_FontWeight = number;
+
+/**
+ * Shared - Font Weights.
+ *
+ * @since 0.70.0
+ */
+export type Shared_FontWeights = Shared_FontWeight[];
+
+/**
+ * Shared - Font Family Request.
+ *
+ * @since 0.70.0
+ */
+export type Shared_FontFamilyRequest_Name = string;
+
+export type Shared_FontFamilyRequest_Weights = Shared_FontWeights;
+
+export type Shared_FontFamilyRequest = {
+  name: Shared_FontFamilyRequest_Name;
+  weights: Shared_FontFamilyRequest_Weights;
+};
+
+/**
+ * Shared - Google Font Face.
+ *
+ * @since 0.70.0
+ */
+export type Shared_GoogleFontFace_Family = string;
+
+export type Shared_GoogleFontFace_Style = string;
+
+export type Shared_GoogleFontFace_Weight = Shared_FontWeight;
+
+export type Shared_GoogleFontFace_Display = string;
+
+export type Shared_GoogleFontFace_Url = string;
+
+export type Shared_GoogleFontFace_UnicodeRange = string;
+
+export type Shared_GoogleFontFace = {
+  family: Shared_GoogleFontFace_Family;
+  style: Shared_GoogleFontFace_Style;
+  weight: Shared_GoogleFontFace_Weight;
+  display: Shared_GoogleFontFace_Display;
+  url: Shared_GoogleFontFace_Url;
+  unicodeRange: Shared_GoogleFontFace_UnicodeRange;
+};
+
+/**
+ * Shared - Self Hosted Font Face.
+ *
+ * @since 0.70.0
+ */
+export type Shared_SelfHostedFontFace_Family = string;
+
+export type Shared_SelfHostedFontFace_Style = string;
+
+export type Shared_SelfHostedFontFace_Weight = Shared_FontWeight;
+
+export type Shared_SelfHostedFontFace_Display = string;
+
+export type Shared_SelfHostedFontFace_UnicodeRange = string;
+
+export type Shared_SelfHostedFontFace_FileName = string;
+
+export type Shared_SelfHostedFontFace = {
+  family: Shared_SelfHostedFontFace_Family;
+  style: Shared_SelfHostedFontFace_Style;
+  weight: Shared_SelfHostedFontFace_Weight;
+  display: Shared_SelfHostedFontFace_Display;
+  unicodeRange: Shared_SelfHostedFontFace_UnicodeRange;
+  fileName: Shared_SelfHostedFontFace_FileName;
+};
+
+/**
+ * Shared - Self Hosted Font Faces.
+ *
+ * @since 0.70.0
+ */
+export type Shared_SelfHostedFontFaces = Shared_SelfHostedFontFace[];
+
+/**
+ * Shared - Self Hosted Font Rule.
+ *
+ * @since 0.70.0
+ */
+export type Shared_SelfHostedFontRule_Test = RegExp;
+
+export type Shared_SelfHostedFontRule_Include = string[];
+
+export type Shared_SelfHostedFontRule_Type = 'asset/resource';
+
+export type Shared_SelfHostedFontRule_Generator_Filename = string;
+
+export type Shared_SelfHostedFontRule_Generator_Emit = boolean;
+
+export type Shared_SelfHostedFontRule_Generator = {
+  filename: Shared_SelfHostedFontRule_Generator_Filename;
+  emit: Shared_SelfHostedFontRule_Generator_Emit;
+};
+
+export type Shared_SelfHostedFontRule = {
+  test: Shared_SelfHostedFontRule_Test;
+  include: Shared_SelfHostedFontRule_Include;
+  type: Shared_SelfHostedFontRule_Type;
+  generator: Shared_SelfHostedFontRule_Generator;
+};

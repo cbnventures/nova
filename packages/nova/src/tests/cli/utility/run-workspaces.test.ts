@@ -84,6 +84,7 @@ import type {
   Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_StopsSchedulingPendingTasksAfterInterruption_Returns,
   Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_StopsSchedulingPendingTasksAfterInterruption_RunPromise,
   Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_StopsSchedulingPendingTasksAfterInterruption_SigintListener,
+  Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_TreatsNpmDryRunAsADryRunWithoutExecutingScripts_Returns,
   Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_VerifiesCachedWorkspaceStateBeforeSkippingExecution_Returns,
   Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_VerifiesCachedWorkspaceStateBeforeSkippingExecution_RunBuild,
   Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_VerifiesCachedWorkspaceStateBeforeSkippingExecution_RunBuild_Returns,
@@ -616,6 +617,56 @@ describe('LibRunWorkspaces.run', async () => {
     strictEqual(outputAfter, outputBefore);
     strictEqual(infos[0], 'Planned 1 workspace task(s): @example/core#build');
     strictEqual(infos[1], 'Dry run complete. No workspace scripts were executed.');
+
+    return;
+  });
+
+  it('treats npm dry run as a dry run without executing scripts', async (): Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_TreatsNpmDryRunAsADryRunWithoutExecutingScripts_Returns => {
+    const projectRoot: Tests_Cli_Utility_RunWorkspaces_ProjectRoot = join(sandboxRoot, 'dependency-order');
+    const errors: Tests_Cli_Utility_RunWorkspaces_Errors = [];
+    const infos: Tests_Cli_Utility_RunWorkspaces_Infos = [];
+    const outputPath: Tests_Cli_Utility_RunWorkspaces_OutputPath = join(projectRoot, 'order.txt');
+    const outputBefore: Tests_Cli_Utility_RunWorkspaces_OutputBefore = await readFile(outputPath, 'utf-8');
+
+    process.chdir(projectRoot);
+
+    // "npm run check --dry-run" still runs the script; npm only sets this variable.
+    Reflect.set(process.env, 'npm_config_dry_run', 'true');
+
+    try {
+      const exitCode: Tests_Cli_Utility_RunWorkspaces_ExitCode = await LibRunWorkspaces.run({
+        task: 'build',
+        buffer: undefined,
+        concurrency: undefined,
+        continueOnError: undefined,
+        dryRun: undefined,
+        excludeWorkspace: undefined,
+        nodeEnv: undefined,
+        scriptArgs: undefined,
+        workspace: ['@example/core'],
+        printError: (message) => {
+          errors.push(message);
+
+          return;
+        },
+        printInfo: (message) => {
+          infos.push(message);
+
+          return;
+        },
+        printWarn: () => undefined,
+        writeStderr: () => undefined,
+        writeStdout: () => undefined,
+      });
+      const outputAfter: Tests_Cli_Utility_RunWorkspaces_OutputAfter = await readFile(outputPath, 'utf-8');
+
+      strictEqual(exitCode, 0, errors.join('\n'));
+      strictEqual(outputAfter, outputBefore);
+      strictEqual(infos[0], 'Planned 1 workspace task(s): @example/core#build');
+      strictEqual(infos[1], 'Dry run complete. No workspace scripts were executed.');
+    } finally {
+      Reflect.deleteProperty(process.env, 'npm_config_dry_run');
+    }
 
     return;
   });

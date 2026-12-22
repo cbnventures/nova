@@ -250,6 +250,13 @@ export type Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_StopsSchedulingP
 export type Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_StopsSchedulingPendingTasksAfterInterruption_ForbiddenOutputExists = boolean;
 
 /**
+ * Tests - CLI - Utility - Run Workspaces - Run - Treats Npm Dry Run As A Dry Run Without Executing Scripts.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Cli_Utility_RunWorkspaces_LibRunWorkspacesRun_TreatsNpmDryRunAsADryRunWithoutExecutingScripts_Returns = Promise<void>;
+
+/**
  * Tests - CLI - Utility - Run Workspaces - Run - Verifies Cached Workspace State Before Skipping Execution.
  *
  * @since 0.32.0

@@ -10,7 +10,7 @@ import {
 import { registerScaffoldTeardown } from '../../lib/scaffold-teardown.mjs';
 
 /**
- * Tests - CLI - Scaffold Teardown - Scaffold Teardown.
+ * Tests - Lib - Scaffold Teardown - Scaffold Teardown.
  *
  * Verifies one-shot SIGINT/SIGTERM teardown stops an owned Docker engine and
  * removes the temporary scaffold directory once without double-running cleanup.

@@ -14,7 +14,6 @@ import { generateCookieGateDemoClientModule } from './lib/cookie-gate-demo-modul
 import { resolveCookieGatePrivacyPolicy } from './lib/cookie-gate-policy.js';
 import { Runner as LibCssGenerator } from './lib/css-generator.js';
 import { filterPresetThemeFile } from './lib/filter-preset-theme-file.js';
-import { buildGoogleFontsUrl } from './lib/google-fonts-url.js';
 import {
   loadCommonJsModule,
   resolveModulePath,
@@ -24,6 +23,11 @@ import { generateProgressBarClientModule } from './lib/progress-bar.js';
 import { createProseShieldPlugin } from './lib/prose-shield.js';
 import { serializeJsonLd } from './lib/safe-json-ld.js';
 import { buildSearchIndex } from './lib/search/indexer.js';
+import {
+  buildSelfHostedFontRule,
+  excludeSelfHostedFontsFromInlining,
+  prepareSelfHostedFonts,
+} from './lib/self-hosted-fonts.js';
 import { Runner as LibTranslations } from './lib/translations.js';
 import { configureWebpackCache } from './lib/webpack-cache.js';
 import { resolvePreset } from './options.js';
@@ -80,6 +84,7 @@ import type {
   Index_Runner_Default_ConfigurePostCss_RtlPlugin,
   Index_Runner_Default_ConfigurePostCss_StylesDirectory,
   Index_Runner_Default_ConfigureWebpack_Config,
+  Index_Runner_Default_ConfigureWebpack_IsServer,
   Index_Runner_Default_ContentLoaded_Actions,
   Index_Runner_Default_ContentLoaded_Args,
   Index_Runner_Default_Context,
@@ -111,6 +116,7 @@ import type {
   Index_Runner_Default_GeneratedCss,
   Index_Runner_Default_GeneratedCssDirectory,
   Index_Runner_Default_GeneratedCssPath,
+  Index_Runner_Default_GeneratedFontsPath,
   Index_Runner_Default_GeneratedProgressBar,
   Index_Runner_Default_GeneratedProgressBarPath,
   Index_Runner_Default_GetClientModules_ClientModules,
@@ -120,7 +126,6 @@ import type {
   Index_Runner_Default_GetDefaultCodeTranslationMessages_NovaTranslationsDirPath,
   Index_Runner_Default_GetDefaultCodeTranslationMessages_ThemeCommonMessages,
   Index_Runner_Default_GetDefaultCodeTranslationMessages_ThemeNovaMessages,
-  Index_Runner_Default_GoogleFontsUrl,
   Index_Runner_Default_I18nConfig,
   Index_Runner_Default_InjectHtmlTags_AnnouncementBarScript,
   Index_Runner_Default_InjectHtmlTags_BannerScriptAttributes,
@@ -150,6 +155,7 @@ import type {
   Index_Runner_Default_ResolvedPreset,
   Index_Runner_Default_Returns,
   Index_Runner_Default_SearchConfig,
+  Index_Runner_Default_SelfHostedFontsDirectory,
   Index_Runner_Default_SiteConfig,
   Index_Runner_Default_SiteDirectory,
   Index_Runner_Default_SiteStorage,
@@ -199,23 +205,9 @@ export class Runner {
 
     writeFileSync(generatedCssPath, generatedCss, 'utf-8');
 
-    const googleFontsUrl: Index_Runner_Default_GoogleFontsUrl = buildGoogleFontsUrl(
-      [
-        {
-          name: resolvedPreset['fonts']['display'],
-          axis: 'wght@400;600;700',
-        },
-        {
-          name: resolvedPreset['fonts']['body'],
-          axis: 'wght@400;500;700',
-        },
-        {
-          name: resolvedPreset['fonts']['code'],
-          axis: 'wght@400;500',
-        },
-      ],
-      'block',
-    );
+    // Fonts are downloaded when content loads and served from the build, so visitors never contact Google.
+    const generatedFontsPath: Index_Runner_Default_GeneratedFontsPath = resolve(generatedCssDirectory, 'nova-fonts.css');
+    const selfHostedFontsDirectory: Index_Runner_Default_SelfHostedFontsDirectory = resolve(generatedCssDirectory, 'fonts');
 
     const presetName: Index_Runner_Default_PresetName = options['preset'];
     const currentFilePath: Index_Runner_Default_CurrentFilePath = fileURLToPath(import.meta.url);
@@ -393,6 +385,7 @@ export class Runner {
           cssUtilitiesPath,
           cssEmbedPath,
           generatedCssPath,
+          generatedFontsPath,
           ...cssBlockFiles,
           ...cssThemeFiles,
           cssPresetPath,
@@ -424,40 +417,16 @@ export class Runner {
       /**
        * Index - Docusaurus Theme Nova - Default - Inject HTML Tags.
        *
-       * Returns head tags for Google Fonts and pre-body tags for inline
-       * scripts that initialize color mode, announcement bar dismiss
-       * state, data attribute query strings, and preset variants.
+       * Returns head tags for the CookieGate banner and pre-body scripts for
+       * color mode, announcement bar, query string, and preset variant setup.
+       * Fonts are self-hosted, so no tag points at Google Fonts.
        *
        * @returns {Index_Runner_Default_Returns_InjectHtmlTags}
        *
        * @since 0.15.0
        */
       injectHtmlTags() {
-        const headTags: Index_Runner_Default_InjectHtmlTags_HeadTags = [
-          {
-            tagName: 'link',
-            attributes: {
-              rel: 'preconnect',
-              href: 'https://fonts.googleapis.com',
-            },
-          },
-          {
-            tagName: 'link',
-            attributes: {
-              rel: 'preconnect',
-              href: 'https://fonts.gstatic.com',
-              crossorigin: 'anonymous',
-            },
-          },
-
-          {
-            tagName: 'link',
-            attributes: {
-              rel: 'stylesheet',
-              href: googleFontsUrl,
-            },
-          },
-        ];
+        const headTags: Index_Runner_Default_InjectHtmlTags_HeadTags = [];
 
         if (cookieGateServer !== undefined) {
           const bannerScriptAttributes: Index_Runner_Default_InjectHtmlTags_BannerScriptAttributes = {
@@ -564,19 +533,25 @@ export class Runner {
       /**
        * Index - Docusaurus Theme Nova - Default - Configure Webpack.
        *
-       * Registers the Nova asset alias and prevents persistent cache files by
-       * default. Development uses memory caching, production disables caching,
-       * and an explicit opt-in leaves Docusaurus's cache configuration intact.
+       * Registers the Nova asset alias, emits self-hosted fonts as separate
+       * files, and prevents persistent cache files unless the site opts in.
        *
-       * @param {Index_Runner_Default_ConfigureWebpack_Config} config - Config.
+       * @param {Index_Runner_Default_ConfigureWebpack_Config}   config   - Config.
+       * @param {Index_Runner_Default_ConfigureWebpack_IsServer} isServer - Is server.
        *
        * @returns {Index_Runner_Default_ReturnsConfigureWebpackReturns}
        *
        * @since 0.15.0
        */
-      configureWebpack(config: Index_Runner_Default_ConfigureWebpack_Config) {
+      configureWebpack(config: Index_Runner_Default_ConfigureWebpack_Config, isServer?: Index_Runner_Default_ConfigureWebpack_IsServer) {
+        // Docusaurus inlines font files under 10 KB, which would put small subsets into every page's CSS.
+        excludeSelfHostedFontsFromInlining(config, selfHostedFontsDirectory);
+
         return {
           ...configureWebpackCache(config['mode'], persistentCache),
+          module: {
+            rules: [buildSelfHostedFontRule(selfHostedFontsDirectory, isServer === true)],
+          },
           resolve: {
             alias: {
               '@nova-assets': assetsDirectory,
@@ -680,8 +655,9 @@ export class Runner {
       /**
        * Index - Docusaurus Theme Nova - Default - Content Loaded.
        *
-       * Registers the /search route pointing to the SearchPage theme
-       * component when search is enabled in the plugin options.
+       * Downloads the configured fonts into the site's `.docusaurus` folder
+       * (or reuses the cached copies) and writes their `@font-face` rules,
+       * then registers the /search route when search is enabled.
        *
        * @param {Index_Runner_Default_ContentLoaded_Args} args - Args.
        *
@@ -691,6 +667,12 @@ export class Runner {
        */
       async contentLoaded(args: Index_Runner_Default_ContentLoaded_Args) {
         const actions: Index_Runner_Default_ContentLoaded_Actions = args['actions'];
+
+        await prepareSelfHostedFonts({
+          fonts: resolvedPreset['fonts'],
+          fontsDirectory: selfHostedFontsDirectory,
+          stylesheetPath: generatedFontsPath,
+        });
 
         if (searchConfig !== undefined && searchConfig !== false) {
           actions.addRoute({

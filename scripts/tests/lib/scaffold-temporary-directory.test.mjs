@@ -15,7 +15,7 @@ import {
 } from '../../lib/scaffold-temporary-directory.mjs';
 
 /**
- * Tests - CLI - Scaffold Temporary Directory - Scaffold Temporary Directory.
+ * Tests - Lib - Scaffold Temporary Directory - Scaffold Temporary Directory.
  *
  * Locks the scaffold smoke harness to one canonical path spelling and verifies
  * its Windows-friendly recursive cleanup contract.

@@ -2,6 +2,8 @@ import { parseArgs } from 'node:util';
 
 import { createJiti } from 'jiti';
 
+import { isMainModule } from './lib/is-main-module.mjs';
+
 /**
  * Nova Run Scripts - TypeScript Loader.
  *
@@ -17,26 +19,47 @@ const typescriptLoader = createJiti(import.meta.url, {
 });
 
 /**
+ * Nova Run Scripts - TypeScript Module Loader.
+ *
+ * The one loader method the script calls, so tests can pass a loader that
+ * returns a stand-in module instead of the TypeScript source.
+ *
+ * @typedef {{
+ *   import: (id: string) => Promise<unknown>,
+ * }} NovaRunScriptsTypescriptModuleLoader
+ *
+ * @since 0.0.0
+ */
+
+/**
  * Nova Run Scripts - Nova Run Scripts.
  *
  * Parses repository-only arguments and delegates every script-running behavior
  * to the same pre-build-safe implementation used by Nova's public CLI.
  *
+ * @param {string[]}                             [args]   - Args.
+ * @param {NovaRunScriptsTypescriptModuleLoader} [loader] - Loader.
+ *
  * @returns {Promise<void>}
  *
  * @since 0.0.0
  */
-async function novaRunScripts() {
+export async function novaRunScripts(args = process.argv.slice(2), loader = typescriptLoader) {
   const runScriptsModule = /** @type {typeof import('../packages/nova/src/lib/run-scripts.ts')} */ (
-    await typescriptLoader.import('../packages/nova/src/lib/run-scripts.ts')
+    await loader.import('../packages/nova/src/lib/run-scripts.ts')
   );
   const runScriptsRunner = runScriptsModule['Runner'];
   const parsedArgs = parseArgs({
+    args,
     allowPositionals: true,
     options: {
       'buffer': {
         type: 'string',
         short: 'b',
+      },
+      'dry-run': {
+        type: 'boolean',
+        short: 'd',
       },
       'node-env': {
         type: 'string',
@@ -59,10 +82,12 @@ async function novaRunScripts() {
   const pattern = positionals[0];
   const buffer = (typeof bufferValue === 'string') ? bufferValue : undefined;
   const nodeEnv = (typeof nodeEnvValue === 'string') ? nodeEnvValue : undefined;
+  const dryRun = (values['dry-run'] === true) ? true : undefined;
   const parallel = (values['parallel'] === true) ? true : undefined;
   const sequential = (values['sequential'] === true) ? true : undefined;
   const exitCode = await runScriptsRunner.run({
     buffer,
+    dryRun,
     nodeEnv,
     parallel,
     pattern,
@@ -171,4 +196,6 @@ function writeStdout(message) {
   return;
 }
 
-await novaRunScripts();
+if (isMainModule(import.meta.url) === true) {
+  await novaRunScripts();
+}

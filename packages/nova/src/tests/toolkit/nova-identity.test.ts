@@ -1,4 +1,5 @@
 import {
+  deepStrictEqual,
   ok,
   strictEqual,
   throws,
@@ -74,6 +75,11 @@ import type {
   Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_UsesARootBaseUrlForRootDocumentation_Identity,
   Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_UsesARootBaseUrlForRootDocumentation_TemporaryDirectory,
   Tests_Toolkit_NovaIdentity_NovaIdentityForDocs_UsesARootBaseUrlForRootDocumentation_Url,
+  Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_Identity,
+  Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_TemporaryDirectory,
+  Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_Title,
+  Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_KeepsIdentityValuesOverDefaults_Identity,
+  Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_KeepsIdentityValuesOverDefaults_TemporaryDirectory,
   Tests_Toolkit_NovaIdentity_NovaIdentityGithubUserUrl_BuildsTheProfileUrl_Url,
   Tests_Toolkit_NovaIdentity_NovaIdentityNormalizeRepoUrl_StripsTheGitPrefixAndSuffix_Url,
   Tests_Toolkit_NovaIdentity_NovaIdentityStripTrailingSlash_RemovesASingleTrailingSlash_Url,
@@ -519,6 +525,100 @@ describe('NovaIdentity.forDocs', () => {
 
     strictEqual(url, undefined);
     strictEqual(baseUrl, undefined);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Toolkit - Nova Identity - For Docs With Defaults.
+ *
+ * @since 0.70.0
+ */
+describe('NovaIdentity.forDocsWithDefaults', () => {
+  it('fills missing fields with the given defaults', () => {
+    const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
+    writeFileSync(join(temporaryDirectory, 'nova.config.json'), '{}');
+
+    const identity: Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_Identity = new NovaIdentity(temporaryDirectory);
+    const title: Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_FillsMissingFieldsWithTheGivenDefaults_Title = identity.forDocsWithDefaults({
+      title: '',
+      url: '',
+      baseUrl: '/',
+      metaDescription: '',
+    })['title'];
+
+    strictEqual(title, '');
+    deepStrictEqual(identity.forDocsWithDefaults({
+      title: 'Default Title',
+      tagline: 'Documentation',
+      url: 'https://www.example.com',
+      baseUrl: '/',
+      organizationName: 'your-org',
+      projectName: 'your-project',
+      metaDescription: 'Default description.',
+    }), {
+      ...identity.forDocs(),
+      title: 'Default Title',
+      tagline: 'Documentation',
+      url: 'https://www.example.com',
+      baseUrl: '/',
+      organizationName: 'your-org',
+      projectName: 'your-project',
+      metaDescription: 'Default description.',
+    });
+
+    return;
+  });
+
+  it('keeps identity values over defaults', () => {
+    const temporaryDirectory: Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_KeepsIdentityValuesOverDefaults_TemporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-identity-'));
+
+    tempDirs.push(temporaryDirectory);
+
+    writeFileSync(join(temporaryDirectory, 'nova.config.json'), JSON.stringify({
+      project: {
+        name: {
+          title: 'Fixture',
+          slug: 'fixture',
+        },
+        description: {
+          short: 'Fixture tagline.',
+        },
+      },
+      github: {
+        owner: 'fixture-org',
+      },
+      urls: {
+        documentation: 'https://docs.fixture.example/guide/',
+      },
+    }));
+
+    const identity: Tests_Toolkit_NovaIdentity_NovaIdentityForDocsWithDefaults_KeepsIdentityValuesOverDefaults_Identity = new NovaIdentity(temporaryDirectory);
+
+    deepStrictEqual(identity.forDocsWithDefaults({
+      title: 'Default Title',
+      tagline: 'Documentation',
+      url: 'https://www.example.com',
+      baseUrl: '/',
+      organizationName: 'your-org',
+      projectName: 'your-project',
+      metaDescription: '',
+    }), {
+      ...identity.forDocs(),
+      title: 'Fixture',
+      tagline: 'Fixture tagline.',
+      url: 'https://docs.fixture.example',
+      baseUrl: '/guide/',
+      organizationName: 'fixture-org',
+      projectName: 'fixture',
+      metaDescription: 'Fixture tagline.',
+    });
 
     return;
   });

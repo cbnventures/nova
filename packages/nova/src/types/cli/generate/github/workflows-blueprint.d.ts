@@ -34,6 +34,8 @@ import type {
   Shared_BlueprintPublishTargetContext,
   Shared_BlueprintStep,
   Shared_BlueprintSteps,
+  Shared_BlueprintStoreNameRules,
+  Shared_BlueprintStoreNameSource,
   Shared_BlueprintSummaryRow,
   Shared_BlueprintSummaryRows,
   Shared_BlueprintTrigger,
@@ -102,6 +104,8 @@ import type {
  */
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Workflow = Shared_BlueprintWorkflow;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Rules = Shared_BlueprintStoreNameRules;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Returns = void;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_ExpressionPattern = RegExp;
@@ -122,6 +126,8 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_S
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Name = string | undefined;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_RequiredNames = Set<string>;
+
 /**
  * CLI - Generate - GitHub - Workflows Blueprint - Add Workflow Summary.
  *
@@ -138,6 +144,8 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_Sum
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_Outputs = Shared_BlueprintJobOutputs;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_SummaryStep = Shared_BlueprintStep;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_HasTagInput = boolean;
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint - App Build Values.
@@ -784,6 +792,8 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPfsenseTarget_Rel
  */
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_References = Map<string, string>;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_RequiredNames = Set<string>;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Returns = Shared_BlueprintStep;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Names = string[];
@@ -881,6 +891,8 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasContai
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasPfsenseTarget = boolean;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasSynologyTarget = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasTagInput = boolean;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ContainerPlatforms = Shared_BlueprintConfigWorkflow_ContainerPlatforms;
 
@@ -1213,6 +1225,8 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowRunTrigge
  */
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Jobs = Shared_BlueprintJobs;
 
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_HasTagInput = boolean;
+
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Returns = Shared_BlueprintJob;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Env = Shared_BlueprintEnvMap;
@@ -1237,6 +1251,33 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJo
  * @since 0.26.0
  */
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CheckImmutableContainerTagsRun_Returns = string;
+
+/**
+ * CLI - Generate - GitHub - Workflows Blueprint - Collect Store Name Rules.
+ *
+ * @since 0.70.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Entry = Shared_BlueprintConfigWorkflow;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Returns = Shared_BlueprintStoreNameRules;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Required = Set<string>;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Optional = Set<string>;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_TemplateMetadata = Lib_WorkflowTemplates_Entry | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Sources = Shared_BlueprintStoreNameSource[];
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_TargetMetadata = Shared_WorkflowTemplateTarget | undefined;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_VariableName = Shared_WorkflowTemplateVariableName;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_VariableMeta = Shared_WorkflowTemplateVariable;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_MappedName = unknown;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Names = string[];
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint - Corepack Bootstrap Run.
@@ -1573,6 +1614,19 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_InstallPackagesRun_Pac
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_InstallPackagesRun_Returns = string;
 
 /**
+ * CLI - Generate - GitHub - Workflows Blueprint - Is Required Store Name.
+ *
+ * @since 0.70.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Name = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Rules = Shared_BlueprintStoreNameRules;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Returns = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_IsOptional = boolean;
+
+/**
  * CLI - Generate - GitHub - Workflows Blueprint - Merge Container Artifacts Run.
  *
  * @since 0.39.0
@@ -1619,6 +1673,19 @@ export type Cli_Generate_Github_WorkflowsBlueprint_Runner_PushCoverageBadgeRun_R
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_Quote_Value = string;
 
 export type Cli_Generate_Github_WorkflowsBlueprint_Runner_Quote_Returns = string;
+
+/**
+ * CLI - Generate - GitHub - Workflows Blueprint - Release Version Expression.
+ *
+ * @since 0.70.0
+ */
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_HasTagInput = boolean;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Fallback = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Returns = string;
+
+export type Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Sources = string[];
 
 /**
  * CLI - Generate - GitHub - Workflows Blueprint.

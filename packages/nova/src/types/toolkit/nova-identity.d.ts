@@ -252,6 +252,149 @@ export type Toolkit_NovaIdentity_Runner_ForDocs_Returns = {
 };
 
 /**
+ * Toolkit - Nova Identity - For Docs With Defaults.
+ *
+ * @since 0.70.0
+ */
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_Title = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_Tagline = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_Url = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_BaseUrl = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_OrganizationName = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_ProjectName = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_MetaDescription = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults = {
+  title: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_Title;
+  tagline?: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_Tagline;
+  url: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_Url;
+  baseUrl: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_BaseUrl;
+  organizationName?: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_OrganizationName;
+  projectName?: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_ProjectName;
+  metaDescription: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults_MetaDescription;
+};
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Title = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_ProjectName = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_OrganizationName = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Tagline = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Url = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_BaseUrl = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Logo = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_MetaDescription = string;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Copyright = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_EditUrl = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Repository = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Github = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Npm = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Bugs = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Documentation = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_PrivacyPolicy = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_TermsOfUse = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Funding = string[];
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns = {
+  title: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Title;
+  projectName: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_ProjectName;
+  organizationName: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_OrganizationName;
+  tagline: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Tagline;
+  url: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Url;
+  baseUrl: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_BaseUrl;
+  logo: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Logo;
+  metaDescription: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_MetaDescription;
+  copyright: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Copyright;
+  editUrl: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_EditUrl;
+  repository: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Repository;
+  github: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Github;
+  npm: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Npm;
+  bugs: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Bugs;
+  documentation: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Documentation;
+  privacyPolicy: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_PrivacyPolicy;
+  termsOfUse: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_TermsOfUse;
+  funding: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns_Funding;
+};
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Title = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_ProjectName = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_OrganizationName = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Tagline = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Url = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_BaseUrl = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Logo = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_MetaDescription = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Copyright = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_EditUrl = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Repository = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Github = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Npm = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Bugs = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Documentation = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_PrivacyPolicy = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_TermsOfUse = string | undefined;
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Funding = string[];
+
+export type Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs = {
+  title: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Title;
+  projectName: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_ProjectName;
+  organizationName: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_OrganizationName;
+  tagline: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Tagline;
+  url: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Url;
+  baseUrl: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_BaseUrl;
+  logo: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Logo;
+  metaDescription: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_MetaDescription;
+  copyright: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Copyright;
+  editUrl: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_EditUrl;
+  repository: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Repository;
+  github: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Github;
+  npm: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Npm;
+  bugs: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Bugs;
+  documentation: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Documentation;
+  privacyPolicy: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_PrivacyPolicy;
+  termsOfUse: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_TermsOfUse;
+  funding: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs_Funding;
+};
+
+/**
  * Toolkit - Nova Identity - Github User Url.
  *
  * @since 0.21.0

@@ -524,6 +524,20 @@ export type Tests_Lib_Utility_IsFileIdentical_ReturnsTrueWhenStringContentMatche
 export type Tests_Lib_Utility_IsFileIdentical_ReturnsTrueWhenStringContentMatchesFile_Result = boolean;
 
 /**
+ * Tests - Lib - Utility - IsNpmDryRun - DetectsTheValueNpmSetsForDryRun.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Lib_Utility_IsNpmDryRun_DetectsTheValueNpmSetsForDryRun_Result = boolean;
+
+/**
+ * Tests - Lib - Utility - IsNpmDryRun - IgnoresUnsetAndFalseValues.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Lib_Utility_IsNpmDryRun_IgnoresUnsetAndFalseValues_Result = boolean;
+
+/**
  * Tests - Lib - Utility - IsPlainObject - ReturnsFalseForArray.
  *
  * @since 0.12.0

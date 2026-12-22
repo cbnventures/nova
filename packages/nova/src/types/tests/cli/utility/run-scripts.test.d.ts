@@ -105,6 +105,21 @@ export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreservesTheInh
 export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreservesTheInheritedEnvironmentWhenNodeEnvIsOmitted_Output = string;
 
 /**
+ * Tests - CLI - Utility - Run Scripts - Run - Previews Matched Scripts Without Running Them With Dry Run.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_ProjectRoot = string;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_PackageJson = string;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_PackageJsonPath = string;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_RealProjectRoot = string;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_OutputExists = boolean;
+
+/**
  * Tests - CLI - Utility - Run Scripts - Run - Produces Prefixed Output In Parallel Mode.
  *
  * @since 0.14.0
@@ -302,6 +317,25 @@ export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_SummarizesEvery
 export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_SummarizesEveryParallelFailure_OriginalStderrWrite = typeof process.stderr.write;
 
 export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_SummarizesEveryParallelFailure_Summary = string;
+
+/**
+ * Tests - CLI - Utility - Run Scripts - Run - Treats Npm Dry Run As A Dry Run Without Running Scripts.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_ProjectRoot = string;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_Infos = string[];
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_PackageJson = string;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_PackageJsonPath = string;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_RealProjectRoot = string;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_ExitCode = number;
+
+export type Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_OutputExists = boolean;
 
 /**
  * Tests - CLI - Utility - Run Scripts - Run - Warns When No Scripts Match The Pattern.

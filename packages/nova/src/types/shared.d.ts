@@ -2839,6 +2839,8 @@ export type Shared_BlueprintPublishTargetContext_DockerHub = Shared_NovaConfig_D
 
 export type Shared_BlueprintPublishTargetContext_TagPushPrereleaseExpression = string;
 
+export type Shared_BlueprintPublishTargetContext_HasTagInput = true;
+
 export type Shared_BlueprintPublishTargetContext = {
   workingDir: Shared_BlueprintPublishTargetContext_WorkingDir;
   artifactName: Shared_BlueprintPublishTargetContext_ArtifactName;
@@ -2853,6 +2855,7 @@ export type Shared_BlueprintPublishTargetContext = {
   timeoutMinutes: Shared_BlueprintPublishTargetContext_TimeoutMinutes;
   dockerHub?: Shared_BlueprintPublishTargetContext_DockerHub;
   tagPushPrereleaseExpression?: Shared_BlueprintPublishTargetContext_TagPushPrereleaseExpression;
+  hasTagInput?: Shared_BlueprintPublishTargetContext_HasTagInput;
 };
 
 /**
@@ -3547,12 +3550,15 @@ export type Shared_RunScriptsOptions_Buffer = string | undefined;
 
 export type Shared_RunScriptsOptions_NodeEnv = string | undefined;
 
+export type Shared_RunScriptsOptions_DryRun = true | undefined;
+
 export type Shared_RunScriptsOptions = {
   pattern?: Shared_RunScriptsOptions_Pattern;
   sequential?: Shared_RunScriptsOptions_Sequential;
   parallel?: Shared_RunScriptsOptions_Parallel;
   buffer?: Shared_RunScriptsOptions_Buffer;
   nodeEnv?: Shared_RunScriptsOptions_NodeEnv;
+  dryRun?: Shared_RunScriptsOptions_DryRun;
 };
 
 /**
@@ -5577,4 +5583,32 @@ export type Shared_CargoManifestPlan = {
   crateNames: Shared_CargoManifestPlan_CrateNames;
   staleLockEntries: Shared_CargoManifestPlan_StaleLockEntries;
   writes: Shared_CargoManifestPlan_Writes;
+};
+
+/**
+ * Shared - Blueprint Store Name Rules.
+ *
+ * @since 0.70.0
+ */
+export type Shared_BlueprintStoreNameRules_Required = string[];
+
+export type Shared_BlueprintStoreNameRules_Optional = string[];
+
+export type Shared_BlueprintStoreNameRules = {
+  required: Shared_BlueprintStoreNameRules_Required;
+  optional: Shared_BlueprintStoreNameRules_Optional;
+};
+
+/**
+ * Shared - Blueprint Store Name Source.
+ *
+ * @since 0.70.0
+ */
+export type Shared_BlueprintStoreNameSource_Variables = Shared_WorkflowTemplateVariables;
+
+export type Shared_BlueprintStoreNameSource_Settings = Shared_NovaConfigWorkflow_With;
+
+export type Shared_BlueprintStoreNameSource = {
+  variables: Shared_BlueprintStoreNameSource_Variables;
+  settings: Shared_BlueprintStoreNameSource_Settings;
 };

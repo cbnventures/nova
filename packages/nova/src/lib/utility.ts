@@ -185,6 +185,9 @@ import type {
   Lib_Utility_IsIgnoredFile_Returns,
   Lib_Utility_IsIgnoredFile_StrippedPattern,
   Lib_Utility_IsIgnoredFile_Suffix,
+  Lib_Utility_IsNpmDryRun_NormalizedValue,
+  Lib_Utility_IsNpmDryRun_Returns,
+  Lib_Utility_IsNpmDryRun_Value,
   Lib_Utility_IsPlainObject_Prototype,
   Lib_Utility_IsPlainObject_TypeGuard,
   Lib_Utility_IsPlainObject_Value,
@@ -1100,6 +1103,33 @@ export function isIgnoredFile(filename: Lib_Utility_IsIgnoredFile_Filename, igno
   }
 
   return false;
+}
+
+/**
+ * Lib - Utility - Is npm Dry Run.
+ *
+ * Reports whether npm was asked for a dry run. "npm run <script> --dry-run"
+ * still runs the script and only sets "npm_config_dry_run", so script runners
+ * check this value to avoid starting real work.
+ *
+ * @param {Lib_Utility_IsNpmDryRun_Value} value - Value.
+ *
+ * @returns {Lib_Utility_IsNpmDryRun_Returns}
+ *
+ * @since 0.70.0
+ */
+export function isNpmDryRun(value: Lib_Utility_IsNpmDryRun_Value): Lib_Utility_IsNpmDryRun_Returns {
+  if (value === undefined) {
+    return false;
+  }
+
+  const normalizedValue: Lib_Utility_IsNpmDryRun_NormalizedValue = value.trim().toLowerCase();
+
+  return (
+    normalizedValue !== ''
+    && normalizedValue !== 'false'
+    && normalizedValue !== '0'
+  );
 }
 
 /**

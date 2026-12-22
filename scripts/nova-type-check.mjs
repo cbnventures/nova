@@ -2,6 +2,8 @@ import { parseArgs } from 'node:util';
 
 import { createJiti } from 'jiti';
 
+import { isMainModule } from './lib/is-main-module.mjs';
+
 /**
  * Nova Type Check - TypeScript Loader.
  *
@@ -17,21 +19,38 @@ const typescriptLoader = createJiti(import.meta.url, {
 });
 
 /**
+ * Nova Type Check - TypeScript Module Loader.
+ *
+ * The one loader method the script calls, so tests can pass a loader that
+ * returns a stand-in module instead of the TypeScript source.
+ *
+ * @typedef {{
+ *   import: (id: string) => Promise<unknown>,
+ * }} NovaTypeCheckTypescriptModuleLoader
+ *
+ * @since 0.0.0
+ */
+
+/**
  * Nova Type Check - Nova Type Check.
  *
  * Parses the repository-only command arguments and delegates all TypeScript
  * project behavior to the same pre-build-safe module used by Nova's public CLI.
  *
+ * @param {string[]}                            [args]   - Args.
+ * @param {NovaTypeCheckTypescriptModuleLoader} [loader] - Loader.
+ *
  * @returns {Promise<void>}
  *
  * @since 0.0.0
  */
-async function novaTypeCheck() {
+export async function novaTypeCheck(args = process.argv.slice(2), loader = typescriptLoader) {
   const typeCheckModule = /** @type {typeof import('../packages/nova/src/lib/type-check.ts')} */ (
-    await typescriptLoader.import('../packages/nova/src/lib/type-check.ts')
+    await loader.import('../packages/nova/src/lib/type-check.ts')
   );
   const runTypeCheck = typeCheckModule['runTypeCheck'];
   const parsedArgs = parseArgs({
+    args,
     options: {
       'project': {
         type: 'string',
@@ -97,4 +116,6 @@ function printInfo(message) {
   return;
 }
 
-await novaTypeCheck();
+if (isMainModule(import.meta.url) === true) {
+  await novaTypeCheck();
+}

@@ -5,13 +5,6 @@ import type {
 } from '../shared.d.ts';
 
 /**
- * Lib - Cookie Gate Policy - Auto Detect Candidates.
- *
- * @since 0.66.0
- */
-export type Lib_CookieGatePolicy_AutoDetectCandidates = string[];
-
-/**
  * Lib - Cookie Gate Policy - Month Map.
  *
  * @since 0.66.0
@@ -264,19 +257,11 @@ export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_DefaultLocale = 
 
 export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_PrivacyPolicyOption = NovaPresetCookieGateServerPrivacyPolicy | undefined;
 
-export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_IsExplicit = boolean;
-
-export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_TargetRelativePath = string | undefined;
+export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_TargetRelativePath = string;
 
 export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_ExplicitTitle = string | undefined;
 
 export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_ExplicitLastUpdated = string | undefined;
-
-export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateLocalizedRel = string | undefined;
-
-export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateLocalizedPath = string | undefined;
-
-export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateDefaultPath = string;
 
 export type Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_DefaultPath = string;
 

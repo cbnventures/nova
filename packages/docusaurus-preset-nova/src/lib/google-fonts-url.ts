@@ -29,8 +29,8 @@ const baseUrl: Lib_GoogleFontsUrl_BaseUrl = 'https://fonts.googleapis.com/css2';
  * Lib - Google Fonts URL - Build Google Fonts URL.
  *
  * Constructs a Google Fonts CSS API URL from a list of `{name, axis}` pairs,
- * URL-encoding spaces in family names and appending a `display=<display>`
- * query parameter for the font-display strategy.
+ * percent-encoding family names (spaces become `+`) and appending a
+ * `display=<display>` query parameter for the font-display strategy.
  *
  * @param {Lib_GoogleFontsUrl_BuildGoogleFontsUrl_Families} families - Families.
  * @param {Lib_GoogleFontsUrl_BuildGoogleFontsUrl_Display}  display  - Display.
@@ -46,7 +46,8 @@ export function buildGoogleFontsUrl(families: Lib_GoogleFontsUrl_BuildGoogleFont
    * Lib - Google Fonts URL - Build Google Fonts URL - Build Family Part.
    *
    * Builds a single `family=<name>:<axis>` query segment for one font
-   * family, URL-encoding spaces in the family name before joining.
+   * family, percent-encoding each word of the family name and joining the
+   * words with `+`.
    *
    * @param {Lib_GoogleFontsUrl_BuildGoogleFontsUrl_Family} family - Family.
    *
@@ -57,7 +58,7 @@ export function buildGoogleFontsUrl(families: Lib_GoogleFontsUrl_BuildGoogleFont
    * @since 0.21.0
    */
   const buildFamilyPart: Lib_GoogleFontsUrl_BuildGoogleFontsUrl_BuildFamilyPart = (family: Lib_GoogleFontsUrl_BuildGoogleFontsUrl_Family): Lib_GoogleFontsUrl_BuildGoogleFontsUrl_BuildFamilyPart_Returns => {
-    const encodedName: Lib_GoogleFontsUrl_BuildGoogleFontsUrl_BuildFamilyPart_EncodedName = family['name'].replace(spacePattern, '+');
+    const encodedName: Lib_GoogleFontsUrl_BuildGoogleFontsUrl_BuildFamilyPart_EncodedName = family['name'].split(spacePattern).map((word) => encodeURIComponent(word)).join('+');
 
     return `family=${encodedName}:${family['axis']}`;
   };

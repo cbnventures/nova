@@ -29,6 +29,11 @@ describe('Site config', () => {
     deepStrictEqual(presetOptions['cookieGate'], {
       endpoint: 'https://crumbs.cbnventures.io',
       bannerId: 'nova',
+      privacyPolicy: {
+        path: 'src/pages/website-privacy.mdx',
+        title: 'Website Privacy Addendum',
+        lastUpdated: '2026-12-22',
+      },
     });
 
     deepStrictEqual(presetOptions['analytics'], {

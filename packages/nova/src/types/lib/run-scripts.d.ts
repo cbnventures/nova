@@ -3,6 +3,7 @@ import type { ChildProcess, ChildProcessWithoutNullStreams } from 'node:child_pr
 import type {
   Shared_CorepackSpawnInvocation,
   Shared_RunScriptsOptions_Buffer,
+  Shared_RunScriptsOptions_DryRun,
   Shared_RunScriptsOptions_NodeEnv,
   Shared_RunScriptsOptions_Parallel,
   Shared_RunScriptsOptions_Pattern,
@@ -75,6 +76,8 @@ export type Lib_RunScripts_Runner_Run_Options_Buffer = Shared_RunScriptsOptions_
 
 export type Lib_RunScripts_Runner_Run_Options_NodeEnv = Shared_RunScriptsOptions_NodeEnv;
 
+export type Lib_RunScripts_Runner_Run_Options_DryRun = Shared_RunScriptsOptions_DryRun;
+
 export type Lib_RunScripts_Runner_Run_Options_PrintError = (message: string) => void;
 
 export type Lib_RunScripts_Runner_Run_Options_PrintInfo = (message: string) => void;
@@ -91,6 +94,7 @@ export type Lib_RunScripts_Runner_Run_Options = {
   parallel: Lib_RunScripts_Runner_Run_Options_Parallel;
   buffer: Lib_RunScripts_Runner_Run_Options_Buffer;
   nodeEnv: Lib_RunScripts_Runner_Run_Options_NodeEnv;
+  dryRun: Lib_RunScripts_Runner_Run_Options_DryRun;
   printError: Lib_RunScripts_Runner_Run_Options_PrintError;
   printInfo: Lib_RunScripts_Runner_Run_Options_PrintInfo;
   printWarn: Lib_RunScripts_Runner_Run_Options_PrintWarn;

@@ -193,7 +193,7 @@ describe.sequential('CliScaffoldAppExpressjs.run', async () => {
     const workspaceScripts: Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts = workspacePackageJson['scripts'] as Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceScripts;
     const workspaceDevDependencies: Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies = workspacePackageJson['devDependencies'] as Tests_Cli_Scaffold_App_Expressjs_CliScaffoldAppExpressjsRun_CreatesMonorepoInEmptyDirectory_WorkspaceDevDependencies;
 
-    strictEqual(workspaceScripts['check:test'], 'vitest run');
+    strictEqual(workspaceScripts['check:test'], undefined);
     strictEqual(workspaceScripts['check:coverage'], 'vitest run --coverage');
     strictEqual(workspaceScripts['clean'], 'nova utility run-scripts --parallel "clean:*"');
     strictEqual(workspaceDevDependencies['@types/node'], getScaffoldVersion('typesNode24'));

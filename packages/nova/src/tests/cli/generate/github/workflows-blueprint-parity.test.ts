@@ -14,6 +14,13 @@ import { Runner as WorkflowsBlueprint } from '../../../../cli/generate/github/wo
 import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_Entry,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_Environment,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_CheckJob,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_CheckRun,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_CheckStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_EmptyValues,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_Failed,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_Passed,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_Workflow,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsTheJobByNameOnAPlaceholderValueAndLetsEmptyOptionalValuesPass_CheckJob,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsTheJobByNameOnAPlaceholderValueAndLetsEmptyOptionalValuesPass_CheckRun,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsTheJobByNameOnAPlaceholderValueAndLetsEmptyOptionalValuesPass_CheckStep,
@@ -25,6 +32,10 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_ReproducesTheSponsorCheckWorkflowWithPrefixedKeysByteForByte_FixturePath,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_ReproducesTheSponsorCheckWorkflowWithPrefixedKeysByteForByte_FixturesDir,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_ReproducesTheSponsorCheckWorkflowWithPrefixedKeysByteForByte_Generated,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_RequiresANameOnlyAtAWordBoundaryOfARuleName_CheckJob,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_RequiresANameOnlyAtAWordBoundaryOfARuleName_CheckRun,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_RequiresANameOnlyAtAWordBoundaryOfARuleName_CheckStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_RequiresANameOnlyAtAWordBoundaryOfARuleName_Workflow,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityLockScheduleDaily_Entry,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityLockScheduleDaily_ReproducesTheSyntheticDailyWorkflowByteForByte_Committed,
   Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityLockScheduleDaily_ReproducesTheSyntheticDailyWorkflowByteForByte_FixturePath,
@@ -126,6 +137,85 @@ describe('WorkflowsBlueprintParity.checkSponsorGatedIssues', () => {
     strictEqual(passed['status'], 0);
 
     strictEqual(passed['stdout'], '');
+
+    return;
+  });
+
+  it('fails by name when a required value is empty and lets optional values stay empty', () => {
+    const workflow: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_Workflow = WorkflowsBlueprint.buildCheckSponsorGatedIssues(entry, environment);
+
+    WorkflowsBlueprint.addPlaceholderChecks(workflow, WorkflowsBlueprint.collectStoreNameRules(entry));
+
+    const checkJob: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_CheckJob = workflow['jobs'][0];
+
+    ok(checkJob !== undefined);
+
+    const checkStep: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_CheckStep = checkJob['steps'][0];
+
+    ok(checkStep !== undefined);
+
+    const checkRun: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_CheckRun = checkStep['run'] ?? '';
+    const emptyValues: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_EmptyValues = {
+      PATH: process.env['PATH'] ?? '',
+    };
+
+    for (const envEntry of checkStep['env'] ?? []) {
+      Reflect.set(emptyValues, envEntry['key'], '');
+    }
+
+    const failed: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_Failed = spawnSync('bash', [
+      '-c',
+      checkRun,
+    ], {
+      encoding: 'utf-8',
+      env: emptyValues,
+    });
+
+    strictEqual(failed['status'], 1);
+
+    strictEqual(failed['stdout'], '::error::SGI_PERSONAL_ACCESS_TOKEN is empty or not set; set it in the repository settings.\n');
+
+    const passed: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_FailsByNameWhenARequiredValueIsEmptyAndLetsOptionalValuesStayEmpty_Passed = spawnSync('bash', [
+      '-c',
+      checkRun,
+    ], {
+      encoding: 'utf-8',
+      env: {
+        ...emptyValues,
+        SGI_PERSONAL_ACCESS_TOKEN: 'ghp_example',
+      },
+    });
+
+    strictEqual(passed['status'], 0);
+
+    strictEqual(passed['stdout'], '');
+
+    return;
+  });
+
+  it('requires a name only at a word boundary of a rule name', () => {
+    const workflow: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_RequiresANameOnlyAtAWordBoundaryOfARuleName_Workflow = WorkflowsBlueprint.buildCheckSponsorGatedIssues(entry, environment);
+
+    WorkflowsBlueprint.addPlaceholderChecks(workflow, {
+      required: [
+        'ACCESS_TOKEN',
+        'SSUE_LIMIT_COMMENTER',
+      ],
+      optional: [],
+    });
+
+    const checkJob: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_RequiresANameOnlyAtAWordBoundaryOfARuleName_CheckJob = workflow['jobs'][0];
+
+    ok(checkJob !== undefined);
+
+    const checkStep: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_RequiresANameOnlyAtAWordBoundaryOfARuleName_CheckStep = checkJob['steps'][0];
+
+    ok(checkStep !== undefined);
+
+    const checkRun: Tests_Cli_Generate_Github_WorkflowsBlueprintParity_WorkflowsBlueprintParityCheckSponsorGatedIssues_RequiresANameOnlyAtAWordBoundaryOfARuleName_CheckRun = checkStep['run'] ?? '';
+
+    strictEqual(checkRun.includes('check_nova_required "SGI_PERSONAL_ACCESS_TOKEN" "$SGI_PERSONAL_ACCESS_TOKEN"'), true);
+    strictEqual(checkRun.includes('check_nova_required "SGI_ISSUE_LIMIT_COMMENTER"'), false);
 
     return;
   });

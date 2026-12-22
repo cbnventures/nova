@@ -7,6 +7,7 @@ import chalk from 'chalk';
 
 import { Bootstrap } from '../toolkit/index.js';
 import { Runner as LibCorepack } from './corepack.js';
+import { isNpmDryRun } from './utility.js';
 
 import type {
   Lib_RunScripts_Runner_GetScriptEnvironment_CloudflareEnvironment,
@@ -184,6 +185,13 @@ export class Runner {
     }
 
     options.printInfo(`Matched ${matchedScripts.length} script(s): ${matchedScripts.map((name) => chalk.cyan(name)).join(', ')}`);
+
+    // "npm run <script> --dry-run" still runs this command, so npm's dry-run setting counts too.
+    if (options['dryRun'] === true || isNpmDryRun(process.env['npm_config_dry_run']) === true) {
+      options.printInfo('Dry run complete. No scripts were executed.');
+
+      return 0;
+    }
 
     // Run scripts in the selected mode.
     if (options['sequential'] === true) {

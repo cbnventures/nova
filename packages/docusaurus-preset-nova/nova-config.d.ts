@@ -723,7 +723,7 @@ export type NovaPresetCookieGatePrivacyPolicy = {
   lastUpdated?: NovaPresetCookieGatePrivacyPolicyLastUpdated;
 };
 
-// Embedded privacy policy option: false disables auto-detection, a string sets the file path, or an object sets path, title, and lastUpdated.
+// Embedded privacy policy option: a string sets the file path, or an object sets path, title, and lastUpdated. Omitted or false embeds no policy.
 export type NovaPresetCookieGateServerPrivacyPolicy = false | NovaPresetCookieGatePrivacyPolicyPath | NovaPresetCookieGatePrivacyPolicy;
 
 export type NovaPresetCookieGateServer = {

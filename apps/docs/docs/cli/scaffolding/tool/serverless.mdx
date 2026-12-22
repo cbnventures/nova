@@ -91,7 +91,7 @@ Each target ships a reference-only `tsconfig.json` that lists its projects, so t
 
 The Cloudflare Workers target keeps `worker-configuration.d.ts` untracked alongside `wrangler.toml`. `check:generate-types` and `build:generate-types` run `scripts/generate-wrangler-types.mjs`, which runs `wrangler types` against a local or root `wrangler.toml` when present and falls back to a temporary minimal config in `os.tmpdir()` in CI so `tsconfig.worker.json` always type-checks cleanly. The tests project keeps `@cloudflare/workers-types` and `node`.
 
-Both targets register `vitest.setup.ts` through `setupFiles`. It calls [`VitestSetup.register`](/docs/toolkit/testing/vitest-setup), which mutes Logger output and resets `process.exitCode` before each test. The Vitest config runs with `globals: false` and a 30-second test timeout, and reads its coverage options from [`VitestCoverage`](/docs/toolkit/testing/vitest-coverage). `check:test` runs `vitest run` directly, and `check:coverage` runs `vitest run --coverage` with the pinned `@vitest/coverage-v8`, writes `coverage/coverage-summary.json`, and fails below `settings.coverage.minimum` when that is set.
+Both targets register `vitest.setup.ts` through `setupFiles`. It calls [`VitestSetup.register`](/docs/toolkit/testing/vitest-setup), which mutes Logger output and resets `process.exitCode` before each test. The Vitest config runs with `globals: false` and a 30-second test timeout, and reads its coverage options from [`VitestCoverage`](/docs/toolkit/testing/vitest-coverage). `check:coverage` runs the whole suite with `vitest run --coverage`, using the pinned `@vitest/coverage-v8`, writes `coverage/coverage-summary.json`, and fails below `settings.coverage.minimum` when that is set.
 
 ## Default Homepage
 

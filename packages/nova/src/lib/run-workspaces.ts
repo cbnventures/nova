@@ -18,7 +18,7 @@ import {
   resolveCacheDirectory,
   writeCacheRecord,
 } from './run-workspaces-cache.js';
-import { isPlainObject } from './utility.js';
+import { isNpmDryRun, isPlainObject } from './utility.js';
 
 import type {
   Lib_RunWorkspaces_Runner_AddRootTasks_IsParallel,
@@ -217,6 +217,7 @@ import type {
   Lib_RunWorkspaces_Runner_Run_AssembledPaths,
   Lib_RunWorkspaces_Runner_Run_BufferMs,
   Lib_RunWorkspaces_Runner_Run_Concurrency,
+  Lib_RunWorkspaces_Runner_Run_DryRun,
   Lib_RunWorkspaces_Runner_Run_EffectiveConcurrency,
   Lib_RunWorkspaces_Runner_Run_ErrorMessage,
   Lib_RunWorkspaces_Runner_Run_ExecutionExitCode,
@@ -443,7 +444,10 @@ export class Runner {
         options.printInfo('Planned artifact cleanup: build');
       }
 
-      if (options['dryRun'] === true) {
+      // "npm run <script> --dry-run" still runs this command, so npm's dry-run setting counts too.
+      const dryRun: Lib_RunWorkspaces_Runner_Run_DryRun = options['dryRun'] === true || isNpmDryRun(process.env['npm_config_dry_run']);
+
+      if (dryRun === true) {
         if (shouldAssemble === true || shouldCleanArtifacts === true) {
           options.printInfo('Dry run complete. No workspace scripts or artifact operations were executed.');
         } else {

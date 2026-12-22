@@ -97,12 +97,36 @@ The `primary` and `secondary` colors expand to 11-level shade scales (50 through
 | `fonts.body`    | `string` | Preset value | Body text font family name.       |
 | `fonts.code`    | `string` | Preset value | Code/monospace font family name.  |
 
+Each name must match a family on [Google Fonts](https://fonts.google.com/) exactly. Nova downloads the fonts at build time and serves them from your site; see [Self-Hosted Fonts](#self-hosted-fonts).
+
 ### Navbar and Footer
 
 | Option   | Type                                                | Default      | Description     |
 |----------|-----------------------------------------------------|--------------|-----------------|
 | `navbar` | `'bridge' \| 'canopy' \| 'monolith' \| 'compass'`   | Preset value | Navbar variant. |
 | `footer` | `'commons' \| 'embassy' \| 'ledger' \| 'launchpad'` | Preset value | Footer variant. |
+
+## Self-Hosted Fonts
+
+Nova serves the display, body, and code fonts from your own site. When `docusaurus build` or `docusaurus start` runs, the preset downloads each family from Google Fonts, keeps the WOFF2 files for every character set Google offers (such as Latin, Latin Extended, Cyrillic, Greek, and Vietnamese) in the weights the preset uses, and bundles them into the build output with `@font-face` rules that point at your site. Each rule keeps its `unicode-range`, so a visitor's browser downloads only the files for the characters a page actually shows. This also covers any family you set in `overrides.fonts`.
+
+Pages never link to `fonts.googleapis.com` or `fonts.gstatic.com`, so a visitor's browser never contacts Google for fonts and never sends Google its IP address before cookie consent. A Munich court (LG München I, January 20, 2022) ruled that loading Google Fonts from Google's servers without consent breaks the GDPR, so the preset leaves no option that loads them from Google.
+
+| Role      | Weights downloaded |
+|-----------|--------------------|
+| `display` | 400, 600, 700      |
+| `body`    | 400, 500, 700      |
+| `code`    | 400, 500           |
+
+When one family fills more than one role, Nova downloads it once with the combined weights. Weights a family does not have are skipped.
+
+If Google does not publish a family for an alphabet (for example, Plus Jakarta Sans has no Cyrillic or Greek), those characters show in the backup font at the end of the preset's font stack, which is the browser's default sans-serif font, or its monospace font for code.
+
+### Offline Builds and the Font Cache
+
+Downloaded files are cached in `.docusaurus/docusaurus-theme-nova/fonts/` inside your site folder, so later builds and dev server starts work offline. To clear the cache, run `docusaurus clear` or delete that folder; the next build downloads the fonts again.
+
+If a font cannot be downloaded, for example on a first build without an internet connection or with a family name that is not on Google Fonts, the build stops with an error that names the family and weights, explains how to fix it, and shows where the cache lives. Nova never falls back to loading fonts from Google.
 
 ## CookieGate
 
@@ -116,7 +140,7 @@ Set `cookieGate` alongside `preset` in your preset options. Replace the example 
 | `cookieGate.tags.googleAnalytics` | `string \| undefined`                                                  | `'google_analytics'`  | Tag key that must be allowed before Google Analytics starts.                                         |
 | `cookieGate.tags.metaPixel`       | `string \| undefined`                                                  | `'meta_pixel'`        | Tag key that must be allowed before Meta Pixel starts.                                               |
 | `cookieGate.tags.clarity`         | `string \| undefined`                                                  | `'microsoft_clarity'` | Tag key that must be allowed before Microsoft Clarity starts.                                        |
-| `cookieGate.privacyPolicy`        | `false \| string \| object \| undefined`                               | Auto-detected         | Embedded privacy policy pass-through for CookieGate v2.0.0+. See Embedded Privacy Policy.            |
+| `cookieGate.privacyPolicy`        | `false \| string \| object \| undefined`                               | `undefined`           | Embedded privacy policy pass-through for CookieGate v2.0.0+. See Embedded Privacy Policy.            |
 | `cookieGate.demo`                 | `true`                                                                 | —                     | Show a local demo banner instead. Use it without `endpoint`, `bannerId`, `tags`, or `privacyPolicy`. |
 | `cookieGate.design`               | `'docs-native' \| 'minimal-bar' \| 'floating-card' \| 'frosted-glass'` | `'docs-native'`       | Demo banner design. Only with `demo`.                                                                |
 | `cookieGate.position`             | `'bottom-right' \| 'bottom-left' \| 'bottom-bar' \| 'center'`          | `'bottom-right'`      | Demo banner position. Only with `demo`.                                                              |
@@ -208,26 +232,17 @@ With `demo: true`, preset analytics never load. The demo banner can't allow anyt
 
 With a real banner (`endpoint` and `bannerId`), Nova can pass your site's privacy policy Markdown into CookieGate at build time so CookieGate renders it inside its in-banner modal. This requires CookieGate v2.0.0 or later; older workers ignore the embedded policy element and fall back to their own configuration.
 
-When `cookieGate.privacyPolicy` is omitted, Nova auto-detects the first existing page in this order:
+Nova embeds a privacy policy only when you set `cookieGate.privacyPolicy` to a file path or an object. Nova never guesses one from your pages: when the option is omitted or set to `false`, nothing is embedded and CookieGate falls back to its worker configuration. If the file you point to is missing or has no Markdown body, the build fails.
 
-1. `src/pages/privacy-policy.mdx`
-2. `src/pages/privacy-policy.md`
-3. `src/pages/privacy.mdx`
-4. `src/pages/privacy.md`
-
-If none exist, or if an auto-detected file has no Markdown body, Nova omits the embedded policy without failing the build so CookieGate falls back to its worker configuration.
-
-To override the path, modal heading, or last-updated date, or to turn auto-detection off:
+To embed a policy, point to its file, optionally with a modal heading or last-updated date:
 
 ```ts title="docusaurus.config.ts"
 cookieGate: {
   endpoint: 'https://consent.example.org',
   bannerId: 'docs',
-  // Disable auto-detection:
-  // privacyPolicy: false,
-  // Or point to a specific relative file:
+  // Point to a relative file:
   // privacyPolicy: 'docs/legal/privacy.md',
-  // Or override title and lastUpdated:
+  // Or also override title and lastUpdated:
   privacyPolicy: {
     path: 'docs/legal/privacy.md',
     title: 'Privacy Notice',
@@ -241,6 +256,8 @@ cookieGate: {
 | `cookieGate.privacyPolicy.path`        | `string`              | —           | Site-relative path to the Markdown or MDX file. Traversal (`..`) and absolute paths are rejected.            |
 | `cookieGate.privacyPolicy.title`       | `string \| undefined` | `undefined` | Heading override. Falls back to frontmatter `title`, the first leading `#` heading, or CookieGate's default. |
 | `cookieGate.privacyPolicy.lastUpdated` | `string \| undefined` | `undefined` | Strict calendar-valid `YYYY-MM-DD` date override.                                                            |
+
+CookieGate shows the title above the policy, so a leading `#` heading in the file is always removed from the body, whichever source the title comes from.
 
 When `lastUpdated` is not set explicitly, Nova checks in order:
 

@@ -2613,6 +2613,17 @@ export const LIB_REGEX_URL_PREFIX_PATREON = /^https?:\/\/(?:www\.)?patreon\.com\
 export const LIB_REGEX_URL_PREFIX_PAYPAL = /^https?:\/\/(?:www\.)?paypal\.(?:com|me)\//;
 
 /**
+ * Lib - Regex - Pattern Shell Pipe Into Quiet Grep.
+ *
+ * Matches a pipe into a quiet `grep` (for example `| grep -Fxq`). Under
+ * `pipefail`, grep can exit before the writer finishes and fail the pipe
+ * (shellcheck SC2337).
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_PATTERN_SHELL_PIPE_INTO_QUIET_GREP = /\|\s*grep\s+-[A-Za-z]*q/;
+
+/**
  * Lib - Regex - Pattern Workflow Context Expression.
  *
  * Captures the inner expression from a GitHub Actions `${{ ... }}` context
@@ -2666,6 +2677,16 @@ export const LIB_REGEX_PATTERN_WORKFLOW_CONTEXT_WRAPPER_END = /\s*\}\}$/;
  * @since 0.18.0
  */
 export const LIB_REGEX_PATTERN_WORKFLOW_CONTEXT_WRAPPER_START = /^\$\{\{\s*/;
+
+/**
+ * Lib - Regex - Pattern Workflow Input Reference.
+ *
+ * Captures the input name from an `inputs.<name>` reference inside a GitHub
+ * Actions expression, skipping longer paths such as `github.event.inputs`.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_PATTERN_WORKFLOW_INPUT_REFERENCE = /(?<![\w.-])inputs\.([A-Za-z_][A-Za-z0-9_-]*)/;
 
 /**
  * Lib - Regex - Pattern Workflow Name.

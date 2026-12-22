@@ -159,8 +159,11 @@ describe.sequential('CliScaffoldDocsDocusaurus.run', async () => {
 
     const docusaurusConfigContents: Tests_Cli_Scaffold_Docs_Docusaurus_CliScaffoldDocsDocusaurusRun_CreatesMonorepoInEmptyDirectory_DocusaurusConfigContents = await readFile(docusaurusConfigPath, 'utf-8');
 
-    ok(docusaurusConfigContents.includes('url: identity[\'url\'] ?? \'https://www.example.com\''));
-    ok(docusaurusConfigContents.includes('baseUrl: identity[\'baseUrl\'] ?? \'/\''));
+    ok(docusaurusConfigContents.includes('new NovaIdentity().forDocsWithDefaults({'));
+    ok(docusaurusConfigContents.includes('  url: \'https://www.example.com\','));
+    ok(docusaurusConfigContents.includes('  baseUrl: \'/\','));
+    ok(docusaurusConfigContents.includes('url: identity[\'url\'],'));
+    ok(docusaurusConfigContents.includes('?? ') === false);
 
     const novaConfigContents: Tests_Cli_Scaffold_Docs_Docusaurus_CliScaffoldDocsDocusaurusRun_CreatesMonorepoInEmptyDirectory_NovaConfigContents = await readFile(novaConfigPath, 'utf-8');
     const parsedNovaConfig: Tests_Cli_Scaffold_Docs_Docusaurus_CliScaffoldDocsDocusaurusRun_CreatesMonorepoInEmptyDirectory_ParsedNovaConfig = JSON.parse(novaConfigContents) as Tests_Cli_Scaffold_Docs_Docusaurus_CliScaffoldDocsDocusaurusRun_CreatesMonorepoInEmptyDirectory_ParsedNovaConfig;

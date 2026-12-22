@@ -15,55 +15,48 @@ import {
 
 import chokidar from 'chokidar';
 
-/**
- * Copy Styles - Src.
- *
- * Absolute path to the preset's source styles tree, resolved from the current
- * working directory so the script works regardless of the invocation cwd.
- *
- * @since 0.0.0
- */
-const src = resolve('./src/styles');
+import { isMainModule } from './lib/is-main-module.mjs';
 
 /**
- * Copy Styles - Dest.
+ * Copy Styles - Style Paths.
  *
- * Absolute path to the built styles tree that webpack and the demos read from,
- * kept next to the compiled modules under `build/`.
+ * The folders one copy works with, all resolved from the package directory
+ * the script runs in.
+ *
+ * @typedef {{
+ *   backup: string,
+ *   build: string,
+ *   dest: string,
+ *   root: string,
+ *   src: string,
+ *   staging: string,
+ * }} CopyStylesStylePaths
  *
  * @since 0.0.0
  */
-const dest = resolve('./build/styles');
 
 /**
- * Copy Styles - Staging.
+ * Copy Styles - Resolve Style Paths.
  *
- * Scratch directory the source tree is copied into before the atomic swap, so
- * readers never observe a partially written destination.
+ * Resolves the source styles tree, the built tree webpack and the demos read,
+ * and the staging and backup folders used for the atomic swap.
  *
- * @since 0.0.0
- */
-const staging = resolve('./build/.styles-new');
-
-/**
- * Copy Styles - Backup.
+ * @param {string} [cwd] - Cwd.
  *
- * Holds the previous destination during the swap window, letting the rename
- * dance stay atomic before the old tree is discarded.
+ * @returns {CopyStylesStylePaths}
  *
  * @since 0.0.0
  */
-const backup = resolve('./build/.styles-old');
-
-/**
- * Copy Styles - Watch Mode.
- *
- * True when invoked with `--watch`, selecting the incremental chokidar path
- * used by `dev:watch-styles` instead of a single one-shot copy.
- *
- * @since 0.0.0
- */
-const watchMode = process.argv.includes('--watch');
+export function resolveStylePaths(cwd = process.cwd()) {
+  return {
+    backup: resolve(cwd, './build/.styles-old'),
+    build: resolve(cwd, './build'),
+    dest: resolve(cwd, './build/styles'),
+    root: cwd,
+    src: resolve(cwd, './src/styles'),
+    staging: resolve(cwd, './build/.styles-new'),
+  };
+}
 
 /**
  * Copy Styles - Exists.
@@ -95,7 +88,7 @@ async function exists(path) {
  *
  * @since 0.0.0
  */
-async function copyDir(from, to) {
+export async function copyDir(from, to) {
   await mkdir(to, { recursive: true });
 
   const entries = await readdir(from, { withFileTypes: true });
@@ -120,11 +113,19 @@ async function copyDir(from, to) {
  * Copies the source tree into a staging dir then atomically swaps it into
  * place, so webpack watchers only ever see a complete destination.
  *
+ * @param {CopyStylesStylePaths} paths - Paths.
+ *
  * @returns {Promise<void>}
  *
  * @since 0.0.0
  */
-async function oneShotCopy() {
+export async function oneShotCopy(paths) {
+  const backup = paths['backup'];
+  const build = paths['build'];
+  const dest = paths['dest'];
+  const src = paths['src'];
+  const staging = paths['staging'];
+
   // Clean any leftover staging or backup from a prior failure.
   await rm(staging, {
     recursive: true,
@@ -137,7 +138,7 @@ async function oneShotCopy() {
   });
 
   // Ensure build/ exists so the renames below have a destination.
-  await mkdir(resolve('./build'), { recursive: true });
+  await mkdir(build, { recursive: true });
 
   // Copy the source tree into staging. Target is untouched during this step.
   await copyDir(src, staging);
@@ -164,14 +165,15 @@ async function oneShotCopy() {
  * Maps a source path to its matching destination path by rebasing it from the
  * source tree onto the built tree.
  *
- * @param {string} srcPath - Src path.
+ * @param {CopyStylesStylePaths} paths   - Paths.
+ * @param {string}               srcPath - Src path.
  *
  * @returns {string}
  *
  * @since 0.0.0
  */
-function destOf(srcPath) {
-  return resolve(dest, relative(src, srcPath));
+function destOf(paths, srcPath) {
+  return resolve(paths['dest'], relative(paths['src'], srcPath));
 }
 
 /**
@@ -180,15 +182,16 @@ function destOf(srcPath) {
  * Writes a single watch-mode line to stdout describing which file changed,
  * normalizing the path to be relative to the source tree.
  *
- * @param {string} action  - Action.
- * @param {string} srcPath - Src path.
+ * @param {CopyStylesStylePaths} paths   - Paths.
+ * @param {string}               action  - Action.
+ * @param {string}               srcPath - Src path.
  *
  * @returns {void}
  *
  * @since 0.0.0
  */
-function log(action, srcPath) {
-  process.stdout.write(`[copy-styles:watch] ${action}: ${relative(src, srcPath) || '.'}\n`);
+function log(paths, action, srcPath) {
+  process.stdout.write(`[copy-styles:watch] ${action}: ${relative(paths['src'], srcPath) || '.'}\n`);
 
   return;
 }
@@ -199,37 +202,40 @@ function log(action, srcPath) {
  * Watches the source tree with chokidar and mirrors each add, change, and
  * removal into the built tree so dev demos see edits without a rebuild.
  *
- * @returns {Promise<void>}
+ * @param {CopyStylesStylePaths} paths - Paths.
+ *
+ * @returns {chokidar.FSWatcher}
  *
  * @since 0.0.0
  */
-async function startWatcher() {
+export function startWatcher(paths) {
+  const src = paths['src'];
   const watcher = chokidar.watch(src, { ignoreInitial: true });
 
   watcher.on('add', async (path) => {
-    const target = destOf(path);
+    const target = destOf(paths, path);
 
     await mkdir(dirname(target), { recursive: true });
     await copyFile(path, target);
-    log('add', path);
+    log(paths, 'add', path);
 
     return;
   });
 
   watcher.on('change', async (path) => {
-    const target = destOf(path);
+    const target = destOf(paths, path);
 
     await copyFile(path, target);
-    log('change', path);
+    log(paths, 'change', path);
 
     return;
   });
 
   watcher.on('unlink', async (path) => {
-    const target = destOf(path);
+    const target = destOf(paths, path);
 
     await rm(target, { force: true });
-    log('unlink', path);
+    log(paths, 'unlink', path);
 
     return;
   });
@@ -239,22 +245,22 @@ async function startWatcher() {
       return;
     }
 
-    const target = destOf(path);
+    const target = destOf(paths, path);
 
     await mkdir(target, { recursive: true });
-    log('addDir', path);
+    log(paths, 'addDir', path);
 
     return;
   });
 
   watcher.on('unlinkDir', async (path) => {
-    const target = destOf(path);
+    const target = destOf(paths, path);
 
     await rm(target, {
       recursive: true,
       force: true,
     });
-    log('unlinkDir', path);
+    log(paths, 'unlinkDir', path);
 
     return;
   });
@@ -266,38 +272,65 @@ async function startWatcher() {
   });
 
   watcher.on('ready', () => {
-    process.stdout.write(`[copy-styles:watch] ready - watching ${relative(process.cwd(), src)}\n`);
+    process.stdout.write(`[copy-styles:watch] ready - watching ${relative(paths['root'], src)}\n`);
 
     return;
   });
 
-  return;
+  return watcher;
 }
 
 /**
- * Copy Styles - Run.
+ * Copy Styles - Copy Styles.
  *
  * Performs the initial one-shot copy and, in watch mode, hands off to the
  * chokidar watcher for incremental updates.
  *
- * @returns {Promise<void>}
+ * @param {object}  [options]       - Options.
+ * @param {string}  [options.cwd]   - Cwd.
+ * @param {boolean} [options.watch] - Watch.
+ *
+ * @returns {Promise<chokidar.FSWatcher | undefined>}
  *
  * @since 0.0.0
  */
-async function run() {
-  await oneShotCopy();
+export async function copyStyles(options = {}) {
+  const paths = resolveStylePaths(options['cwd']);
 
-  if (watchMode === true) {
-    await startWatcher();
+  await oneShotCopy(paths);
+
+  if (options['watch'] === true) {
+    return startWatcher(paths);
   }
 
-  return;
+  return undefined;
 }
 
-run().catch((err) => {
+/**
+ * Copy Styles - Failure Message.
+ *
+ * Names the package script that failed, so the build log points at the
+ * one-shot copy or the dev watcher.
+ *
+ * @param {unknown} error     - Error.
+ * @param {boolean} watchMode - Watch mode.
+ *
+ * @returns {string}
+ *
+ * @since 0.0.0
+ */
+export function failureMessage(error, watchMode) {
   const failureLabel = (watchMode === true) ? 'dev:watch-styles failed:' : 'build:copy-styles failed:';
 
-  process.stderr.write(`${failureLabel} ${err}\n`);
+  return `${failureLabel} ${error}\n`;
+}
 
-  return process.exit(1);
-});
+if (isMainModule(import.meta.url) === true) {
+  const watchMode = process.argv.includes('--watch');
+
+  copyStyles({ watch: watchMode }).catch((err) => {
+    process.stderr.write(failureMessage(err, watchMode));
+
+    return process.exit(1);
+  });
+}

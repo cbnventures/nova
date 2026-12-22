@@ -2,6 +2,8 @@ import { parseArgs } from 'node:util';
 
 import { createJiti } from 'jiti';
 
+import { isMainModule } from './lib/is-main-module.mjs';
+
 /**
  * Nova Transpile - TypeScript Loader.
  *
@@ -17,21 +19,38 @@ const typescriptLoader = createJiti(import.meta.url, {
 });
 
 /**
+ * Nova Transpile - TypeScript Module Loader.
+ *
+ * The one loader method the script calls, so tests can pass a loader that
+ * returns a stand-in module instead of the TypeScript source.
+ *
+ * @typedef {{
+ *   import: (id: string) => Promise<unknown>,
+ * }} NovaTranspileTypescriptModuleLoader
+ *
+ * @since 0.0.0
+ */
+
+/**
  * Nova Transpile - Nova Transpile.
  *
  * Parses repository-only arguments and delegates one-shot and watch behavior
  * to the same pre-build-safe module used by Nova's public CLI.
  *
+ * @param {string[]}                            [args]   - Args.
+ * @param {NovaTranspileTypescriptModuleLoader} [loader] - Loader.
+ *
  * @returns {Promise<void>}
  *
  * @since 0.0.0
  */
-async function novaTranspile() {
+export async function novaTranspile(args = process.argv.slice(2), loader = typescriptLoader) {
   const transpileModule = /** @type {typeof import('../packages/nova/src/lib/transpile.ts')} */ (
-    await typescriptLoader.import('../packages/nova/src/lib/transpile.ts')
+    await loader.import('../packages/nova/src/lib/transpile.ts')
   );
   const runTranspile = transpileModule['runTranspile'];
   const parsedArgs = parseArgs({
+    args,
     options: {
       project: {
         type: 'string',
@@ -83,7 +102,7 @@ function printError(message) {
 /**
  * Nova Transpile - Print Info.
  *
- * Writes a canonical compiler status line to stdout for repository bootstrap runs.
+ * Writes a canonical compiler status line to stdout for bootstrap runs.
  * Keeping stream selection here leaves the shared emitter output-agnostic.
  *
  * @param {string} message - Message.
@@ -98,4 +117,6 @@ function printInfo(message) {
   return;
 }
 
-await novaTranspile();
+if (isMainModule(import.meta.url) === true) {
+  await novaTranspile();
+}

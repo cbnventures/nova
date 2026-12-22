@@ -362,6 +362,13 @@ jobs:
             fi
           }
 
+          check_nova_required() {
+            if [[ -z "$2" ]]; then
+              printf '::error::%s is empty or not set; set it in the repository settings.\n' "$1"
+              NOVA_PLACEHOLDER_FOUND="true"
+            fi
+          }
+
           check_nova_placeholder "CBN_AMAZON_ACCESS_KEY_ID" "$CBN_AMAZON_ACCESS_KEY_ID"
           check_nova_placeholder "CBN_AMAZON_ACCESS_KEY_SECRET" "$CBN_AMAZON_ACCESS_KEY_SECRET"
           check_nova_placeholder "CBN_AMAZON_REGION" "$CBN_AMAZON_REGION"
@@ -369,7 +376,9 @@ jobs:
           check_nova_placeholder "CBN_STRIPE_WEBHOOK_SECRET" "$CBN_STRIPE_WEBHOOK_SECRET"
           check_nova_placeholder "CBN_TURNSTILE_SECRET_KEY" "$CBN_TURNSTILE_SECRET_KEY"
           check_nova_placeholder "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
+          check_nova_required "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
           check_nova_placeholder "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
+          check_nova_required "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
 
           if [[ "$NOVA_PLACEHOLDER_FOUND" == "true" ]]; then
             exit 1
@@ -481,8 +490,17 @@ jobs:
             fi
           }
 
+          check_nova_required() {
+            if [[ -z "$2" ]]; then
+              printf '::error::%s is empty or not set; set it in the repository settings.\n' "$1"
+              NOVA_PLACEHOLDER_FOUND="true"
+            fi
+          }
+
           check_nova_placeholder "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
+          check_nova_required "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
           check_nova_placeholder "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
+          check_nova_required "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
           check_nova_placeholder "MJL_AMAZON_ACCESS_KEY_ID" "$MJL_AMAZON_ACCESS_KEY_ID"
           check_nova_placeholder "MJL_AMAZON_ACCESS_KEY_SECRET" "$MJL_AMAZON_ACCESS_KEY_SECRET"
           check_nova_placeholder "MJL_AMAZON_REGION" "$MJL_AMAZON_REGION"
@@ -577,7 +595,7 @@ jobs:
         env:
           NOVA_SUMMARY_PROJECT: "${{ github.repository }}"
           NOVA_SUMMARY_PUBLISH: "${{ env.PUBLISH || 'false' }}"
-          NOVA_SUMMARY_VERSION: "${{ github.event.release.tag_name || inputs.tag || github.event.workflow_run.head_branch || github.ref || github.sha }}"
+          NOVA_SUMMARY_VERSION: "${{ github.event.release.tag_name || github.event.workflow_run.head_branch || github.ref || github.sha }}"
           NOVA_SUMMARY_ROW_0_WORK: "Check project"
           NOVA_SUMMARY_ROW_0_WORK_OUTPUT: "${{ needs['build'].outputs.summary_work_0 || '' }}"
           NOVA_SUMMARY_ROW_0_WORKSPACE: "portfolio-app-cbnventures, portfolio-app-mrjackyliang"

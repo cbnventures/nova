@@ -41,7 +41,7 @@ for public_key_file in "${staged_share_directory}"/*/release-signing.pub; do
     printf '\n' >> "$public_key_file"
   fi
 
-  if ! tr -d '\r' < "$public_key_file" | awk '{ print $1 " " $2 }' | grep -Fxq "$public_key"; then
+  if ! grep -Fxq "$public_key" < <(tr -d '\r' < "$public_key_file" | awk '{ print $1 " " $2 }'); then
     printf '%s added by the publish workflow\n' "$public_key" >> "$public_key_file"
   fi
 done

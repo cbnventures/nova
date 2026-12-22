@@ -1,5 +1,6 @@
 import { strictEqual } from 'node:assert/strict';
 import {
+  access,
   mkdir,
   mkdtemp,
   readFile,
@@ -14,6 +15,7 @@ import { stripVTControlCharacters } from 'node:util';
 import { afterAll, describe, it } from 'vitest';
 
 import { Runner as CliUtilityRunScripts } from '../../../cli/utility/run-scripts.js';
+import { Runner as LibRunScripts } from '../../../lib/run-scripts.js';
 
 import type {
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_DelegatesTheRepositoryBootstrapToTheSharedRunner_BootstrapScriptContents,
@@ -51,6 +53,11 @@ import type {
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreservesTheInheritedEnvironmentWhenNodeEnvIsOmitted_PackageJsonPath,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreservesTheInheritedEnvironmentWhenNodeEnvIsOmitted_ProjectRoot,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreservesTheInheritedEnvironmentWhenNodeEnvIsOmitted_RealProjectRoot,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_OutputExists,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_PackageJson,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_PackageJsonPath,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_ProjectRoot,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_RealProjectRoot,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_ProducesPrefixedOutputInParallelMode_CapturedOutput,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_ProducesPrefixedOutputInParallelMode_CapturedOutputWithoutControlCharacters,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_ProducesPrefixedOutputInParallelMode_CapturedWrites,
@@ -130,6 +137,13 @@ import type {
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_SummarizesEveryParallelFailure_Summary,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TemporaryDirectory,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TemporaryPrefix,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_ExitCode,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_Infos,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_OutputExists,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_PackageJson,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_PackageJsonPath,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_ProjectRoot,
+  Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_RealProjectRoot,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_WarnsWhenNoScriptsMatchThePattern_PackageJson,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_WarnsWhenNoScriptsMatchThePattern_PackageJsonPath,
   Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_WarnsWhenNoScriptsMatchThePattern_ProjectRoot,
@@ -166,6 +180,7 @@ describe('CliUtilityRunScripts.run', async () => {
     strictEqual(bootstrapScriptContents.includes('from \'node:child_process\''), false);
     strictEqual(bootstrapScriptContents.includes('fsCache: false'), true);
     strictEqual(bootstrapScriptContents.includes('moduleCache: false'), true);
+    strictEqual(bootstrapScriptContents.includes('\'dry-run\''), true);
 
     return;
   });
@@ -776,6 +791,96 @@ describe('CliUtilityRunScripts.run', async () => {
     });
 
     strictEqual(process.exitCode, undefined);
+
+    return;
+  });
+
+  it('previews matched scripts without running them with --dry-run', async () => {
+    const projectRoot: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_ProjectRoot = join(sandboxRoot, 'dry-run-flag');
+
+    await mkdir(projectRoot, { recursive: true });
+
+    const packageJson: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_PackageJson = JSON.stringify({
+      name: 'test-dry-run-flag',
+      scripts: {
+        'build:first': 'node -e "require(\'fs\').writeFileSync(\'output.txt\', \'ran\')"',
+      },
+    }, null, 2);
+
+    const packageJsonPath: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_PackageJsonPath = join(projectRoot, 'package.json');
+
+    await writeFile(packageJsonPath, `${packageJson}\n`, 'utf-8');
+
+    const realProjectRoot: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_RealProjectRoot = await realpath(projectRoot);
+
+    process.chdir(realProjectRoot);
+
+    await CliUtilityRunScripts.run({
+      pattern: 'build:*',
+      sequential: true,
+      dryRun: true,
+    });
+
+    const outputExists: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_PreviewsMatchedScriptsWithoutRunningThemWithDryRun_OutputExists = await access(join(realProjectRoot, 'output.txt')).then(() => true, () => false);
+
+    strictEqual(process.exitCode, undefined);
+    strictEqual(outputExists, false);
+
+    return;
+  });
+
+  it('treats npm dry run as a dry run without running scripts', async () => {
+    const projectRoot: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_ProjectRoot = join(sandboxRoot, 'dry-run-npm');
+    const infos: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_Infos = [];
+
+    await mkdir(projectRoot, { recursive: true });
+
+    const packageJson: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_PackageJson = JSON.stringify({
+      name: 'test-dry-run-npm',
+      scripts: {
+        'check:first': 'node -e "require(\'fs\').writeFileSync(\'output.txt\', \'ran\')"',
+        'check:second': 'node -e "require(\'fs\').writeFileSync(\'output.txt\', \'ran\')"',
+      },
+    }, null, 2);
+
+    const packageJsonPath: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_PackageJsonPath = join(projectRoot, 'package.json');
+
+    await writeFile(packageJsonPath, `${packageJson}\n`, 'utf-8');
+
+    const realProjectRoot: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_RealProjectRoot = await realpath(projectRoot);
+
+    process.chdir(realProjectRoot);
+
+    // "npm run check --dry-run" still runs the script; npm only sets this variable.
+    Reflect.set(process.env, 'npm_config_dry_run', 'true');
+
+    try {
+      const exitCode: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_ExitCode = await LibRunScripts.run({
+        pattern: 'check:*',
+        sequential: true,
+        parallel: undefined,
+        buffer: undefined,
+        dryRun: undefined,
+        nodeEnv: undefined,
+        printError: () => undefined,
+        printInfo: (message) => {
+          infos.push(stripVTControlCharacters(message));
+
+          return;
+        },
+        printWarn: () => undefined,
+        writeStderr: () => undefined,
+        writeStdout: () => undefined,
+      });
+      const outputExists: Tests_Cli_Utility_RunScripts_CliUtilityRunScriptsRun_TreatsNpmDryRunAsADryRunWithoutRunningScripts_OutputExists = await access(join(realProjectRoot, 'output.txt')).then(() => true, () => false);
+
+      strictEqual(exitCode, 0);
+      strictEqual(outputExists, false);
+      strictEqual(infos[0], 'Matched 2 script(s): check:first, check:second');
+      strictEqual(infos[1], 'Dry run complete. No scripts were executed.');
+    } finally {
+      Reflect.deleteProperty(process.env, 'npm_config_dry_run');
+    }
 
     return;
   });

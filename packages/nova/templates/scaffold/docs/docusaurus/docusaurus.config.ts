@@ -6,11 +6,19 @@ import type { DocusaurusNovaConfig } from '@cbnventures/docusaurus-preset-nova/t
  * Docusaurus - Identity.
  *
  * Reads the documentation identity from the generated Nova configuration.
- * Fallbacks keep the site runnable while consumers finish project metadata.
+ * Defaults keep the site runnable while consumers finish project metadata.
  *
  * @since 0.0.0
  */
-const identity = new NovaIdentity().forDocs();
+const identity = new NovaIdentity().forDocsWithDefaults({
+  title: '',
+  tagline: 'Documentation',
+  url: 'https://www.example.com',
+  baseUrl: '/',
+  organizationName: 'your-org',
+  projectName: '[__PROJECT_SLUG__]',
+  metaDescription: '',
+});
 
 /**
  * Docusaurus - Config.
@@ -21,13 +29,13 @@ const identity = new NovaIdentity().forDocs();
  * @since 0.0.0
  */
 const config: DocusaurusNovaConfig = {
-  title: identity['title'] ?? '',
-  tagline: identity['tagline'] ?? 'Documentation',
-  url: identity['url'] ?? 'https://www.example.com',
-  baseUrl: identity['baseUrl'] ?? '/',
+  title: identity['title'],
+  tagline: identity['tagline'],
+  url: identity['url'],
+  baseUrl: identity['baseUrl'],
   favicon: 'images/nova.svg',
-  organizationName: identity['organizationName'] ?? 'your-org',
-  projectName: identity['projectName'] ?? '[__PROJECT_SLUG__]',
+  organizationName: identity['organizationName'],
+  projectName: identity['projectName'],
   trailingSlash: true,
   onBrokenLinks: 'throw',
 

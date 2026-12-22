@@ -19,7 +19,7 @@ import { verifyBundlerLoad } from '../../lib/verify-scaffold-install.mjs';
 const temporaryDirectory = mkdtempSync(join(tmpdir(), 'nova-scaffold-install-test-'));
 
 /**
- * Tests - CLI - Verify Scaffold Install - Create Installed Project.
+ * Tests - Lib - Verify Scaffold Install - Create Installed Project.
  *
  * Creates local package stand-ins so the probe can exercise module resolution
  * and native-binding failures without an npm install or registry access.
@@ -59,7 +59,7 @@ function createInstalledProject(projectName, rollupSource) {
 }
 
 /**
- * Tests - CLI - Verify Scaffold Install - Scaffold Install Bundler Preflight.
+ * Tests - Lib - Verify Scaffold Install - Scaffold Install Bundler Preflight.
  *
  * Verifies the generated-project preflight reports npm's incomplete optional
  * installs separately from ordinary bundler or scaffold failures.

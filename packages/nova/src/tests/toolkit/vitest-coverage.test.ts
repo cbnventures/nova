@@ -21,8 +21,11 @@ import {
 import VitestCoverage from '../../toolkit/vitest-coverage.js';
 
 import type {
+  Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_ExcludesNestedWorkspaces_ProjectDirectory,
+  Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_ExcludesNestedWorkspaces_WorkspaceDirectory,
   Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_FixtureRoot,
   Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_LeavesThresholdsOutWithoutAMinimum_ProjectDirectory,
+  Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_PassesIncludeAndExcludePatternsThrough_ProjectDirectory,
   Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_RejectsAMinimumOutsideZeroToOneHundred_ProjectDirectory,
   Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_UsesTheNearestConfigMinimumForEveryThreshold_ProjectDirectory,
   Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_UsesTheNearestConfigMinimumForEveryThreshold_WorkspaceDirectory,
@@ -97,6 +100,72 @@ describe('Toolkit VitestCoverage', () => {
       reportsDirectory: './coverage',
     });
     strictEqual(VitestCoverage.minimum(projectDirectory), undefined);
+
+    return;
+  });
+
+  it('passes include and exclude patterns through', () => {
+    const projectDirectory: Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_PassesIncludeAndExcludePatternsThrough_ProjectDirectory = join(fixtureRoot, 'with-patterns');
+
+    mkdirSync(projectDirectory, { recursive: true });
+
+    writeFileSync(join(projectDirectory, 'nova.config.json'), '{}\n');
+
+    deepStrictEqual(VitestCoverage.options({
+      startDirectory: projectDirectory,
+      include: ['scripts/**/*.mjs'],
+      exclude: ['scripts/tests/**'],
+    }), {
+      provider: 'v8',
+      reporter: [
+        'text-summary',
+        'json-summary',
+      ],
+      reportsDirectory: './coverage',
+      include: ['scripts/**/*.mjs'],
+      exclude: ['scripts/tests/**'],
+    });
+
+    return;
+  });
+
+  it('excludes nested workspaces', () => {
+    const projectDirectory: Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_ExcludesNestedWorkspaces_ProjectDirectory = join(fixtureRoot, 'with-workspaces');
+    const workspaceDirectory: Tests_Toolkit_VitestCoverage_ToolkitVitestCoverage_ExcludesNestedWorkspaces_WorkspaceDirectory = join(projectDirectory, 'apps', 'api');
+
+    mkdirSync(workspaceDirectory, { recursive: true });
+
+    writeFileSync(join(projectDirectory, 'nova.config.json'), `${JSON.stringify({
+      workspaces: {
+        './': {
+          name: 'project',
+          role: 'project',
+          policy: 'freezable',
+        },
+        './apps/api': {
+          name: 'api',
+          role: 'app',
+          policy: 'trackable',
+        },
+        './packages/lib/': {
+          name: 'lib',
+          role: 'package',
+          policy: 'trackable',
+        },
+      },
+    }, null, 2)}\n`);
+
+    deepStrictEqual(VitestCoverage.options({
+      startDirectory: projectDirectory,
+      exclude: ['scripts/tests/**'],
+    })['exclude'], [
+      'scripts/tests/**',
+      'apps/api/**',
+      'packages/lib/**',
+    ]);
+    strictEqual('exclude' in VitestCoverage.options({
+      startDirectory: workspaceDirectory,
+    }), false);
 
     return;
   });

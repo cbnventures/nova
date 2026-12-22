@@ -366,7 +366,7 @@ jobs:
           NOVA_SUMMARY_ROW_0_WORK: "Publish package"
           NOVA_SUMMARY_ROW_0_WORKSPACE: "@cbnventures/nova"
           NOVA_SUMMARY_ROW_0_DESTINATION: "https://www.npmjs.com/package/@cbnventures/nova"
-          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || inputs.tag || github.ref_name }}"
+          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || github.ref_name }}"
         run: |
           {
             printf "summary_work_0=%s\\n" "$NOVA_SUMMARY_ROW_0_WORK"
@@ -477,7 +477,7 @@ jobs:
           NOVA_SUMMARY_ROW_0_WORK: "Publish package"
           NOVA_SUMMARY_ROW_0_WORKSPACE: "@cbnventures/docusaurus-preset-nova"
           NOVA_SUMMARY_ROW_0_DESTINATION: "https://www.npmjs.com/package/@cbnventures/docusaurus-preset-nova"
-          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || inputs.tag || github.ref_name }}"
+          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || github.ref_name }}"
         run: |
           {
             printf "summary_work_0=%s\\n" "$NOVA_SUMMARY_ROW_0_WORK"
@@ -593,7 +593,7 @@ jobs:
           NOVA_SUMMARY_ROW_0_WORK: "Publish package"
           NOVA_SUMMARY_ROW_0_WORKSPACE: "@cbnventures/nova"
           NOVA_SUMMARY_ROW_0_DESTINATION: "https://github.com/${{ github.repository_owner }}?tab=packages"
-          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || inputs.tag || github.ref_name }}"
+          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || github.ref_name }}"
         run: |
           {
             printf "summary_work_0=%s\\n" "$NOVA_SUMMARY_ROW_0_WORK"
@@ -709,7 +709,7 @@ jobs:
           NOVA_SUMMARY_ROW_0_WORK: "Publish package"
           NOVA_SUMMARY_ROW_0_WORKSPACE: "@cbnventures/docusaurus-preset-nova"
           NOVA_SUMMARY_ROW_0_DESTINATION: "https://github.com/${{ github.repository_owner }}?tab=packages"
-          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || inputs.tag || github.ref_name }}"
+          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || github.ref_name }}"
         run: |
           {
             printf "summary_work_0=%s\\n" "$NOVA_SUMMARY_ROW_0_WORK"
@@ -748,9 +748,19 @@ jobs:
             fi
           }
 
+          check_nova_required() {
+            if [[ -z "$2" ]]; then
+              printf '::error::%s is empty or not set; set it in the repository settings.\n' "$1"
+              NOVA_PLACEHOLDER_FOUND="true"
+            fi
+          }
+
           check_nova_placeholder "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
+          check_nova_required "CLOUDFLARE_ACCOUNT_ID" "$CLOUDFLARE_ACCOUNT_ID"
           check_nova_placeholder "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
+          check_nova_required "CLOUDFLARE_DEPLOY_TOKEN" "$CLOUDFLARE_DEPLOY_TOKEN"
           check_nova_placeholder "CLOUDFLARE_PROJECT_NAME" "$CLOUDFLARE_PROJECT_NAME"
+          check_nova_required "CLOUDFLARE_PROJECT_NAME" "$CLOUDFLARE_PROJECT_NAME"
 
           if [[ "$NOVA_PLACEHOLDER_FOUND" == "true" ]]; then
             exit 1
@@ -815,7 +825,7 @@ jobs:
         env:
           NOVA_SUMMARY_PROJECT: "${{ github.repository }}"
           NOVA_SUMMARY_PUBLISH: "${{ env.PUBLISH || 'false' }}"
-          NOVA_SUMMARY_VERSION: "${{ github.event.release.tag_name || inputs.tag || github.event.workflow_run.head_branch || github.ref || github.sha }}"
+          NOVA_SUMMARY_VERSION: "${{ github.event.release.tag_name || github.event.workflow_run.head_branch || github.ref || github.sha }}"
           NOVA_SUMMARY_ROW_0_WORK: "Check project"
           NOVA_SUMMARY_ROW_0_WORK_OUTPUT: "${{ needs['build'].outputs.summary_work_0 || '' }}"
           NOVA_SUMMARY_ROW_0_WORKSPACE: "@cbnventures/nova, @cbnventures/docusaurus-preset-nova, nova-docs"

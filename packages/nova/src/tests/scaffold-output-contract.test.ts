@@ -195,6 +195,7 @@ import type {
   Tests_ScaffoldOutputContract_VerifyGeneratedOutput_UnresolvedFiles,
   Tests_ScaffoldOutputContract_VerifyGeneratedOutput_VitestConfigContent,
   Tests_ScaffoldOutputContract_VerifyScriptContract_ContractViolations,
+  Tests_ScaffoldOutputContract_VerifyScriptContract_DevDependencies,
   Tests_ScaffoldOutputContract_VerifyScriptContract_ExpectedParentCommand,
   Tests_ScaffoldOutputContract_VerifyScriptContract_PackageJson,
   Tests_ScaffoldOutputContract_VerifyScriptContract_PackageJsonPath,
@@ -588,6 +589,9 @@ const templateContracts: Tests_ScaffoldOutputContract_TemplateContracts = [
       'vitest.config.mts',
       'vitest.setup.ts',
     ],
+    expectedScripts: {
+      'check:coverage': 'vitest run --coverage',
+    },
     replacements: new Map([
       [
         LIB_REGEX_PLACEHOLDER_PROJECT_SLUG,
@@ -1435,7 +1439,7 @@ const translationReadyContracts: Tests_ScaffoldOutputContract_TranslationReadyCo
  *
  * Confirms the generated scripts pass Nova's shared organization contract,
  * every lifecycle parent uses the public Nova dispatcher, and a package with
- * "check:coverage" also exposes "check:test" for direct test execution.
+ * "check:coverage" pins "@vitest/coverage-v8" without a duplicate "check:test".
  *
  * @param {Tests_ScaffoldOutputContract_VerifyScriptContract_PackageJsonPath}    packageJsonPath    - Package json path.
  * @param {Tests_ScaffoldOutputContract_VerifyScriptContract_RequireRootScripts} requireRootScripts - Require root scripts.
@@ -1479,9 +1483,13 @@ async function verifyScriptContract(packageJsonPath: Tests_ScaffoldOutputContrac
   // Order, adjacency, parent dispatchers and child steps are all reported by the shared contract.
   deepStrictEqual(contractViolations, [], `Generated package scripts violate Nova's shared organization contract in "${packageJsonPath}".`);
 
-  // Every Vitest-based package with "check:coverage" also provides "check:test".
+  // A Vitest package with "check:coverage" already runs every test, so a "check:test" would run the suite twice.
   if (scripts['check:coverage'] === 'vitest run --coverage') {
-    strictEqual(scripts['check:test'], 'vitest run', `Generated package with "check:coverage" must also provide "check:test" in "${packageJsonPath}".`);
+    const devDependencies: Tests_ScaffoldOutputContract_VerifyScriptContract_DevDependencies = (packageJson['devDependencies'] ?? {}) as Tests_ScaffoldOutputContract_VerifyScriptContract_DevDependencies;
+
+    strictEqual(scripts['check:test'], undefined, `Generated package with "check:coverage" must not also provide "check:test" in "${packageJsonPath}".`);
+    strictEqual(typeof devDependencies['@vitest/coverage-v8'], 'string', `Generated package with "check:coverage" must pin "@vitest/coverage-v8" in "${packageJsonPath}".`);
+    strictEqual(devDependencies['@vitest/coverage-v8'], devDependencies['vitest'], `Generated package must pin "@vitest/coverage-v8" to the same version as "vitest" in "${packageJsonPath}".`);
   }
 
   for (const scriptGroup of scriptGroupOrder) {
@@ -1732,6 +1740,10 @@ async function verifyStarterContract(sandboxRoot: Tests_ScaffoldOutputContract_V
   strictEqual(generatedScripts['recipes'], 'nova utility run-recipes --replace-file');
   strictEqual(generatedScripts['check:lint'], 'eslint ./ --max-warnings=0');
   strictEqual(generatedScripts['check:types-scripts'], 'nova utility type-check --project tsconfig.scripts.json --pass-with-no-inputs');
+  strictEqual(generatedScripts['check:coverage'], 'vitest run --coverage');
+  strictEqual(generatedScripts['check:test'], undefined);
+  strictEqual(typeof generatedDevDependencies['@vitest/coverage-v8'], 'string');
+  strictEqual(generatedDevDependencies['@vitest/coverage-v8'], generatedDevDependencies['vitest']);
   deepStrictEqual(generatedRecipes['tsconfig'], {
     'sync-references': {
       enabled: true,

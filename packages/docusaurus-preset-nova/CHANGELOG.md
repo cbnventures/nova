@@ -1,5 +1,14 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.70.0 - 2026-12-22
+
+### UPDATED
+- CookieGate embeds a privacy policy only when `cookieGate.privacyPolicy` points to a file. The preset no longer picks up `src/pages/privacy-policy.{mdx,md}` or `src/pages/privacy.{mdx,md}` on its own, so a site that relied on that must set `privacyPolicy` to its policy's path (for example `'src/pages/privacy-policy.mdx'`) to keep the policy in the banner. Leaving the option out now works the same as `false`.
+- Fonts are now always self-hosted, so pages make no requests to Google at runtime. During `docusaurus build` and `docusaurus start`, the preset downloads the display, body, and code fonts (including any family set in `overrides.fonts`) from Google Fonts, keeps the WOFF2 files for every character set Google offers (such as Latin Extended, Cyrillic, and Vietnamese) in the weights it uses, and serves them from the site with local `@font-face` rules that keep each `unicode-range`, so browsers download only what a page needs. Pages no longer link to `fonts.googleapis.com` or `fonts.gstatic.com`, so visitors never send their IP address to Google before cookie consent. Downloaded files are cached in `.docusaurus/docusaurus-theme-nova/fonts/`, so later builds work offline; `docusaurus clear` removes them. When a font cannot be downloaded (for example, a first build without internet or a family name that is not on Google Fonts), the build stops with an error that names the family and weights and explains the fix, instead of falling back to Google.
+
+### FIXED
+- The CookieGate privacy policy popup no longer shows its title twice. A leading `#` heading in the policy file is now always dropped from the body, including when the title comes from `privacyPolicy.title` or the file's frontmatter.
+
 ## 0.69.0 - 2026-12-21
 
 ### ADDED

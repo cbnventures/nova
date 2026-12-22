@@ -507,6 +507,17 @@ export type Lib_Utility_IsIgnoredFile_NormalizedPattern = string;
 export type Lib_Utility_IsIgnoredFile_Suffix = string;
 
 /**
+ * Lib - Utility - Is Npm Dry Run.
+ *
+ * @since 0.70.0
+ */
+export type Lib_Utility_IsNpmDryRun_Value = string | undefined;
+
+export type Lib_Utility_IsNpmDryRun_Returns = boolean;
+
+export type Lib_Utility_IsNpmDryRun_NormalizedValue = string;
+
+/**
  * Lib - Utility - Is Plain Object.
  *
  * @since 0.13.0

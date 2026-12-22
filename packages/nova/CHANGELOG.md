@@ -1,5 +1,21 @@
 # @cbnventures/nova
 
+## 0.70.0 - 2026-12-22
+
+### UPDATED
+- Scaffolds no longer create a duplicate `check:test` script. The generated monorepo root and the Docusaurus docs scaffold now use `check:coverage` (`vitest run --coverage`) instead of `check:test`, pin `@vitest/coverage-v8` to their Vitest version, and read coverage options from `VitestCoverage.options()`. The Express, Vite, Next.js, Astro, and Discord bot apps, the GitHub Action and Homebridge packages, and both serverless targets keep only `check:coverage`, which already runs every test, so `npm run check` no longer runs the suite twice. Apple and Rust scaffolds keep their own `check:test` runners.
+- Coverage from `VitestCoverage.options()` now always leaves out workspaces from `nova.config.json` that are nested inside the current one, so a monorepo root no longer counts linked or imported package code as its own.
+
+### FIXED
+- Running `npm run check --dry-run` now only prints the plan when `check` calls `nova utility run-workspaces` or `run-scripts`. npm keeps `--dry-run` for itself and sets `npm_config_dry_run=true`, which Nova now treats like its own `--dry-run` flag.
+- Generated GitHub workflows now pass actionlint. Summary lines read `inputs.tag` only in publish workflows that define a `tag` input (pfSense, Synology, and container targets); every other workflow falls back from the release tag straight to the branch or ref, as before. The pfSense publish scripts also stop piping into `grep -q` (shellcheck SC2337); this is cleanup only, because those steps run with `set -eu` and no `pipefail`.
+- The placeholder check step in generated workflows now also fails, naming the variable, when a required variable or secret is empty or unset. Values Nova treats as optional, such as the npm token with its OIDC fallback, can still stay empty.
+
+### ADDED
+- The `nova utility run-scripts` command now has a `-d, --dry-run` flag that lists the scripts it matches without running them.
+- New opt-in `include` and `exclude` options in `VitestCoverage.options()` set exactly which files count toward coverage. By default only files the tests load are counted; setting `include` also counts source files no test loads, at 0% until a test covers them.
+- Docs identity with built-in fallbacks through `NovaIdentity.forDocsWithDefaults(defaults)`, which fills missing fields from the site's own values so a Docusaurus config needs no `??` fallbacks and has no untested branches. New docs scaffolds use it and keep their example defaults.
+
 ## 0.69.0 - 2026-12-21
 
 No changes.

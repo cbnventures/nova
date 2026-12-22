@@ -25,6 +25,7 @@ Build Vitest coverage options whose thresholds come from `nova.config.json`.
 - Returns the `v8` provider with the `text-summary` and `json-summary` reporters, so a coverage run writes `coverage/coverage-summary.json`.
 - Reads `settings.coverage.minimum` from the nearest `nova.config.json` above the workspace.
 - With a minimum set, uses it for the `lines`, `functions`, `branches` and `statements` thresholds, so the run fails below it. Without one, the run reports coverage and never fails on it.
+- Leaves out code owned by other workspaces in `nova.config.json` that sit inside this one, so a monorepo root never counts linked or imported package code as its own.
 
 ## Why Use This Battery?
 
@@ -73,9 +74,13 @@ Coverage only runs with `--coverage`. The `check:coverage` script runs the whole
 
 ## Settings
 
-| Setting          | Type     | Default         | Description                                                       |
-|------------------|----------|-----------------|-------------------------------------------------------------------|
-| `startDirectory` | `string` | `process.cwd()` | Folder the search for the nearest `nova.config.json` starts from. |
+| Setting          | Type       | Default         | Description                                                                                                     |
+|------------------|------------|-----------------|-----------------------------------------------------------------------------------------------------------------|
+| `startDirectory` | `string`   | `process.cwd()` | Folder the search for the nearest `nova.config.json` starts from.                                               |
+| `include`        | `string[]` | `undefined`     | Opt-in glob patterns of files to measure, even ones no test loads. Without it, only files the tests load count. |
+| `exclude`        | `string[]` | `undefined`     | Extra glob patterns to leave out. Nested workspaces are always left out after these.                            |
+
+By default, coverage measures only the files your tests load. A file no test loads is not counted, so it can't lower the number. Counting every source file is opt-in: set `include` (for example `['src/**/*.ts']`) once a workspace has real tests, and files no test loads then count at 0% until a test covers them.
 
 A minimum that is not a number from 0 to 100 throws an error that names the config file.
 

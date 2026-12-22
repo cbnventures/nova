@@ -130,6 +130,14 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityPfsense_ReproducesTheSyntheticPfSenseWorkflowByteForByte_Generated,
   Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityPfsense_Workspaces,
   Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_Entry,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_EmptyValues,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_NpmCheckStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_NpmJob,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_NpmResult,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_PagesCheckStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_PagesJob,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_PagesResult,
+  Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_Workflow,
   Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_ReproducesTheCommittedProjectWorkflowByteForByte_Committed,
   Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_ReproducesTheCommittedProjectWorkflowByteForByte_FixturePath,
   Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_ReproducesTheCommittedProjectWorkflowByteForByte_FixturesDir,
@@ -460,6 +468,62 @@ describe('WorkflowsBlueprintPublishParity.project', () => {
       NPM_TOKEN: 'NPM_TOKEN',
     },
   };
+
+  it('fails by name when a required deploy value is empty and lets the optional npm token stay empty', () => {
+    const workflow: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_Workflow = WorkflowsBlueprint.buildPublish(entry, workspaces);
+
+    WorkflowsBlueprint.addPlaceholderChecks(workflow, WorkflowsBlueprint.collectStoreNameRules(entry));
+
+    const pagesJob: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_PagesJob = workflow['jobs'].find((job) => job['steps'].some((step) => step['name'] === 'Deploy to Cloudflare Pages'));
+    const npmJob: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_NpmJob = workflow['jobs'].find((job) => job['steps'].some((step) => step['name'] === 'Publish package to npm'));
+
+    ok(pagesJob !== undefined);
+    ok(npmJob !== undefined);
+
+    const pagesCheckStep: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_PagesCheckStep = pagesJob['steps'][0];
+    const npmCheckStep: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_NpmCheckStep = npmJob['steps'][0];
+
+    ok(pagesCheckStep !== undefined);
+    ok(npmCheckStep !== undefined);
+
+    const emptyValues: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_EmptyValues = {
+      PATH: process.env['PATH'] ?? '',
+    };
+
+    for (const envEntry of [
+      ...(pagesCheckStep['env'] ?? []),
+      ...(npmCheckStep['env'] ?? []),
+    ]) {
+      Reflect.set(emptyValues, envEntry['key'], '');
+    }
+
+    const pagesResult: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_PagesResult = spawnSync('bash', [
+      '-c',
+      pagesCheckStep['run'] ?? '',
+    ], {
+      encoding: 'utf-8',
+      env: emptyValues,
+    });
+    const npmResult: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_FailsByNameWhenARequiredDeployValueIsEmptyAndLetsTheOptionalNpmTokenStayEmpty_NpmResult = spawnSync('bash', [
+      '-c',
+      npmCheckStep['run'] ?? '',
+    ], {
+      encoding: 'utf-8',
+      env: emptyValues,
+    });
+
+    strictEqual(pagesResult['status'], 1);
+    strictEqual(pagesResult['stdout'], [
+      '::error::CLOUDFLARE_ACCOUNT_ID is empty or not set; set it in the repository settings.',
+      '::error::CLOUDFLARE_DEPLOY_TOKEN is empty or not set; set it in the repository settings.',
+      '::error::CLOUDFLARE_PROJECT_NAME is empty or not set; set it in the repository settings.',
+      '',
+    ].join('\n'));
+    strictEqual(npmResult['status'], 0);
+    strictEqual(npmResult['stdout'], '');
+
+    return;
+  });
 
   it('reproduces the committed project workflow byte-for-byte', async () => {
     const generated: Tests_Cli_Generate_Github_WorkflowsBlueprintPublishParity_WorkflowsBlueprintPublishParityProject_ReproducesTheCommittedProjectWorkflowByteForByte_Generated = WorkflowsBlueprint.dispatch(entry, workspaces);

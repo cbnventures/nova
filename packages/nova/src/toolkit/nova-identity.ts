@@ -36,6 +36,9 @@ import type {
   Toolkit_NovaIdentity_Runner_DocsUrl_Returns,
   Toolkit_NovaIdentity_Runner_Documentation,
   Toolkit_NovaIdentity_Runner_ForDocs_Returns,
+  Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults,
+  Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs,
+  Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns,
   Toolkit_NovaIdentity_Runner_FundSources,
   Toolkit_NovaIdentity_Runner_GithubUserUrl_Owner,
   Toolkit_NovaIdentity_Runner_GithubUserUrl_Returns,
@@ -339,6 +342,33 @@ class Runner {
       privacyPolicy: this.#privacyPolicy,
       termsOfUse: this.#termsOfUse,
       funding: this.#fundSources,
+    };
+  }
+
+  /**
+   * Toolkit - Nova Identity - For Docs With Defaults.
+   *
+   * Returns the docs projection with missing fields filled from site defaults,
+   * so a Docusaurus config reads finished values without fallback branches.
+   *
+   * @param {Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults} defaults - Defaults.
+   *
+   * @returns {Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns}
+   *
+   * @since 0.70.0
+   */
+  public forDocsWithDefaults(defaults: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Defaults): Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Returns {
+    const docs: Toolkit_NovaIdentity_Runner_ForDocsWithDefaults_Docs = this.forDocs();
+
+    return {
+      ...docs,
+      title: docs['title'] ?? defaults['title'],
+      tagline: docs['tagline'] ?? defaults['tagline'],
+      url: docs['url'] ?? defaults['url'],
+      baseUrl: docs['baseUrl'] ?? defaults['baseUrl'],
+      organizationName: docs['organizationName'] ?? defaults['organizationName'],
+      projectName: docs['projectName'] ?? defaults['projectName'],
+      metaDescription: docs['metaDescription'] ?? defaults['metaDescription'],
     };
   }
 

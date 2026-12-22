@@ -25,12 +25,14 @@ import {
 import { validateOptions } from '../../options.js';
 
 import type {
-  Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_FirstResult,
-  Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_SecondResult,
-  Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_SiteDir,
-  Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_ThirdResult,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_DisablesPolicyWhenSetToFalse_Result,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_DisablesPolicyWhenSetToFalse_SiteDir,
+  Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_DefaultLocaleResult,
+  Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTags,
+  Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_LocalizedResult,
+  Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_Plugin,
+  Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_SiteDir,
+  Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_WatchedPaths,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_ExtractsDateFromBodyAndFallsBackToDefaultLocale_LocalizedResult,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_ExtractsDateFromBodyAndFallsBackToDefaultLocale_SiteDir,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_ExtractsDateFromFrontmatterFields_DateResult,
@@ -47,13 +49,13 @@ import type {
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_InjectsEscapedPolicyScriptAndWatchesResolvedFiles_PolicyTag,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_InjectsEscapedPolicyScriptAndWatchesResolvedFiles_SiteDir,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_InjectsEscapedPolicyScriptAndWatchesResolvedFiles_WatchedPaths,
-  Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_AutoResult,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_BannerTag,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_ExplicitResult,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_HeadTags,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_ParsedPayload,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_PolicyTag,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_SiteDir,
+  Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_UnsetResult,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_RejectsPathTraversalAndSymlinkEscape_OutsideDir,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_RejectsPathTraversalAndSymlinkEscape_OutsideFile,
   Tests_Lib_CookieGatePolicy_CookieGatePolicy_RejectsPathTraversalAndSymlinkEscape_SiteDir,
@@ -192,94 +194,82 @@ describe('cookie-gate-policy', () => {
     return;
   });
 
-  it('auto-detects default pages in priority order', () => {
-    const siteDir: Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_SiteDir = mkdtempSync(join(tmpdir(), 'nova-cg-policy-auto-'));
+  it('does not embed a policy when privacyPolicy is unset', () => {
+    const siteDir: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_SiteDir = mkdtempSync(join(tmpdir(), 'nova-cg-policy-unset-'));
 
     try {
-      strictEqual(resolveCookieGatePrivacyPolicy({
-        siteDir,
-        currentLocale: 'en',
-        defaultLocale: 'en',
-      }), undefined);
-
       mkdirSync(join(siteDir, 'src/pages'), { recursive: true });
+      mkdirSync(join(siteDir, 'i18n/fr/docusaurus-plugin-content-pages'), { recursive: true });
 
-      writeFileSync(
-        join(siteDir, 'src/pages/privacy.md'),
-        [
-          '---',
-          'title: Privacy MD',
-          'lastUpdated: 2026-01-01',
-          '---',
-          '',
-          'Privacy MD body.',
-        ].join('\n'),
-        'utf-8',
-      );
+      for (const relativePath of [
+        'src/pages/privacy-policy.mdx',
+        'src/pages/privacy-policy.md',
+        'src/pages/privacy.mdx',
+        'src/pages/privacy.md',
+        'i18n/fr/docusaurus-plugin-content-pages/privacy-policy.mdx',
+      ]) {
+        writeFileSync(
+          join(siteDir, relativePath),
+          [
+            '---',
+            'title: Privacy Policy',
+            'lastUpdated: 2026-01-01',
+            '---',
+            '',
+            'Privacy body.',
+          ].join('\n'),
+          'utf-8',
+        );
+      }
 
-      const firstResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_FirstResult = resolveCookieGatePrivacyPolicy({
+      const defaultLocaleResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_DefaultLocaleResult = resolveCookieGatePrivacyPolicy({
         siteDir,
         currentLocale: 'en',
         defaultLocale: 'en',
       });
-
-      if (firstResult === undefined) {
-        throw new Error('Expected firstResult');
-      }
-
-      strictEqual(firstResult['policy']['title'], 'Privacy MD');
-      strictEqual(firstResult['policy']['lastUpdated'], '2026-01-01');
-
-      writeFileSync(
-        join(siteDir, 'src/pages/privacy-policy.md'),
-        [
-          '---',
-          'title: Policy MD',
-          'lastUpdated: 2026-02-02',
-          '---',
-          '',
-          'Policy MD body.',
-        ].join('\n'),
-        'utf-8',
-      );
-
-      const secondResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_SecondResult = resolveCookieGatePrivacyPolicy({
+      const localizedResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_LocalizedResult = resolveCookieGatePrivacyPolicy({
         siteDir,
-        currentLocale: 'en',
+        currentLocale: 'fr',
         defaultLocale: 'en',
       });
 
-      if (secondResult === undefined) {
-        throw new Error('Expected secondResult');
-      }
+      strictEqual(defaultLocaleResult, undefined);
+      strictEqual(localizedResult, undefined);
 
-      strictEqual(secondResult['policy']['title'], 'Policy MD');
-
-      writeFileSync(
-        join(siteDir, 'src/pages/privacy-policy.mdx'),
-        [
-          '---',
-          'title: Policy MDX',
-          'lastUpdated: 2026-03-03',
-          '---',
-          '',
-          'Policy MDX body.',
-        ].join('\n'),
-        'utf-8',
-      );
-
-      const thirdResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_ThirdResult = resolveCookieGatePrivacyPolicy({
+      const plugin: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_Plugin = theme({
         siteDir,
-        currentLocale: 'en',
-        defaultLocale: 'en',
-      });
+        i18n: {
+          currentLocale: 'en',
+          defaultLocale: 'en',
+          localeConfigs: { en: { direction: 'ltr' } },
+        },
+        siteStorage: {
+          namespace: 'test',
+          type: 'localStorage',
+        },
+        siteConfig: { themeConfig: {} },
+      }, validateOptions({
+        options: {
+          preset: 'foundry',
+          cookieGate: {
+            endpoint: 'https://consent.example.org',
+            bannerId: 'docs',
+          },
+        },
+        validate: vi.fn(),
+      }));
+      const headTags: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTags = plugin.injectHtmlTags()['headTags'].filter((tag) => tag['tagName'] === 'script');
+      const watchedPaths: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_WatchedPaths = plugin.getPathsToWatch();
 
-      if (thirdResult === undefined) {
-        throw new Error('Expected thirdResult');
+      strictEqual(headTags.length, 1);
+
+      if (headTags[0] === undefined || headTags[0]['attributes'] === undefined) {
+        throw new Error('Expected single CookieGate banner tag');
       }
 
-      strictEqual(thirdResult['policy']['title'], 'Policy MDX');
-      strictEqual(thirdResult['policy']['lastUpdated'], '2026-03-03');
+      strictEqual(headTags[0]['attributes']['src'], 'https://consent.example.org/v1/banner.js');
+      strictEqual('data-policy-element' in headTags[0]['attributes'], false);
+      strictEqual(watchedPaths.some((watchedPath) => watchedPath.startsWith(siteDir)), false);
     } finally {
       rmSync(siteDir, {
         recursive: true,
@@ -410,6 +400,7 @@ describe('cookie-gate-policy', () => {
         siteDir,
         currentLocale: 'en',
         defaultLocale: 'en',
+        privacyPolicy: 'src/pages/privacy-policy.mdx',
       });
 
       if (result === undefined) {
@@ -463,7 +454,7 @@ describe('cookie-gate-policy', () => {
           'lastUpdated: 2026-07-02',
           '---',
           '',
-          '# Kept Heading',
+          '# Frontmatter Title',
           '',
           'Body paragraph.',
         ].join('\n'),
@@ -497,7 +488,7 @@ describe('cookie-gate-policy', () => {
       }
 
       strictEqual(frontmatterTitleResult['policy']['title'], 'Frontmatter Title');
-      strictEqual(frontmatterTitleResult['policy']['markdown'].startsWith('# Kept Heading'), true);
+      strictEqual(frontmatterTitleResult['policy']['markdown'], 'Body paragraph.');
 
       const explicitTitleResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_ResolvesExplicitObjectAndTitlePriority_ExplicitTitleResult = resolveCookieGatePrivacyPolicy({
         siteDir,
@@ -515,6 +506,7 @@ describe('cookie-gate-policy', () => {
       }
 
       strictEqual(explicitTitleResult['policy']['title'], 'Explicit Override');
+      strictEqual(explicitTitleResult['policy']['markdown'], 'Body paragraph.');
       strictEqual(explicitTitleResult['policy']['lastUpdated'], '2026-08-09');
     } finally {
       rmSync(siteDir, {
@@ -640,6 +632,7 @@ describe('cookie-gate-policy', () => {
         siteDir,
         currentLocale: 'es',
         defaultLocale: 'en',
+        privacyPolicy: 'src/pages/privacy-policy.mdx',
       });
 
       if (localizedResult === undefined) {
@@ -717,6 +710,7 @@ describe('cookie-gate-policy', () => {
         siteDir,
         currentLocale: 'fr',
         defaultLocale: 'en',
+        privacyPolicy: 'src/pages/privacy.md',
       });
       const docsResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_ResolvesLocalizedDocsAndPagesFiles_DocsResult = resolveCookieGatePrivacyPolicy({
         siteDir,
@@ -804,6 +798,7 @@ describe('cookie-gate-policy', () => {
         siteDir,
         currentLocale: 'en',
         defaultLocale: 'en',
+        privacyPolicy: 'src/pages/privacy-policy.md',
       });
 
       if (result === undefined) {
@@ -840,20 +835,13 @@ describe('cookie-gate-policy', () => {
         'utf-8',
       );
 
-      const autoResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_AutoResult = resolveCookieGatePrivacyPolicy({
+      const unsetResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_UnsetResult = resolveCookieGatePrivacyPolicy({
         siteDir,
         currentLocale: 'en',
         defaultLocale: 'en',
       });
 
-      if (autoResult === undefined) {
-        throw new Error('Expected auto-detected policy without date to resolve');
-      }
-
-      deepStrictEqual(autoResult['policy'], {
-        markdown: 'No date anywhere here.',
-      });
-      strictEqual('lastUpdated' in autoResult['policy'], false);
+      strictEqual(unsetResult, undefined);
 
       const explicitResult: Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_ExplicitResult = resolveCookieGatePrivacyPolicy({
         siteDir,
@@ -889,6 +877,7 @@ describe('cookie-gate-policy', () => {
           cookieGate: {
             endpoint: 'https://consent.example.org',
             bannerId: 'docs',
+            privacyPolicy: 'src/pages/privacy-policy.md',
           },
         },
         validate: vi.fn(),
@@ -983,6 +972,7 @@ describe('cookie-gate-policy', () => {
           cookieGate: {
             endpoint: 'https://consent.example.org',
             bannerId: 'docs',
+            privacyPolicy: 'src/pages/privacy-policy.mdx',
           },
         },
         validate: vi.fn(),

@@ -15,10 +15,13 @@ import {
 } from 'vitest';
 
 import theme, { getSwizzleConfig, validateOptions } from '../index.js';
+import { prepareSelfHostedFonts } from '../lib/self-hosted-fonts.js';
 
 import type {
   Tests_Index_ThemePlugin_ConfiguresPostCSSWebpackAndTranslations_DefaultMessages,
   Tests_Index_ThemePlugin_ConfiguresPostCSSWebpackAndTranslations_SiteDir,
+  Tests_Index_ThemePlugin_DownloadsTheConfiguredFontsWhenContentLoads_AddRoute,
+  Tests_Index_ThemePlugin_DownloadsTheConfiguredFontsWhenContentLoads_SiteDir,
   Tests_Index_ThemePlugin_ExposesThemePathsClientModulesAndSwizzleConfig_SiteDir,
   Tests_Index_ThemePlugin_ExposesThemePathsClientModulesAndSwizzleConfig_WithoutProgressBarModules,
   Tests_Index_ThemePlugin_ExposesThemePathsClientModulesAndSwizzleConfig_WithProgressBarModules,
@@ -30,10 +33,19 @@ import type {
   Tests_Index_ThemePlugin_HandlesSearchLifecycleAndAggregatesGlobalData_OutDir,
   Tests_Index_ThemePlugin_HandlesSearchLifecycleAndAggregatesGlobalData_SetGlobalData,
   Tests_Index_ThemePlugin_HandlesSearchLifecycleAndAggregatesGlobalData_SiteDir,
-  Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_HtmlTags,
-  Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_PreBodyText,
-  Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_SiteDir,
+  Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_HtmlTags,
+  Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_PreBodyText,
+  Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_SiteDir,
 } from '../types/tests/index.test.d.ts';
+
+// Font downloads and font webpack rules are covered by the self-hosted fonts tests, so the plugin tests never reach the network.
+vi.mock('../lib/self-hosted-fonts.js', () => {
+  return {
+    buildSelfHostedFontRule: vi.fn(),
+    excludeSelfHostedFontsFromInlining: vi.fn(),
+    prepareSelfHostedFonts: vi.fn(),
+  };
+});
 
 /**
  * Tests - Theme Plugin.
@@ -122,6 +134,7 @@ describe('theme plugin', () => {
       })).getClientModules();
 
       strictEqual(withProgressBarModules.some((modulePath) => modulePath.endsWith('nova-progress-bar.js')), true);
+      strictEqual(withProgressBarModules.some((modulePath) => modulePath.endsWith('.docusaurus/docusaurus-theme-nova/nova-fonts.css')), true);
 
       const withoutProgressBarModules: Tests_Index_ThemePlugin_ExposesThemePathsClientModulesAndSwizzleConfig_WithoutProgressBarModules = theme({
         siteDir,
@@ -165,11 +178,11 @@ describe('theme plugin', () => {
     return;
   });
 
-  it('injects fonts, color mode, and announcement bar scripts', () => {
-    const siteDir: Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_SiteDir = mkdtempSync(join(tmpdir(), 'nova-theme-tags-'));
+  it('injects color mode and announcement bar scripts without Google Fonts tags', () => {
+    const siteDir: Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_SiteDir = mkdtempSync(join(tmpdir(), 'nova-theme-tags-'));
 
     try {
-      const htmlTags: Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_HtmlTags = theme({
+      const htmlTags: Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_HtmlTags = theme({
         siteDir,
         i18n: {
           currentLocale: 'en',
@@ -195,15 +208,10 @@ describe('theme plugin', () => {
         validate: vi.fn(),
       })).injectHtmlTags();
 
-      const preBodyText: Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_PreBodyText = htmlTags['preBodyTags'].map((tag) => tag['innerHTML'] ?? '').join('\n');
+      const preBodyText: Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_PreBodyText = htmlTags['preBodyTags'].map((tag) => tag['innerHTML'] ?? '').join('\n');
 
-      expect(htmlTags['headTags']).toContainEqual({
-        tagName: 'link',
-        attributes: {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Inter:wght@400;500;700&family=Fira+Code:wght@400;500&display=block',
-        },
-      });
+      strictEqual(JSON.stringify(htmlTags['headTags']).includes('fonts.googleapis.com'), false);
+      strictEqual(JSON.stringify(htmlTags['headTags']).includes('fonts.gstatic.com'), false);
 
       strictEqual(preBodyText.includes('docusaurus.announcement.dismiss-ns'), true);
       strictEqual(preBodyText.includes('getQueryStringTheme'), false);
@@ -360,6 +368,58 @@ describe('theme plugin', () => {
         'theme.AnnouncementBar.closeButtonAriaLabel': 'Fermer l\'annonce',
         'theme.footer.cookiePreferences': 'Vos choix de confidentialité',
       });
+    } finally {
+      rmSync(siteDir, {
+        recursive: true,
+        force: true,
+      });
+    }
+
+    return;
+  });
+
+  it('downloads the configured fonts when content loads', async () => {
+    const siteDir: Tests_Index_ThemePlugin_DownloadsTheConfiguredFontsWhenContentLoads_SiteDir = mkdtempSync(join(tmpdir(), 'nova-theme-fonts-'));
+
+    try {
+      const addRoute: Tests_Index_ThemePlugin_DownloadsTheConfiguredFontsWhenContentLoads_AddRoute = vi.fn();
+
+      vi.mocked(prepareSelfHostedFonts).mockClear();
+
+      await theme({
+        siteDir,
+        i18n: {
+          currentLocale: 'en',
+          localeConfigs: { en: { direction: 'ltr' } },
+        },
+        siteStorage: {
+          namespace: '',
+          type: 'localStorage',
+        },
+        siteConfig: { themeConfig: {} },
+      }, validateOptions({
+        options: {
+          preset: 'foundry',
+          overrides: {
+            fonts: {
+              display: 'Space Grotesk',
+            },
+          },
+        },
+        validate: vi.fn(),
+      })).contentLoaded({
+        actions: { addRoute },
+      });
+
+      deepStrictEqual(vi.mocked(prepareSelfHostedFonts).mock.calls, [[{
+        fonts: {
+          display: 'Space Grotesk',
+          body: 'Inter',
+          code: 'Fira Code',
+        },
+        fontsDirectory: join(siteDir, '.docusaurus', 'docusaurus-theme-nova', 'fonts'),
+        stylesheetPath: join(siteDir, '.docusaurus', 'docusaurus-theme-nova', 'nova-fonts.css'),
+      }]]);
     } finally {
       rmSync(siteDir, {
         recursive: true,

@@ -12,8 +12,7 @@
     "check:types-config": "node ./scripts/nova-type-check.mjs --project tsconfig.config.json",
     "check:types-scripts": "node ./scripts/nova-type-check.mjs --project tsconfig.scripts.json",
     "check:types-tests": "node ./scripts/nova-type-check.mjs --project tsconfig.tests.json",
-    "check:test": "vitest run --exclude \"scripts/tests/**\"",
-    "check:cli": "node ./scripts/nova-run-workspaces.mjs build --workspace @cbnventures/nova && vitest run scripts/tests/cli",
+    "check:coverage": "node ./scripts/nova-run-workspaces.mjs build --workspace @cbnventures/nova && vitest run --coverage",
     "check:scaffolds": "node ./scripts/check-scaffolds.mjs",
     "build": "node ./scripts/nova-run-workspaces.mjs --node-env production build",
     "deploy": "node ./scripts/nova-run-workspaces.mjs --node-env production deploy",
@@ -43,12 +42,13 @@
   "devDependencies": {
     "@inquirer/prompts": "8.4.3",
     "@types/node": "24.9.1",
+    "@vitest/coverage-v8": "4.1.12",
     "chalk": "5.6.2",
     "chokidar": "3.6.0",
     "eslint": "9.39.5",
     "jiti": "2.7.0",
     "typescript": "6.0.3",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   },
   "overrides": {
     "webpack": ">=5.95.0 <5.106.0"

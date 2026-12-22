@@ -1,7 +1,10 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { VitestReporters } from '@cbnventures/nova/toolkit';
+import {
+  VitestCoverage,
+  VitestReporters,
+} from '@cbnventures/nova/toolkit';
 import { defineConfig } from 'vitest/config';
 
 /**
@@ -33,5 +36,6 @@ export default defineConfig({
     globals: false,
     reporters: VitestReporters.options(),
     testTimeout: 30000, // 30 seconds.
+    coverage: VitestCoverage.options(),
   },
 });

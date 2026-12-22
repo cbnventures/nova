@@ -2,6 +2,8 @@ import { fail } from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+import { isMainModule } from './lib/is-main-module.mjs';
+
 /**
  * Verify Docusaurus Module Loading - Reject External Validation.
  *
@@ -15,18 +17,19 @@ import { fileURLToPath } from 'node:url';
 const rejectExternalValidation = () => fail('Nova delegated schema normalization to an external validation callback.');
 
 /**
- * Verify Docusaurus Module Loading - Run.
+ * Verify Docusaurus Module Loading - Verify Module Loading.
  *
  * Exercises native ESM for both Joi consumers, then resolves the package as a
  * preset and loads its theme through Docusaurus' own Jiti-backed loader. The
  * package build runs this after transpilation against fresh build output.
  *
+ * @param {URL} [packageUrl] - Package url.
+ *
  * @returns {Promise<void>}
  *
  * @since 0.0.0
  */
-async function run() {
-  const packageUrl = new URL('../packages/docusaurus-preset-nova/', import.meta.url);
+export async function verifyModuleLoading(packageUrl = new URL('../packages/docusaurus-preset-nova/', import.meta.url)) {
   const buildUrl = new URL('build/', packageUrl);
   const optionsUrl = new URL('options.js', buildUrl);
   const siteContextUrl = new URL('lib/i18n/site-context.js', buildUrl);
@@ -146,4 +149,6 @@ async function run() {
   return;
 }
 
-await run();
+if (isMainModule(import.meta.url) === true) {
+  await verifyModuleLoading();
+}

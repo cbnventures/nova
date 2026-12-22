@@ -1,44 +1,28 @@
 import {
   existsSync,
   readFileSync,
+  unwatchFile,
   watchFile,
   writeFileSync,
 } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { isMainModule } from './lib/is-main-module.mjs';
 import { PATTERN_SHIKI_CJS_REQUIRE } from './lib/regex.mjs';
 
 /**
- * Fix Shiki Import - File.
- *
- * Absolute path to the preset's compiled rehype-shiki module, the single file
- * whose CommonJS shiki shim this script rewrites back to a native ESM import.
- *
- * @since 0.0.0
- */
-const file = resolve('build/lib/rehype-shiki.js');
-
-/**
- * Fix Shiki Import - Is Watch.
- *
- * Whether the script was invoked with --watch, which keeps it resident and
- * re-runs the rewrite on every rebuild instead of patching once and exiting.
- *
- * @since 0.0.0
- */
-const isWatch = process.argv.includes('--watch');
-
-/**
- * Fix Shiki Import - Run.
+ * Fix Shiki Import - Fix Shiki Import.
  *
  * Reads the compiled module and rewrites the CommonJS shiki shim to a native
  * import, writing the file back only when the content actually changed.
+ *
+ * @param {string} file - File.
  *
  * @returns {void}
  *
  * @since 0.0.0
  */
-function run() {
+export function fixShikiImport(file) {
   if (existsSync(file) === false) {
     return;
   }
@@ -57,17 +41,74 @@ function run() {
   return;
 }
 
-// Run once.
-run();
-
-// Watch mode: poll the target file so the watcher can start before it exists.
-if (isWatch === true) {
+/**
+ * Fix Shiki Import - Watch Shiki Import.
+ *
+ * Polls the target file so the watcher can start before it exists, and runs
+ * the rewrite after each rebuild settles. Returns a function that stops it.
+ *
+ * @param {string} file       - File.
+ * @param {number} [interval] - Interval.
+ *
+ * @returns {() => void}
+ *
+ * @since 0.0.0
+ */
+export function watchShikiImport(file, interval = 200) {
   let timeout = /** @type {NodeJS.Timeout | undefined} */ (undefined);
 
-  watchFile(file, { interval: 200 }, () => {
+  /**
+   * Fix Shiki Import - Watch Shiki Import - On Change.
+   *
+   * Restarts the settle timer on every poll that saw a change, so the rewrite
+   * runs once the compiler has finished writing.
+   *
+   * @returns {void}
+   *
+   * @since 0.0.0
+   */
+  const onChange = () => {
     clearTimeout(timeout);
-    timeout = setTimeout(run, 200);
+    timeout = setTimeout(() => fixShikiImport(file), interval);
 
     return;
-  });
+  };
+
+  watchFile(file, { interval }, onChange);
+
+  return () => {
+    clearTimeout(timeout);
+    unwatchFile(file, onChange);
+
+    return;
+  };
+}
+
+/**
+ * Fix Shiki Import - Main.
+ *
+ * Patches the preset's compiled rehype-shiki module once, and with --watch
+ * keeps patching it after every rebuild.
+ *
+ * @param {string[]} [args] - Args.
+ * @param {string}   [cwd]  - Cwd.
+ *
+ * @returns {(() => void) | undefined}
+ *
+ * @since 0.0.0
+ */
+export function main(args = process.argv.slice(2), cwd = process.cwd()) {
+  const file = resolve(cwd, 'build/lib/rehype-shiki.js');
+
+  fixShikiImport(file);
+
+  if (args.includes('--watch') === true) {
+    return watchShikiImport(file);
+  }
+
+  return undefined;
+}
+
+if (isMainModule(import.meta.url) === true) {
+  main();
 }

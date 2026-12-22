@@ -169,7 +169,7 @@ describe.sequential('CliScaffoldAppVite.run', async () => {
     strictEqual(workspacePackageJson['name'], 'my-vite-app-app-vite');
     strictEqual(workspaceScripts['check:types-config'], 'nova utility type-check --project tsconfig.config.json');
     strictEqual(workspaceScripts['check:types-tests'], 'nova utility type-check --project tsconfig.tests.json');
-    strictEqual(workspaceScripts['check:test'], 'vitest run');
+    strictEqual(workspaceScripts['check:test'], undefined);
     strictEqual(workspaceScripts['check:coverage'], 'vitest run --coverage');
     strictEqual(workspaceScripts['clean'], 'nova utility run-scripts --parallel "clean:*"');
     strictEqual(workspaceDevDependencies['@types/node'], getScaffoldVersion('typesNode24'));

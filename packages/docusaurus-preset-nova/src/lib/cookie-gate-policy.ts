@@ -31,7 +31,6 @@ import {
 } from './regex.js';
 
 import type {
-  Lib_CookieGatePolicy_AutoDetectCandidates,
   Lib_CookieGatePolicy_CountDelimiterDelta_Delta,
   Lib_CookieGatePolicy_CountDelimiterDelta_Line,
   Lib_CookieGatePolicy_CountDelimiterDelta_Returns,
@@ -113,9 +112,6 @@ import type {
   Lib_CookieGatePolicy_ResolveContainedPath_Returns,
   Lib_CookieGatePolicy_ResolveContainedPath_SiteDir,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_BodyLines,
-  Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateDefaultPath,
-  Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateLocalizedPath,
-  Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateLocalizedRel,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CurrentLocale,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_DefaultLocale,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_DefaultPath,
@@ -127,7 +123,6 @@ import type {
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_HasDefaultFallback,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_HeadingMatch,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_HeadingText,
-  Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_IsExplicit,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_LocalizedPath,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_LocalizedRelativePath,
   Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_Markdown,
@@ -160,21 +155,6 @@ import type {
   Lib_CookieGatePolicy_UnquoteScalar_Returns,
   Lib_CookieGatePolicy_UnquoteScalar_Trimmed,
 } from '../types/lib/cookie-gate-policy.d.ts';
-
-/**
- * Lib - Cookie Gate Policy - Auto Detect Candidates.
- *
- * Ordered relative page paths inspected automatically when a CookieGate server
- * is configured without an explicit `privacyPolicy` option.
- *
- * @since 0.66.0
- */
-const autoDetectCandidates: Lib_CookieGatePolicy_AutoDetectCandidates = [
-  'src/pages/privacy-policy.mdx',
-  'src/pages/privacy-policy.md',
-  'src/pages/privacy.mdx',
-  'src/pages/privacy.md',
-];
 
 /**
  * Lib - Cookie Gate Policy - Month Map.
@@ -789,46 +769,20 @@ export function resolveCookieGatePrivacyPolicy(params: Lib_CookieGatePolicy_Reso
   const defaultLocale: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_DefaultLocale = params['defaultLocale'];
   const privacyPolicyOption: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_PrivacyPolicyOption = params['privacyPolicy'];
 
-  if (privacyPolicyOption === false) {
+  if (privacyPolicyOption === undefined || privacyPolicyOption === false) {
     return undefined;
   }
 
-  const isExplicit: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_IsExplicit = privacyPolicyOption !== undefined;
-  let targetRelativePath: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_TargetRelativePath = undefined;
+  const targetRelativePath: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_TargetRelativePath = (typeof privacyPolicyOption === 'string') ? privacyPolicyOption : privacyPolicyOption['path'];
   let explicitTitle: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_ExplicitTitle = undefined;
   let explicitLastUpdated: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_ExplicitLastUpdated = undefined;
 
-  if (typeof privacyPolicyOption === 'string') {
-    targetRelativePath = privacyPolicyOption;
-  } else if (typeof privacyPolicyOption === 'object') {
-    targetRelativePath = privacyPolicyOption['path'];
+  if (typeof privacyPolicyOption === 'object') {
     explicitTitle = (privacyPolicyOption['title'] !== undefined && privacyPolicyOption['title'].trim() !== '') ? privacyPolicyOption['title'].trim() : undefined;
     explicitLastUpdated = privacyPolicyOption['lastUpdated'];
 
     if (explicitLastUpdated !== undefined && isValidIsoDate(explicitLastUpdated) === false) {
       throw new Error(`Invalid CookieGate privacyPolicy.lastUpdated "${explicitLastUpdated}": must be a valid calendar date in YYYY-MM-DD format.`);
-    }
-  } else {
-    for (const candidate of autoDetectCandidates) {
-      const candidateLocalizedRel: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateLocalizedRel = localizedPolicyRelativePath(candidate, currentLocale, defaultLocale);
-      const candidateLocalizedPath: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateLocalizedPath = (candidateLocalizedRel !== undefined) ? resolveContainedPath(siteDir, candidateLocalizedRel) : undefined;
-      const candidateDefaultPath: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_CandidateDefaultPath = resolveContainedPath(siteDir, candidate);
-
-      if (candidateLocalizedPath !== undefined && existsSync(candidateLocalizedPath) === true) {
-        targetRelativePath = candidate;
-
-        break;
-      }
-
-      if (existsSync(candidateDefaultPath) === true) {
-        targetRelativePath = candidate;
-
-        break;
-      }
-    }
-
-    if (targetRelativePath === undefined) {
-      return undefined;
     }
   }
 
@@ -839,11 +793,7 @@ export function resolveCookieGatePrivacyPolicy(params: Lib_CookieGatePolicy_Reso
   const primaryPath: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_PrimaryPath = (useLocalized === true && localizedPath !== undefined) ? localizedPath : defaultPath;
 
   if (existsSync(primaryPath) === false) {
-    if (isExplicit === true) {
-      throw new Error(`CookieGate privacy policy file not found: "${targetRelativePath}".`);
-    }
-
-    return undefined;
+    throw new Error(`CookieGate privacy policy file not found: "${targetRelativePath}".`);
   }
 
   const hasDefaultFallback: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_HasDefaultFallback = useLocalized === true && existsSync(defaultPath) === true;
@@ -852,34 +802,29 @@ export function resolveCookieGatePrivacyPolicy(params: Lib_CookieGatePolicy_Reso
   let resolvedTitle: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_ResolvedTitle = explicitTitle ?? primaryDocument['frontmatterTitle'];
   let markdown: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_Markdown = primaryDocument['bodyMarkdown'].trim();
 
-  if (resolvedTitle === undefined) {
-    const bodyLines: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_BodyLines = primaryDocument['bodyMarkdown'].split('\n');
-    const firstContentIndex: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_FirstContentIndex = bodyLines.findIndex((line) => line.trim() !== '');
+  // CookieGate renders the title above the body, so a leading H1 is always dropped to avoid showing it twice.
+  const bodyLines: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_BodyLines = primaryDocument['bodyMarkdown'].split('\n');
+  const firstContentIndex: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_FirstContentIndex = bodyLines.findIndex((line) => line.trim() !== '');
 
-    if (firstContentIndex !== -1) {
-      const headingMatch: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_HeadingMatch = LIB_REGEX_LEADING_H1.exec((bodyLines[firstContentIndex] ?? '').trim());
+  if (firstContentIndex !== -1) {
+    const headingMatch: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_HeadingMatch = LIB_REGEX_LEADING_H1.exec((bodyLines[firstContentIndex] ?? '').trim());
 
-      if (headingMatch !== null && headingMatch[1] !== undefined) {
-        let headingText: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_HeadingText = headingMatch[1].trim();
+    if (headingMatch !== null && headingMatch[1] !== undefined) {
+      let headingText: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_HeadingText = headingMatch[1].trim();
 
-        while (headingText.endsWith('#') === true) {
-          headingText = headingText.slice(0, -1).trimEnd();
-        }
+      while (headingText.endsWith('#') === true) {
+        headingText = headingText.slice(0, -1).trimEnd();
+      }
 
-        if (headingText !== '') {
-          resolvedTitle = headingText;
-          markdown = bodyLines.slice(firstContentIndex + 1).join('\n').trim();
-        }
+      if (headingText !== '') {
+        resolvedTitle = resolvedTitle ?? headingText;
+        markdown = bodyLines.slice(firstContentIndex + 1).join('\n').trim();
       }
     }
   }
 
   if (markdown === '') {
-    if (isExplicit === true) {
-      throw new Error(`CookieGate privacy policy file "${targetRelativePath}" has no Markdown content after stripping frontmatter and MDX statements.`);
-    }
-
-    return undefined;
+    throw new Error(`CookieGate privacy policy file "${targetRelativePath}" has no Markdown content after stripping frontmatter and MDX statements.`);
   }
 
   let resolvedLastUpdated: Lib_CookieGatePolicy_ResolveCookieGatePrivacyPolicy_ResolvedLastUpdated = explicitLastUpdated

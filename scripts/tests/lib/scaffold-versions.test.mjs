@@ -12,7 +12,7 @@ import {
 } from '../../lib/scaffold-versions.mjs';
 
 /**
- * Tests - CLI - Scaffold Versions - Response.
+ * Tests - Lib - Scaffold Versions - Response.
  *
  * Defines the response fixture shared by JSON and text source resolvers.
  *
@@ -22,7 +22,7 @@ import {
  */
 
 /**
- * Tests - CLI - Scaffold Versions - JSON Response.
+ * Tests - Lib - Scaffold Versions - JSON Response.
  *
  * Creates the response surface used by catalog JSON resolvers.
  *
@@ -42,7 +42,7 @@ function jsonResponse(body) {
 }
 
 /**
- * Tests - CLI - Scaffold Versions - Text Response.
+ * Tests - Lib - Scaffold Versions - Text Response.
  *
  * Creates the response surface used by catalog text resolvers.
  *
@@ -62,7 +62,7 @@ function textResponse(body) {
 }
 
 /**
- * Tests - CLI - Scaffold Versions - Scaffold Version Maintenance.
+ * Tests - Lib - Scaffold Versions - Scaffold Version Maintenance.
  *
  * Verifies stable selection, upstream source parsing, coupled values, and the
  * immutable catalog update used by the weekly review workflow.

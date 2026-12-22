@@ -2,19 +2,6 @@ import type { NovaPresetCookieGate } from '../../../../nova-config.d.ts';
 import type { Shared_CookieGatePrivacyPolicyResult } from '../../shared.d.ts';
 
 /**
- * Tests - Lib - Cookie Gate Policy - Auto Detects Default Pages In Priority Order.
- *
- * @since 0.66.0
- */
-export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_SiteDir = string;
-
-export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_FirstResult = Shared_CookieGatePrivacyPolicyResult | undefined;
-
-export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_SecondResult = Shared_CookieGatePrivacyPolicyResult | undefined;
-
-export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesInPriorityOrder_ThirdResult = Shared_CookieGatePrivacyPolicyResult | undefined;
-
-/**
  * Tests - Lib - Cookie Gate Policy - Disables Policy When Set To False.
  *
  * @since 0.66.0
@@ -22,6 +9,44 @@ export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_AutoDetectsDefaultPagesI
 export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DisablesPolicyWhenSetToFalse_SiteDir = string;
 
 export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DisablesPolicyWhenSetToFalse_Result = Shared_CookieGatePrivacyPolicyResult | undefined;
+
+/**
+ * Tests - Lib - Cookie Gate Policy - Does Not Embed A Policy When Privacy Policy Is Unset.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_SiteDir = string;
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_DefaultLocaleResult = Shared_CookieGatePrivacyPolicyResult | undefined;
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_LocalizedResult = Shared_CookieGatePrivacyPolicyResult | undefined;
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag_TagName = string;
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag_Attributes = Record<string, string | boolean>;
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag_InnerHTML = string;
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag = {
+  tagName: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag_TagName;
+  attributes?: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag_Attributes;
+  innerHTML?: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag_InnerHTML;
+};
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_Plugin_GetPathsToWatch = () => string[];
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_Plugin_InjectHtmlTags = () => {
+  headTags: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag[];
+};
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_Plugin = {
+  getPathsToWatch: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_Plugin_GetPathsToWatch;
+  injectHtmlTags: Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_Plugin_InjectHtmlTags;
+};
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTags = Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_HeadTag[];
+
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_DoesNotEmbedAPolicyWhenPrivacyPolicyIsUnset_WatchedPaths = string[];
 
 /**
  * Tests - Lib - Cookie Gate Policy - Extracts Date From Body And Falls Back To Default Locale.
@@ -103,7 +128,7 @@ export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_InjectsEscapedPolicyScri
  */
 export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_SiteDir = string;
 
-export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_AutoResult = Shared_CookieGatePrivacyPolicyResult | undefined;
+export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_UnsetResult = Shared_CookieGatePrivacyPolicyResult | undefined;
 
 export type Tests_Lib_CookieGatePolicy_CookieGatePolicy_OmitsLastUpdatedWhenNoDateIsFoundAndInjectsPolicy_ExplicitResult = Shared_CookieGatePrivacyPolicyResult | undefined;
 

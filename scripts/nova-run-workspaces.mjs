@@ -2,6 +2,8 @@ import { parseArgs } from 'node:util';
 
 import { createJiti } from 'jiti';
 
+import { isMainModule } from './lib/is-main-module.mjs';
+
 /**
  * Nova Run Workspaces - TypeScript Loader.
  *
@@ -17,21 +19,38 @@ const typescriptLoader = createJiti(import.meta.url, {
 });
 
 /**
+ * Nova Run Workspaces - TypeScript Module Loader.
+ *
+ * The one loader method the script calls, so tests can pass a loader that
+ * returns a stand-in module instead of the TypeScript source.
+ *
+ * @typedef {{
+ *   import: (id: string) => Promise<unknown>,
+ * }} NovaRunWorkspacesTypescriptModuleLoader
+ *
+ * @since 0.0.0
+ */
+
+/**
  * Nova Run Workspaces - Nova Run Workspaces.
  *
  * Parses repository-only arguments and delegates workspace scheduling to the
  * same pre-build-safe implementation used by Nova's public CLI.
  *
+ * @param {string[]}                                [args]   - Args.
+ * @param {NovaRunWorkspacesTypescriptModuleLoader} [loader] - Loader.
+ *
  * @returns {Promise<void>}
  *
  * @since 0.0.0
  */
-async function novaRunWorkspaces() {
+export async function novaRunWorkspaces(args = process.argv.slice(2), loader = typescriptLoader) {
   const runWorkspacesModule = /** @type {typeof import('../packages/nova/src/lib/run-workspaces.ts')} */ (
-    await typescriptLoader.import('../packages/nova/src/lib/run-workspaces.ts')
+    await loader.import('../packages/nova/src/lib/run-workspaces.ts')
   );
   const runWorkspacesRunner = runWorkspacesModule['Runner'];
   const parsedArgs = parseArgs({
+    args,
     allowPositionals: true,
     options: {
       'buffer': {
@@ -201,4 +220,6 @@ function writeStdout(message) {
   return;
 }
 
-await novaRunWorkspaces();
+if (isMainModule(import.meta.url) === true) {
+  await novaRunWorkspaces();
+}

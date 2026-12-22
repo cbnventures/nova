@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { isMainModule } from './lib/is-main-module.mjs';
 import {
   applyScaffoldVersionAudit,
   auditScaffoldVersionCatalog,
@@ -39,18 +40,36 @@ function printHelp() {
 }
 
 /**
- * Scaffold Versions - Run.
+ * Scaffold Versions - Options.
+ *
+ * Where the catalog lives and how upstream sources are fetched. Tests point
+ * both at fixtures; the defaults read the repository and the network.
+ *
+ * @typedef {{
+ *   fetchImpl?: import('./lib/scaffold-versions.mjs').ScaffoldVersionFetch,
+ *   repositoryRoot?: string,
+ * }} ScaffoldVersionsOptions
+ *
+ * @since 0.0.0
+ */
+
+/**
+ * Scaffold Versions - Scaffold Versions.
  *
  * Audits authoritative upstream sources, reports stable candidates, and only
  * mutates the checked-in snapshot when the maintainer explicitly selects
  * write mode.
  *
+ * @param {string[]}                [args]    - Args.
+ * @param {ScaffoldVersionsOptions} [options] - Options.
+ *
  * @returns {Promise<void>}
  *
  * @since 0.0.0
  */
-async function run() {
+export async function scaffoldVersions(args = process.argv.slice(2), options = {}) {
   const parsedArguments = parseArgs({
+    args,
     allowPositionals: false,
     options: {
       check: {
@@ -87,12 +106,15 @@ async function run() {
     throw new Error('Choose either --check or --write, not both.');
   }
 
-  const repositoryRoot = resolve(fileURLToPath(import.meta.url), '..', '..');
+  const repositoryRoot = options['repositoryRoot'] ?? resolve(fileURLToPath(import.meta.url), '..', '..');
   const catalogPath = resolve(repositoryRoot, 'packages/nova/scaffold-versions.json');
   const androidTemplateDirectory = resolve(repositoryRoot, 'packages/nova/templates/scaffold-options/app/android-native');
   const catalog = await readScaffoldVersionCatalog(catalogPath);
-  const audit = await auditScaffoldVersionCatalog(catalog, {
-    group: parsedArguments.values['group'],
+  const fetchImpl = options['fetchImpl'];
+  const group = parsedArguments.values['group'];
+  const audit = await auditScaffoldVersionCatalog(catalog, (fetchImpl === undefined) ? { group } : {
+    fetchImpl,
+    group,
   });
 
   if (audit['results'].length === 0) {
@@ -140,11 +162,32 @@ async function run() {
   return;
 }
 
-try {
-  await run();
-} catch (error) {
-  const errorMessage = (error instanceof Error) ? error.message : String(error);
+/**
+ * Scaffold Versions - Main.
+ *
+ * Runs the audit and turns any failure into one stderr line and exit code 1,
+ * so maintainers see the reason without a stack trace.
+ *
+ * @param {string[]}                [args]    - Args.
+ * @param {ScaffoldVersionsOptions} [options] - Options.
+ *
+ * @returns {Promise<void>}
+ *
+ * @since 0.0.0
+ */
+export async function main(args = process.argv.slice(2), options = {}) {
+  try {
+    await scaffoldVersions(args, options);
+  } catch (error) {
+    const errorMessage = (error instanceof Error) ? error.message : String(error);
 
-  process.stderr.write(`${errorMessage}\n`);
-  process.exitCode = 1;
+    process.stderr.write(`${errorMessage}\n`);
+    process.exitCode = 1;
+  }
+
+  return;
+}
+
+if (isMainModule(import.meta.url) === true) {
+  await main();
 }

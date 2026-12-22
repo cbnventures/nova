@@ -40,7 +40,7 @@ It gives configs, recipes, and generators a single definition of who the project
 
 - Resolves the config by walking up the directory tree, so a nested workspace finds the project root without a hard-coded path.
 - Treats every identity field as optional: an absent value comes back as `undefined` (or an empty array) for the caller to coalesce with a fallback.
-- Projects identity into the exact shape a Docusaurus config consumes through `forDocs()`, applying the copyright, repository, GitHub, and trailing-slash transforms.
+- Projects identity into the exact shape a Docusaurus config consumes through `forDocs()` (or `forDocsWithDefaults()` with your own fallback values), applying the copyright, repository, GitHub, and trailing-slash transforms.
 - Exposes those transforms as static methods, so a README or license generator composes the same copyright line the site footer shows.
 
 ## Usage
@@ -57,15 +57,31 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
 
     import type { Config } from '@docusaurus/types';
 
-    const identity = new NovaIdentity().forDocs();
+    const identity = new NovaIdentity().forDocsWithDefaults({
+      title: 'My Docs',
+      tagline: 'Documentation',
+      url: 'https://example.com',
+      baseUrl: '/',
+      organizationName: 'your-org',
+      projectName: 'my-docs',
+      metaDescription: 'Guides and reference for My Docs.',
+    });
 
     const config: Config = {
-      title: identity['title'] ?? 'My Docs',
-      tagline: identity['tagline'] ?? 'Documentation',
-      url: identity['url'] ?? 'https://example.com',
-      baseUrl: identity['baseUrl'] ?? '/',
-      organizationName: identity['organizationName'] ?? 'your-org',
-      projectName: identity['projectName'] ?? 'my-docs',
+      title: identity['title'],
+      tagline: identity['tagline'],
+      url: identity['url'],
+      baseUrl: identity['baseUrl'],
+      organizationName: identity['organizationName'],
+      projectName: identity['projectName'],
+      themeConfig: {
+        metadata: [
+          {
+            name: 'description',
+            content: identity['metaDescription'],
+          },
+        ],
+      },
     };
 
     export default config;
@@ -164,7 +180,11 @@ Examples use TypeScript, but the <Terminology title="How one program asks anothe
 
 ## Projections
 
-`forDocs()` returns a flat object ready to spread into a Docusaurus config. Each field is optional, so pair it with a fallback using the `??` operator:
+`forDocs()` returns a flat object ready to spread into a Docusaurus config. Each field is `undefined` when its source is missing.
+
+`forDocsWithDefaults(defaults)` returns the same object with missing fields filled from your own values, so the config itself needs no `??` fallbacks and has no untested branches. `title`, `url`, `baseUrl`, and `metaDescription` are required and always come back as strings; `tagline`, `organizationName`, and `projectName` are optional. A value from `nova.config.json` always wins over a default.
+
+The fields come from these sources:
 
 - `title`, `tagline`, and `projectName` come straight from `project.name` and `project.description`.
 - `url` and `baseUrl` are split from `urls.documentation`: the origin becomes `url`, and the path prefix becomes `baseUrl` (normalized with a leading and trailing slash, so a subpath deployment resolves and a root deployment becomes `/`). Both are `undefined` when `urls.documentation` is absent.

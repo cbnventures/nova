@@ -250,9 +250,19 @@ jobs:
             fi
           }
 
+          check_nova_required() {
+            if [[ -z "$2" ]]; then
+              printf '::error::%s is empty or not set; set it in the repository settings.\n' "$1"
+              NOVA_PLACEHOLDER_FOUND="true"
+            fi
+          }
+
           check_nova_placeholder "VERCEL_ORG_ID" "$VERCEL_ORG_ID"
+          check_nova_required "VERCEL_ORG_ID" "$VERCEL_ORG_ID"
           check_nova_placeholder "VERCEL_PROJECT_ID" "$VERCEL_PROJECT_ID"
+          check_nova_required "VERCEL_PROJECT_ID" "$VERCEL_PROJECT_ID"
           check_nova_placeholder "VERCEL_TOKEN" "$VERCEL_TOKEN"
+          check_nova_required "VERCEL_TOKEN" "$VERCEL_TOKEN"
 
           if [[ "$NOVA_PLACEHOLDER_FOUND" == "true" ]]; then
             exit 1
@@ -333,7 +343,7 @@ jobs:
         env:
           NOVA_SUMMARY_PROJECT: "${{ github.repository }}"
           NOVA_SUMMARY_PUBLISH: "${{ env.PUBLISH || 'false' }}"
-          NOVA_SUMMARY_VERSION: "${{ github.event.release.tag_name || inputs.tag || github.event.workflow_run.head_branch || github.ref || github.sha }}"
+          NOVA_SUMMARY_VERSION: "${{ github.event.release.tag_name || github.event.workflow_run.head_branch || github.ref || github.sha }}"
           NOVA_SUMMARY_ROW_0_WORK: "Check project"
           NOVA_SUMMARY_ROW_0_WORK_OUTPUT: "${{ needs['build'].outputs.summary_work_0 || '' }}"
           NOVA_SUMMARY_ROW_0_WORKSPACE: "nova-app-web"

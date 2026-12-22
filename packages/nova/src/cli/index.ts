@@ -1888,6 +1888,7 @@ class CLI {
       .option('-p, --parallel', 'Run matched scripts concurrently')
       .option('-b, --buffer <ms>', 'Flush interval in ms for parallel log grouping (default: 500)')
       .option('-n, --node-env <environment>', 'Set NODE_ENV for matched child scripts (development, production, or test)')
+      .option('-d, --dry-run', 'Print the matched scripts without running them')
       .action(async (pattern, options) => {
         await this.executeCommand<Cli_Index_CLI_RegisterCommands_RunScriptsOptions>({
           ...options,

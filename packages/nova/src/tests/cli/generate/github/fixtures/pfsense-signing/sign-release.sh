@@ -65,7 +65,7 @@ for package_file in "${release_directory}"/*.pkg; do
   : > "${key_directory}/allowed_signers"
 
   while IFS= read -r key_line; do
-    if ! printf '%s\n' "$key_line" | grep -Eq '^ssh-ed25519[[:space:]]+AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}([[:space:]].*)?$'; then
+    if ! grep -Eq '^ssh-ed25519[[:space:]]+AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}([[:space:]].*)?$' <<< "$key_line"; then
       echo "::error::${public_key_file} has a line that isn't an \"ssh-ed25519\" public key."
       exit 1
     fi

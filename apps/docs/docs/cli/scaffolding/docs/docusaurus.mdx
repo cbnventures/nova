@@ -26,7 +26,7 @@ You can run this directly from an empty location; `scaffold starter base` is not
 
 1. Installs Docusaurus and asks which Nova visual preset to apply so the generated site starts with a complete preset-native homepage, navigation, sample guides, and footer.
 2. Auto-detects monorepo or workspace mode so the same command works whether you're starting fresh or adding to an existing project.
-3. Provides `dev`, `prod`, `check`, `build`, `clean`, and `i18n` script groups whose top-level commands delegate to adjacent `name:*` steps through Nova's script runner; the child steps run Docusaurus, TypeScript, Vitest, and the preset's i18n commands directly.
+3. Provides `dev`, `prod`, `check`, `build`, `clean`, and `i18n` script groups whose top-level commands delegate to adjacent `name:*` steps through Nova's script runner; the child steps run Docusaurus, TypeScript, Vitest, and the preset's i18n commands directly. `check:coverage` runs the Vitest suite with the pinned `@vitest/coverage-v8` and reads its coverage options from [`VitestCoverage`](/docs/toolkit/testing/vitest-coverage).
 4. Pins TypeScript `6.0.3` and composes Nova's essentials, strict, and Docusaurus TSConfig presets with the local `@site/*` alias.
 5. Selects docs-only or docs-and-blog content, includes local search by default, and can contribute the site to the repository-wide s6 Docker appliance.
 6. Enables Docusaurus's native English i18n configuration and marks generated homepage copy for official translation extraction.

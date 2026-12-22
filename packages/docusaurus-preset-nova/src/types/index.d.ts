@@ -16,6 +16,7 @@ import type {
   Shared_CookieGatePrivacyPolicyResult,
   Shared_PostCssRoot,
   Shared_Preset,
+  Shared_SelfHostedFontRule,
 } from './shared.d.ts';
 
 /**
@@ -73,11 +74,17 @@ export type Index_Runner_Default_ReturnsConfigureWebpackReturns_Cache = Lib_Webp
 
 export type Index_Runner_Default_ReturnsConfigureWebpackReturns_MergeStrategy = Lib_WebpackCache_ConfigureWebpackCache_MergeStrategy;
 
+export type Index_Runner_Default_ReturnsConfigureWebpackReturns_Module_Rules = Shared_SelfHostedFontRule[];
+
+export type Index_Runner_Default_ReturnsConfigureWebpackReturns_Module = {
+  rules: Index_Runner_Default_ReturnsConfigureWebpackReturns_Module_Rules;
+};
+
 export type Index_Runner_Default_ReturnsConfigureWebpackReturns_Resolve = {
   alias: Index_Runner_Default_ReturnsConfigureWebpackReturns_Resolve_Alias;
 };
 
-export type Index_Runner_Default_Returns_ConfigureWebpack = (config: Index_Runner_Default_ConfigureWebpack_Config) => Index_Runner_Default_ReturnsConfigureWebpackReturns;
+export type Index_Runner_Default_Returns_ConfigureWebpack = (config: Index_Runner_Default_ConfigureWebpack_Config, isServer?: Index_Runner_Default_ConfigureWebpack_IsServer) => Index_Runner_Default_ReturnsConfigureWebpackReturns;
 
 export type Index_Runner_Default_Returns_GetTranslationFiles = () => TranslationFile[];
 
@@ -127,7 +134,9 @@ export type Index_Runner_Default_GeneratedCssDirectory = string;
 
 export type Index_Runner_Default_GeneratedCssPath = string;
 
-export type Index_Runner_Default_GoogleFontsUrl = string;
+export type Index_Runner_Default_GeneratedFontsPath = string;
+
+export type Index_Runner_Default_SelfHostedFontsDirectory = string;
 
 export type Index_Runner_Default_PresetName = 'envoy' | 'foundry' | 'lantern' | 'marshal' | 'sentinel' | 'signal';
 
@@ -276,6 +285,7 @@ export type Index_Runner_Default_GeneratedCookieGateDemo = string;
 export type Index_Runner_Default_ReturnsConfigureWebpackReturns = {
   cache?: Index_Runner_Default_ReturnsConfigureWebpackReturns_Cache;
   mergeStrategy?: Index_Runner_Default_ReturnsConfigureWebpackReturns_MergeStrategy;
+  module: Index_Runner_Default_ReturnsConfigureWebpackReturns_Module;
   resolve: Index_Runner_Default_ReturnsConfigureWebpackReturns_Resolve;
 };
 
@@ -487,6 +497,8 @@ export type Index_Runner_Default_ConfigureWebpack_Config = {
   mode?: Index_Runner_Default_ConfigureWebpack_Config_Mode;
   [key: string]: unknown;
 };
+
+export type Index_Runner_Default_ConfigureWebpack_IsServer = boolean;
 
 /**
  * Index - Docusaurus Theme Nova - Default - Content Loaded.

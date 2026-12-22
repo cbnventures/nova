@@ -638,6 +638,8 @@ export type Lib_RunWorkspaces_Runner_Run_SelectedArtifactNames = string[] | unde
 
 export type Lib_RunWorkspaces_Runner_Run_OrderedTasks = Shared_RunWorkspacesTask[];
 
+export type Lib_RunWorkspaces_Runner_Run_DryRun = boolean;
+
 export type Lib_RunWorkspaces_Runner_Run_EffectiveConcurrency = number;
 
 export type Lib_RunWorkspaces_Runner_Run_ExecutionExitCode = 0 | 1;

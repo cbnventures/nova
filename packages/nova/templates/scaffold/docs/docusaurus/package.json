@@ -12,7 +12,7 @@
     "check:types-app": "nova utility type-check --project tsconfig.app.json",
     "check:types-config": "nova utility type-check --project tsconfig.config.json",
     "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
-    "check:test": "vitest run",
+    "check:coverage": "vitest run --coverage",
     "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
     "build:build": "docusaurus build --out-dir build",
     "clean": "nova utility run-scripts --parallel \"clean:*\"",
@@ -27,8 +27,8 @@
     "node": "[__SCAFFOLD_VERSION_NODE_ENGINE__]"
   },
   "dependencies": {
-    "@cbnventures/docusaurus-preset-nova": "0.69.0",
-    "@cbnventures/nova": "0.69.0",
+    "@cbnventures/docusaurus-preset-nova": "0.70.0",
+    "@cbnventures/nova": "0.70.0",
     "@docusaurus/core": "[__SCAFFOLD_VERSION_DOCUSAURUS__]",
     "react": "[__SCAFFOLD_VERSION_REACT__]",
     "react-dom": "[__SCAFFOLD_VERSION_REACT_DOM__]"
@@ -39,6 +39,7 @@
     "@types/node": "[__SCAFFOLD_VERSION_TYPES_NODE_24__]",
     "@types/react": "[__SCAFFOLD_VERSION_TYPES_REACT__]",
     "@types/react-dom": "[__SCAFFOLD_VERSION_TYPES_REACT_DOM_DOCUSAURUS__]",
+    "@vitest/coverage-v8": "[__SCAFFOLD_VERSION_VITEST_COVERAGE_V8__]",
     "eslint": "[__SCAFFOLD_VERSION_ESLINT__]",
     "glob": "[__SCAFFOLD_VERSION_GLOB__]",
     "shx": "[__SCAFFOLD_VERSION_SHX__]",

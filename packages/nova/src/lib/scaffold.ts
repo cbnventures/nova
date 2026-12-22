@@ -1704,7 +1704,7 @@ export async function createMonorepoRoot(outputDirectory: Lib_Scaffold_CreateMon
       'check:types-config': 'nova utility type-check --project tsconfig.config.json',
       'check:types-scripts': 'nova utility type-check --project tsconfig.scripts.json --pass-with-no-inputs',
       'check:types-tests': 'nova utility type-check --project tsconfig.tests.json',
-      'check:test': 'vitest run',
+      'check:coverage': 'vitest run --coverage',
       'build': 'nova utility run-workspaces --node-env production build',
       'deploy': 'nova utility run-workspaces --node-env production deploy',
       'clean': 'nova utility run-workspaces clean',
@@ -1725,6 +1725,7 @@ export async function createMonorepoRoot(outputDirectory: Lib_Scaffold_CreateMon
     },
     devDependencies: {
       '@types/node': getScaffoldVersion('typesNode24'),
+      '@vitest/coverage-v8': getScaffoldVersion('vitestCoverageV8'),
       'eslint': getScaffoldVersion('eslint'),
       'jiti': getScaffoldVersion('jiti'),
       'typescript': getScaffoldVersion('typescript'),

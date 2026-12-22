@@ -43,7 +43,7 @@ keep this guide comment under any section that has no content yet instead of wri
 ├── packages/
 │   ├── docusaurus-preset-nova/     — role: package, policy: distributable (@cbnventures/docusaurus-preset-nova)
 │   └── nova/                       — role: package, policy: distributable (@cbnventures/nova)
-├── scripts/                        — Repository-only bootstraps, scaffold checks, and their helpers and CLI tests
+├── scripts/                        — Repository-only bootstraps, scaffold checks, their helpers, and their tests
 ├── tests/                          — Root Vitest suites for repository contracts
 ├── nova.config.json                — Nova project, workspace, workflow, and environment configuration
 └── package.json                    — Root workspace manifest (owns lockfile and workspaces)
@@ -67,6 +67,7 @@ keep this guide comment under any section that has no content yet instead of wri
 #### @cbnventures/docusaurus-preset-nova (`packages/docusaurus-preset-nova/`)
 
 - `bin/` — `theme-nova` executable entry.
+- `src/api/` — Clients for external services (Google Fonts downloads at build time).
 - `src/blocks/` — Public preset-native content blocks.
 - `src/cli/` — `theme-nova` CLI commands.
 - `src/lib/` — Color pipeline, CSS generator, search, Shiki rehype, i18n, and shared hooks.
@@ -131,8 +132,7 @@ The repository-only `scripts/nova-run-scripts.mjs`, `scripts/nova-type-check.mjs
 | `npm run check`                                                            | Run every nested `check:*` script                                          |
 | `npm run check:lint`                                                       | Lint the repository root with zero warnings allowed                        |
 | `npm run check:types-config` / `check:types-scripts` / `check:types-tests` | Type-check root config, scripts, and tests                                 |
-| `npm run check:test`                                                       | Run root Vitest suites (excluding the CLI integration suite)               |
-| `npm run check:cli`                                                        | Build Nova and run the Vitest CLI integration suite in `scripts/tests/cli` |
+| `npm run check:coverage`                                                   | Build Nova, then run every root Vitest suite with coverage                 |
 | `npm run check:scaffolds`                                                  | Pack, install, check, and build every generated scaffold consumer          |
 | `npm run scaffold-versions`                                                | Audit or update `packages/nova/scaffold-versions.json`                     |
 | `npm run deploy`                                                           | Check, build, and run workspace deployment scripts                         |
@@ -289,7 +289,9 @@ Nova exposes three surfaces:
 - `packages/docusaurus-preset-nova/src/tests/` — Preset, theme, block, and bundle tests.
 - `apps/docs/src/tests/` — Documentation site tests.
 - `tests/` — Root repository contracts.
-- `scripts/tests/cli/` — CLI integration suite against the built `nova` binary (`npm run check:cli`).
+- `scripts/tests/` — One test file per top-level `scripts/*.mjs` entry point (for example, `scripts/tests/scaffold-versions.test.mjs` for `scripts/scaffold-versions.mjs`), run against fixtures under the system temporary directory.
+- `scripts/tests/lib/` — One test file per `scripts/lib/` helper (for example, `scripts/tests/lib/scaffold-versions.test.mjs` for `scripts/lib/scaffold-versions.mjs`); shared test fixtures live in `scripts/tests/lib/fixtures/`.
+- `scripts/tests/cli/` — CLI integration suite that runs the built `nova` binary (`npm run check:coverage` builds Nova first).
 - `npm run check:scaffolds` — End-to-end scaffold consumers.
 
 Coverage minimum: `settings.coverage.minimum` in `nova.config.json`.
@@ -298,7 +300,6 @@ Coverage minimum: `settings.coverage.minimum` in `nova.config.json`.
 
 - Root `npm run check` for every change; root `npm run build` when emitted artifacts, templates, packages, or the docs site change.
 - `npm run check:scaffolds` when a template, generator, scaffold option, or `scaffold-versions.json` changes.
-- `npm run check:cli` when CLI behavior changes.
 
 ## Documentation and Ownership
 

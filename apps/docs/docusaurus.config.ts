@@ -11,7 +11,12 @@ import type { DocusaurusNovaConfig } from '@cbnventures/docusaurus-preset-nova/t
  *
  * @since 0.0.0
  */
-const identity = new NovaIdentity().forDocs();
+const identity = new NovaIdentity().forDocsWithDefaults({
+  title: '',
+  url: '',
+  baseUrl: '/',
+  metaDescription: '',
+});
 
 /**
  * Nova Package.
@@ -55,14 +60,14 @@ const novaCliHeader = stripVTControlCharacters(CLIHeader.render(
  */
 const config: DocusaurusNovaConfig = {
   // Site Metadata.
-  title: identity['title'] ?? '',
+  title: identity['title'],
   titleDelimiter: '-',
   tagline: identity['tagline'],
   favicon: './favicon.ico',
 
   // Deployment.
-  url: identity['url'] ?? '',
-  baseUrl: identity['baseUrl'] ?? '/',
+  url: identity['url'],
+  baseUrl: identity['baseUrl'],
   organizationName: identity['organizationName'],
   projectName: identity['projectName'],
   deploymentBranch: undefined,
@@ -103,7 +108,7 @@ const config: DocusaurusNovaConfig = {
       attributes: {
         rel: 'apple-touch-icon',
         sizes: '180x180',
-        href: `${identity['baseUrl'] ?? '/'}apple-touch-icon.png`,
+        href: `${identity['baseUrl']}apple-touch-icon.png`,
       },
     },
     {
@@ -112,7 +117,7 @@ const config: DocusaurusNovaConfig = {
         rel: 'icon',
         type: 'image/png',
         sizes: '96x96',
-        href: `${identity['baseUrl'] ?? '/'}favicon-96x96.png`,
+        href: `${identity['baseUrl']}favicon-96x96.png`,
       },
     },
     {
@@ -120,14 +125,14 @@ const config: DocusaurusNovaConfig = {
       attributes: {
         rel: 'icon',
         type: 'image/svg+xml',
-        href: `${identity['baseUrl'] ?? '/'}favicon.svg`,
+        href: `${identity['baseUrl']}favicon.svg`,
       },
     },
     {
       tagName: 'link',
       attributes: {
         rel: 'manifest',
-        href: `${identity['baseUrl'] ?? '/'}site.webmanifest`,
+        href: `${identity['baseUrl']}site.webmanifest`,
       },
     },
   ],
@@ -268,6 +273,11 @@ const config: DocusaurusNovaConfig = {
       cookieGate: {
         endpoint: 'https://crumbs.cbnventures.io',
         bannerId: 'nova',
+        privacyPolicy: {
+          path: 'src/pages/website-privacy.mdx',
+          title: 'Website Privacy Addendum',
+          lastUpdated: '2026-12-22',
+        },
       },
 
       // Analytics.
@@ -329,7 +339,7 @@ const config: DocusaurusNovaConfig = {
       metadata: [
         {
           name: 'description',
-          content: identity['metaDescription'] ?? '',
+          content: identity['metaDescription'],
         },
         {
           name: 'twitter:card',

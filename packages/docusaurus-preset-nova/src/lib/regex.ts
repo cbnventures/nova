@@ -9,6 +9,109 @@
 export const LIB_REGEX_CHARACTER_SPACE = / /;
 
 /**
+ * Lib - Regex - Google Fonts Subset Font Face.
+ *
+ * Matches one `@font-face` rule in a Google Fonts stylesheet together with
+ * the subset comment Google writes above it, such as `latin`. Captures the
+ * subset name and the rule's declarations.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_SUBSET_FONT_FACE = /\/\*\s*([^*]+?)\s*\*\/\s*@font-face\s*\{([^}]*)\}/;
+
+/**
+ * Lib - Regex - Google Fonts Font Family.
+ *
+ * Captures the quoted family name of a Google Fonts `@font-face` rule,
+ * such as `Plus Jakarta Sans`. Only letters, digits, spaces, underscores,
+ * and hyphens match, so the name is safe to write into a stylesheet.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_FONT_FAMILY = /font-family:\s*'([A-Za-z0-9 _-]+)'/;
+
+/**
+ * Lib - Regex - Google Fonts Font Style.
+ *
+ * Captures the `font-style` keyword of a Google Fonts `@font-face` rule,
+ * either `normal` or `italic`.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_FONT_STYLE = /font-style:\s*(normal|italic)\s*;/;
+
+/**
+ * Lib - Regex - Google Fonts Font Weight.
+ *
+ * Captures the numeric `font-weight` of a Google Fonts `@font-face` rule,
+ * such as `400` or `700`.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_FONT_WEIGHT = /font-weight:\s*(\d+)\s*;/;
+
+/**
+ * Lib - Regex - Google Fonts Font Display.
+ *
+ * Captures the `font-display` keyword of a Google Fonts `@font-face` rule,
+ * such as `block` or `swap`.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_FONT_DISPLAY = /font-display:\s*(auto|block|swap|fallback|optional)\s*;/;
+
+/**
+ * Lib - Regex - Google Fonts Source URL.
+ *
+ * Captures a WOFF2 file URL on fonts.gstatic.com from a `src` declaration,
+ * with or without a `.woff2` path or query string. Only `format('woff2')`
+ * counts, and URLs on any other host are never downloaded.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_SOURCE_URL = /src:\s*url\((https:\/\/fonts\.gstatic\.com\/[^)\s'"]+)\)\s*format\('woff2'\)/;
+
+/**
+ * Lib - Regex - Google Fonts Unicode Range.
+ *
+ * Captures the code point list of a `unicode-range` declaration, which
+ * limits a font file to the characters of its subset.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_UNICODE_RANGE = /unicode-range:\s*([U+0-9A-Fa-f?,\s-]+);/;
+
+/**
+ * Lib - Regex - Google Fonts Woff2 File.
+ *
+ * Matches a font file path that ends in `.woff2`.
+ * WOFF2 is the only font format the preset downloads.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_WOFF2_FILE = /\.woff2$/;
+
+/**
+ * Lib - Regex - Google Fonts Slug Separator.
+ *
+ * Matches a run of characters other than lowercase letters and digits, which
+ * become a single hyphen in font cache file names.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_SLUG_SEPARATOR = /[^a-z0-9]+/;
+
+/**
+ * Lib - Regex - Google Fonts Slug Edge.
+ *
+ * Matches hyphens at the start or end of a font cache file name prefix,
+ * so names never begin or end with a hyphen.
+ *
+ * @since 0.70.0
+ */
+export const LIB_REGEX_GOOGLE_FONTS_SLUG_EDGE = /^-+|-+$/;
+
+/**
  * Lib - Regex - Cookie Gate Origin.
  *
  * Restricts the HTTPS URI to its authority without credentials or a path.

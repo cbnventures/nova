@@ -1,4 +1,17 @@
+import type { vi } from 'vitest';
+
 import type { Index_Runner_Default_Returns_InjectHtmlTags } from '../index.d.ts';
+
+/**
+ * Tests - Index - LibSelfHostedFontsJs - Mock Module.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Index_LibSelfHostedFontsJs_MockModule_PrepareSelfHostedFonts = ReturnType<typeof vi['fn']>;
+
+export type Tests_Index_LibSelfHostedFontsJs_MockModule = Readonly<{
+  prepareSelfHostedFonts: Tests_Index_LibSelfHostedFontsJs_MockModule_PrepareSelfHostedFonts;
+}>;
 
 /**
  * Tests - Index - Theme Plugin - Configures PostCSS Webpack And Translations.
@@ -8,6 +21,15 @@ import type { Index_Runner_Default_Returns_InjectHtmlTags } from '../index.d.ts'
 export type Tests_Index_ThemePlugin_ConfiguresPostCSSWebpackAndTranslations_SiteDir = string;
 
 export type Tests_Index_ThemePlugin_ConfiguresPostCSSWebpackAndTranslations_DefaultMessages = Record<string, string>;
+
+/**
+ * Tests - Index - Theme Plugin - Downloads The Configured Fonts When Content Loads.
+ *
+ * @since 0.70.0
+ */
+export type Tests_Index_ThemePlugin_DownloadsTheConfiguredFontsWhenContentLoads_SiteDir = string;
+
+export type Tests_Index_ThemePlugin_DownloadsTheConfiguredFontsWhenContentLoads_AddRoute = (route: Record<string, unknown>) => void;
 
 /**
  * Tests - Index - Theme Plugin - Exposes Theme Paths Client Modules And Swizzle Config.
@@ -42,12 +64,12 @@ export type Tests_Index_ThemePlugin_HandlesSearchLifecycleAndAggregatesGlobalDat
 export type Tests_Index_ThemePlugin_HandlesSearchLifecycleAndAggregatesGlobalData_DisabledGlobalData = Record<string, unknown>;
 
 /**
- * Tests - Index - Theme Plugin - Injects Fonts Color Mode And Announcement Bar Scripts.
+ * Tests - Index - Theme Plugin - Injects Color Mode And Announcement Bar Scripts Without Google Fonts Tags.
  *
  * @since 0.63.0
  */
-export type Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_SiteDir = string;
+export type Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_SiteDir = string;
 
-export type Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_HtmlTags = ReturnType<Index_Runner_Default_Returns_InjectHtmlTags>;
+export type Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_HtmlTags = ReturnType<Index_Runner_Default_Returns_InjectHtmlTags>;
 
-export type Tests_Index_ThemePlugin_InjectsFontsColorModeAndAnnouncementBarScripts_PreBodyText = string;
+export type Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_PreBodyText = string;

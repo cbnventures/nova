@@ -89,6 +89,7 @@ You can run this command in two ways:
 | `-p, --parallel`               | Run matched scripts concurrently.                                                                     |
 | `-b, --buffer <ms>`            | Flush interval in milliseconds for parallel log grouping. Defaults to `500`.                          |
 | `-n, --node-env <environment>` | Set child `NODE_ENV` to `development`, `production`, or `test`. Omit it to preserve the caller value. |
+| `-d, --dry-run`                | Print the matched scripts in run order without running them, then exit with code `0`.                 |
 
 Exactly one of `--sequential` or `--parallel` is required. The `<pattern>` argument supports a trailing wildcard (e.g., `build:*`) to match all scripts sharing a common prefix, or an exact script name.
 
@@ -97,6 +98,8 @@ In parallel mode, each script's output retains its own ANSI colors, receives a `
 When concurrent scripts fail, Nova lets every script finish and then prints one compact summary containing each failed script and its exit code or startup error.
 
 Pressing <kbd>Ctrl</kbd> + <kbd>C</kbd> in parallel mode stops every active child script, waits for shutdown to finish, and exits cleanly without treating expected signal exits as failures.
+
+`npm run <script> --dry-run` does not forward `--dry-run` to the script; npm only sets `npm_config_dry_run=true`. Nova treats that variable like `--dry-run`, so a dry run through npm never starts the matched scripts.
 
 `--node-env` is explicit by design. Nova does not infer an environment from names such as `build:*` or `dev:*`. The selected value applies only to the child scripts; Nova does not mutate the parent process. If the option is omitted, the children inherit the caller's existing `NODE_ENV` unchanged.
 

@@ -349,6 +349,8 @@ export type Tests_ScaffoldOutputContract_VerifyScriptContract_ScriptGroupNodeEnv
 
 export type Tests_ScaffoldOutputContract_VerifyScriptContract_ContractViolations = string[];
 
+export type Tests_ScaffoldOutputContract_VerifyScriptContract_DevDependencies = Record<string, unknown>;
+
 export type Tests_ScaffoldOutputContract_VerifyScriptContract_WorkspaceParentCommand = string;
 
 export type Tests_ScaffoldOutputContract_VerifyScriptContract_RootParentCommand = string;

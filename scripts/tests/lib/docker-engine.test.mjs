@@ -26,10 +26,10 @@ let launcherStarted = false;
 let stopCommands = /** @type {string[]} */ ([]);
 
 /**
- * Tests - CLI - Docker Engine - Spawn Result.
+ * Tests - Lib - Docker Engine - Spawn Result.
  *
  * Creates the complete result shape returned by spawnSync while keeping each
- * test focused on the status, stdout, and launch error used by the production probe.
+ * test focused on the status, stdout, and launch error the probe uses.
  *
  * @param {number | null} status   - Status.
  * @param {Error}         [error]  - Error.
@@ -65,7 +65,7 @@ function spawnResult(status, error, stdout = '', stderr = '') {
 }
 
 /**
- * Tests - CLI - Docker Engine - Configure Commands.
+ * Tests - Lib - Docker Engine - Configure Commands.
  *
  * Models installed command-line tools without relying on POSIX executable
  * permissions, shebangs, or symlinks that Windows cannot execute.
@@ -238,7 +238,7 @@ function configureCommands(options) {
 }
 
 /**
- * Tests - CLI - Docker Engine - Docker Engine Startup.
+ * Tests - Lib - Docker Engine - Docker Engine Startup.
  *
  * Verifies scaffold validation distinguishes an absent Docker installation
  * from an installed engine that can be started for container smoke builds.

@@ -51,11 +51,14 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_JobValues,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Name,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_References,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_RequiredNames,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Rules,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Store,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_StoreReferencePattern,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Workflow,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_WorkflowEnvKey,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_HasTagInput,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_Outputs,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_SummaryRows,
@@ -317,6 +320,7 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Lines,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Names,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_References,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_RequiredNames,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Store,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPreReleaseRefExpression_Collides,
@@ -374,6 +378,7 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasPfsenseTarget,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasRootContainerTarget,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasSynologyTarget,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasTagInput,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasWorkflowRunNode,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ImageWorkspaces,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_IsContainerTarget,
@@ -490,6 +495,7 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Dollar,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Env,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_HasPublishRows,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_HasTagInput,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Jobs,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Lines,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Returns,
@@ -498,6 +504,17 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Steps,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_SummaryRow,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CheckImmutableContainerTagsRun_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Entry,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_MappedName,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Names,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Optional,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Required,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Sources,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_TargetMetadata,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_TemplateMetadata,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_VariableMeta,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_VariableName,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackBootstrapRun_CorepackVersion,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackBootstrapRun_PackageManager,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_CorepackBootstrapRun_Returns,
@@ -613,6 +630,10 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_GithubPublishRun_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_InstallPackagesRun_PackageManager,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_InstallPackagesRun_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_IsOptional,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Name,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Rules,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_MergeContainerArtifactsRun_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_NpmAuthRun_Dollar,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_NpmAuthRun_Returns,
@@ -622,6 +643,10 @@ import type {
   Cli_Generate_Github_WorkflowsBlueprint_Runner_PushCoverageBadgeRun_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_Quote_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_Quote_Value,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Fallback,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_HasTagInput,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Returns,
+  Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Sources,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_RemoveDeprecatedNpmrcRun_Dollar,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_RemoveDeprecatedNpmrcRun_Returns,
   Cli_Generate_Github_WorkflowsBlueprint_Runner_ResolveCheckNames_AddedPaths,
@@ -1148,7 +1173,7 @@ export class Runner {
       workflow = Runner.buildPublish(entry, workspaces, environment, siblings, packageManager, artifacts, dockerHub, workspaceGraph, imageWorkspaces, coverageBadge);
     }
 
-    Runner.addPlaceholderChecks(workflow);
+    Runner.addPlaceholderChecks(workflow, Runner.collectStoreNameRules(entry));
 
     Runner.addWorkflowSummary(workflow);
 
@@ -1612,6 +1637,11 @@ export class Runner {
     const hasContainerTarget: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasContainerTarget = targets.some((target) => target['to'] === 'docker-hub' || target['to'] === 'ghcr');
     const hasPfsenseTarget: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasPfsenseTarget = targets.some((target) => target['to'] === 'pfsense');
     const hasSynologyTarget: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasSynologyTarget = targets.some((target) => target['to'] === 'synology');
+    const hasTagInput: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_HasTagInput = (
+      hasPfsenseTarget === true
+      || hasSynologyTarget === true
+      || hasContainerTarget === true
+    );
     const containerPlatforms: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ContainerPlatforms = entry['containerPlatforms'] ?? [
       'linux/amd64',
       'linux/arm64',
@@ -2257,6 +2287,7 @@ export class Runner {
         packageManager,
         timeoutMinutes: deployTimeoutMinutes,
         ...((environmentSelection === undefined) ? {} : { environmentSelection }),
+        ...((hasTagInput === true) ? { hasTagInput: true } : {}),
 
         // Only a "tag-push" trigger fills the tag patterns, so release-only workflows keep their output.
         ...((pushTagPatterns.length === 0) ? {} : { tagPushPrereleaseExpression: preReleaseRefExpression }),
@@ -2337,7 +2368,7 @@ export class Runner {
           work: 'Publish coverage badge',
           workspace: '-',
           destination: 'badges branch',
-          detail: Runner.expr('github.event.release.tag_name || inputs.tag || github.ref_name'),
+          detail: Runner.releaseVersionExpression(hasTagInput, 'github.ref_name'),
           publish: true,
         }],
       });
@@ -2915,7 +2946,7 @@ export class Runner {
         work: 'Publish package',
         workspace: Runner.resolveSummaryWorkspace(context),
         destination: `https://www.npmjs.com/package/${Runner.resolveSummaryWorkspace(context)}`,
-        detail: Runner.expr('github.event.release.tag_name || inputs.tag || github.ref_name'),
+        detail: Runner.releaseVersionExpression(context['hasTagInput'] === true, 'github.ref_name'),
         publish: true,
       }],
     };
@@ -2997,7 +3028,7 @@ export class Runner {
       `    printf '${escapedNewline}' >> "$public_key_file"`,
       '  fi',
       '',
-      '  if ! tr -d \'\\r\' < "$public_key_file" | awk \'{ print $1 " " $2 }\' | grep -Fxq "$public_key"; then',
+      '  if ! grep -Fxq "$public_key" < <(tr -d \'\\r\' < "$public_key_file" | awk \'{ print $1 " " $2 }\'); then',
       `    printf '%s added by the publish workflow${escapedNewline}' "$public_key" >> "$public_key_file"`,
       '  fi',
       'done',
@@ -3080,7 +3111,7 @@ export class Runner {
       `  : > "${dollar}key_directory}/allowed_signers"`,
       '',
       '  while IFS= read -r key_line; do',
-      `    if ! printf '%s${escapedNewline}' "$key_line" | grep -Eq '^ssh-ed25519[[:space:]]+AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}([[:space:]].*)?$'; then`,
+      '    if ! grep -Eq \'^ssh-ed25519[[:space:]]+AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}([[:space:]].*)?$\' <<< "$key_line"; then',
       `      echo "::error::${dollar}public_key_file} has a line that isn't an \\"ssh-ed25519\\" public key."`,
       '      exit 1',
       '    fi',
@@ -3530,7 +3561,7 @@ export class Runner {
         work: 'Publish package',
         workspace: Runner.resolveSummaryWorkspace(context),
         destination: `https://github.com/${Runner.expr('github.repository_owner')}?tab=packages`,
-        detail: Runner.expr('github.event.release.tag_name || inputs.tag || github.ref_name'),
+        detail: Runner.releaseVersionExpression(context['hasTagInput'] === true, 'github.ref_name'),
         publish: true,
       }],
     };
@@ -4035,16 +4066,20 @@ export class Runner {
   /**
    * CLI - Generate - GitHub - Workflows Blueprint - Add Placeholder Checks.
    *
-   * Prepends a check to each job that reads repository variables or secrets, so a
-   * value still holding the configure stub fails the run and names what to replace.
+   * Prepends a check to each job that reads repository variables or secrets,
+   * so a stub value or an empty required value fails the run.
    *
    * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Workflow} workflow - Workflow.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Rules}    rules    - Rules.
    *
    * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Returns}
    *
    * @since 0.52.0
    */
-  public static addPlaceholderChecks(workflow: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Workflow): Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Returns {
+  public static addPlaceholderChecks(workflow: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Workflow, rules: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Rules = {
+    required: [],
+    optional: [],
+  }): Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_Returns {
     const expressionPattern: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_ExpressionPattern = new RegExp(LIB_REGEX_PATTERN_WORKFLOW_CONTEXT_EXPRESSION.source, 'g');
     const storeReferencePattern: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_StoreReferencePattern = new RegExp(LIB_REGEX_PATTERN_WORKFLOW_CONTEXT_STORE_REFERENCE.source, 'g');
 
@@ -4120,19 +4155,94 @@ export class Runner {
         continue;
       }
 
-      job['steps'].unshift(Runner.buildPlaceholderCheckStep(references));
+      // Template values not marked optional must be filled in; anything else may stay empty.
+      const requiredNames: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddPlaceholderChecks_RequiredNames = new Set([...references.keys()].filter((referenceName) => Runner.isRequiredStoreName(referenceName, rules)));
+
+      job['steps'].unshift(Runner.buildPlaceholderCheckStep(references, requiredNames));
     }
 
     return;
   }
 
   /**
+   * CLI - Generate - GitHub - Workflows Blueprint - Collect Store Name Rules.
+   *
+   * Lists the template variables and deploy credentials a workflow needs,
+   * as required and optional names, including names remapped by "with".
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Entry} entry - Entry.
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Returns}
+   *
+   * @since 0.70.0
+   */
+  public static collectStoreNameRules(entry: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Entry): Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Returns {
+    const required: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Required = new Set();
+    const optional: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Optional = new Set();
+    const templateMetadata: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_TemplateMetadata = Variables.getTemplateMetadata(entry['template']);
+    const sources: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Sources = [];
+
+    if (templateMetadata !== undefined) {
+      sources.push({
+        variables: templateMetadata['variables'],
+        settings: entry['with'] ?? {},
+      });
+    }
+
+    for (const target of entry['deploy'] ?? []) {
+      const targetMetadata: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_TargetMetadata = Variables.getTargetMetadata(entry['template'], target['to']);
+
+      if (targetMetadata !== undefined) {
+        sources.push({
+          variables: targetMetadata['variables'],
+          settings: {
+            ...(entry['with'] ?? {}),
+            ...(target['with'] ?? {}),
+          },
+        });
+      }
+    }
+
+    for (const source of sources) {
+      for (const variableEntry of Object.entries(source['variables'])) {
+        const variableName: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_VariableName = variableEntry[0];
+        const variableMeta: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_VariableMeta = variableEntry[1];
+
+        if (variableMeta['auto'] === true || variableMeta['format'] === 'literal') {
+          continue;
+        }
+
+        const mappedName: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_MappedName = source['settings'][variableName];
+        const names: Cli_Generate_Github_WorkflowsBlueprint_Runner_CollectStoreNameRules_Names = [
+          variableName,
+          variableMeta['default'] ?? variableName,
+          ...((typeof mappedName === 'string') ? [mappedName] : []),
+        ];
+
+        for (const name of names) {
+          if (variableMeta['optional'] === true) {
+            optional.add(name);
+          } else {
+            required.add(name);
+          }
+        }
+      }
+    }
+
+    return {
+      required: [...required].sort(),
+      optional: [...optional].sort(),
+    };
+  }
+
+  /**
    * CLI - Generate - GitHub - Workflows Blueprint - Build Placeholder Check Step.
    *
-   * Passes each referenced value through env so secrets stay masked, then names
-   * every value still equal to the stub and exits before the job does real work.
+   * Passes each value through env so secrets stay masked, then names every
+   * stub value and every empty required value before the job does real work.
    *
-   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_References} references - References.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_References}    references    - References.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_RequiredNames} requiredNames - Required names.
    *
    * @private
    *
@@ -4140,7 +4250,7 @@ export class Runner {
    *
    * @since 0.52.0
    */
-  private static buildPlaceholderCheckStep(references: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_References): Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Returns {
+  private static buildPlaceholderCheckStep(references: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_References, requiredNames: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_RequiredNames): Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Returns {
     const names: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Names = [...references.keys()].sort();
     const env: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Env = [];
     const lines: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Lines = [
@@ -4161,7 +4271,23 @@ export class Runner {
       '',
     ];
 
-    // An empty value passes, because an optional variable left unset reaches the job as "".
+    if (requiredNames.size > 0) {
+      lines.push(
+        'check_nova_required() {',
+        '  if [[ -z "$2" ]]; then',
+        [
+          '    printf \'::error::%s is empty or not set; set it in the repository settings.',
+          '\\',
+          'n\' "$1"',
+        ].join(''),
+        '    NOVA_PLACEHOLDER_FOUND="true"',
+        '  fi',
+        '}',
+        '',
+      );
+    }
+
+    // An optional value left unset reaches the job as "" and passes; a required one fails.
     for (const name of names) {
       const store: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPlaceholderCheckStep_Store = references.get(name) ?? 'vars';
 
@@ -4171,6 +4297,10 @@ export class Runner {
       });
 
       lines.push(`check_nova_placeholder "${name}" "$${name}"`);
+
+      if (requiredNames.has(name) === true) {
+        lines.push(`check_nova_required "${name}" "$${name}"`);
+      }
     }
 
     lines.push(
@@ -4255,7 +4385,14 @@ export class Runner {
       workJob['steps'].push(summaryStep);
     }
 
-    workJobs.push(Runner.buildWorkflowSummaryJob(workJobs));
+    // Only a workflow that defines a "tag" dispatch input may read "inputs.tag".
+    const hasTagInput: Cli_Generate_Github_WorkflowsBlueprint_Runner_AddWorkflowSummary_HasTagInput = workflow['on'].some((trigger) => (
+      trigger['event'] === 'workflow_dispatch'
+      && 'inputs' in trigger
+      && (trigger['inputs'] ?? []).some((input) => input['name'] === 'tag')
+    ));
+
+    workJobs.push(Runner.buildWorkflowSummaryJob(workJobs, hasTagInput));
 
     return;
   }
@@ -4336,7 +4473,8 @@ export class Runner {
    * Renders the "Nova report" job: a status overview with result counts, then one table row
    * per work job, keeping static row fields when a failed or skipped job has no outputs.
    *
-   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Jobs} jobs - Jobs.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Jobs}        jobs        - Jobs.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_HasTagInput} hasTagInput - Has tag input.
    *
    * @private
    *
@@ -4344,7 +4482,7 @@ export class Runner {
    *
    * @since 0.50.0
    */
-  private static buildWorkflowSummaryJob(jobs: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Jobs): Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Returns {
+  private static buildWorkflowSummaryJob(jobs: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Jobs, hasTagInput: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_HasTagInput): Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Returns {
     const env: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Env = [
       {
         key: 'NOVA_SUMMARY_PROJECT',
@@ -4356,7 +4494,7 @@ export class Runner {
       },
       {
         key: 'NOVA_SUMMARY_VERSION',
-        value: Runner.expr('github.event.release.tag_name || inputs.tag || github.event.workflow_run.head_branch || github.ref || github.sha'),
+        value: Runner.releaseVersionExpression(hasTagInput, 'github.event.workflow_run.head_branch || github.ref || github.sha'),
       },
     ];
     const dollar: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildWorkflowSummaryJob_Dollar = Runner.dollar();
@@ -7627,6 +7765,56 @@ export class Runner {
     ].join('');
 
     return `${dollarBrace}{ ${inner} }}`;
+  }
+
+  /**
+   * CLI - Generate - GitHub - Workflows Blueprint - Is Required Store Name.
+   *
+   * Matches a variable or secret name against the rule names, exactly or after
+   * a prefix ending in "_" (such as "PROJECT_"). An optional match wins.
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Name}  name  - Name.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Rules} rules - Rules.
+   *
+   * @private
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Returns}
+   *
+   * @since 0.70.0
+   */
+  private static isRequiredStoreName(name: Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Name, rules: Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Rules): Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_Returns {
+    const isOptional: Cli_Generate_Github_WorkflowsBlueprint_Runner_IsRequiredStoreName_IsOptional = rules['optional'].some((ruleName) => name === ruleName || name.endsWith(`_${ruleName}`));
+
+    if (isOptional === true) {
+      return false;
+    }
+
+    return rules['required'].some((ruleName) => name === ruleName || name.endsWith(`_${ruleName}`));
+  }
+
+  /**
+   * CLI - Generate - GitHub - Workflows Blueprint - Release Version Expression.
+   *
+   * Builds the version expression used in summaries: the release tag, then the
+   * manual "tag" input when the workflow defines one, then the given fallback.
+   *
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_HasTagInput} hasTagInput - Has tag input.
+   * @param {Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Fallback}    fallback    - Fallback.
+   *
+   * @private
+   *
+   * @returns {Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Returns}
+   *
+   * @since 0.70.0
+   */
+  private static releaseVersionExpression(hasTagInput: Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_HasTagInput, fallback: Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Fallback): Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Returns {
+    const sources: Cli_Generate_Github_WorkflowsBlueprint_Runner_ReleaseVersionExpression_Sources = [
+      'github.event.release.tag_name',
+      ...((hasTagInput === true) ? ['inputs.tag'] : []),
+      fallback,
+    ];
+
+    return Runner.expr(sources.join(' || '));
   }
 
   /**
