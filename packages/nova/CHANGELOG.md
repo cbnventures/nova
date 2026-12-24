@@ -1,5 +1,12 @@
 # @cbnventures/nova
 
+## 0.70.1 - 2026-12-24
+
+### FIXED
+- The `nova utility run-recipes` command now skips every recipe that is not enabled in `nova.config.json`, including the remote `github/*` sync recipes, and prints an info line naming each skipped recipe. Disabled recipes no longer start, so a dry run no longer looks like it ran them. The `github/*` sync recipes also check their toggle before printing the "Dry run enabled" notice, matching the Docker Hub recipes.
+- The `miscellaneous/sync-versions` recipe now keeps a native test build version that is ahead of `package.json` (set by `nova utility changelog --test-build`) instead of moving the Android `versionName` or Apple `MARKETING_VERSION` back to the `package.json` version, and prints an info line saying so. A native version that is behind `package.json`, or ahead of it but not a valid version for the project strategy, is still rewritten.
+- The agent conventions generator now documents the `NOVA_SKIP_LINK=1` opt-out for `link-nova`, so maintainers can install the published `@cbnventures/nova` packages (for example, `NOVA_SKIP_LINK=1 npm ci`) instead of the globally linked checkout. When it is set, `link-nova` prints one line saying linking was skipped and leaves the installed packages in place.
+
 ## 0.70.0 - 2026-12-22
 
 ### UPDATED

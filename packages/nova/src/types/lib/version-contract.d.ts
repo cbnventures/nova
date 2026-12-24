@@ -1,8 +1,22 @@
 import type {
   Shared_ChangelogEntry_Bump,
+  Shared_NativeVersionStatus,
   Shared_NovaConfigSettings_VersionStrategy,
   Shared_NovaConfigWorkspace_Policy,
 } from '../shared.d.ts';
+
+/**
+ * Lib - Version Contract - Compare Native Version.
+ *
+ * @since 0.70.1
+ */
+export type Lib_VersionContract_Runner_CompareNativeVersion_NativeVersion = string;
+
+export type Lib_VersionContract_Runner_CompareNativeVersion_PackageVersion = string;
+
+export type Lib_VersionContract_Runner_CompareNativeVersion_TestBuildVersion = string | undefined;
+
+export type Lib_VersionContract_Runner_CompareNativeVersion_Returns = Shared_NativeVersionStatus;
 
 /**
  * Lib - Version Contract - Get Initial Version.

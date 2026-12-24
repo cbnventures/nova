@@ -5530,6 +5530,13 @@ export type Shared_NativeVersionMask = {
 };
 
 /**
+ * Shared - Native Version Status.
+ *
+ * @since 0.70.1
+ */
+export type Shared_NativeVersionStatus = 'matches' | 'behind' | 'test-build' | 'beyond-test-build';
+
+/**
  * Shared - Cargo Manifest Edit.
  *
  * @since 0.60.0

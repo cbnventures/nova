@@ -55,6 +55,10 @@ Strict presets, guided generators, and recipes that keep JavaScript and TypeScri
 To get started, visit [https://nova.cbnventures.io/](https://nova.cbnventures.io/) to view the full documentation.
 <!-- nova-region-end: documentation -->
 
+## Local Development
+
+Maintainer repositories run `link-nova` after `npm install` to use a globally linked Nova checkout in place of the published packages. To install the published npm packages instead, set `NOVA_SKIP_LINK=1` for the install (for example, `NOVA_SKIP_LINK=1 npm ci`).
+
 <!-- nova-region: credits -->
 ## Credits and Appreciation
 

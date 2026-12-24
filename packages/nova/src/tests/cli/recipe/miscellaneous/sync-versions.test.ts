@@ -1,4 +1,4 @@
-import { strictEqual } from 'node:assert/strict';
+import { ok, strictEqual } from 'node:assert/strict';
 import {
   mkdir,
   mkdtemp,
@@ -13,12 +13,15 @@ import { join } from 'node:path';
 
 import {
   afterAll,
+  afterEach,
   beforeEach,
   describe,
   it,
+  vi,
 } from 'vitest';
 
 import { Runner as CliRecipeMiscellaneousSyncVersions } from '../../../../cli/recipe/miscellaneous/sync-versions.js';
+import * as toolkit from '../../../../toolkit/index.js';
 
 import type {
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_BackupNames,
@@ -31,19 +34,35 @@ import type {
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_FlowMapXcodeGenContent,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_GradleContent,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_InlineGradleContent,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_MatchingGradleContent,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_MatchingPbxprojContent,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_MatchingXcodeGenContent,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_MixedGradleContent,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_OriginalCwd,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_PbxprojContent,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_PinnedCargoManifest,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_ProjectDirectory,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_QuotedPbxprojContent,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_CalverMonth,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_CalverYear,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_CurrentDate,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_FutureVersion,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_PackageVersion,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_TestBuildVersion,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsAndroidAndXcodeGenTestBuildVersionsThatAreAheadOfPackageJson_CustomizedLoggerMock,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsAndroidAndXcodeGenTestBuildVersionsThatAreAheadOfPackageJson_InfoMessages,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsAndroidAndXcodeGenTestBuildVersionsThatAreAheadOfPackageJson_LoggerCustomizeReturn,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_IsEnabled,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_PackageVersion,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_Policy,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_ProjectDirectory,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_Returns,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_VersionStrategy,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_SandboxRoot,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_ShellScriptPbxprojContent,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_TemporaryPrefix,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_TestBuildGradleContent,
+  Tests_Cli_Recipe_Miscellaneous_SyncVersions_TestBuildXcodeGenContent,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_VariablePbxprojContent,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_WorkspaceDirectory,
   Tests_Cli_Recipe_Miscellaneous_SyncVersions_XcodeGenContent,
@@ -103,18 +122,21 @@ describe('run', async () => {
   /**
    * Tests - CLI - Recipe - Miscellaneous - Sync Versions - Write Project.
    *
-   * Writes a project with one workspace at package.json version "2.0.0" and the
-   * recipe toggle, then returns the workspace directory for version files.
+   * Writes a project with one workspace at package.json version "2.0.0" (or the given
+   * version), the version strategy, and the recipe toggle, then returns the workspace
+   * directory for version files.
    *
    * @param {Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_ProjectDirectory} projectDirectory - Project directory.
    * @param {Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_Policy}           policy           - Policy.
    * @param {Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_IsEnabled}        isEnabled        - Is enabled.
+   * @param {Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_VersionStrategy}  versionStrategy  - Version strategy.
+   * @param {Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_PackageVersion}   packageVersion   - Package version.
    *
    * @returns {Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_Returns}
    *
    * @since 0.60.0
    */
-  async function writeProject(projectDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_ProjectDirectory, policy: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_Policy, isEnabled: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_IsEnabled): Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_Returns {
+  async function writeProject(projectDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_ProjectDirectory, policy: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_Policy, isEnabled: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_IsEnabled, versionStrategy: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_VersionStrategy = 'semver', packageVersion: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_PackageVersion = '2.0.0'): Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_WriteProject_Returns {
     const workspaceDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_WorkspaceDirectory = join(projectDirectory, 'apps', 'mobile');
 
     await mkdir(workspaceDirectory, { recursive: true });
@@ -126,6 +148,9 @@ describe('run', async () => {
           name: {
             slug: 'example',
           },
+        },
+        settings: {
+          versionStrategy,
         },
         workspaces: {
           './apps/mobile': {
@@ -144,7 +169,7 @@ describe('run', async () => {
       }, null, 2)}\n`, 'utf-8'),
       writeFile(join(workspaceDirectory, 'package.json'), `${JSON.stringify({
         name: 'example-package-mobile',
-        version: (policy === 'freezable') ? '0.0.0' : '2.0.0',
+        version: (policy === 'freezable') ? '0.0.0' : packageVersion,
       }, null, 2)}\n`, 'utf-8'),
     ]);
 
@@ -153,6 +178,12 @@ describe('run', async () => {
 
   beforeEach(() => {
     process.exitCode = undefined;
+
+    return;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
 
     return;
   });
@@ -223,6 +254,151 @@ describe('run', async () => {
     await CliRecipeMiscellaneousSyncVersions.run({ replaceFile: true });
 
     strictEqual(await readFile(join(workspaceDirectory, 'Example.xcodeproj', 'project.pbxproj'), 'utf-8'), pbxprojContent.replaceAll('MARKETING_VERSION = 1.0.0;', 'MARKETING_VERSION = 2.0.0;'));
+
+    return;
+  });
+
+  it('leaves Android and XcodeGen versions that already match package.json unchanged', async () => {
+    const projectDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_ProjectDirectory = join(sandboxRoot, 'matching');
+    const workspaceDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_WorkspaceDirectory = await writeProject(projectDirectory, 'trackable', true);
+    const matchingGradleContent: Tests_Cli_Recipe_Miscellaneous_SyncVersions_MatchingGradleContent = gradleContent.replace('"1.0.0"', '"2.0.0"');
+    const matchingXcodeGenContent: Tests_Cli_Recipe_Miscellaneous_SyncVersions_MatchingXcodeGenContent = xcodeGenContent.replace('"1.0.0"', '"2.0.0"');
+
+    await mkdir(join(workspaceDirectory, 'app'), { recursive: true });
+
+    await Promise.all([
+      writeFile(join(workspaceDirectory, 'app', 'build.gradle.kts'), matchingGradleContent, 'utf-8'),
+      writeFile(join(workspaceDirectory, 'project.yml'), matchingXcodeGenContent, 'utf-8'),
+    ]);
+
+    process.chdir(projectDirectory);
+
+    await CliRecipeMiscellaneousSyncVersions.run({});
+
+    strictEqual(await readFile(join(workspaceDirectory, 'app', 'build.gradle.kts'), 'utf-8'), matchingGradleContent);
+    strictEqual(await readFile(join(workspaceDirectory, 'project.yml'), 'utf-8'), matchingXcodeGenContent);
+    strictEqual((await readdir(workspaceDirectory)).some((entryName) => entryName.includes('.nova-backup')), false);
+    strictEqual(process.exitCode, undefined);
+
+    return;
+  });
+
+  it('keeps Android and XcodeGen test build versions that are ahead of package.json', async () => {
+    const projectDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_ProjectDirectory = join(sandboxRoot, 'test-build');
+    const workspaceDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_WorkspaceDirectory = await writeProject(projectDirectory, 'trackable', true);
+    const testBuildGradleContent: Tests_Cli_Recipe_Miscellaneous_SyncVersions_TestBuildGradleContent = gradleContent.replace('"1.0.0"', '"2.1.0"');
+    const testBuildXcodeGenContent: Tests_Cli_Recipe_Miscellaneous_SyncVersions_TestBuildXcodeGenContent = xcodeGenContent.replace('"1.0.0"', '"2.1.0"');
+
+    await mkdir(join(workspaceDirectory, 'app'), { recursive: true });
+
+    await Promise.all([
+      writeFile(join(workspaceDirectory, 'app', 'build.gradle.kts'), testBuildGradleContent, 'utf-8'),
+      writeFile(join(workspaceDirectory, 'project.yml'), testBuildXcodeGenContent, 'utf-8'),
+    ]);
+
+    const customizedLoggerMock: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsAndroidAndXcodeGenTestBuildVersionsThatAreAheadOfPackageJson_CustomizedLoggerMock = {
+      debug: vi.fn(),
+      dev: vi.fn(),
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+    };
+
+    vi.spyOn(toolkit['Logger'], 'customize').mockReturnValue(customizedLoggerMock as Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsAndroidAndXcodeGenTestBuildVersionsThatAreAheadOfPackageJson_LoggerCustomizeReturn);
+
+    process.chdir(projectDirectory);
+
+    await CliRecipeMiscellaneousSyncVersions.run({});
+
+    const infoMessages: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsAndroidAndXcodeGenTestBuildVersionsThatAreAheadOfPackageJson_InfoMessages = customizedLoggerMock['info']['mock']['calls'].map((call) => String(call[0]));
+    const backupNames: Tests_Cli_Recipe_Miscellaneous_SyncVersions_BackupNames = [
+      ...await readdir(join(workspaceDirectory, 'app')),
+      ...await readdir(workspaceDirectory),
+    ].filter((entryName) => entryName.includes('.nova-backup'));
+
+    strictEqual(await readFile(join(workspaceDirectory, 'app', 'build.gradle.kts'), 'utf-8'), testBuildGradleContent);
+    strictEqual(await readFile(join(workspaceDirectory, 'project.yml'), 'utf-8'), testBuildXcodeGenContent);
+    strictEqual(backupNames.length, 0);
+    ok(infoMessages.includes('Skipping "apps/mobile". The Android versionName keeps test build version "2.1.0" ahead of package.json version "2.0.0".'), 'Expected an info line for the Android test build');
+    ok(infoMessages.includes('Skipping "apps/mobile". The Apple MARKETING_VERSION keeps test build version "2.1.0" ahead of package.json version "2.0.0".'), 'Expected an info line for the Apple test build');
+    ok(infoMessages.includes('sync-versions summary: 0 updated, 0 already up to date, 2 skipped.'), 'Expected both platforms in the skipped count');
+    strictEqual(customizedLoggerMock['warn']['mock']['calls'].length, 0);
+    strictEqual(process.exitCode, undefined);
+
+    return;
+  });
+
+  it('rewrites Android and XcodeGen versions that are ahead of package.json but are not test build versions', async () => {
+    const projectDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_ProjectDirectory = join(sandboxRoot, 'invalid-test-build');
+    const workspaceDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_WorkspaceDirectory = await writeProject(projectDirectory, 'trackable', true);
+
+    await mkdir(join(workspaceDirectory, 'app'), { recursive: true });
+
+    await Promise.all([
+      writeFile(join(workspaceDirectory, 'app', 'build.gradle.kts'), gradleContent.replace('"1.0.0"', '"2.1"'), 'utf-8'),
+      writeFile(join(workspaceDirectory, 'project.yml'), xcodeGenContent.replace('"1.0.0"', '"2.1"'), 'utf-8'),
+    ]);
+
+    process.chdir(projectDirectory);
+
+    await CliRecipeMiscellaneousSyncVersions.run({ replaceFile: true });
+
+    strictEqual(await readFile(join(workspaceDirectory, 'app', 'build.gradle.kts'), 'utf-8'), gradleContent.replace('"1.0.0"', '"2.0.0"'));
+    strictEqual(await readFile(join(workspaceDirectory, 'project.yml'), 'utf-8'), xcodeGenContent.replace('"1.0.0"', '"2.0.0"'));
+
+    return;
+  });
+
+  it('rewrites Xcode projects that mix a test build version with the package.json version', async () => {
+    const projectDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_ProjectDirectory = join(sandboxRoot, 'mixed-test-build');
+    const workspaceDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_WorkspaceDirectory = await writeProject(projectDirectory, 'trackable', true);
+    const matchingPbxprojContent: Tests_Cli_Recipe_Miscellaneous_SyncVersions_MatchingPbxprojContent = pbxprojContent.replaceAll('MARKETING_VERSION = 1.0.0;', 'MARKETING_VERSION = 2.0.0;');
+
+    await Promise.all([
+      mkdir(join(workspaceDirectory, 'Alpha.xcodeproj'), { recursive: true }),
+      mkdir(join(workspaceDirectory, 'Beta.xcodeproj'), { recursive: true }),
+    ]);
+
+    await Promise.all([
+      writeFile(join(workspaceDirectory, 'Alpha.xcodeproj', 'project.pbxproj'), pbxprojContent.replaceAll('MARKETING_VERSION = 1.0.0;', 'MARKETING_VERSION = 2.1.0;'), 'utf-8'),
+      writeFile(join(workspaceDirectory, 'Beta.xcodeproj', 'project.pbxproj'), matchingPbxprojContent, 'utf-8'),
+    ]);
+
+    process.chdir(projectDirectory);
+
+    await CliRecipeMiscellaneousSyncVersions.run({ replaceFile: true });
+
+    strictEqual(await readFile(join(workspaceDirectory, 'Alpha.xcodeproj', 'project.pbxproj'), 'utf-8'), matchingPbxprojContent);
+    strictEqual(await readFile(join(workspaceDirectory, 'Beta.xcodeproj', 'project.pbxproj'), 'utf-8'), matchingPbxprojContent);
+
+    return;
+  });
+
+  it('keeps a CalVer test build version and rewrites a CalVer version from a future period', async () => {
+    const projectDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_ProjectDirectory = join(sandboxRoot, 'calver');
+    const currentDate: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_CurrentDate = new Date();
+    const calverYear: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_CalverYear = currentDate.getUTCFullYear();
+    const calverMonth: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_CalverMonth = currentDate.getUTCMonth() + 1;
+    const packageVersion: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_PackageVersion = `${calverYear}.${calverMonth}.0`;
+    const testBuildVersion: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_TestBuildVersion = `${calverYear}.${calverMonth}.1`;
+    const futureVersion: Tests_Cli_Recipe_Miscellaneous_SyncVersions_Run_KeepsACalVerTestBuildVersionAndRewritesACalVerVersionFromAFuturePeriod_FutureVersion = `${calverYear + 1}.1.0`;
+    const workspaceDirectory: Tests_Cli_Recipe_Miscellaneous_SyncVersions_WorkspaceDirectory = await writeProject(projectDirectory, 'trackable', true, 'calver', packageVersion);
+    const testBuildGradleContent: Tests_Cli_Recipe_Miscellaneous_SyncVersions_TestBuildGradleContent = gradleContent.replace('"1.0.0"', `"${testBuildVersion}"`);
+
+    await mkdir(join(workspaceDirectory, 'app'), { recursive: true });
+
+    await Promise.all([
+      writeFile(join(workspaceDirectory, 'app', 'build.gradle.kts'), testBuildGradleContent, 'utf-8'),
+      writeFile(join(workspaceDirectory, 'project.yml'), xcodeGenContent.replace('"1.0.0"', `"${futureVersion}"`), 'utf-8'),
+    ]);
+
+    process.chdir(projectDirectory);
+
+    await CliRecipeMiscellaneousSyncVersions.run({ replaceFile: true });
+
+    strictEqual(await readFile(join(workspaceDirectory, 'app', 'build.gradle.kts'), 'utf-8'), testBuildGradleContent);
+    strictEqual(await readFile(join(workspaceDirectory, 'project.yml'), 'utf-8'), xcodeGenContent.replace('"1.0.0"', `"${packageVersion}"`));
+    strictEqual(process.exitCode, undefined);
 
     return;
   });

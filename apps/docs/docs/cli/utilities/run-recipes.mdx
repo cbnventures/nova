@@ -23,9 +23,9 @@ Run every enabled <Terminology title="A script that tidies your files to match n
 
 ## Summary
 
-The `run-recipes` command traverses the complete recipe registry in sequence. Each recipe reads its own `nova.config.json` entry and performs work only when its individual `enabled` toggle is `true`. This is the single command that replaces chaining individual <Terminology title="A script that tidies your files to match nova.config.json" to="/docs/quickstart/terminology#nova-concepts" color={true}>recipe</Terminology> commands.
+The `run-recipes` command traverses the complete recipe registry in sequence and runs each recipe whose individual `enabled` toggle in `nova.config.json` is `true`. A `package-json` recipe runs when any workspace enables it. This is the single command that replaces chaining individual <Terminology title="A script that tidies your files to match nova.config.json" to="/docs/quickstart/terminology#nova-concepts" color={true}>recipe</Terminology> commands.
 
-There is no category flag, so every invocation visits the `docker`, `docker-hub`, `github`, `github-action`, `license`, `miscellaneous`, `nova-config`, `pfsense`, `read-me`, `tsconfig`, `xcodegen`, and `package-json` categories. Disabled recipes perform no work.
+There is no category flag, so every invocation visits the `docker`, `docker-hub`, `github`, `github-action`, `license`, `miscellaneous`, `nova-config`, `pfsense`, `read-me`, `tsconfig`, `xcodegen`, and `package-json` categories. Recipes that are disabled or have no toggle are skipped before they start, with an info line naming each one.
 
 Recipes reconcile settings or existing content and are safe to run again. They do not invoke <Terminology title="Writes a config file for you from a built-in template" to="/docs/quickstart/terminology#nova-concepts" color={true}>generators</Terminology>; generated files remain an explicit `nova generate ...` action.
 

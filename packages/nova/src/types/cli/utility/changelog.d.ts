@@ -19,6 +19,7 @@ import type {
   Shared_ChangelogOptions,
   Shared_ChangelogSection,
   Shared_NativeVersionFiles,
+  Shared_NativeVersionStatus,
   Shared_NovaConfig_Workspaces,
   Shared_NovaConfigConfig,
   Shared_NovaConfigSettings_Changelog,
@@ -1552,9 +1553,7 @@ export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFileList =
 
 export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_FirstVersionFilePath = string;
 
-export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsAheadOfPackage = boolean;
-
-export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsWithinTestBuild = boolean;
+export type Cli_Utility_Changelog_Runner_ValidateNativeVersion_NativeVersionStatus = Shared_NativeVersionStatus;
 
 /**
  * CLI - Utility - Changelog - Validate Version.

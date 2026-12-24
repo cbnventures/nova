@@ -46,8 +46,6 @@ export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_CurrentDirectory = string;
 
 export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_IsAtProjectRoot = boolean;
 
-export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_IsDryRun = boolean;
-
 export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_WorkingFile = Shared_NovaConfigConfig;
 
 export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_Github = Shared_NovaConfig_Github | undefined;
@@ -57,6 +55,8 @@ export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_Recipes = Shared_NovaConfig_
 export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_GithubRecipes = Shared_NovaConfig_Recipes_Github | undefined;
 
 export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_RecipeEntry = Shared_NovaConfig_RecipeEntry | undefined;
+
+export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_IsDryRun = boolean;
 
 export type Cli_Recipe_Github_GhPrecheck_GhPrecheck_Owner = string | undefined;
 

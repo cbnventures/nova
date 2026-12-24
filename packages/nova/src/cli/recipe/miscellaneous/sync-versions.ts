@@ -10,6 +10,7 @@ import {
   pathExists,
   renameFileWithDate,
 } from '../../../lib/utility.js';
+import { Runner as LibVersionContract } from '../../../lib/version-contract.js';
 import { Logger } from '../../../toolkit/index.js';
 
 import type {
@@ -19,6 +20,11 @@ import type {
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_DetectPlatforms_Platforms,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_DetectPlatforms_Returns,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_DetectPlatforms_WorkspaceDirectory,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_NativeVersion,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_PackageVersion,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_Returns,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_Source,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_VersionStrategy,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_ReadPackageVersion_PackageJson,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_ReadPackageVersion_Returns,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_ReadPackageVersion_WorkspaceDirectory,
@@ -41,6 +47,7 @@ import type {
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_TargetCount,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_UpdatedCount,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_UpToDateCount,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_VersionStrategy,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_WorkingFile,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_WorkspaceConfig,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_WorkspaceDirectory,
@@ -64,6 +71,9 @@ import type {
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_FromVersion,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsDryRun,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsReplaceFile,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeAssignments,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeVersion,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeVersions,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_PackageVersion,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_Platform,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_ReadFiles,
@@ -75,6 +85,7 @@ import type {
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_StalePath,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_StrictScan,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_UpdatedContent,
+  Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_VersionStrategy,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_WorkspaceDirectory,
   Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_WorkspacePath,
 } from '../../../types/cli/recipe/miscellaneous/sync-versions.d.ts';
@@ -140,6 +151,7 @@ export class Runner {
       }).warn(`Replace file enabled. ${replaceFileNotice}`);
     }
 
+    const versionStrategy: Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_VersionStrategy = (workingFile['settings'] !== undefined && workingFile['settings']['versionStrategy'] !== undefined) ? workingFile['settings']['versionStrategy'] : 'semver';
     const workspaces: Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_Workspaces = Object.entries(workingFile['workspaces'] ?? {});
     let targetCount: Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_TargetCount = 0;
     let updatedCount: Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_UpdatedCount = 0;
@@ -177,7 +189,7 @@ export class Runner {
       }
 
       for (const platform of platforms) {
-        const result: Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_Result = (platform === 'cargo') ? await Runner.syncCargo(currentDirectory, workspaceDirectory, packageVersion, isDryRun, isReplaceFile) : await Runner.syncNative(currentDirectory, workspaceDirectory, platform, packageVersion, isDryRun, isReplaceFile);
+        const result: Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_Result = (platform === 'cargo') ? await Runner.syncCargo(currentDirectory, workspaceDirectory, packageVersion, isDryRun, isReplaceFile) : await Runner.syncNative(currentDirectory, workspaceDirectory, platform, packageVersion, versionStrategy, isDryRun, isReplaceFile);
 
         if (result === 'none') {
           continue;
@@ -358,14 +370,15 @@ export class Runner {
   /**
    * CLI - Recipe - Miscellaneous - Sync Versions - Sync Native.
    *
-   * Sets the Android versionName or Apple MARKETING_VERSION value.
-   * Any setting Nova cannot rewrite safely, or more than one value, refuses the platform
-   * before anything is written.
+   * Sets the Android versionName or Apple MARKETING_VERSION value. A test build version
+   * ahead of package.json is kept. Any setting Nova cannot rewrite safely, or more than
+   * one value, refuses the platform before anything is written.
    *
    * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_CurrentDirectory}   currentDirectory   - Current directory.
    * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_WorkspaceDirectory} workspaceDirectory - Workspace directory.
    * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_Platform}           platform           - Platform.
    * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_PackageVersion}     packageVersion     - Package version.
+   * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_VersionStrategy}    versionStrategy    - Version strategy.
    * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsDryRun}           isDryRun           - Is dry run.
    * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsReplaceFile}      isReplaceFile      - Is replace file.
    *
@@ -375,7 +388,7 @@ export class Runner {
    *
    * @since 0.60.0
    */
-  private static async syncNative(currentDirectory: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_CurrentDirectory, workspaceDirectory: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_WorkspaceDirectory, platform: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_Platform, packageVersion: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_PackageVersion, isDryRun: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsDryRun, isReplaceFile: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsReplaceFile): Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_Returns {
+  private static async syncNative(currentDirectory: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_CurrentDirectory, workspaceDirectory: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_WorkspaceDirectory, platform: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_Platform, packageVersion: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_PackageVersion, versionStrategy: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_VersionStrategy, isDryRun: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsDryRun, isReplaceFile: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsReplaceFile): Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_Returns {
     const fieldLabel: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_FieldLabel = (platform === 'android') ? 'Android versionName' : 'Apple MARKETING_VERSION';
     const workspacePath: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_WorkspacePath = relative(currentDirectory, workspaceDirectory);
     const scannedAssignments: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_ScannedAssignments = new Map();
@@ -437,6 +450,21 @@ export class Runner {
       return 'up-to-date';
     }
 
+    const nativeAssignments: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeAssignments = [...scannedAssignments.values()].flat();
+    const nativeVersions: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeVersions = [...new Set(nativeAssignments.map((nativeAssignment) => nativeAssignment['value']))];
+    const nativeVersion: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeVersion = nativeVersions[0];
+
+    // A test build moves every version file to one version, so a mix of versions is not one.
+    if (
+      nativeVersions.length === 1
+      && nativeVersion !== undefined
+      && Runner.isTestBuildVersion(nativeVersion, packageVersion, versionStrategy, workspacePath) === true
+    ) {
+      Runner.report('info', `Skipping "${workspacePath}". The ${fieldLabel} keeps test build version "${nativeVersion}" ahead of package.json version "${packageVersion}".`);
+
+      return 'skipped';
+    }
+
     for (const staleFile of staleFiles) {
       const staleAssignments: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_StaleAssignments = scannedAssignments.get(staleFile['path']) ?? [];
       const stalePath: Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_StalePath = relative(currentDirectory, staleFile['path']);
@@ -460,6 +488,37 @@ export class Runner {
     }
 
     return 'updated';
+  }
+
+  /**
+   * CLI - Recipe - Miscellaneous - Sync Versions - Is Test Build Version.
+   *
+   * Tells whether a native version is a test build ahead of package.json, using the
+   * same version rule as the changelog release check.
+   *
+   * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_NativeVersion}   nativeVersion   - Native version.
+   * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_PackageVersion}  packageVersion  - Package version.
+   * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_VersionStrategy} versionStrategy - Version strategy.
+   * @param {Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_Source}          source          - Source.
+   *
+   * @private
+   *
+   * @returns {Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_Returns}
+   *
+   * @since 0.70.1
+   */
+  private static isTestBuildVersion(nativeVersion: Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_NativeVersion, packageVersion: Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_PackageVersion, versionStrategy: Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_VersionStrategy, source: Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_Source): Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_Returns {
+    if (LibVersionContract.compareNativeVersion(nativeVersion, packageVersion, undefined) !== 'test-build') {
+      return false;
+    }
+
+    try {
+      LibVersionContract.validate(nativeVersion, 'trackable', versionStrategy, source);
+    } catch {
+      return false;
+    }
+
+    return true;
   }
 
   /**

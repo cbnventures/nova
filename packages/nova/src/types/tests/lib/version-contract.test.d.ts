@@ -1,5 +1,6 @@
 import type {
   Shared_ChangelogEntry_Bump,
+  Shared_NativeVersionStatus,
   Shared_NovaConfigWorkspace_Policy,
 } from '../../shared.d.ts';
 
@@ -30,6 +31,10 @@ export type Tests_Lib_VersionContract_InvalidCases = Tests_Lib_VersionContract_I
 
 export type Tests_Lib_VersionContract_UtcBoundaryDate = Date;
 
+export type Tests_Lib_VersionContract_NativeVersionCase = [string, string, string | undefined, Shared_NativeVersionStatus];
+
+export type Tests_Lib_VersionContract_NativeVersionCases = Tests_Lib_VersionContract_NativeVersionCase[];
+
 /**
  * Tests - Lib - Version Contract - Version Contract Behavior Matrix.
  *
@@ -43,6 +48,13 @@ export type Tests_Lib_VersionContract_VersionContractBehaviorMatrix_Returns = vo
  * @since 0.34.0
  */
 export type Tests_Lib_VersionContract_VersionContractBehaviorMatrix_AdvancesReleasesAccordingToStrategyAndReleaseHistory_Returns = void;
+
+/**
+ * Tests - Lib - Version Contract - Version Contract Behavior Matrix - Compares A Native Version With Package Json And The Planned Test Build Version.
+ *
+ * @since 0.70.1
+ */
+export type Tests_Lib_VersionContract_VersionContractBehaviorMatrix_ComparesANativeVersionWithPackageJsonAndThePlannedTestBuildVersion_Returns = void;
 
 /**
  * Tests - Lib - Version Contract - Version Contract Behavior Matrix - Rejects Sentinel Misuse Strategy Mismatches Future CalVer And Overflow.

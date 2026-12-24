@@ -8,6 +8,7 @@ import type {
   Shared_NovaConfig_RecipeEntry,
   Shared_NovaConfig_Recipes_Miscellaneous,
   Shared_NovaConfigConfig,
+  Shared_NovaConfigSettings_VersionStrategy,
   Shared_NovaConfigWorkspace,
 } from '../../../shared.d.ts';
 
@@ -27,6 +28,21 @@ export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_DetectPlatforms_HasAndr
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_DetectPlatforms_DirectoryEntries = Dirent[];
 
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_DetectPlatforms_HasApple = boolean;
+
+/**
+ * CLI - Recipe - Miscellaneous - Sync Versions - Is Test Build Version.
+ *
+ * @since 0.70.1
+ */
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_NativeVersion = string;
+
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_PackageVersion = string;
+
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_VersionStrategy = Shared_NovaConfigSettings_VersionStrategy;
+
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_Source = string;
+
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_IsTestBuildVersion_Returns = boolean;
 
 /**
  * CLI - Recipe - Miscellaneous - Sync Versions - Read Package Version.
@@ -81,6 +97,8 @@ export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_IsDryRun = boolean;
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_IsReplaceFile = boolean;
 
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_ReplaceFileNotice = string;
+
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_VersionStrategy = Shared_NovaConfigSettings_VersionStrategy;
 
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_Run_Workspaces = [string, Shared_NovaConfigWorkspace][];
 
@@ -142,6 +160,8 @@ export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_Platform = '
 
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_PackageVersion = string;
 
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_VersionStrategy = Shared_NovaConfigSettings_VersionStrategy;
+
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsDryRun = boolean;
 
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_IsReplaceFile = boolean;
@@ -167,6 +187,12 @@ export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_DistinctVers
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_StaleFiles = Shared_NativeVersionFiles;
 
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_FileAssignments = Shared_NativeVersionAssignments | undefined;
+
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeAssignments = Shared_NativeVersionAssignments;
+
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeVersions = string[];
+
+export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_NativeVersion = string | undefined;
 
 export type Cli_Recipe_Miscellaneous_SyncVersions_Runner_SyncNative_StaleAssignments = Shared_NativeVersionAssignments;
 

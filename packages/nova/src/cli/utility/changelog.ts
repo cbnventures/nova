@@ -661,10 +661,9 @@ import type {
   Cli_Utility_Changelog_Runner_ValidateMessage_Returns,
   Cli_Utility_Changelog_Runner_ValidateNativeVersion_CurrentVersion,
   Cli_Utility_Changelog_Runner_ValidateNativeVersion_FirstVersionFilePath,
-  Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsAheadOfPackage,
-  Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsWithinTestBuild,
   Cli_Utility_Changelog_Runner_ValidateNativeVersion_Label,
   Cli_Utility_Changelog_Runner_ValidateNativeVersion_NativeVersion,
+  Cli_Utility_Changelog_Runner_ValidateNativeVersion_NativeVersionStatus,
   Cli_Utility_Changelog_Runner_ValidateNativeVersion_NewVersion,
   Cli_Utility_Changelog_Runner_ValidateNativeVersion_Returns,
   Cli_Utility_Changelog_Runner_ValidateNativeVersion_VersionFileList,
@@ -5071,14 +5070,13 @@ export class Runner {
       LibVersionContract.validate(nativeVersion, 'trackable', versionStrategy, firstVersionFilePath);
     }
 
-    const isAheadOfPackage: Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsAheadOfPackage = Runner.compareNotesVersions(nativeVersion, currentVersion) > 0;
-    const isWithinTestBuild: Cli_Utility_Changelog_Runner_ValidateNativeVersion_IsWithinTestBuild = isAheadOfPackage === true && Runner.compareNotesVersions(nativeVersion, newVersion) <= 0;
+    const nativeVersionStatus: Cli_Utility_Changelog_Runner_ValidateNativeVersion_NativeVersionStatus = LibVersionContract.compareNativeVersion(nativeVersion, currentVersion, newVersion);
 
-    if (nativeVersion !== currentVersion && isWithinTestBuild === false) {
-      if (isAheadOfPackage === true) {
-        throw new Error(`${label} "${nativeVersion}" in ${versionFileList} is ahead of package.json version "${currentVersion}", likely from a test build, and cannot move back to "${newVersion}". Release version "${nativeVersion}" or later with --release. When folding, use --no-build-bump to leave native files alone.`);
-      }
+    if (nativeVersionStatus === 'beyond-test-build') {
+      throw new Error(`${label} "${nativeVersion}" in ${versionFileList} is ahead of package.json version "${currentVersion}", likely from a test build, and cannot move back to "${newVersion}". Release version "${nativeVersion}" or later with --release. When folding, use --no-build-bump to leave native files alone.`);
+    }
 
+    if (nativeVersionStatus === 'behind') {
       throw new Error(`${label} "${nativeVersion}" in ${versionFileList} must be package.json version "${currentVersion}" or a test build version after it, up to "${newVersion}".`);
     }
 

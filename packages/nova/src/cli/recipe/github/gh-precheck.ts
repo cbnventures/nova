@@ -61,15 +61,6 @@ export async function ghPrecheck(recipeName: Cli_Recipe_Github_GhPrecheck_GhPrec
     return undefined;
   }
 
-  const isDryRun: Cli_Recipe_Github_GhPrecheck_GhPrecheck_IsDryRun = options['dryRun'] === true;
-
-  if (isDryRun === true) {
-    Logger.customize({
-      name: 'Runner.run',
-      purpose: 'options',
-    }).warn('Dry run enabled. gh commands will not be executed in this session.');
-  }
-
   const workingFile: Cli_Recipe_Github_GhPrecheck_GhPrecheck_WorkingFile = await new LibNovaConfig().load();
   const github: Cli_Recipe_Github_GhPrecheck_GhPrecheck_Github = workingFile['github'];
 
@@ -88,6 +79,15 @@ export async function ghPrecheck(recipeName: Cli_Recipe_Github_GhPrecheck_GhPrec
     || recipeEntry['enabled'] !== true
   ) {
     return undefined;
+  }
+
+  const isDryRun: Cli_Recipe_Github_GhPrecheck_GhPrecheck_IsDryRun = options['dryRun'] === true;
+
+  if (isDryRun === true) {
+    Logger.customize({
+      name: 'Runner.run',
+      purpose: 'options',
+    }).warn('Dry run enabled. gh commands will not be executed in this session.');
   }
 
   const owner: Cli_Recipe_Github_GhPrecheck_GhPrecheck_Owner = github['owner'];

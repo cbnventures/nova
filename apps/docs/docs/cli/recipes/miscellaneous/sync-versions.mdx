@@ -61,7 +61,8 @@ The recipe changes versions only. Android `versionCode` and Apple `CURRENT_PROJE
 
 ## Behavior
 
-- **Source of truth** — The workspace `package.json` version always wins. The recipe never changes `package.json`.
+- **Source of truth** — The workspace `package.json` version wins, except over a test build. The recipe never changes `package.json`.
+- **Test builds** — An Android `versionName` or Apple `MARKETING_VERSION` that `nova utility changelog --test-build` moved ahead of `package.json` is kept, with an info line naming both versions. Nova keeps it only when every version file in the platform holds that same version and it is valid for the project's version strategy. A version behind `package.json`, or ahead of it but not valid, is rewritten to the `package.json` version.
 - **Freezable workspaces** — Skipped, because they keep the `0.0.0` sentinel and are never versioned.
 - **Cargo** — Nova reads `Cargo.toml` and `Cargo.lock` as TOML and moves only the verified version value and the local lock entries for managed crates, keeping comments, quoting, and line endings. It refuses a new version that is not valid SemVer, a member crate that sets its own version, a `path` dependency that also sets `version`, and any lock entry it cannot prove belongs to a managed crate. When a stale lock entry cannot be proven, refresh the lock with `cargo update --workspace` and run the recipe again.
 - **Comments** — Nova ignores settings inside comments and never edits them: `//` and `/* */` in Gradle files, `#` in `project.yml`, and `/* */` in `project.pbxproj`.

@@ -9,6 +9,7 @@ import type {
   Tests_Lib_VersionContract_CalverInitialCases,
   Tests_Lib_VersionContract_CalverNextCases,
   Tests_Lib_VersionContract_InvalidCases,
+  Tests_Lib_VersionContract_NativeVersionCases,
   Tests_Lib_VersionContract_SemverInitialCases,
   Tests_Lib_VersionContract_SemverNextCases,
   Tests_Lib_VersionContract_UtcBoundaryDate,
@@ -132,6 +133,53 @@ describe('version contract behavior matrix', () => {
 
     strictEqual(LibVersionContract.getInitialVersion('trackable', 'calver', utcBoundaryDate), '2027.1.0');
     strictEqual(LibVersionContract.getNextVersion('2026.12.8', 'calver', 'patch', true, utcBoundaryDate), '2027.1.0');
+
+    return;
+  });
+
+  it('compares a native version with package.json and the planned test build version', () => {
+    const nativeVersionCases: Tests_Lib_VersionContract_NativeVersionCases = [
+      [
+        '2.0.0',
+        '2.0.0',
+        undefined,
+        'matches',
+      ],
+      [
+        '1.9.0',
+        '2.0.0',
+        undefined,
+        'behind',
+      ],
+      [
+        '2.1.0',
+        '2.0.0',
+        undefined,
+        'test-build',
+      ],
+      [
+        '2.1.0',
+        '2.0.0',
+        '2.1.0',
+        'test-build',
+      ],
+      [
+        '2.2.0',
+        '2.0.0',
+        '2.1.0',
+        'beyond-test-build',
+      ],
+      [
+        '2026.10.3',
+        '2026.10.2',
+        undefined,
+        'test-build',
+      ],
+    ];
+
+    for (const nativeVersionCase of nativeVersionCases) {
+      strictEqual(LibVersionContract.compareNativeVersion(nativeVersionCase[0], nativeVersionCase[1], nativeVersionCase[2]), nativeVersionCase[3]);
+    }
 
     return;
   });

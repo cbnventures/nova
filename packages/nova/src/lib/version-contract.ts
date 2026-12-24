@@ -2,8 +2,13 @@ import {
   LIB_REGEX_PATTERN_CALVER_STRICT,
   LIB_REGEX_PATTERN_EXACT_SEMVER,
 } from './regex.js';
+import { compareSemver } from './utility.js';
 
 import type {
+  Lib_VersionContract_Runner_CompareNativeVersion_NativeVersion,
+  Lib_VersionContract_Runner_CompareNativeVersion_PackageVersion,
+  Lib_VersionContract_Runner_CompareNativeVersion_Returns,
+  Lib_VersionContract_Runner_CompareNativeVersion_TestBuildVersion,
   Lib_VersionContract_Runner_GetInitialVersion_Date,
   Lib_VersionContract_Runner_GetInitialVersion_Month,
   Lib_VersionContract_Runner_GetInitialVersion_Policy,
@@ -48,6 +53,37 @@ import type {
  * @since 0.34.0
  */
 export class Runner {
+  /**
+   * Lib - Version Contract - Compare Native Version.
+   *
+   * Places a native marketing version against package.json.
+   * One ahead is a test build, up to the planned test build version when given. Every
+   * version must be a clean numeric "X.Y.Z"; only numeric parts are compared.
+   *
+   * @param {Lib_VersionContract_Runner_CompareNativeVersion_NativeVersion}    nativeVersion    - Native version.
+   * @param {Lib_VersionContract_Runner_CompareNativeVersion_PackageVersion}   packageVersion   - Package version.
+   * @param {Lib_VersionContract_Runner_CompareNativeVersion_TestBuildVersion} testBuildVersion - Test build version.
+   *
+   * @returns {Lib_VersionContract_Runner_CompareNativeVersion_Returns}
+   *
+   * @since 0.70.1
+   */
+  public static compareNativeVersion(nativeVersion: Lib_VersionContract_Runner_CompareNativeVersion_NativeVersion, packageVersion: Lib_VersionContract_Runner_CompareNativeVersion_PackageVersion, testBuildVersion: Lib_VersionContract_Runner_CompareNativeVersion_TestBuildVersion): Lib_VersionContract_Runner_CompareNativeVersion_Returns {
+    if (nativeVersion === packageVersion) {
+      return 'matches';
+    }
+
+    if (compareSemver(nativeVersion, packageVersion) <= 0) {
+      return 'behind';
+    }
+
+    if (testBuildVersion !== undefined && compareSemver(nativeVersion, testBuildVersion) > 0) {
+      return 'beyond-test-build';
+    }
+
+    return 'test-build';
+  }
+
   /**
    * Lib - Version Contract - Get Initial Version.
    *
