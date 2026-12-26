@@ -1,5 +1,10 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.70.2 - 2026-12-26
+
+### FIXED
+- The Foundry Commons footer now uses the primary text color for section links and legal text in both light and dark themes, underlines section links on hover and keyboard focus, and adds horizontal padding to the legal bar on narrow screens so centered text stays clear of the back-to-top button.
+
 ## 0.70.1 - 2026-12-24
 
 No changes.

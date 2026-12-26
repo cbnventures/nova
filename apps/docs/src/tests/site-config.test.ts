@@ -1,5 +1,6 @@
 import { deepStrictEqual, ok, strictEqual } from 'node:assert/strict';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -34,6 +35,16 @@ import type {
   Tests_SiteConfig_SiteConfig_CookieGate_SiteDir,
   Tests_SiteConfig_SiteConfig_CookieGate_TempPolicyDir,
   Tests_SiteConfig_SiteConfig_CookieGate_TempPolicyPath,
+  Tests_SiteConfig_SiteConfig_FooterLegalLinks_Footer,
+  Tests_SiteConfig_SiteConfig_FooterLegalLinks_LegalLinks,
+  Tests_SiteConfig_SiteConfig_FooterLegalLinks_Sections,
+  Tests_SiteConfig_SiteConfig_FooterLegalLinks_ThemeConfig,
+  Tests_SiteConfig_SiteConfig_LegacyRedirects_LegacyPrivacyPagePath,
+  Tests_SiteConfig_SiteConfig_LegacyRedirects_PrivacyPagePath,
+  Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectLines,
+  Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectsContent,
+  Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectsPath,
+  Tests_SiteConfig_SiteConfig_LegacyRedirects_TermsPagePath,
 } from '@site/src/types/tests/site-config.test.d.ts';
 
 /**
@@ -61,16 +72,16 @@ describe('Site config', () => {
 
     ok(typeof privacyPolicy === 'object', 'CookieGate privacy policy options were not found');
 
-    // Omit lastUpdated in config so the preset extracts it from the privacy policy page.
+    // Omit title and lastUpdated in config so the preset extracts them from the privacy policy page.
     deepStrictEqual(cookieGate, {
       endpoint: 'https://crumbs.cbnventures.io',
       bannerId: 'nova',
       privacyPolicy: {
-        path: 'src/pages/website-privacy.mdx',
-        title: 'Website Privacy Addendum',
+        path: 'src/pages/privacy.mdx',
       },
     });
 
+    strictEqual('title' in privacyPolicy, false, 'CookieGate privacy policy title must be omitted so the preset extracts it automatically');
     strictEqual('lastUpdated' in privacyPolicy, false, 'CookieGate privacy policy lastUpdated must be omitted so the preset extracts it automatically');
 
     // Run the real preset against a temp copy outside git to verify page effective-date extraction.
@@ -121,7 +132,7 @@ describe('Site config', () => {
 
       const parsedPayload: Tests_SiteConfig_SiteConfig_CookieGate_ParsedPayload = JSON.parse(policyTag['innerHTML']) as Tests_SiteConfig_SiteConfig_CookieGate_ParsedPayload;
 
-      strictEqual(parsedPayload['title'], 'Website Privacy Addendum');
+      strictEqual(parsedPayload['title'], 'Privacy Policy');
 
       const lastUpdated: Tests_SiteConfig_SiteConfig_CookieGate_LastUpdated = parsedPayload['lastUpdated'];
 
@@ -162,6 +173,55 @@ describe('Site config', () => {
         projectId: 'zid1vtbaef',
       },
     });
+
+    return;
+  });
+
+  it('footerLegalLinks', () => {
+    const themeConfig: Tests_SiteConfig_SiteConfig_FooterLegalLinks_ThemeConfig = config['themeConfig'];
+
+    ok(themeConfig !== undefined, 'Theme config was not found');
+
+    const footer: Tests_SiteConfig_SiteConfig_FooterLegalLinks_Footer = themeConfig['footer'];
+
+    ok(footer !== undefined && footer !== false, 'Footer config was not found');
+
+    const sections: Tests_SiteConfig_SiteConfig_FooterLegalLinks_Sections = footer['sections'];
+
+    ok(sections !== undefined, 'Footer sections were not found');
+
+    const legalLinks: Tests_SiteConfig_SiteConfig_FooterLegalLinks_LegalLinks = sections['legal'];
+
+    deepStrictEqual(legalLinks, [
+      {
+        label: 'Terms of Use',
+        href: '/terms/',
+      },
+      {
+        label: 'Privacy Policy',
+        href: '/privacy/',
+      },
+    ]);
+
+    return;
+  });
+
+  it('legacyRedirects', () => {
+    const termsPagePath: Tests_SiteConfig_SiteConfig_LegacyRedirects_TermsPagePath = resolve(process.cwd(), 'src/pages/terms.mdx');
+    const privacyPagePath: Tests_SiteConfig_SiteConfig_LegacyRedirects_PrivacyPagePath = resolve(process.cwd(), 'src/pages/privacy.mdx');
+    const legacyPrivacyPagePath: Tests_SiteConfig_SiteConfig_LegacyRedirects_LegacyPrivacyPagePath = resolve(process.cwd(), 'src/pages/website-privacy.mdx');
+    const redirectsPath: Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectsPath = resolve(process.cwd(), 'static/_redirects');
+
+    strictEqual(existsSync(termsPagePath), true, 'Expected src/pages/terms.mdx to exist');
+    strictEqual(existsSync(privacyPagePath), true, 'Expected src/pages/privacy.mdx to exist');
+    strictEqual(existsSync(legacyPrivacyPagePath), false, 'Expected legacy src/pages/website-privacy.mdx to be removed');
+    strictEqual(existsSync(redirectsPath), true, 'Expected static/_redirects to exist for legacy /website-privacy/ redirect');
+
+    const redirectsContent: Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectsContent = readFileSync(redirectsPath, 'utf-8');
+    const redirectLines: Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectLines = redirectsContent.split('\n').map((line) => line.trim());
+
+    ok(redirectLines.includes('/website-privacy /privacy/ 301') === true, 'Expected /website-privacy -> /privacy/ 301 redirect in static/_redirects');
+    ok(redirectLines.includes('/website-privacy/ /privacy/ 301') === true, 'Expected /website-privacy/ -> /privacy/ 301 redirect in static/_redirects');
 
     return;
   });

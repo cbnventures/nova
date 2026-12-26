@@ -83,25 +83,16 @@
 .nova-footer-commons-sections nav a {
   padding: 0.3125rem 0;
   font-size: 0.875rem;
-  color: var(--nova-color-text-muted);
+  color: var(--nova-color-text);
   text-decoration: none;
   transition: color var(--nova-motion-duration) ease;
-}
-
-[data-theme="dark"] .nova-footer-commons-sections nav a {
-  color: var(--nova-color-text-muted);
 }
 
 .nova-footer-commons-sections nav a:hover,
 .nova-footer-commons-sections nav a:focus-visible {
   color: var(--nova-color-text);
-  text-decoration: none;
-}
-
-[data-theme="dark"] .nova-footer-commons-sections nav a:hover,
-[data-theme="dark"] .nova-footer-commons-sections nav a:focus-visible {
-  color: var(--nova-color-text-inverse);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* ============================
@@ -156,8 +147,15 @@
 
 .nova-footer-commons-legal p {
   font-size: 0.8125rem;
-  color: var(--nova-color-text-muted);
+  color: var(--nova-color-text);
   margin: 0;
+}
+
+@media (max-width: 767px) {
+  .nova-footer-commons-legal {
+    /* Keep centered legal text clear of the fixed back-to-top button. */
+    padding-inline: 3.75rem;
+  }
 }
 
 /* ============================

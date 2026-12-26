@@ -1,4 +1,11 @@
-import type { NovaPresetCookieGateServerPrivacyPolicy, NovaPresetOptions } from '@cbnventures/docusaurus-preset-nova/types/config';
+import type {
+  DocusaurusNovaConfig,
+  NovaPresetCookieGateServerPrivacyPolicy,
+  NovaPresetOptions,
+  NovaThemeConfigFooter,
+  NovaThemeConfigFooterSectionLink,
+  NovaThemeConfigFooterSections,
+} from '@cbnventures/docusaurus-preset-nova/types/config';
 
 /**
  * Tests - Site Config - Site Config.
@@ -58,3 +65,23 @@ export type Tests_SiteConfig_SiteConfig_CookieGate_ParsedLastUpdated = Date;
 export type Tests_SiteConfig_SiteConfig_CookieGate_ExpectedEffectiveDate = string;
 
 export type Tests_SiteConfig_SiteConfig_CookieGate_Markdown = unknown;
+
+export type Tests_SiteConfig_SiteConfig_FooterLegalLinks_ThemeConfig = DocusaurusNovaConfig['themeConfig'];
+
+export type Tests_SiteConfig_SiteConfig_FooterLegalLinks_Footer = NovaThemeConfigFooter;
+
+export type Tests_SiteConfig_SiteConfig_FooterLegalLinks_Sections = NovaThemeConfigFooterSections;
+
+export type Tests_SiteConfig_SiteConfig_FooterLegalLinks_LegalLinks = NovaThemeConfigFooterSectionLink[] | undefined;
+
+export type Tests_SiteConfig_SiteConfig_LegacyRedirects_TermsPagePath = string;
+
+export type Tests_SiteConfig_SiteConfig_LegacyRedirects_PrivacyPagePath = string;
+
+export type Tests_SiteConfig_SiteConfig_LegacyRedirects_LegacyPrivacyPagePath = string;
+
+export type Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectsPath = string;
+
+export type Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectsContent = string;
+
+export type Tests_SiteConfig_SiteConfig_LegacyRedirects_RedirectLines = string[];
