@@ -821,6 +821,7 @@ export class Runner {
           navbarVariant: resolvedPreset['navbar'],
           footerVariant: resolvedPreset['footer'],
           cookieGateEnabled: options['cookieGate'] !== undefined,
+          defaultLocaleOnlyPaths: options['defaultLocaleOnlyPaths'] ?? [],
           presetCta: resolvedPreset['cta'],
           presetLogo: {
             alt: resolvedPreset['logo']['alt'],

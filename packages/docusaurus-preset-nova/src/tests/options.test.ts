@@ -29,7 +29,9 @@ import type {
   Tests_Options_ResolvePreset_ReturnsBasePresetWhenNoOverridesAreProvided_Result,
   Tests_Options_ThemeConfigValidatedResult,
   Tests_Options_ValidatedResult,
+  Tests_Options_ValidateOptions_AcceptsValidDefaultLocaleOnlyPaths_Result,
   Tests_Options_ValidateOptions_DoesNotCallAForeignValidationCallback_ForeignValidate_ForeignValidate,
+  Tests_Options_ValidateOptions_RejectsInvalidDefaultLocaleOnlyPathsEntries_InvalidPaths,
   Tests_Options_ValidateOptions_RejectsInvalidHexColor_JoiSchema,
   Tests_Options_ValidateOptions_RejectsInvalidHexColor_Validated,
   Tests_Options_ValidateOptions_RejectsInvalidPresetName_JoiSchema,
@@ -145,6 +147,58 @@ describe('validateOptions', async () => {
 
     strictEqual(presetValue, 'foundry');
     strictEqual(persistentCache, false);
+    deepStrictEqual(result['defaultLocaleOnlyPaths'], []);
+
+    return;
+  });
+
+  it('accepts valid defaultLocaleOnlyPaths', () => {
+    const result: Tests_Options_ValidateOptions_AcceptsValidDefaultLocaleOnlyPaths_Result = validateOptions({
+      validate: () => fail('Foreign validation callback was called.'),
+      options: {
+        preset: 'foundry',
+        defaultLocaleOnlyPaths: [
+          '/privacy',
+          '/legal/terms/',
+          'imprint',
+        ],
+      },
+    });
+
+    deepStrictEqual(result['defaultLocaleOnlyPaths'], [
+      '/privacy',
+      '/legal/terms/',
+      'imprint',
+    ]);
+
+    return;
+  });
+
+  it('rejects invalid defaultLocaleOnlyPaths entries', () => {
+    const invalidPaths: Tests_Options_ValidateOptions_RejectsInvalidDefaultLocaleOnlyPathsEntries_InvalidPaths = [
+      '',
+      '/',
+      'https://example.com/privacy',
+      '//example.com/privacy',
+      '/../privacy',
+      '/privacy?foo=1',
+      '/privacy#section',
+      'legal\\privacy',
+    ];
+
+    for (const invalidPath of invalidPaths) {
+      throws(() => {
+        validateOptions({
+          validate: () => fail('Foreign validation callback was called.'),
+          options: {
+            preset: 'foundry',
+            defaultLocaleOnlyPaths: [invalidPath],
+          },
+        });
+
+        return;
+      });
+    }
 
     return;
   });

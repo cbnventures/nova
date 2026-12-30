@@ -183,11 +183,30 @@ export type Tests_Options_ResolvePreset_ReturnsBasePresetWhenNoOverridesAreProvi
 };
 
 /**
+ * Tests - Options - Validate Options - Accepts Valid Default Locale Only Paths.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Options_ValidateOptions_AcceptsValidDefaultLocaleOnlyPaths_Result_DefaultLocaleOnlyPaths = string[];
+
+export type Tests_Options_ValidateOptions_AcceptsValidDefaultLocaleOnlyPaths_Result = {
+  defaultLocaleOnlyPaths: Tests_Options_ValidateOptions_AcceptsValidDefaultLocaleOnlyPaths_Result_DefaultLocaleOnlyPaths;
+  [key: string]: unknown;
+};
+
+/**
  * Tests - Options - Validate Options - Does Not Call A Foreign Validation Callback.
  *
  * @since 0.37.0
  */
 export type Tests_Options_ValidateOptions_DoesNotCallAForeignValidationCallback_ForeignValidate_ForeignValidate = () => never;
+
+/**
+ * Tests - Options - Validate Options - Rejects Invalid Default Locale Only Paths Entries.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Options_ValidateOptions_RejectsInvalidDefaultLocaleOnlyPathsEntries_InvalidPaths = string[];
 
 /**
  * Tests - Options - Validate Options - Rejects Invalid Hex Color.
@@ -268,6 +287,8 @@ export type Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvide
 
 export type Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result_Search = unknown;
 
+export type Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result_DefaultLocaleOnlyPaths = string[];
+
 export type Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result = {
   preset: Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result_Preset;
   overrides: Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result_Overrides;
@@ -276,6 +297,7 @@ export type Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvide
   persistentCache: Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result_PersistentCache;
   progressBar: Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result_ProgressBar;
   search: Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result_Search;
+  defaultLocaleOnlyPaths: Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Result_DefaultLocaleOnlyPaths;
 };
 
 export type Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_JoiSchema_Validate = (value: unknown) => Tests_Options_ValidateOptions_ReturnsDefaultsWhenOnlyPresetIsProvided_Validated;

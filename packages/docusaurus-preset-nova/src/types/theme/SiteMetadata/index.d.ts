@@ -92,6 +92,20 @@ export type Theme_SiteMetadata_Index_SiteMetadata_CurrentLocaleConfig = I18nLoca
 
 export type Theme_SiteMetadata_Index_SiteMetadata_CurrentHtmlLang = string;
 
+export type Theme_SiteMetadata_Index_SiteMetadata_GlobalData = Record<string, unknown>;
+
+export type Theme_SiteMetadata_Index_SiteMetadata_DefaultLocaleOnlyPaths = string[];
+
+export type Theme_SiteMetadata_Index_SiteMetadata_IsDefaultLocaleOnly = boolean;
+
+export type Theme_SiteMetadata_Index_SiteMetadata_EffectiveCanonicalUrl = string;
+
+export type Theme_SiteMetadata_Index_SiteMetadata_EffectiveLocaleEntries = [string, I18nLocaleConfig][];
+
+export type Theme_SiteMetadata_Index_SiteMetadata_ShouldNoIndex = boolean;
+
+export type Theme_SiteMetadata_Index_SiteMetadata_EffectiveSiteMetadata = Theme_SiteMetadata_Index_MetadataEntry[];
+
 export type Theme_SiteMetadata_Index_SiteMetadata_EntryLocale = string;
 
 export type Theme_SiteMetadata_Index_SiteMetadata_EntryHtmlLang = string;

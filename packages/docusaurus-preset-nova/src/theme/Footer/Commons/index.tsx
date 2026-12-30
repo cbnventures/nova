@@ -1,10 +1,10 @@
-import Link from '@docusaurus/Link';
 import { translate } from '@docusaurus/Translate';
 import { Icon } from '@iconify/react/offline';
 
 import CookiePreferences from '../cookie-preferences.js';
 import FooterCredit from '../credit.js';
 import FooterCta from '../cta.js';
+import FooterSectionLink from '../section-link.js';
 
 import type {
   Theme_Footer_Commons_Index_Commons_Copyright,
@@ -84,9 +84,7 @@ function Commons(props: Theme_Footer_Commons_Index_Commons_Props): Theme_Footer_
                     {
                       sectionLinks.map((sectionLink: Theme_Footer_Commons_Index_SectionLink) => (
                         <li key={sectionLink['label']}>
-                          <Link to={sectionLink['href']}>
-                            {sectionLink['label']}
-                          </Link>
+                          <FooterSectionLink href={sectionLink['href']} label={sectionLink['label']} />
                         </li>
                       ))
                     }

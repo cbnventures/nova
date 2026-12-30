@@ -1,5 +1,9 @@
 # @cbnventures/nova
 
+## 0.71.0 - 2026-12-29
+
+No changes.
+
 ## 0.70.2 - 2026-12-26
 
 No changes.

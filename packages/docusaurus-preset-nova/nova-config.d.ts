@@ -918,7 +918,10 @@ export type NovaPresetOptionsIconSafelist = string[] | undefined;
 // Maximum size in MiB any emitted JavaScript bundle file may reach before the build fails, or false to disable. Defaults to 3.
 export type NovaPresetOptionsMaxBundleFileSize = number | false | undefined;
 
-// Nova preset options - identity, overrides, plugins, analytics, cache policy, progress bar, search, icon safelist, and bundle size guard.
+// Site-relative route paths that should remain canonical on the default locale only. Defaults to [].
+export type NovaPresetOptionsDefaultLocaleOnlyPaths = string[] | undefined;
+
+// Nova preset options - identity, overrides, plugins, analytics, cache policy, progress bar, search, icon safelist, bundle size guard, and default-locale-only paths.
 export type NovaPresetOptions = {
   preset: NovaPresetName;
   overrides?: NovaPresetOptionsOverrides;
@@ -930,6 +933,7 @@ export type NovaPresetOptions = {
   search?: NovaPresetOptionsSearch;
   iconSafelist?: NovaPresetOptionsIconSafelist;
   maxBundleFileSize?: NovaPresetOptionsMaxBundleFileSize;
+  defaultLocaleOnlyPaths?: NovaPresetOptionsDefaultLocaleOnlyPaths;
 };
 
 // Meta tag name attribute (e.g., "twitter:card", "og:description").

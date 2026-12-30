@@ -3,6 +3,7 @@ import {
   isSafeRelativePolicyPath,
   isValidIsoDate,
 } from './lib/cookie-gate-policy.js';
+import { isSafeDefaultLocaleOnlyPath } from './lib/default-locale-only.js';
 import {
   joi,
   normalizePluginOptions,
@@ -201,6 +202,11 @@ export const pluginOptionsSchema = joi.object({
       joi.boolean().valid(false),
     )
     .default(3),
+  defaultLocaleOnlyPaths: joi.array()
+    .items(
+      joi.string().trim().min(1).custom((value, helpers) => ((isSafeDefaultLocaleOnlyPath(value) === true) ? value : helpers.error('any.invalid'))),
+    )
+    .default([]),
 });
 
 /**

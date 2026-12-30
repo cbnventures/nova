@@ -10,8 +10,11 @@ import {
 } from '@docusaurus/theme-common/internal';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import { usePluginData } from '@docusaurus/useGlobalData';
 import { applyTrailingSlash } from '@docusaurus/utils-common';
 import SearchMetadata from '@theme/SearchMetadata';
+
+import { isDefaultLocaleOnlyPath } from '../../lib/default-locale-only.js';
 
 import type {
   Theme_SiteMetadata_Index_MetadataEntry_Content,
@@ -27,12 +30,19 @@ import type {
   Theme_SiteMetadata_Index_SiteMetadata_CurrentLocaleConfig,
   Theme_SiteMetadata_Index_SiteMetadata_DefaultImage,
   Theme_SiteMetadata_Index_SiteMetadata_DefaultLocale,
+  Theme_SiteMetadata_Index_SiteMetadata_DefaultLocaleOnlyPaths,
+  Theme_SiteMetadata_Index_SiteMetadata_EffectiveCanonicalUrl,
+  Theme_SiteMetadata_Index_SiteMetadata_EffectiveLocaleEntries,
+  Theme_SiteMetadata_Index_SiteMetadata_EffectiveSiteMetadata,
   Theme_SiteMetadata_Index_SiteMetadata_EntryHtmlLang,
   Theme_SiteMetadata_Index_SiteMetadata_EntryLocale,
+  Theme_SiteMetadata_Index_SiteMetadata_GlobalData,
+  Theme_SiteMetadata_Index_SiteMetadata_IsDefaultLocaleOnly,
   Theme_SiteMetadata_Index_SiteMetadata_LocaleConfigs,
   Theme_SiteMetadata_Index_SiteMetadata_LocaleEntries,
   Theme_SiteMetadata_Index_SiteMetadata_LocationData,
   Theme_SiteMetadata_Index_SiteMetadata_Pathname,
+  Theme_SiteMetadata_Index_SiteMetadata_ShouldNoIndex,
   Theme_SiteMetadata_Index_SiteMetadata_SiteConfig,
   Theme_SiteMetadata_Index_SiteMetadata_SiteContext,
   Theme_SiteMetadata_Index_SiteMetadata_SiteDescription,
@@ -93,6 +103,19 @@ function SiteMetadata() {
   const localeEntries: Theme_SiteMetadata_Index_SiteMetadata_LocaleEntries = Object.entries(localeConfigs);
   const currentLocaleConfig: Theme_SiteMetadata_Index_SiteMetadata_CurrentLocaleConfig = localeConfigs[currentLocale];
   const currentHtmlLang: Theme_SiteMetadata_Index_SiteMetadata_CurrentHtmlLang = (currentLocaleConfig !== undefined) ? currentLocaleConfig['htmlLang'] : currentLocale;
+  const globalData: Theme_SiteMetadata_Index_SiteMetadata_GlobalData = (usePluginData('docusaurus-theme-nova') ?? {}) as Theme_SiteMetadata_Index_SiteMetadata_GlobalData;
+  const defaultLocaleOnlyPaths: Theme_SiteMetadata_Index_SiteMetadata_DefaultLocaleOnlyPaths = (Array.isArray(globalData['defaultLocaleOnlyPaths']) === true) ? globalData['defaultLocaleOnlyPaths'] as Theme_SiteMetadata_Index_SiteMetadata_DefaultLocaleOnlyPaths : [];
+  const isDefaultLocaleOnly: Theme_SiteMetadata_Index_SiteMetadata_IsDefaultLocaleOnly = isDefaultLocaleOnlyPath(pathname, baseUrl, defaultLocaleOnlyPaths);
+  const effectiveCanonicalUrl: Theme_SiteMetadata_Index_SiteMetadata_EffectiveCanonicalUrl = (isDefaultLocaleOnly === true) ? alternatePageUtils.createUrl({
+    locale: defaultLocale,
+    fullyQualified: true,
+  }) : canonicalUrl;
+  const effectiveLocaleEntries: Theme_SiteMetadata_Index_SiteMetadata_EffectiveLocaleEntries = (isDefaultLocaleOnly === true) ? localeEntries.filter((localeEntry) => localeEntry[0] === defaultLocale) : localeEntries;
+  const shouldNoIndex: Theme_SiteMetadata_Index_SiteMetadata_ShouldNoIndex = isDefaultLocaleOnly === true && currentLocale !== defaultLocale;
+  const effectiveSiteMetadata: Theme_SiteMetadata_Index_SiteMetadata_EffectiveSiteMetadata = (shouldNoIndex === true) ? siteMetadata.filter((metadataEntry) => (
+    typeof metadataEntry['name'] !== 'string'
+    || metadataEntry['name'].trim().toLowerCase() !== 'robots'
+  )) : siteMetadata;
 
   return (
     <>
@@ -101,9 +124,9 @@ function SiteMetadata() {
       )}
 
       <Head>
-        <meta property="og:url" content={canonicalUrl} />
-        <link rel="canonical" href={canonicalUrl} />
-        {localeEntries.map((localeEntry) => {
+        <meta property="og:url" content={effectiveCanonicalUrl} />
+        <link rel="canonical" href={effectiveCanonicalUrl} />
+        {effectiveLocaleEntries.map((localeEntry) => {
           const entryLocale: Theme_SiteMetadata_Index_SiteMetadata_EntryLocale = localeEntry[0];
           const entryHtmlLang: Theme_SiteMetadata_Index_SiteMetadata_EntryHtmlLang = localeEntry[1]['htmlLang'];
 
@@ -131,7 +154,7 @@ function SiteMetadata() {
         {(siteDescription !== undefined) && (
           <meta property="og:description" content={siteDescription} />
         )}
-        {siteMetadata.map((metadataEntry) => {
+        {effectiveSiteMetadata.map((metadataEntry) => {
           const metadataEntryName: Theme_SiteMetadata_Index_MetadataEntry_Name = metadataEntry['name'];
           const metadataEntryContent: Theme_SiteMetadata_Index_MetadataEntry_Content = metadataEntry['content'];
 
@@ -139,6 +162,9 @@ function SiteMetadata() {
             <meta key={metadataEntryName} name={metadataEntryName} content={metadataEntryContent} />
           );
         })}
+        {(shouldNoIndex === true) && (
+          <meta name="robots" content="noindex" />
+        )}
       </Head>
 
       <SearchMetadata tag={DEFAULT_SEARCH_TAG} locale={currentLocale} />

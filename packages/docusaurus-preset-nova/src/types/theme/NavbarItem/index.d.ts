@@ -8,6 +8,7 @@ import type {
   DocusaurusContext,
   I18nLocaleConfig,
 } from '@docusaurus/types';
+import type { Location } from 'history';
 import type { ComponentType, CSSProperties, ReactNode } from 'react';
 
 /**
@@ -297,6 +298,18 @@ export type Theme_NavbarItem_LocaleDropdownNavbarItem_LocaleConfigs = {
 };
 
 export type Theme_NavbarItem_LocaleDropdownNavbarItem_ActiveLocale = string;
+
+export type Theme_NavbarItem_LocaleDropdownNavbarItem_DefaultLocale = string;
+
+export type Theme_NavbarItem_LocaleDropdownNavbarItem_BaseUrl = string;
+
+export type Theme_NavbarItem_LocaleDropdownNavbarItem_LocationData = Location;
+
+export type Theme_NavbarItem_LocaleDropdownNavbarItem_GlobalData = Record<string, unknown>;
+
+export type Theme_NavbarItem_LocaleDropdownNavbarItem_DefaultLocaleOnlyPaths = string[];
+
+export type Theme_NavbarItem_LocaleDropdownNavbarItem_IsDefaultLocaleOnly = boolean;
 
 export type Theme_NavbarItem_LocaleDropdownNavbarItem_AlternatePageUtilsCreateUrlParams = {
   locale: string;

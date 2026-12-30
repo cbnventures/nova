@@ -1,3 +1,4 @@
+import type { DocusaurusContext } from '@docusaurus/types';
 import type { CheerioAPI } from 'cheerio';
 import type { ComponentProps, JSX } from 'react';
 
@@ -8,6 +9,7 @@ import type { ComponentProps, JSX } from 'react';
  */
 export type Tests_Theme_Footer_Index_DocusaurusLink_Link = (properties: ComponentProps<'a'> & {
   to?: string;
+  autoAddBaseUrl?: boolean;
 }) => JSX.Element;
 
 /**
@@ -64,6 +66,17 @@ export type Tests_Theme_Footer_Index_Footer_RendersOneTranslatedPreferencesButto
  * @since 0.63.0
  */
 export type Tests_Theme_Footer_Index_Footer_RendersSectionsSocialLinksCTAVariantsAndCreditAcrossEveryFooterLayout_FooterMarkup = CheerioAPI;
+
+/**
+ * Tests - Theme - Footer - Index - Footer - Rewrites Matching Default Locale Only Links Across All Four Footer Variants On Non Default Locales.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_ContextValue = DocusaurusContext;
+
+export type Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_ContextCast = unknown;
+
+export type Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_FooterMarkup = CheerioAPI;
 
 /**
  * Tests - Theme - Footer - Index - Iconify React Offline.

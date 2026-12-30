@@ -1,3 +1,5 @@
+import type { ThemeConfig } from '@docusaurus/theme-common';
+import type { DocusaurusContext } from '@docusaurus/types';
 import type { vi } from 'vitest';
 
 /**
@@ -73,6 +75,17 @@ export type Tests_Theme_SiteMetadata_Index_DocusaurusUseDocusaurusContext_MockMo
 }>;
 
 /**
+ * Tests - Theme - Site Metadata - Docusaurus Use Global Data - Mock Module.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Theme_SiteMetadata_Index_DocusaurusUseGlobalData_MockModule_UsePluginData = ReturnType<typeof vi['fn']>;
+
+export type Tests_Theme_SiteMetadata_Index_DocusaurusUseGlobalData_MockModule = Readonly<{
+  usePluginData: Tests_Theme_SiteMetadata_Index_DocusaurusUseGlobalData_MockModule_UsePluginData;
+}>;
+
+/**
  * Tests - Theme - Site Metadata - Docusaurus Utils Common - Mock Module.
  *
  * @since 0.35.0
@@ -93,6 +106,54 @@ export type Tests_Theme_SiteMetadata_Index_SiteMetadata_AddsSiteDescriptionToOpe
 export type Tests_Theme_SiteMetadata_Index_SiteMetadata_AddsSiteDescriptionToOpenGraph_DescriptionMarker = string;
 
 export type Tests_Theme_SiteMetadata_Index_SiteMetadata_AddsSiteDescriptionToOpenGraph_DescriptionCount = number;
+
+/**
+ * Tests - Theme - Site Metadata - Site Metadata - Emits All Hreflang Links And No Noindex On Non Matching Routes.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_EmitsAllHreflangLinksAndNoNoindexOnNonMatchingRoutes_ContextValue = DocusaurusContext;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_EmitsAllHreflangLinksAndNoNoindexOnNonMatchingRoutes_ContextCast = unknown;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_EmitsAllHreflangLinksAndNoNoindexOnNonMatchingRoutes_Markup = string;
+
+/**
+ * Tests - Theme - Site Metadata - Site Metadata - Emits Canonical Og Url And Noindex While Omits Non Default Hreflang On Non Default Locale.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_EmitsCanonicalOgUrlAndNoindexWhileOmittingNonDefaultHreflangOnNonDefaultLocale_ContextValue = DocusaurusContext;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_EmitsCanonicalOgUrlAndNoindexWhileOmittingNonDefaultHreflangOnNonDefaultLocale_ContextCast = unknown;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_EmitsCanonicalOgUrlAndNoindexWhileOmittingNonDefaultHreflangOnNonDefaultLocale_Markup = string;
+
+/**
+ * Tests - Theme - Site Metadata - Site Metadata - Omits Non Default Hreflang Without Noindex On Default Locale Matching Route.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_OmitsNonDefaultHreflangWithoutNoindexOnDefaultLocaleMatchingRoute_ContextValue = DocusaurusContext;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_OmitsNonDefaultHreflangWithoutNoindexOnDefaultLocaleMatchingRoute_ContextCast = unknown;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_OmitsNonDefaultHreflangWithoutNoindexOnDefaultLocaleMatchingRoute_Markup = string;
+
+/**
+ * Tests - Theme - Site Metadata - Site Metadata - Overrides Configured Robots Metadata With Noindex On Non Default Locale.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_OverridesConfiguredRobotsMetadataWithNoindexOnNonDefaultLocale_ThemeConfigValue = ThemeConfig;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_OverridesConfiguredRobotsMetadataWithNoindexOnNonDefaultLocale_ThemeConfigCast = unknown;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_OverridesConfiguredRobotsMetadataWithNoindexOnNonDefaultLocale_ContextValue = DocusaurusContext;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_OverridesConfiguredRobotsMetadataWithNoindexOnNonDefaultLocale_ContextCast = unknown;
+
+export type Tests_Theme_SiteMetadata_Index_SiteMetadata_OverridesConfiguredRobotsMetadataWithNoindexOnNonDefaultLocale_Markup = string;
 
 /**
  * Tests - Theme - Site Metadata - Theme Search Metadata - Mock Module.

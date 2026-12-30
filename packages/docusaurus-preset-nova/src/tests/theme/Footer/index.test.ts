@@ -1,6 +1,7 @@
 import { strictEqual } from 'node:assert/strict';
 
 import { useThemeConfig } from '@docusaurus/theme-common';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { usePluginData } from '@docusaurus/useGlobalData';
 import { load } from 'cheerio';
 import { createElement } from 'react';
@@ -18,14 +19,19 @@ import type {
   Tests_Theme_Footer_Index_Footer_RendersNothingWhenFooterConfigurationIsDisabledOrMissing_FooterMarkup,
   Tests_Theme_Footer_Index_Footer_RendersOneTranslatedPreferencesButtonInEachEnabledFooterEvenWithoutCredit_EnabledFooterMarkup,
   Tests_Theme_Footer_Index_Footer_RendersSectionsSocialLinksCTAVariantsAndCreditAcrossEveryFooterLayout_FooterMarkup,
+  Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_ContextCast,
+  Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_ContextValue,
+  Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_FooterMarkup,
   Tests_Theme_Footer_Index_IconifyReactOffline_Icon,
   Tests_Theme_Footer_Index_ThemeIconExternalLink_IconExternalLink,
 } from '../../../types/tests/theme/Footer/index.test.d.ts';
 
 vi.mock('@docusaurus/Link', () => ({
   default: vi.fn<Tests_Theme_Footer_Index_DocusaurusLink_Link>((properties) => createElement('a', {
-    className: properties['className'],
-    href: properties['to'],
+    'className': properties['className'],
+    'href': properties['to'],
+    'target': properties['target'],
+    'data-auto-add-base-url': (properties['autoAddBaseUrl'] !== undefined) ? String(properties['autoAddBaseUrl']) : undefined,
   }, properties['children'])),
 }));
 vi.mock('@theme/IconExternalLink', () => ({ default: 'span' satisfies Tests_Theme_Footer_Index_ThemeIconExternalLink_IconExternalLink }));
@@ -211,6 +217,76 @@ describe('Footer', () => {
     vi.mocked(usePluginData).mockReturnValue({ footerVariant: 'ledger' });
 
     strictEqual(renderToStaticMarkup(createElement(Footer, {})).includes('nova-footer-ledger'), true);
+
+    return;
+  });
+
+  it('rewrites matching default-locale-only links across all four footer variants on non-default locales', () => {
+    const contextValue: Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_ContextValue = {
+      siteConfig: {
+        url: 'https://docs.example.org',
+        baseUrl: '/docs-site/fr/',
+        trailingSlash: true,
+      },
+      i18n: {
+        currentLocale: 'fr',
+        defaultLocale: 'en',
+        localeConfigs: {
+          en: {
+            baseUrl: '/docs-site/',
+          },
+          fr: {
+            baseUrl: '/docs-site/fr/',
+          },
+        },
+      },
+    } as Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_ContextCast as Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_ContextValue;
+
+    vi.mocked(useDocusaurusContext).mockReturnValue(contextValue);
+
+    Reflect.set(useThemeConfig(), 'footer', {
+      credit: false,
+      copyright: 'Copyright 2026 Example',
+      sections: {
+        legal: [
+          {
+            label: 'Privacy',
+            href: '/privacy',
+          },
+          {
+            label: 'Docs',
+            href: '/docs/intro',
+          },
+        ],
+      },
+      layout: {
+        primary: {
+          title: 'Legal',
+          section: 'legal',
+        },
+      },
+      socialLinks: [],
+    });
+
+    for (const footerVariant of [
+      'commons',
+      'embassy',
+      'launchpad',
+      'ledger',
+    ]) {
+      vi.mocked(usePluginData).mockReturnValue({
+        footerVariant,
+        defaultLocaleOnlyPaths: ['/privacy'],
+      });
+
+      const footerMarkup: Tests_Theme_Footer_Index_Footer_RewritesMatchingDefaultLocaleOnlyLinksAcrossAllFourFooterVariantsOnNonDefaultLocales_FooterMarkup = load(renderToStaticMarkup(createElement(Footer, {})));
+
+      strictEqual(footerMarkup('a:contains("Privacy")').attr('href'), 'pathname:///docs-site/privacy/', footerVariant);
+      strictEqual(footerMarkup('a:contains("Privacy")').attr('target'), '_self', footerVariant);
+      strictEqual(footerMarkup('a:contains("Privacy")').attr('data-auto-add-base-url'), 'false', footerVariant);
+      strictEqual(footerMarkup('a:contains("Docs")').attr('href'), '/docs/intro', footerVariant);
+      strictEqual(footerMarkup('a:contains("Docs")').attr('target'), undefined, footerVariant);
+    }
 
     return;
   });

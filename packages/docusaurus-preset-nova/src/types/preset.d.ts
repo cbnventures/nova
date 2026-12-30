@@ -76,6 +76,8 @@ export type Preset_Preset_OptionsIconSafelist = string[] | undefined;
 
 export type Preset_Preset_OptionsMaxBundleFileSize = number | false | undefined;
 
+export type Preset_Preset_OptionsDefaultLocaleOnlyPaths = string[] | undefined;
+
 export type Preset_Preset_Options = {
   preset: Preset_Preset_OptionsPreset;
   overrides?: Preset_Preset_OptionsOverrides;
@@ -87,6 +89,7 @@ export type Preset_Preset_Options = {
   progressBar?: Preset_Preset_OptionsProgressBar;
   iconSafelist?: Preset_Preset_OptionsIconSafelist;
   maxBundleFileSize?: Preset_Preset_OptionsMaxBundleFileSize;
+  defaultLocaleOnlyPaths?: Preset_Preset_OptionsDefaultLocaleOnlyPaths;
   [key: string]: unknown;
 };
 
@@ -160,6 +163,55 @@ export type Preset_Preset_MergedPagesOptions = Record<string, unknown>;
 
 export type Preset_Preset_PagesPlugin = Preset_Preset_Plugin;
 
+export type Preset_Preset_DefaultLocaleOnlyPaths = string[];
+
+export type Preset_Preset_SitemapOptions = Record<string, unknown>;
+
+export type Preset_Preset_MergedSitemapOptions = Record<string, unknown>;
+
+export type Preset_Preset_I18nConfig_CurrentLocale = unknown;
+
+export type Preset_Preset_I18nConfig_DefaultLocale = unknown;
+
+export type Preset_Preset_I18nConfig_LocaleConfig_BaseUrl = unknown;
+
+export type Preset_Preset_I18nConfig_LocaleConfig = {
+  baseUrl?: Preset_Preset_I18nConfig_LocaleConfig_BaseUrl;
+  [key: string]: unknown;
+};
+
+export type Preset_Preset_I18nConfig_LocaleConfigs = Record<string, Preset_Preset_I18nConfig_LocaleConfig> | undefined;
+
+export type Preset_Preset_I18nConfig = {
+  currentLocale?: Preset_Preset_I18nConfig_CurrentLocale;
+  defaultLocale?: Preset_Preset_I18nConfig_DefaultLocale;
+  localeConfigs?: Preset_Preset_I18nConfig_LocaleConfigs;
+  [key: string]: unknown;
+} | undefined;
+
+export type Preset_Preset_CurrentLocale = Preset_Preset_I18nConfig_CurrentLocale;
+
+export type Preset_Preset_DefaultLocale = Preset_Preset_I18nConfig_DefaultLocale;
+
+export type Preset_Preset_SiteConfig_BaseUrl = unknown;
+
+export type Preset_Preset_SiteConfig = {
+  baseUrl?: Preset_Preset_SiteConfig_BaseUrl;
+  [key: string]: unknown;
+} | undefined;
+
+export type Preset_Preset_LocaleConfigs = Preset_Preset_I18nConfig_LocaleConfigs;
+
+export type Preset_Preset_LocaleConfig = Preset_Preset_I18nConfig_LocaleConfig | undefined;
+
+export type Preset_Preset_LocaleBaseUrl = string;
+
+export type Preset_Preset_ExistingSitemapIgnorePatterns = string[];
+
+export type Preset_Preset_GeneratedSitemapIgnorePatterns = string[];
+
+export type Preset_Preset_MergedSitemapIgnorePatterns = string[];
+
 export type Preset_Preset_SitemapPlugin = Preset_Preset_Plugin;
 
 export type Preset_Preset_SvgrPlugin = Preset_Preset_Plugin;
@@ -188,6 +240,8 @@ export type Preset_Preset_ThemeOptionsProgressBar = Preset_Preset_OptionsProgres
 
 export type Preset_Preset_ThemeOptionsSearch = Options_PluginOptions_Search | undefined;
 
+export type Preset_Preset_ThemeOptionsDefaultLocaleOnlyPaths = Preset_Preset_OptionsDefaultLocaleOnlyPaths;
+
 export type Preset_Preset_ThemeOptions = {
   cookieGate?: Preset_Preset_ThemeOptionsCookieGate;
   preset: Preset_Preset_ThemeOptionsPreset;
@@ -195,6 +249,7 @@ export type Preset_Preset_ThemeOptions = {
   persistentCache: Preset_Preset_ThemeOptionsPersistentCache;
   progressBar: Preset_Preset_ThemeOptionsProgressBar;
   search: Preset_Preset_ThemeOptionsSearch;
+  defaultLocaleOnlyPaths?: Preset_Preset_ThemeOptionsDefaultLocaleOnlyPaths;
 };
 
 export type Preset_Preset_ThemePath = string;

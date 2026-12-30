@@ -21,6 +21,45 @@ export type Tests_Preset_Preset_AcceptsOnlyRequiredPresetOption_PluginCount = nu
 export type Tests_Preset_Preset_AcceptsOnlyRequiredPresetOption_ThemeCount = number;
 
 /**
+ * Tests - Preset - Preset - Appends Non Default Locale Sitemap Ignore Patterns While Preserving User Patterns.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult_Plugin = [string, Record<string, unknown>] | string;
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult_Plugins = Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult_Plugin[];
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult_Theme = [string, Record<string, unknown>] | string;
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult_Themes = Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult_Theme[];
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult = {
+  plugins: Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult_Plugins;
+  themes: Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultLocaleResult_Themes;
+};
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultSitemapPlugin = [string, Record<string, unknown>];
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_DefaultSitemapOptions = Record<string, unknown>;
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult_Plugin = [string, Record<string, unknown>] | string;
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult_Plugins = Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult_Plugin[];
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult_Theme = [string, Record<string, unknown>] | string;
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult_Themes = Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult_Theme[];
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult = {
+  plugins: Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult_Plugins;
+  themes: Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchResult_Themes;
+};
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchSitemapPlugin = [string, Record<string, unknown>];
+
+export type Tests_Preset_Preset_AppendsNonDefaultLocaleSitemapIgnorePatternsWhilePreservingUserPatterns_FrenchSitemapOptions = Record<string, unknown>;
+
+/**
  * Tests - Preset - Preset - Excludes Blog Plugin When Blog Is False.
  *
  * @since 0.15.0
@@ -99,6 +138,35 @@ export type Tests_Preset_Preset_ExcludesSitemapPluginWhenSitemapIsFalse_Result =
 };
 
 export type Tests_Preset_Preset_ExcludesSitemapPluginWhenSitemapIsFalse_PluginCount = number;
+
+/**
+ * Tests - Preset - Preset - Forwards Default Locale Only Paths To Nova Theme.
+ *
+ * @since 0.71.0
+ */
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultPlugin = [string, Record<string, unknown>] | string;
+
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultPlugins = Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultPlugin[];
+
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultThemeOptions_DefaultLocaleOnlyPaths = string[] | undefined;
+
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultThemeOptions = {
+  defaultLocaleOnlyPaths?: Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultThemeOptions_DefaultLocaleOnlyPaths;
+  [key: string]: unknown;
+};
+
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultTheme = [string, Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultThemeOptions] | string;
+
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultThemes = Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultTheme[];
+
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_Result = {
+  plugins: Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultPlugins;
+  themes: Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultThemes;
+};
+
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_NovaTheme = [string, Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultThemeOptions];
+
+export type Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ThemeOptions = Tests_Preset_Preset_ForwardsDefaultLocaleOnlyPathsToNovaTheme_ResultThemeOptions;
 
 /**
  * Tests - Preset - Preset - Passes Persistent Cache To Nova Theme When Enabled.

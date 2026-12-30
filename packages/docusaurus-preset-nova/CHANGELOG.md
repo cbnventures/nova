@@ -1,5 +1,10 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.71.0 - 2026-12-29
+
+### ADDED
+- The `defaultLocaleOnlyPaths` preset option keeps selected routes (such as legal pages) in the default locale on multi-locale sites. On non-default locales, matching routes are excluded from the sitemap, emit a canonical URL and `og:url` pointing to the default locale with only the default-locale `hreflang` link and `<meta name="robots" content="noindex">`, and rewrite matching footer section links to the default locale across all four footer variants. On any matching route, selecting another locale in the navbar locale dropdown navigates to that locale's home `baseUrl` instead of a localized copy of the route.
+
 ## 0.70.2 - 2026-12-26
 
 ### FIXED

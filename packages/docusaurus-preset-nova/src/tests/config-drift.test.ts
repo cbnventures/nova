@@ -32,6 +32,7 @@ import type {
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsClarityProjectId,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsGoogleAnalyticsMeasurementId,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_AnalyticsMetaPixelPixelId,
+  Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_DefaultLocaleOnlyPaths,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_IconSafelist,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_JoiSchema,
   Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_MaxBundleFileSize,
@@ -282,6 +283,7 @@ describe('configDrift validateOptions', async () => {
           'mdi:home',
         ],
         maxBundleFileSize: 5,
+        defaultLocaleOnlyPaths: ['/privacy'],
       },
     });
 
@@ -398,6 +400,10 @@ describe('configDrift validateOptions', async () => {
     const maxBundleFileSize: Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_MaxBundleFileSize = result['maxBundleFileSize'];
 
     strictEqual(maxBundleFileSize, 5);
+
+    const defaultLocaleOnlyPaths: Tests_ConfigDrift_ConfigDriftValidateOptions_ValidatesAFullyPopulatedPresetOptionsObject_DefaultLocaleOnlyPaths = result['defaultLocaleOnlyPaths'];
+
+    deepStrictEqual(defaultLocaleOnlyPaths, ['/privacy']);
 
     return;
   });

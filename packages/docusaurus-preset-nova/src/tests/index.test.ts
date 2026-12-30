@@ -525,6 +525,7 @@ describe('theme plugin', () => {
             endpoint: 'https://consent.example.org',
             bannerId: 'docs',
           },
+          defaultLocaleOnlyPaths: ['/privacy'],
         },
         validate: vi.fn(),
       })).allContentLoaded({
@@ -623,6 +624,7 @@ describe('theme plugin', () => {
         highlightSearchTermsOnTargetPage: true,
       });
       strictEqual(capturedGlobalData['cookieGateEnabled'], true);
+      deepStrictEqual(capturedGlobalData['defaultLocaleOnlyPaths'], ['/privacy']);
 
       const addRouteDisabled: Tests_Index_ThemePlugin_HandlesSearchLifecycleAndAggregatesGlobalData_AddRouteDisabled = vi.fn();
 
@@ -711,6 +713,7 @@ describe('theme plugin', () => {
 
       strictEqual(disabledGlobalData['search'], undefined);
       strictEqual(disabledGlobalData['cookieGateEnabled'], false);
+      deepStrictEqual(disabledGlobalData['defaultLocaleOnlyPaths'], []);
     } finally {
       rmSync(siteDir, {
         recursive: true,

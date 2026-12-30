@@ -1,10 +1,10 @@
-import Link from '@docusaurus/Link';
 import { translate } from '@docusaurus/Translate';
 import { Icon } from '@iconify/react/offline';
 
 import CookiePreferences from '../cookie-preferences.js';
 import FooterCredit from '../credit.js';
 import FooterCta from '../cta.js';
+import FooterSectionLink from '../section-link.js';
 
 import type {
   Theme_Footer_Ledger_Index_Ledger_Copyright,
@@ -92,9 +92,7 @@ function Ledger(props: Theme_Footer_Ledger_Index_Ledger_Props): Theme_Footer_Led
               {
                 firstSectionLinks.map((sectionLink: Theme_Footer_Ledger_Index_SectionLink) => (
                   <li key={sectionLink['label']}>
-                    <Link to={sectionLink['href']}>
-                      {sectionLink['label']}
-                    </Link>
+                    <FooterSectionLink href={sectionLink['href']} label={sectionLink['label']} />
                   </li>
                 ))
               }

@@ -236,6 +236,8 @@ export type Options_PluginOptions_IconSafelist = string[];
 
 export type Options_PluginOptions_MaxBundleFileSize = number | false;
 
+export type Options_PluginOptions_DefaultLocaleOnlyPaths = string[];
+
 export type Options_PluginOptions = {
   preset: Options_PluginOptions_Preset;
   overrides: Options_PluginOptions_Overrides;
@@ -247,6 +249,7 @@ export type Options_PluginOptions = {
   search: Options_PluginOptions_Search;
   iconSafelist: Options_PluginOptions_IconSafelist;
   maxBundleFileSize: Options_PluginOptions_MaxBundleFileSize;
+  defaultLocaleOnlyPaths: Options_PluginOptions_DefaultLocaleOnlyPaths;
 };
 
 /**
@@ -887,6 +890,8 @@ export type Options_ValidateOptions_Returns_IconSafelist = string[];
 
 export type Options_ValidateOptions_Returns_MaxBundleFileSize = number | false;
 
+export type Options_ValidateOptions_Returns_DefaultLocaleOnlyPaths = string[];
+
 export type Options_ValidateOptions_Returns = {
   preset: Options_ValidateOptions_Returns_Preset;
   overrides: Options_ValidateOptions_Returns_Overrides;
@@ -898,6 +903,7 @@ export type Options_ValidateOptions_Returns = {
   search: Options_ValidateOptions_Returns_Search;
   iconSafelist: Options_ValidateOptions_Returns_IconSafelist;
   maxBundleFileSize: Options_ValidateOptions_Returns_MaxBundleFileSize;
+  defaultLocaleOnlyPaths: Options_ValidateOptions_Returns_DefaultLocaleOnlyPaths;
 };
 
 export type Options_ValidateOptions_Validate = (schema: unknown, options: unknown) => Options_ValidateOptions_Returns;

@@ -2,6 +2,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { cookieGateTagDefaults } from './lib/cookie-gate.js';
+import { buildDefaultLocaleOnlySitemapIgnorePatterns } from './lib/default-locale-only.js';
 import { resolveModulePathForSite } from './lib/module-loader.js';
 import { rehypeShiki } from './lib/rehype-shiki.js';
 import { getShikiThemes } from './lib/shiki-themes.js';
@@ -19,15 +20,26 @@ import type {
   Preset_Preset_CookieGateTags,
   Preset_Preset_CurrentDirectory,
   Preset_Preset_CurrentFilePath,
+  Preset_Preset_CurrentLocale,
+  Preset_Preset_DefaultLocale,
+  Preset_Preset_DefaultLocaleOnlyPaths,
   Preset_Preset_DocsPlugin,
   Preset_Preset_DocsRehypePlugins,
+  Preset_Preset_ExistingSitemapIgnorePatterns,
+  Preset_Preset_GeneratedSitemapIgnorePatterns,
+  Preset_Preset_I18nConfig,
   Preset_Preset_IconsPlugin,
+  Preset_Preset_LocaleBaseUrl,
+  Preset_Preset_LocaleConfig,
+  Preset_Preset_LocaleConfigs,
   Preset_Preset_MergedBlogBeforeDefaultRehypePlugins,
   Preset_Preset_MergedBlogOptions,
   Preset_Preset_MergedDocsBeforeDefaultRehypePlugins,
   Preset_Preset_MergedDocsOptions,
   Preset_Preset_MergedPagesBeforeDefaultRehypePlugins,
   Preset_Preset_MergedPagesOptions,
+  Preset_Preset_MergedSitemapIgnorePatterns,
+  Preset_Preset_MergedSitemapOptions,
   Preset_Preset_MermaidTooltipPlugin,
   Preset_Preset_NovaTheme,
   Preset_Preset_Options,
@@ -38,6 +50,8 @@ import type {
   Preset_Preset_RehypePlugin,
   Preset_Preset_Returns,
   Preset_Preset_ShikiThemes,
+  Preset_Preset_SiteConfig,
+  Preset_Preset_SitemapOptions,
   Preset_Preset_SitemapPlugin,
   Preset_Preset_SvgrPlugin,
   Preset_Preset_ThemeOptions,
@@ -138,10 +152,58 @@ function preset(context: Preset_Preset_Context, options: Preset_Preset_Options):
   }
 
   // Sitemap plugin (unless sitemap: false).
+  const defaultLocaleOnlyPaths: Preset_Preset_DefaultLocaleOnlyPaths = options['defaultLocaleOnlyPaths'] ?? [];
+
   if (pluginOptions['sitemap'] !== false) {
+    const sitemapOptions: Preset_Preset_SitemapOptions = pluginOptions['sitemap'] ?? {};
+    let mergedSitemapOptions: Preset_Preset_MergedSitemapOptions = sitemapOptions;
+    const i18nConfig: Preset_Preset_I18nConfig = context['i18n'] as Preset_Preset_I18nConfig;
+
+    if (
+      i18nConfig !== undefined
+      && defaultLocaleOnlyPaths.length > 0
+    ) {
+      const currentLocale: Preset_Preset_CurrentLocale = i18nConfig['currentLocale'];
+      const defaultLocale: Preset_Preset_DefaultLocale = i18nConfig['defaultLocale'];
+
+      if (
+        typeof currentLocale === 'string'
+        && typeof defaultLocale === 'string'
+        && currentLocale !== defaultLocale
+      ) {
+        const siteConfig: Preset_Preset_SiteConfig = context['siteConfig'] as Preset_Preset_SiteConfig;
+        const localeConfigs: Preset_Preset_LocaleConfigs = i18nConfig['localeConfigs'];
+        const localeConfig: Preset_Preset_LocaleConfig = (localeConfigs !== undefined) ? localeConfigs[currentLocale] : undefined;
+        let localeBaseUrl: Preset_Preset_LocaleBaseUrl = `/${currentLocale}/`;
+
+        if (typeof context['baseUrl'] === 'string') {
+          localeBaseUrl = context['baseUrl'];
+        } else if (siteConfig !== undefined && typeof siteConfig['baseUrl'] === 'string') {
+          localeBaseUrl = siteConfig['baseUrl'];
+        } else if (localeConfig !== undefined && typeof localeConfig['baseUrl'] === 'string') {
+          localeBaseUrl = localeConfig['baseUrl'];
+        }
+
+        const existingSitemapIgnorePatterns: Preset_Preset_ExistingSitemapIgnorePatterns = (Array.isArray(sitemapOptions['ignorePatterns']) === true) ? sitemapOptions['ignorePatterns'] as Preset_Preset_ExistingSitemapIgnorePatterns : [];
+        const generatedSitemapIgnorePatterns: Preset_Preset_GeneratedSitemapIgnorePatterns = buildDefaultLocaleOnlySitemapIgnorePatterns(localeBaseUrl, defaultLocaleOnlyPaths);
+        const mergedSitemapIgnorePatterns: Preset_Preset_MergedSitemapIgnorePatterns = [...existingSitemapIgnorePatterns];
+
+        for (const generatedPattern of generatedSitemapIgnorePatterns) {
+          if (mergedSitemapIgnorePatterns.includes(generatedPattern) === false) {
+            mergedSitemapIgnorePatterns.push(generatedPattern);
+          }
+        }
+
+        mergedSitemapOptions = {
+          ...sitemapOptions,
+          ignorePatterns: mergedSitemapIgnorePatterns,
+        };
+      }
+    }
+
     const sitemapPlugin: Preset_Preset_SitemapPlugin = [
       resolveModulePathForSite('@docusaurus/plugin-sitemap', context['siteDir']),
-      pluginOptions['sitemap'] ?? {},
+      mergedSitemapOptions,
     ];
 
     plugins.push(sitemapPlugin);
@@ -222,6 +284,7 @@ function preset(context: Preset_Preset_Context, options: Preset_Preset_Options):
     persistentCache: options['persistentCache'],
     progressBar: options['progressBar'],
     search: options['search'],
+    defaultLocaleOnlyPaths: options['defaultLocaleOnlyPaths'],
   };
   const themePath: Preset_Preset_ThemePath = resolve(currentDirectory, 'index.js');
   const novaTheme: Preset_Preset_NovaTheme = [
