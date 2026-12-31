@@ -91,17 +91,6 @@ jobs:
           npm run build -- --workspace sandbox-docs
         working-directory: "${{ env.ROOT_DIR }}"
 
-      - name: "Validate manual container tag"
-        if: "${{ github.event_name == 'workflow_dispatch' && !inputs.dry-run }}"
-        timeout-minutes: 45
-        env:
-          MANUAL_TAG: "${{ inputs.tag || '' }}"
-        run: |
-          if [ -z "$MANUAL_TAG" ]; then
-            echo "A non-empty tag input is required for a real manual container publish." >&2
-            exit 1
-          fi
-
       - name: "Validate build artifacts"
         timeout-minutes: 45
         run: |
@@ -256,6 +245,17 @@ jobs:
       summary_destination_0: "${{ steps.nova-summary.outputs.summary_destination_0 }}"
       summary_detail_0: "${{ steps.nova-summary.outputs.summary_detail_0 }}"
     steps:
+      - name: "Validate manual container tag"
+        if: "${{ github.event_name == 'workflow_dispatch' && !inputs.dry-run }}"
+        timeout-minutes: 45
+        env:
+          MANUAL_TAG: "${{ inputs.tag || '' }}"
+        run: |
+          if [ -z "$MANUAL_TAG" ]; then
+            echo "A non-empty tag input is required for a real manual container publish." >&2
+            exit 1
+          fi
+
       - name: "Checkout repository"
         uses: "actions/checkout@v7"
         timeout-minutes: 5

@@ -2104,25 +2104,6 @@ export class Runner {
       );
     }
 
-    if (hasContainerTarget === true) {
-      steps.push({
-        name: 'Validate manual container tag',
-        kind: 'check',
-        if: Runner.expr('github.event_name == \'workflow_dispatch\' && !inputs.dry-run'),
-        env: [{
-          key: 'MANUAL_TAG',
-          value: Runner.expr('inputs.tag || \'\''),
-        }],
-        run: [
-          'if [ -z "$MANUAL_TAG" ]; then',
-          '  echo "A non-empty tag input is required for a real manual container publish." >&2',
-          '  exit 1',
-          'fi',
-        ].join('\n'),
-        runBlock: true,
-      });
-    }
-
     // One upload-artifact step per target with declared artifact paths, in
     // target order. Container targets share the one OCI handoff appended below.
     const artifactPreflightPaths: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildPublish_ArtifactPreflightPaths = [];
@@ -5341,17 +5322,35 @@ export class Runner {
       const platformJobId: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildContainerJobs_PlatformJobId = `build-container-${platformSlug}`;
       const nativeArchitecture: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildContainerJobs_NativeArchitecture = libWorkflowContainerPlatformArchitectures[platform];
       const cacheScope: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildContainerJobs_CacheScope = `container-${platformSlug}`;
-      const platformSteps: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildContainerJobs_PlatformSteps = [{
-        name: 'Checkout repository',
-        kind: 'checkout',
-        uses: getScaffoldVersion('workflowActionCheckout'),
-        ...((checkoutRef === undefined) ? {} : {
-          with: [{
-            key: 'ref',
-            value: checkoutRef,
+      const platformSteps: Cli_Generate_Github_WorkflowsBlueprint_Runner_BuildContainerJobs_PlatformSteps = [
+        {
+          name: 'Validate manual container tag',
+          kind: 'check',
+          if: Runner.expr('github.event_name == \'workflow_dispatch\' && !inputs.dry-run'),
+          env: [{
+            key: 'MANUAL_TAG',
+            value: Runner.expr('inputs.tag || \'\''),
           }],
-        }),
-      }];
+          run: [
+            'if [ -z "$MANUAL_TAG" ]; then',
+            '  echo "A non-empty tag input is required for a real manual container publish." >&2',
+            '  exit 1',
+            'fi',
+          ].join('\n'),
+          runBlock: true,
+        },
+        {
+          name: 'Checkout repository',
+          kind: 'checkout',
+          uses: getScaffoldVersion('workflowActionCheckout'),
+          ...((checkoutRef === undefined) ? {} : {
+            with: [{
+              key: 'ref',
+              value: checkoutRef,
+            }],
+          }),
+        },
+      ];
 
       // Only platforms without a native GitHub-hosted runner fall back to emulation.
       if (nativeArchitecture === undefined) {

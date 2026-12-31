@@ -1,5 +1,10 @@
 # @cbnventures/nova
 
+## 0.71.1 - 2026-12-31
+
+### FIXED
+- Generated Publish workflows now validate the manual container tag in each `build-container-<platform>` job instead of the shared `build` job, so non-container targets (such as docs sites) are no longer blocked by a blank `tag` input on manual `workflow_dispatch` runs.
+
 ## 0.71.0 - 2026-12-29
 
 No changes.

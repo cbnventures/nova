@@ -211,6 +211,15 @@ import type {
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_TagPushEntry,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_UsesPnpmForCorepackInstallsAndNovaWorkspaceCommands_Returns,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_UsesYarnForCorepackInstallsAndNovaWorkspaceCommands_Returns,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_BuildJob,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_ContainerBuildJobs,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_ContainerDocsEntry,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_ContainerDocsWorkspaces,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_DocsDeployJob,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_DocsUploadStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_DollarBrace,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_FirstStep,
+  Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_Ir,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_WorkflowRunAnyEntry,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_WorkflowRunEntry,
   Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_WorkflowRunFailureEntry,
@@ -2595,6 +2604,97 @@ describe('WorkflowsBlueprint.buildPublish', () => {
     strictEqual(publishEntry['value'], `${dollarBrace}{ github.event_name == 'release' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.event != 'pull_request') || (github.event_name == 'workflow_dispatch' && !inputs.dry-run) }}`, 'the merged PUBLISH chains both parts');
 
     strictEqual(ir['runName'], `Publishing ${dollarBrace}{ github.event.release.tag_name || github.event.workflow_run.head_branch || 'manually' }} (addon)${dollarBrace}{ github.event_name == 'workflow_dispatch' && inputs.dry-run && ' (dry run)' || '' }}`, 'the merged run-name chains both parts');
+
+    return;
+  });
+
+  it('validates manual container tag in container build jobs instead of shared build', () => {
+    const containerDocsWorkspaces: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_ContainerDocsWorkspaces = {
+      './apps/docs': {
+        name: 'sandbox-docs',
+        role: 'docs',
+        policy: 'freezable',
+      },
+    };
+    const containerDocsEntry: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_ContainerDocsEntry = {
+      template: 'publish',
+      name: 'project',
+      triggers: ['release'],
+      runsOn: 'ubuntu-24.04',
+      containerPlatforms: [
+        'linux/amd64',
+        'linux/arm64',
+      ],
+      build: ['./apps/docs'],
+      deploy: [
+        {
+          to: 'docker-hub',
+          path: './',
+        },
+        {
+          to: 'ghcr',
+          path: './',
+          with: {
+            IMAGE_REPOSITORY: 'sandbox',
+          },
+        },
+        {
+          to: 'cloudflare-pages',
+          path: './apps/docs',
+          with: {
+            CLOUDFLARE_PROJECT_NAME: 'sandbox-docs',
+          },
+        },
+      ],
+    };
+    const ir: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_Ir = WorkflowsBlueprint.buildPublish(containerDocsEntry, containerDocsWorkspaces, {}, [], 'npm', {}, {
+      namespace: 'cbnventures',
+      repository: 'sandbox',
+    });
+    const dollarBrace: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_DollarBrace = [
+      '$',
+      '{',
+    ].join('');
+    const buildJob: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_BuildJob = ir['jobs'].find((job) => job['id'] === 'build');
+
+    ok(buildJob !== undefined, 'the shared build job exists');
+    strictEqual(
+      buildJob['steps'].some((step) => step['name'] === 'Validate manual container tag'),
+      false,
+      'shared build job does not fail on blank manual container tag',
+    );
+
+    const docsUploadStep: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_DocsUploadStep = buildJob['steps'].find((step) => step['name'] === 'Upload build artifacts (cloudflare-pages/apps-docs)');
+
+    ok(docsUploadStep !== undefined, 'shared build job still uploads docs artifacts');
+    strictEqual(docsUploadStep['if'], undefined, 'docs artifact upload is not gated on manual container tag');
+
+    const docsDeployJob: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_DocsDeployJob = ir['jobs'].find((job) => job['id'] === 'publish-cloudflare-pages-apps-docs');
+
+    ok(docsDeployJob !== undefined, 'downstream docs deploy job exists');
+    deepStrictEqual(docsDeployJob['needs'], ['build'], 'docs deploy depends only on shared build');
+
+    const containerBuildJobs: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_ContainerBuildJobs = ir['jobs'].filter((job) => job['id'].startsWith('build-container-'));
+
+    strictEqual(containerBuildJobs.length, 2, 'one container build job exists per configured platform');
+
+    for (const containerBuildJob of containerBuildJobs) {
+      const firstStep: Tests_Cli_Generate_Github_WorkflowsBlueprint_WorkflowsBlueprintBuildPublish_ValidatesManualContainerTagInContainerBuildJobsInsteadOfSharedBuild_FirstStep = containerBuildJob['steps'][0];
+
+      ok(firstStep !== undefined, `${containerBuildJob['id']} has steps`);
+      strictEqual(firstStep['name'], 'Validate manual container tag', `${containerBuildJob['id']} validates manual container tag first`);
+      strictEqual(firstStep['if'], `${dollarBrace}{ github.event_name == 'workflow_dispatch' && !inputs.dry-run }}`);
+      deepStrictEqual(firstStep['env'], [{
+        key: 'MANUAL_TAG',
+        value: `${dollarBrace}{ inputs.tag || '' }}`,
+      }]);
+      strictEqual(firstStep['run'], [
+        'if [ -z "$MANUAL_TAG" ]; then',
+        '  echo "A non-empty tag input is required for a real manual container publish." >&2',
+        '  exit 1',
+        'fi',
+      ].join('\n'));
+    }
 
     return;
   });
