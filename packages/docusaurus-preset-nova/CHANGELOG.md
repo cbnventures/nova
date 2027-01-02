@@ -1,5 +1,11 @@
 # @cbnventures/docusaurus-preset-nova
 
+## 0.71.2 - 2027-01-02
+
+### FIXED
+- The `AnnouncementBar` component now scopes dismissal keys properly, supports `siteStorage.type`, respects `isCloseable: false`, and avoids an SSR hydration flash.
+- The Search Indexer now falls back to flat HTML (`trailingSlash: false`), skips trailing-slash-less non-content routes, resolves consumer-installed `@node-rs/jieba`, and registers bilingual `lunr.multi` pipelines.
+
 ## 0.71.1 - 2026-12-31
 
 No changes.

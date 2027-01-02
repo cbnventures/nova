@@ -1390,8 +1390,19 @@ final class UpdateManager
 
         @unlink($temporaryPackagePath);
 
+        $previousUmask = umask(0077);
+
+        try {
+            $copied = @copy($packagePath, $temporaryPackagePath);
+        } finally {
+            umask($previousUmask);
+        }
+
+        clearstatcache(true, $temporaryPackagePath);
+
         if (
-            @copy($packagePath, $temporaryPackagePath) === false
+            $copied === false
+            || is_link($temporaryPackagePath)
             || @chmod($temporaryPackagePath, 0600) === false
             || @rename($temporaryPackagePath, $cachedPackagePath) === false
         ) {
@@ -2065,14 +2076,28 @@ final class UpdateManager
 
         $allowedSignersPath = $directory . '/allowed_signers';
         $allowedSignersContent = self::allowedSignersContent($keys);
-        $allowedSignersBytes = @file_put_contents(
-            $allowedSignersPath,
-            $allowedSignersContent,
-            LOCK_EX,
-        );
+
+        if (is_link($allowedSignersPath)) {
+            throw new RuntimeException(self::translate('A required package command could not be started.'));
+        }
+
+        $previousUmask = umask(0077);
+
+        try {
+            $allowedSignersBytes = @file_put_contents(
+                $allowedSignersPath,
+                $allowedSignersContent,
+                LOCK_EX,
+            );
+        } finally {
+            umask($previousUmask);
+        }
+
+        clearstatcache(true, $allowedSignersPath);
 
         if (
             $allowedSignersBytes !== strlen($allowedSignersContent)
+            || is_link($allowedSignersPath)
             || @chmod($allowedSignersPath, 0600) === false
         ) {
             throw new RuntimeException(self::translate('A required package command could not be started.'));
@@ -2542,9 +2567,21 @@ final class UpdateManager
         int $byteLimit,
         bool $notFoundIsDefinitive = false,
     ): void {
-        $fileHandle = fopen($path, 'wb');
+        if (is_link($path)) {
+            throw new RuntimeException(self::translate('The release asset could not be downloaded to a private temporary file.'));
+        }
 
-        if ($fileHandle === false || chmod($path, 0600) === false) {
+        $previousUmask = umask(0077);
+
+        try {
+            $fileHandle = fopen($path, 'wb');
+        } finally {
+            umask($previousUmask);
+        }
+
+        clearstatcache(true, $path);
+
+        if ($fileHandle === false || is_link($path) || chmod($path, 0600) === false) {
             if (is_resource($fileHandle)) {
                 fclose($fileHandle);
             }

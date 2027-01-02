@@ -149,6 +149,12 @@ export type Lib_Search_Indexer_BuildSearchIndex_BaseUrlPrefixedRoute = boolean;
 
 export type Lib_Search_Indexer_BuildSearchIndex_LocaleRelativeRoutePath = string;
 
+export type Lib_Search_Indexer_BuildSearchIndex_DirectoryHtmlFilePath = string;
+
+export type Lib_Search_Indexer_BuildSearchIndex_TrimmedRoutePath = string;
+
+export type Lib_Search_Indexer_BuildSearchIndex_FlatHtmlFilePath = string;
+
 export type Lib_Search_Indexer_BuildSearchIndex_HtmlFilePath = string;
 
 export type Lib_Search_Indexer_BuildSearchIndex_Document = Lib_Search_Indexer_BuildSearchIndex_DocumentItem | undefined;

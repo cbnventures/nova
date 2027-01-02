@@ -73,3 +73,14 @@ export type Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWit
 export type Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_HtmlTags = ReturnType<Index_Runner_Default_Returns_InjectHtmlTags>;
 
 export type Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_PreBodyText = string;
+
+/**
+ * Tests - Index - Theme Plugin - Skips Injecting Announcement Bar Script When Is Closeable Is False.
+ *
+ * @since 0.71.2
+ */
+export type Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_SiteDir = string;
+
+export type Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_HtmlTags = ReturnType<Index_Runner_Default_Returns_InjectHtmlTags>;
+
+export type Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_PreBodyText = string;

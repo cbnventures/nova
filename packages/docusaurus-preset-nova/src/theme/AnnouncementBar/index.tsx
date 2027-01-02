@@ -1,7 +1,7 @@
-import { useThemeConfig } from '@docusaurus/theme-common';
+import { createStorageSlot, useThemeConfig } from '@docusaurus/theme-common';
 import { translate } from '@docusaurus/Translate';
 import { Icon } from '@iconify/react/offline';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type {
   Theme_AnnouncementBar_Index_AnnouncementBar_CloseAriaLabel,
@@ -26,7 +26,7 @@ import type {
  *
  * Renders a dismissible announcement banner above the navbar
  * with content from the theme configuration, persisting the
- * dismissed state in local storage.
+ * dismissed state in browser storage.
  *
  * @constructor
  *
@@ -43,20 +43,31 @@ function AnnouncementBar(props: Theme_AnnouncementBar_Index_AnnouncementBar_Prop
   const textColor: Theme_AnnouncementBar_Index_AnnouncementBar_ThemeConfig_AnnouncementBar_TextColor = (config === undefined) ? undefined : config['textColor'];
   const isCloseable: Theme_AnnouncementBar_Index_AnnouncementBar_ThemeConfig_AnnouncementBar_IsCloseable = (config === undefined) ? true : config['isCloseable'] ?? true;
 
-  const dismissStorageKey: Theme_AnnouncementBar_Index_AnnouncementBar_DismissStorageKey = `docusaurus.announcement.dismiss.${announcementId}`;
-  const isDismissedState: Theme_AnnouncementBar_Index_AnnouncementBar_IsDismissedState = useState<Theme_AnnouncementBar_Index_AnnouncementBar_IsDismissed>(() => {
-    if (typeof window === 'undefined') {
-      return false;
+  const dismissStorageKey: Theme_AnnouncementBar_Index_AnnouncementBar_DismissStorageKey = (announcementId !== '') ? `docusaurus.announcement.dismiss.${announcementId}` : 'docusaurus.announcement.dismiss';
+  const isDismissedState: Theme_AnnouncementBar_Index_AnnouncementBar_IsDismissedState = useState<Theme_AnnouncementBar_Index_AnnouncementBar_IsDismissed>(false);
+  const isDismissed: Theme_AnnouncementBar_Index_AnnouncementBar_IsDismissed = isDismissedState[0];
+  const setIsDismissed: Theme_AnnouncementBar_Index_AnnouncementBar_SetIsDismissed = isDismissedState[1];
+
+  useEffect(() => {
+    if (isCloseable === false) {
+      return undefined;
     }
 
     try {
-      return localStorage.getItem(dismissStorageKey) === 'true';
+      if (createStorageSlot(dismissStorageKey).get() === 'true') {
+        setIsDismissed(true);
+
+        document.documentElement.setAttribute('data-announcement-bar-initially-dismissed', 'true');
+      }
     } catch {
-      return false;
+      // Storage unavailable.
     }
-  });
-  const isDismissed: Theme_AnnouncementBar_Index_AnnouncementBar_IsDismissed = isDismissedState[0];
-  const setIsDismissed: Theme_AnnouncementBar_Index_AnnouncementBar_SetIsDismissed = isDismissedState[1];
+
+    return undefined;
+  }, [
+    dismissStorageKey,
+    isCloseable,
+  ]);
 
   if (
     config === undefined
@@ -102,8 +113,10 @@ function AnnouncementBar(props: Theme_AnnouncementBar_Index_AnnouncementBar_Prop
           onClick={() => {
             setIsDismissed(true);
 
+            document.documentElement.setAttribute('data-announcement-bar-initially-dismissed', 'true');
+
             try {
-              localStorage.setItem(dismissStorageKey, 'true');
+              createStorageSlot(dismissStorageKey).set('true');
             } catch {
               // Storage unavailable.
             }

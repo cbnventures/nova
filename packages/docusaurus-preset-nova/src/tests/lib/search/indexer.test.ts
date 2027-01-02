@@ -117,6 +117,22 @@ import type {
   Tests_Lib_Search_Indexer_BuildSearchIndexProducesValidLunrIndex_SerializesLunrIndexWithExpectedStructure_SystemTempDir,
   Tests_Lib_Search_Indexer_BuildSearchIndexProducesValidLunrIndex_SerializesLunrIndexWithExpectedStructure_TempDir,
   Tests_Lib_Search_Indexer_BuildSearchIndexProducesValidLunrIndex_SerializesLunrIndexWithExpectedStructure_TempPathPrefix,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_Documents,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_DocumentsLength,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_FirstDocumentPath,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_FirstDocumentTitle,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_HtmlContent,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_HtmlFilePath,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_IndexContent,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_IndexPath,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_IndexUrl,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_OutDir,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_ParentDirectory,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_Payload,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_RoutesPaths,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_SystemTempDir,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_TempDir,
+  Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_TempPathPrefix,
   Tests_Lib_Search_Indexer_BuildSearchIndexRespectsIndexDocsFlag_SkipsDocsRoutesWhenIndexDocsIsFalse_Documents,
   Tests_Lib_Search_Indexer_BuildSearchIndexRespectsIndexDocsFlag_SkipsDocsRoutesWhenIndexDocsIsFalse_DocumentsLength,
   Tests_Lib_Search_Indexer_BuildSearchIndexRespectsIndexDocsFlag_SkipsDocsRoutesWhenIndexDocsIsFalse_FirstDocumentPath,
@@ -135,6 +151,20 @@ import type {
   Tests_Lib_Search_Indexer_BuildSearchIndexRespectsIndexDocsFlag_SkipsDocsRoutesWhenIndexDocsIsFalse_SystemTempDir,
   Tests_Lib_Search_Indexer_BuildSearchIndexRespectsIndexDocsFlag_SkipsDocsRoutesWhenIndexDocsIsFalse_TempDir,
   Tests_Lib_Search_Indexer_BuildSearchIndexRespectsIndexDocsFlag_SkipsDocsRoutesWhenIndexDocsIsFalse_TempPathPrefix,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_Documents,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_DocumentsLength,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_HtmlContent,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_HtmlFilePath,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_IndexContent,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_IndexPath,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_IndexUrl,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_OutDir,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_ParentDirectory,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_Payload,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_RoutesPaths,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_SystemTempDir,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_TempDir,
+  Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_TempPathPrefix,
   Tests_Lib_Search_Indexer_TempDirs,
   Tests_Lib_Search_Indexer_TypedTempDir,
 } from '../../../types/tests/lib/search/indexer.test.d.ts';
@@ -575,6 +605,114 @@ describe('buildSearchIndex produces valid lunr index', async () => {
     ok(hasVersion);
     ok(hasFields);
     ok(hasInvertedIndex);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Lib - Search - Indexer - BuildSearchIndex Resolves Flat HTML Files.
+ *
+ * @since 0.71.2
+ */
+describe('buildSearchIndex resolves flat html files', async () => {
+  it('indexes flat html routes when trailingSlash is false', () => {
+    const systemTempDir: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_SystemTempDir = tmpdir();
+    const tempPathPrefix: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_TempPathPrefix = join(systemTempDir, 'nova-search-');
+    const tempDir: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_TempDir = mkdtempSync(tempPathPrefix);
+
+    tempDirs.push(tempDir);
+
+    const outDir: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_OutDir = tempDir;
+    const htmlFilePath: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_HtmlFilePath = join(outDir, 'docs', 'getting-started.html');
+    const parentDirectory: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_ParentDirectory = resolve(htmlFilePath, '..');
+
+    mkdirSync(parentDirectory, { recursive: true });
+
+    const htmlContent: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_HtmlContent = '<html><head><title>Flat Route</title></head><body><article>Flat HTML content.</article></body></html>';
+
+    writeFileSync(htmlFilePath, htmlContent, 'utf-8');
+
+    const routesPaths: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_RoutesPaths = ['/docs/getting-started'];
+
+    buildSearchIndex({
+      outDir,
+      routesPaths,
+      baseUrl: '/',
+      searchConfig: { hashed: false },
+    });
+
+    const indexUrl: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_IndexUrl = 'search-index.json';
+    const indexPath: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_IndexPath = join(outDir, indexUrl);
+    const indexContent: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_IndexContent = readFileSync(indexPath, 'utf-8');
+    const payload: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_Payload = JSON.parse(indexContent);
+    const documents: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_Documents = payload['documents'] as Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_Documents;
+    const documentsLength: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_DocumentsLength = documents.length;
+
+    strictEqual(documentsLength, 1);
+
+    ok(documents[0] !== undefined);
+
+    const firstDocumentPath: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_FirstDocumentPath = documents[0]['path'];
+    const firstDocumentTitle: Tests_Lib_Search_Indexer_BuildSearchIndexResolvesFlatHtmlFiles_IndexesFlatHtmlRoutesWhenTrailingSlashIsFalse_FirstDocumentTitle = documents[0]['title'];
+
+    strictEqual(firstDocumentPath, '/docs/getting-started');
+    strictEqual(firstDocumentTitle, 'Flat Route');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Lib - Search - Indexer - BuildSearchIndex Supports Bilingual Language Config.
+ *
+ * @since 0.71.2
+ */
+describe('buildSearchIndex supports bilingual language config', async () => {
+  it('builds index for english and one non-english language', () => {
+    const systemTempDir: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_SystemTempDir = tmpdir();
+    const tempPathPrefix: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_TempPathPrefix = join(systemTempDir, 'nova-search-');
+    const tempDir: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_TempDir = mkdtempSync(tempPathPrefix);
+
+    tempDirs.push(tempDir);
+
+    const outDir: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_OutDir = tempDir;
+    const htmlFilePath: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_HtmlFilePath = join(outDir, 'docs', 'guide', 'index.html');
+    const parentDirectory: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_ParentDirectory = resolve(htmlFilePath, '..');
+
+    mkdirSync(parentDirectory, { recursive: true });
+
+    const htmlContent: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_HtmlContent = '<html><head><title>Guide</title></head><body><article>Bonjour world documentation.</article></body></html>';
+
+    writeFileSync(htmlFilePath, htmlContent, 'utf-8');
+
+    const routesPaths: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_RoutesPaths = ['/docs/guide'];
+
+    buildSearchIndex({
+      outDir,
+      routesPaths,
+      baseUrl: '/',
+      searchConfig: {
+        hashed: false,
+        language: [
+          'en',
+          'fr',
+        ],
+      },
+    });
+
+    const indexUrl: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_IndexUrl = 'search-index.json';
+    const indexPath: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_IndexPath = join(outDir, indexUrl);
+    const indexContent: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_IndexContent = readFileSync(indexPath, 'utf-8');
+    const payload: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_Payload = JSON.parse(indexContent);
+    const documents: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_Documents = payload['documents'] as Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_Documents;
+    const documentsLength: Tests_Lib_Search_Indexer_BuildSearchIndexSupportsBilingualLanguageConfig_BuildsIndexForEnglishAndOneNonEnglishLanguage_DocumentsLength = documents.length;
+
+    strictEqual(documentsLength, 1);
 
     return;
   });

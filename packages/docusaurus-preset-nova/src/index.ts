@@ -127,6 +127,7 @@ import type {
   Index_Runner_Default_GetDefaultCodeTranslationMessages_ThemeCommonMessages,
   Index_Runner_Default_GetDefaultCodeTranslationMessages_ThemeNovaMessages,
   Index_Runner_Default_I18nConfig,
+  Index_Runner_Default_InjectHtmlTags_AnnouncementBarId,
   Index_Runner_Default_InjectHtmlTags_AnnouncementBarScript,
   Index_Runner_Default_InjectHtmlTags_BannerScriptAttributes,
   Index_Runner_Default_InjectHtmlTags_ColorModeScript,
@@ -483,9 +484,14 @@ export class Runner {
           innerHTML: presetVariantInit,
         });
 
-        if (announcementBar !== undefined) {
+        if (
+          announcementBar !== undefined
+          && announcementBar['isCloseable'] !== false
+        ) {
+          const announcementBarId: Index_Runner_Default_InjectHtmlTags_AnnouncementBarId = (typeof announcementBar['id'] === 'string') ? announcementBar['id'] : '';
           const announcementBarScript: Index_Runner_Default_InjectHtmlTags_AnnouncementBarScript = announcementBarInit({
             siteStorage,
+            announcementId: announcementBarId,
           });
 
           preBodyScriptEntries.push({

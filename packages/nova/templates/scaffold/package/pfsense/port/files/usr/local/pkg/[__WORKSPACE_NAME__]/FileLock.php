@@ -53,13 +53,25 @@ final class FileLock
             return true;
         }
 
-        $handle = fopen($this->path, 'c');
+        if (is_link($this->path)) {
+            throw new RuntimeException(gettext('The package lock is unavailable.'));
+        }
+
+        $previousUmask = umask(0077);
+
+        try {
+            $handle = fopen($this->path, 'c');
+        } finally {
+            umask($previousUmask);
+        }
 
         if ($handle === false) {
             throw new RuntimeException(gettext('The package lock is unavailable.'));
         }
 
-        if (chmod($this->path, 0600) === false) {
+        clearstatcache(true, $this->path);
+
+        if (is_link($this->path) || chmod($this->path, 0600) === false) {
             fclose($handle);
 
             throw new RuntimeException(gettext('The package lock is unavailable.'));

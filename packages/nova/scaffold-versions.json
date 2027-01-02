@@ -291,7 +291,7 @@
       }
     },
     "vite": {
-      "value": "8.3.5",
+      "value": "8.4.6",
       "placeholder": "[__SCAFFOLD_VERSION_VITE__]",
       "group": "vite",
       "source": {

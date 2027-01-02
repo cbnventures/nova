@@ -10,6 +10,7 @@ import * as cheerio from 'cheerio';
 import {
   loadCommonJsModule,
   resolveModulePath,
+  resolveModulePathForSite,
 } from '../module-loader.js';
 import { LIB_REGEX_WILDCARD_ASTERISK } from '../regex.js';
 import { normalizeClassicWorker } from './classic-worker.js';
@@ -24,11 +25,13 @@ import type {
   Lib_Search_Indexer_BuildSearchIndex_DefaultIndexDocs,
   Lib_Search_Indexer_BuildSearchIndex_DefaultIndexPages,
   Lib_Search_Indexer_BuildSearchIndex_DefaultLanguage,
+  Lib_Search_Indexer_BuildSearchIndex_DirectoryHtmlFilePath,
   Lib_Search_Indexer_BuildSearchIndex_DocsRouteBasePath,
   Lib_Search_Indexer_BuildSearchIndex_Document,
   Lib_Search_Indexer_BuildSearchIndex_DocumentMetadata,
   Lib_Search_Indexer_BuildSearchIndex_Documents,
   Lib_Search_Indexer_BuildSearchIndex_FileName,
+  Lib_Search_Indexer_BuildSearchIndex_FlatHtmlFilePath,
   Lib_Search_Indexer_BuildSearchIndex_Hash,
   Lib_Search_Indexer_BuildSearchIndex_Hashed,
   Lib_Search_Indexer_BuildSearchIndex_HtmlFilePath,
@@ -75,6 +78,7 @@ import type {
   Lib_Search_Indexer_BuildSearchIndex_Payload,
   Lib_Search_Indexer_BuildSearchIndex_Returns,
   Lib_Search_Indexer_BuildSearchIndex_SerializedIndex,
+  Lib_Search_Indexer_BuildSearchIndex_TrimmedRoutePath,
   Lib_Search_Indexer_BuildSearchIndex_TypedLanguageCode,
   Lib_Search_Indexer_BuildSearchIndex_TypedLunrIndex,
   Lib_Search_Indexer_BuildSearchIndex_TypedRoutePath,
@@ -290,9 +294,13 @@ export function buildSearchIndex(options: Lib_Search_Indexer_BuildSearchIndex_Op
 
     // Skip non-content routes (archive, tags, authors, search).
     const isNonContentRoute: Lib_Search_Indexer_BuildSearchIndex_IsNonContentRoute = typedRoutePath.endsWith('/archive/')
+      || typedRoutePath.endsWith('/archive')
       || typedRoutePath.includes('/tags/')
+      || typedRoutePath.endsWith('/tags')
       || typedRoutePath.includes('/authors/')
-      || typedRoutePath.endsWith('/search/');
+      || typedRoutePath.endsWith('/authors')
+      || typedRoutePath.endsWith('/search/')
+      || typedRoutePath.endsWith('/search');
 
     if (isNonContentRoute === true) {
       continue;
@@ -309,7 +317,10 @@ export function buildSearchIndex(options: Lib_Search_Indexer_BuildSearchIndex_Op
     const baseUrlString: Lib_Search_Indexer_BuildSearchIndex_BaseUrlString = options['baseUrl'];
     const baseUrlPrefixedRoute: Lib_Search_Indexer_BuildSearchIndex_BaseUrlPrefixedRoute = typedRoutePath.startsWith(baseUrlString) && baseUrlString.length > 1;
     const localeRelativeRoutePath: Lib_Search_Indexer_BuildSearchIndex_LocaleRelativeRoutePath = (baseUrlPrefixedRoute === true) ? `/${typedRoutePath.slice(baseUrlString.length)}` : typedRoutePath;
-    const htmlFilePath: Lib_Search_Indexer_BuildSearchIndex_HtmlFilePath = join(options['outDir'], localeRelativeRoutePath, 'index.html');
+    const directoryHtmlFilePath: Lib_Search_Indexer_BuildSearchIndex_DirectoryHtmlFilePath = join(options['outDir'], localeRelativeRoutePath, 'index.html');
+    const trimmedRoutePath: Lib_Search_Indexer_BuildSearchIndex_TrimmedRoutePath = (localeRelativeRoutePath.endsWith('/') === true) ? localeRelativeRoutePath.slice(0, -1) : localeRelativeRoutePath;
+    const flatHtmlFilePath: Lib_Search_Indexer_BuildSearchIndex_FlatHtmlFilePath = (trimmedRoutePath !== '' && trimmedRoutePath !== '/') ? join(options['outDir'], `${trimmedRoutePath}.html`) : directoryHtmlFilePath;
+    const htmlFilePath: Lib_Search_Indexer_BuildSearchIndex_HtmlFilePath = (existsSync(directoryHtmlFilePath) === true) ? directoryHtmlFilePath : flatHtmlFilePath;
     const document: Lib_Search_Indexer_BuildSearchIndex_Document = extractDocument(htmlFilePath, typedRoutePath);
 
     if (document === undefined) {
@@ -342,7 +353,7 @@ export function buildSearchIndex(options: Lib_Search_Indexer_BuildSearchIndex_Op
 
       if (nonEnglishLanguageCode === 'zh') {
         try {
-          loadCommonJsModule('@node-rs/jieba');
+          resolveModulePathForSite('@node-rs/jieba', options['outDir']);
         } catch {
           throw new Error('Chinese ("zh") search requires "@node-rs/jieba". Install it with "npm install @node-rs/jieba" to enable Chinese segmentation.');
         }
@@ -365,7 +376,10 @@ export function buildSearchIndex(options: Lib_Search_Indexer_BuildSearchIndex_Op
       lunrLanguageLoader(lunrFunction);
     }
 
-    if (nonEnglishLanguages.length >= 2) {
+    if (
+      nonEnglishLanguages.length > 0
+      && language.length >= 2
+    ) {
       const lunrMultiLoader: Lib_Search_Indexer_BuildSearchIndex_LunrMultiLoader = loadCommonJsModule('lunr-languages/lunr.multi') as Lib_Search_Indexer_BuildSearchIndex_LunrMultiLoader;
 
       lunrMultiLoader(lunrFunction);
@@ -401,8 +415,8 @@ export function buildSearchIndex(options: Lib_Search_Indexer_BuildSearchIndex_Op
       // (reading 'apply')". Call the factory on `lunrFunction` and
       // pass the returned plugin to `use`. The `!` is safe because
       // `lunrMultiLoader(lunrFunction)` ran above when
-      // `nonEnglishLanguages.length >= 2`, which is exactly the
-      // condition that gates this branch.
+      // `nonEnglishLanguages.length > 0 && language.length >= 2`,
+      // which is exactly the condition that gates this branch.
       const lunrMultiLanguageFactory: Lib_Search_Indexer_BuildSearchIndex_IndexBuilder_LunrMultiLanguageFactory = (lunrFunction as Lib_Search_Indexer_BuildSearchIndex_LunrModule as Lib_Search_Indexer_BuildSearchIndex_LunrMultiLanguageRegistry)['multiLanguage']!;
 
       typedBuilder.use(lunrMultiLanguageFactory(...language));

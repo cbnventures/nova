@@ -1,5 +1,13 @@
 # @cbnventures/nova
 
+## 0.71.2 - 2027-01-02
+
+### UPDATED
+- The `vite` scaffold pin is now `8.4.6`.
+
+### FIXED
+- The pfSense scaffold `FileLock.php` and `UpdateManager.php` templates now guard against symlink races and permissive umasks during private file creation.
+
 ## 0.71.1 - 2026-12-31
 
 ### FIXED

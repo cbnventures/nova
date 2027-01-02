@@ -610,6 +610,8 @@ export type Index_Runner_Default_InjectHtmlTags_PreBodyScriptEntries = Array<{
 
 export type Index_Runner_Default_InjectHtmlTags_PresetVariantInit = string;
 
+export type Index_Runner_Default_InjectHtmlTags_AnnouncementBarId = string;
+
 export type Index_Runner_Default_InjectHtmlTags_AnnouncementBarScript = string;
 
 export type Index_Runner_Default_InjectHtmlTags_PreBodyTags = Array<{

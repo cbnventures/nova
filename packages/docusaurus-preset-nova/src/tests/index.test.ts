@@ -36,6 +36,9 @@ import type {
   Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_HtmlTags,
   Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_PreBodyText,
   Tests_Index_ThemePlugin_InjectsColorModeAndAnnouncementBarScriptsWithoutGoogleFontsTags_SiteDir,
+  Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_HtmlTags,
+  Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_PreBodyText,
+  Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_SiteDir,
 } from '../types/tests/index.test.d.ts';
 
 // Font downloads and font webpack rules are covered by the self-hosted fonts tests, so the plugin tests never reach the network.
@@ -216,6 +219,48 @@ describe('theme plugin', () => {
       strictEqual(preBodyText.includes('docusaurus.announcement.dismiss-ns'), true);
       strictEqual(preBodyText.includes('getQueryStringTheme'), false);
       strictEqual(preBodyText.includes('\'dark\''), true);
+    } finally {
+      rmSync(siteDir, {
+        recursive: true,
+        force: true,
+      });
+    }
+
+    return;
+  });
+
+  it('skips injecting announcement bar script when isCloseable is false', () => {
+    const siteDir: Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_SiteDir = mkdtempSync(join(tmpdir(), 'nova-theme-tags-non-closeable-'));
+
+    try {
+      const htmlTags: Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_HtmlTags = theme({
+        siteDir,
+        i18n: {
+          currentLocale: 'en',
+          localeConfigs: { en: { direction: 'ltr' } },
+        },
+        siteStorage: {
+          namespace: '-ns',
+          type: 'sessionStorage',
+        },
+        siteConfig: {
+          themeConfig: {
+            announcementBar: {
+              id: 'fixed-notice',
+              content: 'Maintenance notice',
+              isCloseable: false,
+            },
+          },
+        },
+      }, validateOptions({
+        options: { preset: 'foundry' },
+        validate: vi.fn(),
+      })).injectHtmlTags();
+
+      const preBodyText: Tests_Index_ThemePlugin_SkipsInjectingAnnouncementBarScriptWhenIsCloseableIsFalse_PreBodyText = htmlTags['preBodyTags'].map((tag) => tag['innerHTML'] ?? '').join('\n');
+
+      strictEqual(preBodyText.includes('docusaurus.announcement.dismiss'), false);
+      strictEqual(preBodyText.includes('data-announcement-bar-initially-dismissed'), false);
     } finally {
       rmSync(siteDir, {
         recursive: true,
